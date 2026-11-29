@@ -30166,12 +30166,26 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a standalone Go module
-// containing go.mod and stage_airport.go exposing StageAirport.
-func (stage *Stage) MarshallDirectory(dirPath string) error {
-	goModChanged, err := gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-	if err != nil {
-		return err
+// MarshallDirectory marshals the stage content into dirPath as a directory
+// containing stage_airport.go exposing StageAirport
+// (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
+func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
+	skip := stage.GetSkipGoMod()
+	if len(skipGoMod) > 0 {
+		skip = skipGoMod[0]
+	}
+
+	var goModChanged bool
+	if skip {
+		if err := os.MkdirAll(dirPath, 0755); err != nil {
+			return err
+		}
+	} else {
+		var err error
+		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
+		if err != nil {
+			return err
+		}
 	}
 
 	code, err := stage.MarshallToDirectoryString("data")
@@ -30184,8 +30198,46 @@ func (stage *Stage) MarshallDirectory(dirPath string) error {
 		return err
 	}
 
-	gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
+	if !skip {
+		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
+	}
 	return nil
+}
+
+// GetDirStageFileName returns the canonical stage file name for directory persistence.
+func (stage *Stage) GetDirStageFileName() string {
+	return "stage_airport.go"
+}
+
+// MarshallDirectoryFiles marshals the stage content in memory as directory files
+// (stage_airport.go and optionally go.mod), suitable for both native and WASM bridges.
+func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
+	skip := stage.GetSkipGoMod()
+	if len(skipGoMod) > 0 {
+		skip = skipGoMod[0]
+	}
+
+	files := make(map[string][]byte)
+	if !skip {
+		if dirName == "" {
+			dirName = "gong_data"
+		}
+		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		if err != nil {
+			return nil, err
+		}
+		if len(formattedGoMod) > 0 {
+			files["go.mod"] = formattedGoMod
+		}
+	}
+
+	code, err := stage.MarshallToDirectoryString("data")
+	if err != nil {
+		return nil, err
+	}
+	files["stage_airport.go"] = []byte(code)
+
+	return files, nil
 }
 
 // MarshallToDirectoryString marshals the stage content into a Go source file string

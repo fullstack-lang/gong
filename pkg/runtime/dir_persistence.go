@@ -69,29 +69,25 @@ func detectRuntimeGoVersion() string {
 	return "1.24"
 }
 
-// EnsureDataGoMod ensures that dirPath contains a valid go.mod requiring modPath,
-// preserving any existing module name, requirements, and replace directives.
-// It returns true if go.mod was newly created or modified.
-func EnsureDataGoMod(dirPath string, modPath string) (changed bool, err error) {
-	if err = os.MkdirAll(dirPath, 0755); err != nil {
-		return false, err
-	}
+// BuildDataGoMod builds a formatted go.mod file in memory for a persistence directory
+// named dirName requiring modPath. When existingGoMod is non-nil, any existing module
+// name, requirements, and replace directives are preserved.
+// It returns formatted bytes and whether the content differs from existingGoMod.
+func BuildDataGoMod(dirName string, modPath string, existingGoMod []byte) (formatted []byte, changed bool, err error) {
 	if modPath == "" {
-		return false, nil
+		return nil, false, nil
 	}
 
-	goModPath := filepath.Join(dirPath, "go.mod")
 	var mf *modfile.File
-	existingBytes, readErr := os.ReadFile(goModPath)
-	if readErr == nil {
-		mf, err = modfile.Parse(goModPath, existingBytes, nil)
+	if existingGoMod != nil {
+		mf, err = modfile.Parse("go.mod", existingGoMod, nil)
 		if err != nil {
-			return false, err
+			return nil, false, err
 		}
 	} else {
 		mf = new(modfile.File)
-		if err = mf.AddModuleStmt(SanitizeModuleName(dirPath)); err != nil {
-			return false, err
+		if err = mf.AddModuleStmt(SanitizeModuleName(dirName)); err != nil {
+			return nil, false, err
 		}
 	}
 
@@ -161,13 +157,38 @@ func EnsureDataGoMod(dirPath string, modPath string) (changed bool, err error) {
 	}
 
 	mf.Cleanup()
-	formatted, fmtErr := mf.Format()
-	if fmtErr != nil {
-		return false, fmtErr
+	formatted, err = mf.Format()
+	if err != nil {
+		return nil, false, err
 	}
 
-	if readErr == nil && string(existingBytes) == string(formatted) {
+	if existingGoMod != nil && string(existingGoMod) == string(formatted) {
+		return formatted, false, nil
+	}
+
+	return formatted, true, nil
+}
+
+// EnsureDataGoMod ensures that dirPath contains a valid go.mod requiring modPath,
+// preserving any existing module name, requirements, and replace directives.
+// It returns true if go.mod was newly created or modified.
+func EnsureDataGoMod(dirPath string, modPath string) (changed bool, err error) {
+	if err = os.MkdirAll(dirPath, 0755); err != nil {
+		return false, err
+	}
+	if modPath == "" {
 		return false, nil
+	}
+
+	goModPath := filepath.Join(dirPath, "go.mod")
+	var existingBytes []byte
+	if raw, readErr := os.ReadFile(goModPath); readErr == nil {
+		existingBytes = raw
+	}
+
+	formatted, changed, err := BuildDataGoMod(dirPath, modPath, existingBytes)
+	if err != nil || !changed {
+		return changed, err
 	}
 
 	if err = os.WriteFile(goModPath, formatted, 0644); err != nil {

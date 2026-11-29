@@ -20,6 +20,14 @@ type DBLite struct {
 
 	// insertion point definitions
 
+	directorytosyncDBs map[uint]*DirectoryToSyncDB
+
+	nextIDDirectoryToSyncDB uint
+
+	directorytouploadDBs map[uint]*DirectoryToUploadDB
+
+	nextIDDirectoryToUploadDB uint
+
 	filetodownloadDBs map[uint]*FileToDownloadDB
 
 	nextIDFileToDownloadDB uint
@@ -37,6 +45,10 @@ type DBLite struct {
 func NewDBLite() *DBLite {
 	return &DBLite{
 		// insertion point maps init
+
+		directorytosyncDBs: make(map[uint]*DirectoryToSyncDB),
+
+		directorytouploadDBs: make(map[uint]*DirectoryToUploadDB),
 
 		filetodownloadDBs: make(map[uint]*FileToDownloadDB),
 
@@ -57,6 +69,14 @@ func (db *DBLite) Create(instanceDB any) (db.DBInterface, error) {
 
 	switch v := instanceDB.(type) {
 	// insertion point create
+	case *DirectoryToSyncDB:
+		db.nextIDDirectoryToSyncDB++
+		v.ID = db.nextIDDirectoryToSyncDB
+		db.directorytosyncDBs[v.ID] = v
+	case *DirectoryToUploadDB:
+		db.nextIDDirectoryToUploadDB++
+		v.ID = db.nextIDDirectoryToUploadDB
+		db.directorytouploadDBs[v.ID] = v
 	case *FileToDownloadDB:
 		db.nextIDFileToDownloadDB++
 		v.ID = db.nextIDFileToDownloadDB
@@ -97,6 +117,10 @@ func (db *DBLite) Delete(instanceDB any) (db.DBInterface, error) {
 
 	switch v := instanceDB.(type) {
 	// insertion point delete
+	case *DirectoryToSyncDB:
+		delete(db.directorytosyncDBs, v.ID)
+	case *DirectoryToUploadDB:
+		delete(db.directorytouploadDBs, v.ID)
 	case *FileToDownloadDB:
 		delete(db.filetodownloadDBs, v.ID)
 	case *FileToUploadDB:
@@ -121,6 +145,12 @@ func (db *DBLite) Save(instanceDB any) (db.DBInterface, error) {
 
 	switch v := instanceDB.(type) {
 	// insertion point delete
+	case *DirectoryToSyncDB:
+		db.directorytosyncDBs[v.ID] = v
+		return db, nil
+	case *DirectoryToUploadDB:
+		db.directorytouploadDBs[v.ID] = v
+		return db, nil
 	case *FileToDownloadDB:
 		db.filetodownloadDBs[v.ID] = v
 		return db, nil
@@ -146,6 +176,18 @@ func (db *DBLite) Updates(instanceDB any) (db.DBInterface, error) {
 
 	switch v := instanceDB.(type) {
 	// insertion point delete
+	case *DirectoryToSyncDB:
+		if existing, ok := db.directorytosyncDBs[v.ID]; ok {
+			*existing = *v
+		} else {
+			return nil, errors.New("db DirectoryToSync github.com/fullstack-lang/gong/lib/load/go, record not found")
+		}
+	case *DirectoryToUploadDB:
+		if existing, ok := db.directorytouploadDBs[v.ID]; ok {
+			*existing = *v
+		} else {
+			return nil, errors.New("db DirectoryToUpload github.com/fullstack-lang/gong/lib/load/go, record not found")
+		}
 	case *FileToDownloadDB:
 		if existing, ok := db.filetodownloadDBs[v.ID]; ok {
 			*existing = *v
@@ -178,6 +220,18 @@ func (db *DBLite) Find(instanceDBs any) (db.DBInterface, error) {
 
 	switch ptr := instanceDBs.(type) {
 	// insertion point find
+	case *[]DirectoryToSyncDB:
+		*ptr = make([]DirectoryToSyncDB, 0, len(db.directorytosyncDBs))
+		for _, v := range db.directorytosyncDBs {
+			*ptr = append(*ptr, *v)
+		}
+		return db, nil
+	case *[]DirectoryToUploadDB:
+		*ptr = make([]DirectoryToUploadDB, 0, len(db.directorytouploadDBs))
+		for _, v := range db.directorytouploadDBs {
+			*ptr = append(*ptr, *v)
+		}
+		return db, nil
 	case *[]FileToDownloadDB:
 		*ptr = make([]FileToDownloadDB, 0, len(db.filetodownloadDBs))
 		for _, v := range db.filetodownloadDBs {
@@ -229,6 +283,26 @@ func (db *DBLite) First(instanceDB any, conds ...any) (db.DBInterface, error) {
 
 	switch instanceDB.(type) {
 	// insertion point first
+	case *DirectoryToSyncDB:
+		tmp, ok := db.directorytosyncDBs[uint(i)]
+
+		if !ok {
+			return nil, errors.New(fmt.Sprintf("db.First DirectoryToSync Unkown entry %d", i))
+		}
+
+		directorytosyncDB, _ := instanceDB.(*DirectoryToSyncDB)
+		*directorytosyncDB = *tmp
+
+	case *DirectoryToUploadDB:
+		tmp, ok := db.directorytouploadDBs[uint(i)]
+
+		if !ok {
+			return nil, errors.New(fmt.Sprintf("db.First DirectoryToUpload Unkown entry %d", i))
+		}
+
+		directorytouploadDB, _ := instanceDB.(*DirectoryToUploadDB)
+		*directorytouploadDB = *tmp
+
 	case *FileToDownloadDB:
 		tmp, ok := db.filetodownloadDBs[uint(i)]
 

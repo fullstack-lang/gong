@@ -19,6 +19,32 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 
 	switch instancesTyped := any(instance).(type) {
 	// insertion point
+	case *models.DirectoryToSync:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     instancesTyped.GetName(),
+			TypeLabel: "DirectoryToSync",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__DirectoryToSyncFormCallback(
+			instancesTyped,
+			probe,
+			formGroup,
+		)
+		formGroup.HasSuppressButton = true
+		FillUpForm(instancesTyped, formGroup, probe)
+	case *models.DirectoryToUpload:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     instancesTyped.GetName(),
+			TypeLabel: "DirectoryToUpload",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__DirectoryToUploadFormCallback(
+			instancesTyped,
+			probe,
+			formGroup,
+		)
+		formGroup.HasSuppressButton = true
+		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.FileToDownload:
 		formGroup := (&form.FormGroup{
 			Name:      formName,

@@ -1,6 +1,6 @@
 <div class="file-upload-container">
   @if (saveAsReady()) {
-    <div class="drop-zone save-as-zone" (click)="saveAs()" title="Click to choose directory and save file">
+    <div class="drop-zone save-as-zone" (click)="saveAs()" title="Click to choose location and save file">
       <div class="drop-zone-content compact">
         <mat-icon class="upload-icon save-icon">save_alt</mat-icon>
         <div class="text-content">
@@ -9,36 +9,82 @@
         </div>
       </div>
     </div>
-  } @else if (this.fileToUpload != undefined) {
-  <div class="drop-zone" [class.drag-over]="isDragOver()" [class.uploading]="isUploading()"
-    (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
-    (click)="fileInput.click()">
+  } @else if (dirSyncPromptReady()) {
+    <div class="drop-zone save-as-zone" (click)="confirmDirectorySync(false, $event)"
+      [title]="cachedDirHandle ? 'Click to grant write access and sync in-place to ' + cachedDirHandle.name + '/' : 'Click to select a directory and sync files in-place'">
+      <div class="drop-zone-content compact">
+        <mat-icon class="upload-icon save-icon">folder_open</mat-icon>
+        <div class="text-content">
+          @if (cachedDirHandle) {
+            <div class="save-title">Click to Sync Folder</div>
+            <div class="save-filename">
+              {{ cachedDirHandle.name }}/
+              <span class="action-pill secondary-link" (click)="confirmDirectorySync(true, $event)" title="Pick a different directory">other…</span>
+              <span class="action-pill secondary-link" (click)="cancelDirectorySync($event)" title="Cancel">✕</span>
+            </div>
+          } @else {
+            <div class="save-title">Click to Choose Folder &amp; Sync</div>
+            <div class="save-filename">
+              {{ pendingDirSync?.Name || 'Go data module' }}
+              <span class="action-pill secondary-link" (click)="cancelDirectorySync($event)" title="Cancel">✕</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  } @else if (this.fileToUpload != undefined || this.directoryToUpload != undefined) {
+    <div class="drop-zone" [class.drag-over]="isDragOver()" [class.uploading]="isUploading()"
+      (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
+      (click)="this.directoryToUpload === undefined ? fileInput.click() : null">
 
-    <div class="drop-zone-content compact">
-      @if (isUploading()) {
-      <div class="upload-spinner"></div>
-      <p class="upload-text">Uploading...</p>
-      } @else {
-      <mat-icon class="upload-icon">cloud_upload</mat-icon>
-      <p class="upload-text">
-        @if (this.message != undefined) {
-          <span>{{ message.Name }}</span>
+      <div class="drop-zone-content compact">
+        @if (isUploading()) {
+          <div class="upload-spinner"></div>
+          <p class="upload-text">Loading...</p>
+        } @else if (this.directoryToUpload != undefined && this.fileToUpload != undefined) {
+          <mat-icon class="upload-icon">drive_folder_upload</mat-icon>
+          <div class="dual-browse-content">
+            <div class="upload-text">
+              <span>Drop .go / folder:</span>
+              <span class="click-text action-link" (click)="browseFile($event, fileInput)" title="Browse a standalone .go stage file">file</span>
+              <span class="sep">|</span>
+              <span class="click-text action-link" (click)="browseDirectory($event, dirInput)" title="Select a directory via showDirectoryPicker for in-place sync">folder</span>
+              @if (connectedDirName()) {
+                <span class="dir-chip" [class.dir-ready]="dirHasWritePerm()"
+                  (click)="reconnectCachedDirectory($event)"
+                  [title]="dirHasWritePerm() ? 'Connected directory (in-place sync active): ' + connectedDirName() + '/' : 'Click to reload / grant write access to ' + connectedDirName() + '/'">
+                  📁 {{ connectedDirName() }}/
+                </span>
+              }
+            </div>
+          </div>
+        } @else if (this.directoryToUpload != undefined) {
+          <mat-icon class="upload-icon">folder_open</mat-icon>
+          <p class="upload-text" (click)="browseDirectory($event, dirInput)">
+            <span>Drop folder or</span>
+            <span class="click-text">&nbsp;browse folder</span>
+          </p>
         } @else {
-          <span>Drop file here or</span>
+          <mat-icon class="upload-icon">cloud_upload</mat-icon>
+          <p class="upload-text">
+            @if (this.message != undefined) {
+              <span>{{ message.Name }}</span>
+            } @else {
+              <span>Drop file here or</span>
+            }
+            <span class="click-text">&nbsp;browse</span>
+          </p>
         }
-        <span class="click-text">&nbsp;browse</span>
-      </p>
-      }
+      </div>
+
+      <input #fileInput type="file" class="file-input" (change)="onFileSelected($event)" hidden>
+      <input #dirInput type="file" class="file-input" webkitdirectory directory multiple (change)="onDirectoryInputSelected($event)" hidden>
     </div>
 
-    <input #fileInput type="file" class="file-input" (change)="onFileSelected($event)" hidden>
-  </div>
-
-  @if (uploadStatus()) {
-  <div class="status-message" [class.success]="!isUploading()">
-    {{ uploadStatus() }}
-  </div>
+    @if (uploadStatus()) {
+      <div class="status-message" [class.success]="!isUploading()" [title]="uploadStatus()">
+        {{ uploadStatus() }}
+      </div>
+    }
   }
-  }
-
 </div>

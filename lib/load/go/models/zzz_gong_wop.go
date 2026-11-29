@@ -7,6 +7,36 @@ import "time"
 var _ = time.Hour
 
 // insertion point
+type DirectoryToSync_WOP struct {
+	// insertion point
+
+	Name string
+
+	SyncToken string
+
+	EncodedFiles string
+
+	DeletedFiles string
+}
+
+func (from *DirectoryToSync) GongCopyBasicFields(to *DirectoryToSync) {
+	// insertion point
+	*to = *from
+}
+
+type DirectoryToUpload_WOP struct {
+	// insertion point
+
+	Name string
+
+	EncodedFiles string
+}
+
+func (from *DirectoryToUpload) GongCopyBasicFields(to *DirectoryToUpload) {
+	// insertion point
+	*to = *from
+}
+
 type FileToDownload_WOP struct {
 	// insertion point
 

@@ -336,6 +336,48 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 	_ = lastStagePtr
 
 	if stage != nil {
+		for _, directorytosync := range __gong__sortStageSetInstances(stage.DirectoryToSyncs, stage.DirectoryToSync_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			directorytosyncIdent := directorytosync.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.DirectoryToSync{Name: %s}).Stage(stage)", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.SyncToken = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.SyncToken)))
+			values.WriteString(fmt.Sprintf("\n\t%s.EncodedFiles = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.EncodedFiles)))
+			values.WriteString(fmt.Sprintf("\n\t%s.DeletedFiles = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.DeletedFiles)))
+		}
+	}
+	if stage != nil {
+		for _, directorytoupload := range __gong__sortStageSetInstances(stage.DirectoryToUploads, stage.DirectoryToUpload_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			directorytouploadIdent := directorytoupload.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.DirectoryToUpload{Name: %s}).Stage(stage)", directorytouploadIdent, __gong__toRawStringLiteral(directorytoupload.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", directorytouploadIdent, __gong__toRawStringLiteral(directorytoupload.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.EncodedFiles = %s", directorytouploadIdent, __gong__toRawStringLiteral(directorytoupload.EncodedFiles)))
+		}
+	}
+	if stage != nil {
 		for _, filetodownload := range __gong__sortStageSetInstances(stage.FileToDownloads, stage.FileToDownload_stagedOrder) {
 			if lastStageDecl != "Stage" {
 				if declarations.Len() > 0 {
@@ -462,12 +504,26 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a standalone Go module
-// containing go.mod and stage_load.go exposing StageLoad.
-func (stage *Stage) MarshallDirectory(dirPath string) error {
-	goModChanged, err := gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-	if err != nil {
-		return err
+// MarshallDirectory marshals the stage content into dirPath as a directory
+// containing stage_load.go exposing StageLoad
+// (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
+func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
+	skip := stage.GetSkipGoMod()
+	if len(skipGoMod) > 0 {
+		skip = skipGoMod[0]
+	}
+
+	var goModChanged bool
+	if skip {
+		if err := os.MkdirAll(dirPath, 0755); err != nil {
+			return err
+		}
+	} else {
+		var err error
+		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
+		if err != nil {
+			return err
+		}
 	}
 
 	code, err := stage.MarshallToDirectoryString("data")
@@ -480,8 +536,46 @@ func (stage *Stage) MarshallDirectory(dirPath string) error {
 		return err
 	}
 
-	gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
+	if !skip {
+		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
+	}
 	return nil
+}
+
+// GetDirStageFileName returns the canonical stage file name for directory persistence.
+func (stage *Stage) GetDirStageFileName() string {
+	return "stage_load.go"
+}
+
+// MarshallDirectoryFiles marshals the stage content in memory as directory files
+// (stage_load.go and optionally go.mod), suitable for both native and WASM bridges.
+func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
+	skip := stage.GetSkipGoMod()
+	if len(skipGoMod) > 0 {
+		skip = skipGoMod[0]
+	}
+
+	files := make(map[string][]byte)
+	if !skip {
+		if dirName == "" {
+			dirName = "gong_data"
+		}
+		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		if err != nil {
+			return nil, err
+		}
+		if len(formattedGoMod) > 0 {
+			files["go.mod"] = formattedGoMod
+		}
+	}
+
+	code, err := stage.MarshallToDirectoryString("data")
+	if err != nil {
+		return nil, err
+	}
+	files["stage_load.go"] = []byte(code)
+
+	return files, nil
 }
 
 // MarshallToDirectoryString marshals the stage content into a Go source file string
@@ -501,6 +595,48 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	_ = lastStageVal
 	_ = lastStagePtr
 
+	if stage != nil {
+		for _, directorytosync := range __gong__sortStageSetInstances(stage.DirectoryToSyncs, stage.DirectoryToSync_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			directorytosyncIdent := strings.Replace(directorytosync.GongGetIdentifier(stage), "__models__", "__load__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&load.DirectoryToSync{Name: %s}).Stage(stage)", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.SyncToken = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.SyncToken)))
+			values.WriteString(fmt.Sprintf("\n\t%s.EncodedFiles = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.EncodedFiles)))
+			values.WriteString(fmt.Sprintf("\n\t%s.DeletedFiles = %s", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.DeletedFiles)))
+		}
+	}
+	if stage != nil {
+		for _, directorytoupload := range __gong__sortStageSetInstances(stage.DirectoryToUploads, stage.DirectoryToUpload_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			directorytouploadIdent := strings.Replace(directorytoupload.GongGetIdentifier(stage), "__models__", "__load__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&load.DirectoryToUpload{Name: %s}).Stage(stage)", directorytouploadIdent, __gong__toRawStringLiteral(directorytoupload.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", directorytouploadIdent, __gong__toRawStringLiteral(directorytoupload.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.EncodedFiles = %s", directorytouploadIdent, __gong__toRawStringLiteral(directorytoupload.EncodedFiles)))
+		}
+	}
 	if stage != nil {
 		for _, filetodownload := range __gong__sortStageSetInstances(stage.FileToDownloads, stage.FileToDownload_stagedOrder) {
 			if lastStageDecl != "Stage" {
@@ -617,6 +753,40 @@ func StageLoad(stage *load.Stage) {
 }
 
 // insertion point for marshall field methods
+func (directorytosync *DirectoryToSync) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := directorytosync.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", directorytosync.Name)
+	case "SyncToken":
+		res = __gong__marshallString(ident, "SyncToken", directorytosync.SyncToken)
+	case "EncodedFiles":
+		res = __gong__marshallString(ident, "EncodedFiles", directorytosync.EncodedFiles)
+	case "DeletedFiles":
+		res = __gong__marshallString(ident, "DeletedFiles", directorytosync.DeletedFiles)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct DirectoryToSync", fieldName)
+	}
+	return
+}
+
+func (directorytoupload *DirectoryToUpload) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := directorytoupload.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", directorytoupload.Name)
+	case "EncodedFiles":
+		res = __gong__marshallString(ident, "EncodedFiles", directorytoupload.EncodedFiles)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct DirectoryToUpload", fieldName)
+	}
+	return
+}
+
 func (filetodownload *FileToDownload) GongMarshallField(stage *Stage, fieldName string) (res string) {
 	ident := filetodownload.GongGetIdentifier(stage)
 	_ = ident
@@ -661,6 +831,32 @@ func (message *Message) GongMarshallField(stage *Stage, fieldName string) (res s
 }
 
 // insertion point for marshall all fields methods
+func (directorytosync *DirectoryToSync) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(directorytosync.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(directorytosync.GongMarshallField(stage, "SyncToken"))
+		initializerStatements.WriteString(directorytosync.GongMarshallField(stage, "EncodedFiles"))
+		initializerStatements.WriteString(directorytosync.GongMarshallField(stage, "DeletedFiles"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (directorytoupload *DirectoryToUpload) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(directorytoupload.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(directorytoupload.GongMarshallField(stage, "EncodedFiles"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
 func (filetodownload *FileToDownload) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
 
 	var initializerStatements strings.Builder

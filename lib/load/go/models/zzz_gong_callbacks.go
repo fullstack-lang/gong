@@ -27,6 +27,58 @@ func (stage *Stage) AfterDeleteFromFront(staged, front GongstructIF) {
 }
 
 // insertion point
+func (directorytosync *DirectoryToSync) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterDirectoryToSyncCreateCallback != nil {
+		stage.OnAfterDirectoryToSyncCreateCallback.OnAfterCreate(stage, directorytosync)
+	}
+}
+
+func (directorytosync *DirectoryToSync) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterDirectoryToSyncUpdateCallback != nil {
+		var frontDirectoryToSync *DirectoryToSync
+		if front != nil {
+			frontDirectoryToSync, _ = front.(*DirectoryToSync)
+		}
+		stage.OnAfterDirectoryToSyncUpdateCallback.OnAfterUpdate(stage, directorytosync, frontDirectoryToSync)
+	}
+}
+
+func (directorytosync *DirectoryToSync) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterDirectoryToSyncDeleteCallback != nil {
+		var frontDirectoryToSync *DirectoryToSync
+		if front != nil {
+			frontDirectoryToSync, _ = front.(*DirectoryToSync)
+		}
+		stage.OnAfterDirectoryToSyncDeleteCallback.OnAfterDelete(stage, directorytosync, frontDirectoryToSync)
+	}
+}
+
+func (directorytoupload *DirectoryToUpload) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterDirectoryToUploadCreateCallback != nil {
+		stage.OnAfterDirectoryToUploadCreateCallback.OnAfterCreate(stage, directorytoupload)
+	}
+}
+
+func (directorytoupload *DirectoryToUpload) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterDirectoryToUploadUpdateCallback != nil {
+		var frontDirectoryToUpload *DirectoryToUpload
+		if front != nil {
+			frontDirectoryToUpload, _ = front.(*DirectoryToUpload)
+		}
+		stage.OnAfterDirectoryToUploadUpdateCallback.OnAfterUpdate(stage, directorytoupload, frontDirectoryToUpload)
+	}
+}
+
+func (directorytoupload *DirectoryToUpload) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterDirectoryToUploadDeleteCallback != nil {
+		var frontDirectoryToUpload *DirectoryToUpload
+		if front != nil {
+			frontDirectoryToUpload, _ = front.(*DirectoryToUpload)
+		}
+		stage.OnAfterDirectoryToUploadDeleteCallback.OnAfterDelete(stage, directorytoupload, frontDirectoryToUpload)
+	}
+}
+
 func (filetodownload *FileToDownload) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterFileToDownloadCreateCallback != nil {
 		stage.OnAfterFileToDownloadCreateCallback.OnAfterCreate(stage, filetodownload)

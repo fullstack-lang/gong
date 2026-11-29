@@ -6,6 +6,12 @@ import { Observable, BehaviorSubject, of } from 'rxjs'
 import { shareReplay } from 'rxjs/operators'
 
 // insertion point sub template for services imports
+import { DirectoryToSyncAPI } from './directorytosync-api'
+import { DirectoryToSync, CopyDirectoryToSyncAPIToDirectoryToSync } from './directorytosync'
+
+import { DirectoryToUploadAPI } from './directorytoupload-api'
+import { DirectoryToUpload, CopyDirectoryToUploadAPIToDirectoryToUpload } from './directorytoupload'
+
 import { FileToDownloadAPI } from './filetodownload-api'
 import { FileToDownload, CopyFileToDownloadAPIToFileToDownload } from './filetodownload'
 
@@ -22,6 +28,12 @@ export const StackType = "github.com/fullstack-lang/gong/lib/load/go/models"
 
 // FrontRepo stores all instances in a front repository (design pattern repository)
 export class FrontRepo { // insertion point sub template
+	array_DirectoryToSyncs = new Array<DirectoryToSync>() // array of front instances
+	map_ID_DirectoryToSync = new Map<number, DirectoryToSync>() // map of front instances
+
+	array_DirectoryToUploads = new Array<DirectoryToUpload>() // array of front instances
+	map_ID_DirectoryToUpload = new Map<number, DirectoryToUpload>() // map of front instances
+
 	array_FileToDownloads = new Array<FileToDownload>() // array of front instances
 	map_ID_FileToDownload = new Map<number, FileToDownload>() // map of front instances
 
@@ -40,6 +52,10 @@ export class FrontRepo { // insertion point sub template
 	getFrontArray<Type>(gongStructName: string): Array<Type> {
 		switch (gongStructName) {
 			// insertion point
+			case 'DirectoryToSync':
+				return this.array_DirectoryToSyncs as unknown as Array<Type>
+			case 'DirectoryToUpload':
+				return this.array_DirectoryToUploads as unknown as Array<Type>
 			case 'FileToDownload':
 				return this.array_FileToDownloads as unknown as Array<Type>
 			case 'FileToUpload':
@@ -54,6 +70,10 @@ export class FrontRepo { // insertion point sub template
 	getFrontMap<Type>(gongStructName: string): Map<number, Type> {
 		switch (gongStructName) {
 			// insertion point
+			case 'DirectoryToSync':
+				return this.map_ID_DirectoryToSync as unknown as Map<number, Type>
+			case 'DirectoryToUpload':
+				return this.map_ID_DirectoryToUpload as unknown as Map<number, Type>
 			case 'FileToDownload':
 				return this.map_ID_FileToDownload as unknown as Map<number, Type>
 			case 'FileToUpload':
@@ -186,6 +206,30 @@ export class FrontRepoService {
 				// First Step: init map of instances
 				// insertion point sub template for init 
 				// init the arrays
+				frontRepo.array_DirectoryToSyncs = []
+				frontRepo.map_ID_DirectoryToSync.clear()
+
+				backRepoData.DirectoryToSyncAPIs.forEach(
+					directorytosyncAPI => {
+						let directorytosync = new DirectoryToSync
+						frontRepo.array_DirectoryToSyncs.push(directorytosync)
+						frontRepo.map_ID_DirectoryToSync.set(directorytosyncAPI.ID, directorytosync)
+					}
+				)
+
+				// init the arrays
+				frontRepo.array_DirectoryToUploads = []
+				frontRepo.map_ID_DirectoryToUpload.clear()
+
+				backRepoData.DirectoryToUploadAPIs.forEach(
+					directorytouploadAPI => {
+						let directorytoupload = new DirectoryToUpload
+						frontRepo.array_DirectoryToUploads.push(directorytoupload)
+						frontRepo.map_ID_DirectoryToUpload.set(directorytouploadAPI.ID, directorytoupload)
+					}
+				)
+
+				// init the arrays
 				frontRepo.array_FileToDownloads = []
 				frontRepo.map_ID_FileToDownload.clear()
 
@@ -225,6 +269,22 @@ export class FrontRepoService {
 				// 
 				// Second Step: reddeem front objects
 				// insertion point sub template for redeem 
+				// fill up front objects
+				backRepoData.DirectoryToSyncAPIs.forEach(
+					directorytosyncAPI => {
+						let directorytosync = frontRepo.map_ID_DirectoryToSync.get(directorytosyncAPI.ID)
+						CopyDirectoryToSyncAPIToDirectoryToSync(directorytosyncAPI, directorytosync!, frontRepo)
+					}
+				)
+
+				// fill up front objects
+				backRepoData.DirectoryToUploadAPIs.forEach(
+					directorytouploadAPI => {
+						let directorytoupload = frontRepo.map_ID_DirectoryToUpload.get(directorytouploadAPI.ID)
+						CopyDirectoryToUploadAPIToDirectoryToUpload(directorytouploadAPI, directorytoupload!, frontRepo)
+					}
+				)
+
 				// fill up front objects
 				backRepoData.FileToDownloadAPIs.forEach(
 					filetodownloadAPI => {
@@ -323,12 +383,18 @@ export class FrontRepoService {
 }
 
 // insertion point for get unique ID per struct 
-export function getFileToDownloadUniqueID(id: number): number {
+export function getDirectoryToSyncUniqueID(id: number): number {
 	return 31 * id
 }
-export function getFileToUploadUniqueID(id: number): number {
+export function getDirectoryToUploadUniqueID(id: number): number {
 	return 37 * id
 }
-export function getMessageUniqueID(id: number): number {
+export function getFileToDownloadUniqueID(id: number): number {
 	return 41 * id
+}
+export function getFileToUploadUniqueID(id: number): number {
+	return 43 * id
+}
+export function getMessageUniqueID(id: number): number {
+	return 47 * id
 }

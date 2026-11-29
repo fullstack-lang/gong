@@ -48,6 +48,26 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		// insertion point
 		{
 			var instances []GongstructIF
+			for instance := range stage.DirectoryToSyncs {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "DirectoryToSync", instances, (*DirectoryToSync)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.DirectoryToUploads {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "DirectoryToUpload", instances, (*DirectoryToUpload)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.FileToDownloads {
 				instances = append(instances, instance)
 			}
@@ -87,6 +107,20 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 	f := excelize.NewFile()
 	{
 		// insertion point
+		{
+			var instances []GongstructIF
+			for instance := range stage.DirectoryToSyncs {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "DirectoryToSync", instances, (*DirectoryToSync)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.DirectoryToUploads {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "DirectoryToUpload", instances, (*DirectoryToUpload)(nil).GongGetFieldHeaders(), addIDs)
+		}
 		{
 			var instances []GongstructIF
 			for instance := range stage.FileToDownloads {

@@ -1072,7 +1072,33 @@ var (
 	map_Stager_initialized       = make(map[*Stager]bool)
 	map_Stager_resetOnNextCommit = make(map[*Stager]bool)
 	map_Stager_probeProxied      = make(map[*Stager]bool)
+	map_Stager_dirName           = make(map[*Stager]string)
+	map_Stager_dirGoMod          = make(map[*Stager][]byte)
+	map_Stager_dirSkipGoMod      = make(map[*Stager]bool)
+	map_Stager_isDirMode         = make(map[*Stager]bool)
 )
+
+func stageLoadInputs(stager *Stager) {
+	fileToUpload := &load.FileToUpload{
+		Name: "Name of file",
+		FileToUploadProxy: &loadProxy{
+			stager: stager,
+		},
+	}
+	dirToUpload := &load.DirectoryToUpload{
+		Name: "Name of directory",
+		DirectoryToUploadProxy: &dirLoadProxy{
+			stager: stager,
+		},
+	}
+	stager.loadStage.StageBranch(fileToUpload)
+	stager.loadStage.StageBranch(dirToUpload)
+
+	message := &load.Message{
+		Name: "Drop .go file or folder here or ",
+	}
+	message.Stage(stager.loadStage)
+}
 
 func (stager *Stager) button() {
 	// Install the proxy once so that every Commit (including
@@ -1100,7 +1126,7 @@ func (stager *Stager) button() {
 
 	group1 := new(button.Group)
 	group1.Percentage = 100
-	group1.NbColumns = 1
+	group1.NbColumns = 2
 	layout.Groups = append(layout.Groups, group1)
 
 	// Auxiliary buttons (Stop, Web, HTML) are hidden by default
@@ -1138,6 +1164,8 @@ func (stager *Stager) button() {
 		map_Stager_savedCommit[stager] = activeCommits
 	}
 	isModified := (activeCommits != map_Stager_savedCommit[stager])
+	isDirMode := map_Stager_isDirMode[stager]
+	currentDirName := map_Stager_dirName[stager]
 	stagerStateMutex.Unlock()
 
 	goMultistageButton := &button.Button{
@@ -1151,12 +1179,7 @@ func (stager *Stager) button() {
 			fileToDownload := new(load.FileToDownload)
 
 			if stager.fileName == "" {
-				pkgPath := stager.stage.MetaPackageImportPath
-				pkgName := ""
-				parts := strings.Split(pkgPath, "/")
-				if len(parts) >= 3 {
-					pkgName = parts[len(parts)-3]
-				}
+				pkgName := stager.GetPkgName()
 				stager.fileName = pkgName + "-" + stager.stage.GetName() + ".go"
 			}
 
@@ -1179,47 +1202,133 @@ func (stager *Stager) button() {
 			fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(stageString))
 
 			stager.loadStage.Reset()
-
-			fileToUpload := &load.FileToUpload{
-				Name: "Name of file",
-				FileToUploadProxy: &loadProxy{
-					stager: stager,
-				},
-			}
-
 			stager.loadStage.StageBranch(fileToDownload)
-			stager.loadStage.StageBranch(fileToUpload)
-
-			message := &load.Message{
-				Name: "Drop your multistage .go file here or ",
-			}
-			message.Stage(stager.loadStage)
-
+			stageLoadInputs(stager)
 			stager.loadStage.Commit()
 
 			stagerStateMutex.Lock()
 			activeCommits := len(stager.stage.GetForwardCommits()) - stager.stage.GetCommitsBehind()
 			map_Stager_savedCommit[stager] = activeCommits
+			map_Stager_isDirMode[stager] = false
 			stagerStateMutex.Unlock()
 			stager.button()
 		},
 	}
 
-	if isModified {
+	if isModified && !isDirMode {
 		goMultistageButton.Icon = string(buttons.BUTTON_save)
-		goMultistageButton.Label = "* Export MultiStage as Go file"
-		goMultistageButton.ToolTipText = "Stage has been modified — export Go file to save (multistage format)"
+		goMultistageButton.Label = "* Save .go file"
+		goMultistageButton.ToolTipText = "Stage has been modified — export Go file to save (legacy single-file format)"
 		goMultistageButton.Color = button.MatButtonPaletteTypeWarn
 		goMultistageButton.MatButtonAppearance = button.MatButtonAppearanceFilled
+	} else if isModified {
+		goMultistageButton.Icon = string(buttons.BUTTON_file_download)
+		goMultistageButton.Label = "* Export .go file"
+		goMultistageButton.ToolTipText = "Export modified stage as a standalone Go file (legacy single-file format)"
+		goMultistageButton.Color = button.MatButtonPaletteTypeWarn
+		goMultistageButton.MatButtonAppearance = button.MatButtonAppearanceOutlined
 	} else {
 		goMultistageButton.Icon = string(buttons.BUTTON_file_download)
-		goMultistageButton.Label = "Export MultiStage as Go file"
-		goMultistageButton.ToolTipText = "Stage is up to date with last export (multistage format)"
+		goMultistageButton.Label = "Export .go file"
+		goMultistageButton.ToolTipText = "Stage is up to date — export standalone Go file (legacy single-file format)"
 		goMultistageButton.Color = button.MatButtonPaletteTypePrimary
 		goMultistageButton.MatButtonAppearance = button.MatButtonAppearanceOutlined
 	}
 
-	group1.Buttons = append(group1.Buttons, goMultistageButton)
+	goDirButton := &button.Button{
+		Name:            "GoDir",
+		ToolTipPosition: button.Above,
+		HasToolTip:      true,
+		MatButtonType:   button.MatButtonTypeBasic,
+		OnClick: func() {
+			stagerStateMutex.Lock()
+			dirName := map_Stager_dirName[stager]
+			existingGoMod := map_Stager_dirGoMod[stager]
+			dirSkipGoMod := map_Stager_dirSkipGoMod[stager]
+			stagerStateMutex.Unlock()
+
+			targetDirName := dirName
+			if targetDirName == "" {
+				pkgName := stager.GetPkgName()
+				if pkgName == "" {
+					pkgName = "gong"
+				}
+				targetDirName = pkgName + "_data"
+			}
+
+			skipGoMod := stager.stage.GetSkipGoMod() || dirSkipGoMod
+			files, err := stager.stage.MarshallDirectoryFiles(targetDirName, existingGoMod, skipGoMod)
+			if err != nil {
+				log.Println("Error serializing directory files: " + err.Error())
+				return
+			}
+
+			dirToSync := &load.DirectoryToSync{
+				Name:         targetDirName,
+				SyncToken:    fmt.Sprintf("%d", time.Now().UnixNano()),
+				EncodedFiles: load.EncodeDirectoryFiles(files),
+			}
+
+			stager.loadStage.Reset()
+			stager.loadStage.StageBranch(dirToSync)
+			stageLoadInputs(stager)
+			stager.loadStage.Commit()
+
+			stagerStateMutex.Lock()
+			if goModBytes, ok := files["go.mod"]; ok {
+				map_Stager_dirGoMod[stager] = goModBytes
+			}
+			activeCommits := len(stager.stage.GetForwardCommits()) - stager.stage.GetCommitsBehind()
+			map_Stager_savedCommit[stager] = activeCommits
+			map_Stager_isDirMode[stager] = true
+			stagerStateMutex.Unlock()
+			stager.button()
+		},
+	}
+
+	shortDir := currentDirName
+	if len(shortDir) > 14 {
+		shortDir = shortDir[:12] + "…"
+	}
+	stageFileLabel := stager.stage.GetDirStageFileName()
+
+	if currentDirName != "" {
+		if isModified && isDirMode {
+			goDirButton.Icon = string(buttons.BUTTON_save)
+			goDirButton.Label = "* Sync " + shortDir + "/"
+			goDirButton.ToolTipText = "Synchronize " + stageFileLabel + " in-place into folder \"" + currentDirName + "/\""
+			goDirButton.Color = button.MatButtonPaletteTypeWarn
+			goDirButton.MatButtonAppearance = button.MatButtonAppearanceFilled
+		} else if isModified {
+			goDirButton.Icon = string(buttons.BUTTON_folder)
+			goDirButton.Label = "* Sync " + shortDir + "/"
+			goDirButton.ToolTipText = "Synchronize modified stage (" + stageFileLabel + ") in-place into folder \"" + currentDirName + "/\""
+			goDirButton.Color = button.MatButtonPaletteTypeWarn
+			goDirButton.MatButtonAppearance = button.MatButtonAppearanceOutlined
+		} else {
+			goDirButton.Icon = string(buttons.BUTTON_folder_open)
+			goDirButton.Label = "Sync " + shortDir + "/"
+			goDirButton.ToolTipText = "Folder \"" + currentDirName + "/\" is up to date — click to re-sync " + stageFileLabel + " in-place"
+			goDirButton.Color = button.MatButtonPaletteTypePrimary
+			goDirButton.MatButtonAppearance = button.MatButtonAppearanceOutlined
+		}
+	} else {
+		if isModified {
+			goDirButton.Icon = string(buttons.BUTTON_create_new_folder)
+			goDirButton.Label = "* Save Folder"
+			goDirButton.ToolTipText = "Synchronize " + stageFileLabel + " (+ go.mod) in-place inside a local folder"
+			goDirButton.Color = button.MatButtonPaletteTypeWarn
+			goDirButton.MatButtonAppearance = button.MatButtonAppearanceOutlined
+		} else {
+			goDirButton.Icon = string(buttons.BUTTON_folder_open)
+			goDirButton.Label = "Save Folder"
+			goDirButton.ToolTipText = "Synchronize " + stageFileLabel + " (+ go.mod) in-place inside a local folder"
+			goDirButton.Color = button.MatButtonPaletteTypePrimary
+			goDirButton.MatButtonAppearance = button.MatButtonAppearanceOutlined
+		}
+	}
+
+	group1.Buttons = append(group1.Buttons, goMultistageButton, goDirButton)
 
 	if showAuxiliaryButtons {
 		group1.Buttons = append(group1.Buttons, &button.Button{
@@ -1319,20 +1428,8 @@ func (stager *Stager) button() {
 
 				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(htmlString))
 
-				fileToUpload := &load.FileToUpload{
-					Name: "Name of file",
-					FileToUploadProxy: &loadProxy{
-						stager: stager,
-					},
-				}
-
 				stager.loadStage.StageBranch(fileToDownload)
-				stager.loadStage.StageBranch(fileToUpload)
-
-				message := &load.Message{
-					Name: "Drop your multistage .go file here or ",
-				}
-				message.Stage(stager.loadStage)
+				stageLoadInputs(stager)
 
 				stager.loadStage.Commit()
 			},
@@ -1351,22 +1448,7 @@ type FileToUploadProxy struct {
 func (stager *Stager) load() {
 	stager.loadStage.Reset()
 
-	fileToUpload := &load.FileToUpload{
-		Name: "Name of file",
-		FileToUploadProxy: &loadProxy{
-			stager: stager,
-		},
-	}
-
-	stager.loadStage.StageBranch(
-		fileToUpload,
-	)
-
-	message := &load.Message{
-		Name: "Drop your multistage .go file here or ",
-	}
-
-	message.Stage(stager.loadStage)
+	stageLoadInputs(stager)
 
 	stager.loadStage.Commit()
 
@@ -1402,11 +1484,64 @@ func (proxy *loadProxy) OnFileUpload(uploadedFile *load.FileToUpload) error {
 	fmt.Println("OnFileUpload (multistage): after parse")
 
 	stagerStateMutex.Lock()
+	map_Stager_isDirMode[proxy.stager] = false
+	map_Stager_dirName[proxy.stager] = ""
+	map_Stager_dirGoMod[proxy.stager] = nil
+	map_Stager_dirSkipGoMod[proxy.stager] = false
 	map_Stager_resetOnNextCommit[proxy.stager] = true
 	stagerStateMutex.Unlock()
 
 	proxy.stager.stage.Commit()
 	fmt.Println("OnFileUpload (multistage): after commit")
+
+	return nil
+}
+
+type dirLoadProxy struct {
+	stager *Stager
+}
+
+func (proxy *dirLoadProxy) OnDirectoryUpload(uploadedDir *load.DirectoryToUpload) error {
+	fmt.Println("OnDirectoryUpload: start for", uploadedDir.GetName())
+
+	files, err := load.DecodeDirectoryFiles(uploadedDir.EncodedFiles)
+	if err != nil {
+		return fmt.Errorf("DecodeDirectoryFiles failed: %w", err)
+	}
+
+	var existingGoMod []byte
+	if rawGoMod, hasGoMod := files["go.mod"]; hasGoMod {
+		existingGoMod = rawGoMod
+	}
+
+	hasAnyStageGo := false
+	for name := range files {
+		if strings.HasPrefix(name, "stage_") && strings.HasSuffix(name, ".go") {
+			hasAnyStageGo = true
+			break
+		}
+	}
+	inferredSkipGoMod := existingGoMod == nil && hasAnyStageGo
+
+	proxy.stager.fileName = proxy.stager.stage.GetDirStageFileName()
+	proxy.stager.stage.OnInitCommitCallback = nil
+	proxy.stager.createViews()
+
+	proxy.stager.stage.Reset()
+	if err := proxy.stager.stage.ParseAstDirectoryFiles(files, false); err != nil {
+		return fmt.Errorf("ParseAstDirectoryFiles failed: %w", err)
+	}
+
+	stagerStateMutex.Lock()
+	map_Stager_isDirMode[proxy.stager] = true
+	map_Stager_dirName[proxy.stager] = uploadedDir.GetName()
+	map_Stager_dirGoMod[proxy.stager] = existingGoMod
+	map_Stager_dirSkipGoMod[proxy.stager] = inferredSkipGoMod
+	map_Stager_resetOnNextCommit[proxy.stager] = true
+	stagerStateMutex.Unlock()
+
+	proxy.stager.stage.Commit()
+	fmt.Println("OnDirectoryUpload: after commit for", uploadedDir.GetName())
 
 	return nil
 }

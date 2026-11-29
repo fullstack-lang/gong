@@ -54,6 +54,12 @@ type ValidationError struct {
 func registerControllers(mux *http.ServeMux) {
 	base := "/api/github.com/fullstack-lang/gong/lib/load/go/v1"
 
+	mux.HandleFunc("PATCH " + base + "/directorytosyncs/{id}", GetController().UpdateDirectoryToSync)
+	mux.HandleFunc("PUT " + base + "/directorytosyncs/{id}", GetController().UpdateDirectoryToSync)
+
+	mux.HandleFunc("PATCH " + base + "/directorytouploads/{id}", GetController().UpdateDirectoryToUpload)
+	mux.HandleFunc("PUT " + base + "/directorytouploads/{id}", GetController().UpdateDirectoryToUpload)
+
 	mux.HandleFunc("PATCH " + base + "/filetodownloads/{id}", GetController().UpdateFileToDownload)
 	mux.HandleFunc("PUT " + base + "/filetodownloads/{id}", GetController().UpdateFileToDownload)
 

@@ -195,7 +195,7 @@ func _(stage *models.Stage) {
 	__stool__StoolAbstract__00000000_.RelativeEyeCornerControlVectorStrength = 0.230000
 	__stool__StoolAbstract__00000000_.IsGrasshopperMode = true
 	__stool__StoolAbstract__00000000_.InnerLegOffset = 0.100000
-	__stool__StoolAbstract__00000000_.LegFilletRadius = 0.200000
+	__stool__StoolAbstract__00000000_.LegFilletRadius = 0.900000
 	__stool__StoolAbstract__00000000_.SeatTopFilletRadius = 0.500000
 	__stool__StoolAbstract__00000000_.IsLegsReachTop = false
 
@@ -655,9 +655,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000000_.TargetZ = 13.819969
 	__models__Rendered3DShape__00000000_.Fov = 50.000000
 	__models__Rendered3DShape__00000002_.Name = `New Plant - Diagram-Rendered3DShape`
-	__models__Rendered3DShape__00000002_.ViewX = -913.488605
-	__models__Rendered3DShape__00000002_.ViewY = 667.067717
-	__models__Rendered3DShape__00000002_.ViewZ = -893.267334
+	__models__Rendered3DShape__00000002_.ViewX = -519.592403
+	__models__Rendered3DShape__00000002_.ViewY = 421.850762
+	__models__Rendered3DShape__00000002_.ViewZ = -508.090542
 	__models__Rendered3DShape__00000002_.TargetX = 0.000000
 	__models__Rendered3DShape__00000002_.TargetY = 98.382634
 	__models__Rendered3DShape__00000002_.TargetZ = 0.000000

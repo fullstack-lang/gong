@@ -90,6 +90,72 @@ func (cb *FormCallback[T]) OnSave() {
 }
 
 // insertion point
+func __gong__New__DirectoryToSyncFormCallback(
+	_instance *models.DirectoryToSync,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (directorytosyncFormCallback *FormCallback[*models.DirectoryToSync]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveDirectoryToSyncFields,
+	)
+}
+
+type DirectoryToSyncFormCallback = FormCallback[*models.DirectoryToSync]
+
+func saveDirectoryToSyncFields(
+	_instance *models.DirectoryToSync,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "SyncToken":
+			FormDivBasicFieldToField(&(_instance.SyncToken), formDiv)
+		case "EncodedFiles":
+			FormDivBasicFieldToField(&(_instance.EncodedFiles), formDiv)
+		case "DeletedFiles":
+			FormDivBasicFieldToField(&(_instance.DeletedFiles), formDiv)
+		}
+	}
+}
+
+func __gong__New__DirectoryToUploadFormCallback(
+	_instance *models.DirectoryToUpload,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (directorytouploadFormCallback *FormCallback[*models.DirectoryToUpload]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveDirectoryToUploadFields,
+	)
+}
+
+type DirectoryToUploadFormCallback = FormCallback[*models.DirectoryToUpload]
+
+func saveDirectoryToUploadFields(
+	_instance *models.DirectoryToUpload,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "EncodedFiles":
+			FormDivBasicFieldToField(&(_instance.EncodedFiles), formDiv)
+		}
+	}
+}
+
 func __gong__New__FileToDownloadFormCallback(
 	_instance *models.FileToDownload,
 	probe *Probe,

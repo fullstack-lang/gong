@@ -15,6 +15,16 @@ func (stage *Stage) IsStaged(instance GongstructIF) (ok bool) {
 }
 
 // insertion point for stage per struct
+func (directorytosync *DirectoryToSync) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.DirectoryToSyncs[directorytosync]
+	return ok
+}
+
+func (directorytoupload *DirectoryToUpload) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.DirectoryToUploads[directorytoupload]
+	return ok
+}
+
 func (filetodownload *FileToDownload) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.FileToDownloads[filetodownload]
 	return ok
@@ -38,6 +48,36 @@ func (stage *Stage) StageBranch(instance GongstructIF) {
 }
 
 // insertion point for stage branch per struct
+func (directorytosync *DirectoryToSync) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(directorytosync) {
+		return
+	}
+
+	directorytosync.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (directorytoupload *DirectoryToUpload) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(directorytoupload) {
+		return
+	}
+
+	directorytoupload.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (filetodownload *FileToDownload) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -94,6 +134,14 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	switch fromT := any(from).(type) {
 	// insertion point for stage branch
+	case *DirectoryToSync:
+		toT := GongCopyBranchDirectoryToSync(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *DirectoryToUpload:
+		toT := GongCopyBranchDirectoryToUpload(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *FileToDownload:
 		toT := GongCopyBranchFileToDownload(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -113,6 +161,36 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 }
 
 // insertion point for stage branch per struct
+func GongCopyBranchDirectoryToSync(mapOrigCopy map[any]any, directorytosyncFrom *DirectoryToSync) (directorytosyncTo *DirectoryToSync) {
+	var alreadyCopied bool
+	directorytosyncTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, directorytosyncFrom)
+	if alreadyCopied {
+		return
+	}
+	directorytosyncFrom.GongCopyBasicFields(directorytosyncTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchDirectoryToUpload(mapOrigCopy map[any]any, directorytouploadFrom *DirectoryToUpload) (directorytouploadTo *DirectoryToUpload) {
+	var alreadyCopied bool
+	directorytouploadTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, directorytouploadFrom)
+	if alreadyCopied {
+		return
+	}
+	directorytouploadFrom.GongCopyBasicFields(directorytouploadTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
 func GongCopyBranchFileToDownload(mapOrigCopy map[any]any, filetodownloadFrom *FileToDownload) (filetodownloadTo *FileToDownload) {
 	var alreadyCopied bool
 	filetodownloadTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, filetodownloadFrom)
@@ -170,6 +248,36 @@ func (stage *Stage) UnstageBranch(instance GongstructIF) {
 }
 
 // insertion point for unstage branch per struct
+func (directorytosync *DirectoryToSync) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(directorytosync) {
+		return
+	}
+
+	directorytosync.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (directorytoupload *DirectoryToUpload) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(directorytoupload) {
+		return
+	}
+
+	directorytoupload.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (filetodownload *FileToDownload) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -216,6 +324,16 @@ func (message *Message) GongUnstageBranch(stage *Stage) {
 }
 
 // insertion point for pointer reconstruction from references
+func (reference *DirectoryToSync) GongReconstructPointersFromReferences(stage *Stage, instance *DirectoryToSync) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *DirectoryToUpload) GongReconstructPointersFromReferences(stage *Stage, instance *DirectoryToUpload) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *FileToDownload) GongReconstructPointersFromReferences(stage *Stage, instance *FileToDownload) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -232,6 +350,16 @@ func (reference *Message) GongReconstructPointersFromReferences(stage *Stage, in
 }
 
 // insertion point for pointer reconstruction from instances
+func (reference *DirectoryToSync) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *DirectoryToUpload) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
 func (reference *FileToDownload) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
@@ -248,6 +376,40 @@ func (reference *Message) GongReconstructPointersFromInstances(stage *Stage) {
 }
 
 // insertion point for diff per struct
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (directorytosync *DirectoryToSync) GongDiff(stage *Stage, directorytosyncOther *DirectoryToSync) (diffs []string) {
+	// insertion point for field diffs
+	if directorytosync.Name != directorytosyncOther.Name {
+		diffs = append(diffs, directorytosync.GongMarshallField(stage, "Name"))
+	}
+	if directorytosync.SyncToken != directorytosyncOther.SyncToken {
+		diffs = append(diffs, directorytosync.GongMarshallField(stage, "SyncToken"))
+	}
+	if directorytosync.EncodedFiles != directorytosyncOther.EncodedFiles {
+		diffs = append(diffs, directorytosync.GongMarshallField(stage, "EncodedFiles"))
+	}
+	if directorytosync.DeletedFiles != directorytosyncOther.DeletedFiles {
+		diffs = append(diffs, directorytosync.GongMarshallField(stage, "DeletedFiles"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (directorytoupload *DirectoryToUpload) GongDiff(stage *Stage, directorytouploadOther *DirectoryToUpload) (diffs []string) {
+	// insertion point for field diffs
+	if directorytoupload.Name != directorytouploadOther.Name {
+		diffs = append(diffs, directorytoupload.GongMarshallField(stage, "Name"))
+	}
+	if directorytoupload.EncodedFiles != directorytouploadOther.EncodedFiles {
+		diffs = append(diffs, directorytoupload.GongMarshallField(stage, "EncodedFiles"))
+	}
+
+	return
+}
+
 // GongDiff computes the diff between the instance and another instance of same gong struct type
 // and returns the list of differences as strings
 func (filetodownload *FileToDownload) GongDiff(stage *Stage, filetodownloadOther *FileToDownload) (diffs []string) {

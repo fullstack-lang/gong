@@ -72,6 +72,20 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
 }
 
+// ParseAstDirectoryFiles parses the stage file for this model from an in-memory directory map
+func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+	raw, ok := files["stage_route.go"]
+	if !ok {
+		return nil
+	}
+	fset := token.NewFileSet()
+	inFile, err := parser.ParseFile(fset, "stage_route.go", raw, parser.ParseComments)
+	if err != nil {
+		return err
+	}
+	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
+}
+
 // ParseAstFile Parse pathToFile and stages all instances declared in the file (or directory)
 func (stage *Stage) ParseAstFile(pathToFile string, preserveOrder bool) error {
 	if gong_runtime.IsDirectoryPath(pathToFile) {

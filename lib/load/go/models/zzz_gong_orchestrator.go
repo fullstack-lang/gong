@@ -2,6 +2,17 @@
 package models
 
 // insertion point
+// DirectoryToUploadOrchestrator
+type DirectoryToUploadOrchestrator struct {
+}
+
+func (orchestrator *DirectoryToUploadOrchestrator) OnAfterUpdate(
+	gongsvgStage *Stage,
+	stagedDirectoryToUpload, backRepoDirectoryToUpload *DirectoryToUpload) {
+
+	stagedDirectoryToUpload.OnAfterUpdate(gongsvgStage, stagedDirectoryToUpload, backRepoDirectoryToUpload)
+}
+
 // FileToUploadOrchestrator
 type FileToUploadOrchestrator struct {
 }
@@ -20,6 +31,8 @@ func (stage *Stage) SetOrchestratorOnAfterUpdate[Type Gongstruct]() {
 
 	switch any(ret).(type) {
 	// insertion point
+	case DirectoryToUpload:
+		stage.OnAfterDirectoryToUploadUpdateCallback = new(DirectoryToUploadOrchestrator)
 	case FileToUpload:
 		stage.OnAfterFileToUploadUpdateCallback = new(FileToUploadOrchestrator)
 	}

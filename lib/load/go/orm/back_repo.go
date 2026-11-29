@@ -24,6 +24,10 @@ import (
 // BackRepoStruct supports callback functions
 type BackRepoStruct struct {
 	// insertion point for per struct back repo declarations
+	BackRepoDirectoryToSync BackRepoDirectoryToSyncStruct
+
+	BackRepoDirectoryToUpload BackRepoDirectoryToUploadStruct
+
 	BackRepoFileToDownload BackRepoFileToDownloadStruct
 
 	BackRepoFileToUpload BackRepoFileToUploadStruct
@@ -51,6 +55,8 @@ func NewBackRepo(stage *models.Stage, filename string) (backRepo *BackRepoStruct
 
 	/* THIS IS REMOVED BY GONG COMPILER IF TARGET IS gorm
 	db = dbgorm.NewDBWrapper(filename, "github_com_fullstack_lang_gong_lib_load_go",
+		&DirectoryToSyncDB{},
+		&DirectoryToUploadDB{},
 		&FileToDownloadDB{},
 		&FileToUploadDB{},
 		&MessageDB{},
@@ -60,6 +66,22 @@ func NewBackRepo(stage *models.Stage, filename string) (backRepo *BackRepoStruct
 	backRepo = new(BackRepoStruct)
 
 	// insertion point for per struct back repo declarations
+	backRepo.BackRepoDirectoryToSync = BackRepoDirectoryToSyncStruct{
+		Map_DirectoryToSyncDBID_DirectoryToSyncPtr: make(map[uint]*models.DirectoryToSync, 0),
+		Map_DirectoryToSyncDBID_DirectoryToSyncDB:  make(map[uint]*DirectoryToSyncDB, 0),
+		Map_DirectoryToSyncPtr_DirectoryToSyncDBID: make(map[*models.DirectoryToSync]uint, 0),
+
+		db:    db,
+		stage: stage,
+	}
+	backRepo.BackRepoDirectoryToUpload = BackRepoDirectoryToUploadStruct{
+		Map_DirectoryToUploadDBID_DirectoryToUploadPtr: make(map[uint]*models.DirectoryToUpload, 0),
+		Map_DirectoryToUploadDBID_DirectoryToUploadDB:  make(map[uint]*DirectoryToUploadDB, 0),
+		Map_DirectoryToUploadPtr_DirectoryToUploadDBID: make(map[*models.DirectoryToUpload]uint, 0),
+
+		db:    db,
+		stage: stage,
+	}
 	backRepo.BackRepoFileToDownload = BackRepoFileToDownloadStruct{
 		Map_FileToDownloadDBID_FileToDownloadPtr: make(map[uint]*models.FileToDownload, 0),
 		Map_FileToDownloadDBID_FileToDownloadDB:  make(map[uint]*FileToDownloadDB, 0),
@@ -130,11 +152,15 @@ func (backRepo *BackRepoStruct) Commit(stage *models.Stage) {
 	backRepo.rwMutex.Lock()
 
 	// insertion point for per struct back repo phase one commit
+	backRepo.BackRepoDirectoryToSync.CommitPhaseOne(stage)
+	backRepo.BackRepoDirectoryToUpload.CommitPhaseOne(stage)
 	backRepo.BackRepoFileToDownload.CommitPhaseOne(stage)
 	backRepo.BackRepoFileToUpload.CommitPhaseOne(stage)
 	backRepo.BackRepoMessage.CommitPhaseOne(stage)
 
 	// insertion point for per struct back repo phase two commit
+	backRepo.BackRepoDirectoryToSync.CommitPhaseTwo(backRepo)
+	backRepo.BackRepoDirectoryToUpload.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoFileToDownload.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoFileToUpload.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoMessage.CommitPhaseTwo(backRepo)
@@ -152,11 +178,15 @@ func (backRepo *BackRepoStruct) Checkout(stage *models.Stage) {
 	backRepo.rwMutex.Lock()
 	defer backRepo.rwMutex.Unlock()
 	// insertion point for per struct back repo phase one commit
+	backRepo.BackRepoDirectoryToSync.CheckoutPhaseOne()
+	backRepo.BackRepoDirectoryToUpload.CheckoutPhaseOne()
 	backRepo.BackRepoFileToDownload.CheckoutPhaseOne()
 	backRepo.BackRepoFileToUpload.CheckoutPhaseOne()
 	backRepo.BackRepoMessage.CheckoutPhaseOne()
 
 	// insertion point for per struct back repo phase two commit
+	backRepo.BackRepoDirectoryToSync.CheckoutPhaseTwo(backRepo)
+	backRepo.BackRepoDirectoryToUpload.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoFileToDownload.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoFileToUpload.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoMessage.CheckoutPhaseTwo(backRepo)
@@ -167,6 +197,8 @@ func (backRepo *BackRepoStruct) Backup(stage *models.Stage, dirPath string) {
 	os.MkdirAll(dirPath, os.ModePerm)
 
 	// insertion point for per struct backup
+	backRepo.BackRepoDirectoryToSync.Backup(dirPath)
+	backRepo.BackRepoDirectoryToUpload.Backup(dirPath)
 	backRepo.BackRepoFileToDownload.Backup(dirPath)
 	backRepo.BackRepoFileToUpload.Backup(dirPath)
 	backRepo.BackRepoMessage.Backup(dirPath)
@@ -180,6 +212,8 @@ func (backRepo *BackRepoStruct) BackupXL(stage *models.Stage, dirPath string) {
 	file := xlsx.NewFile()
 
 	// insertion point for per struct backup
+	backRepo.BackRepoDirectoryToSync.BackupXL(file)
+	backRepo.BackRepoDirectoryToUpload.BackupXL(file)
 	backRepo.BackRepoFileToDownload.BackupXL(file)
 	backRepo.BackRepoFileToUpload.BackupXL(file)
 	backRepo.BackRepoMessage.BackupXL(file)
@@ -207,6 +241,8 @@ func (backRepo *BackRepoStruct) Restore(stage *models.Stage, dirPath string) {
 	//
 
 	// insertion point for per struct backup
+	backRepo.BackRepoDirectoryToSync.RestorePhaseOne(dirPath)
+	backRepo.BackRepoDirectoryToUpload.RestorePhaseOne(dirPath)
 	backRepo.BackRepoFileToDownload.RestorePhaseOne(dirPath)
 	backRepo.BackRepoFileToUpload.RestorePhaseOne(dirPath)
 	backRepo.BackRepoMessage.RestorePhaseOne(dirPath)
@@ -216,6 +252,8 @@ func (backRepo *BackRepoStruct) Restore(stage *models.Stage, dirPath string) {
 	//
 
 	// insertion point for per struct backup
+	backRepo.BackRepoDirectoryToSync.RestorePhaseTwo()
+	backRepo.BackRepoDirectoryToUpload.RestorePhaseTwo()
 	backRepo.BackRepoFileToDownload.RestorePhaseTwo()
 	backRepo.BackRepoFileToUpload.RestorePhaseTwo()
 	backRepo.BackRepoMessage.RestorePhaseTwo()
@@ -246,6 +284,8 @@ func (backRepo *BackRepoStruct) RestoreXL(stage *models.Stage, dirPath string) {
 	//
 
 	// insertion point for per struct backup
+	backRepo.BackRepoDirectoryToSync.RestoreXLPhaseOne(file)
+	backRepo.BackRepoDirectoryToUpload.RestoreXLPhaseOne(file)
 	backRepo.BackRepoFileToDownload.RestoreXLPhaseOne(file)
 	backRepo.BackRepoFileToUpload.RestoreXLPhaseOne(file)
 	backRepo.BackRepoMessage.RestoreXLPhaseOne(file)

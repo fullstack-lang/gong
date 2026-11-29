@@ -25,6 +25,10 @@ func (stage *Stage) ComputeReverseMaps() {
 
 func (stage *Stage) GetInstances() (res []GongstructIF) {
 	// insertion point per named struct
+	res = __gong__appendInstances(res, stage.DirectoryToSyncs)
+
+	res = __gong__appendInstances(res, stage.DirectoryToUploads)
+
 	res = __gong__appendInstances(res, stage.FileToDownloads)
 
 	res = __gong__appendInstances(res, stage.FileToUploads)
@@ -35,6 +39,18 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 }
 
 // insertion point per named struct
+func (directorytosync *DirectoryToSync) GongCopy() GongstructIF {
+	newInstance := new(DirectoryToSync)
+	directorytosync.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (directorytoupload *DirectoryToUpload) GongCopy() GongstructIF {
+	newInstance := new(DirectoryToUpload)
+	directorytoupload.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
 func (filetodownload *FileToDownload) GongCopy() GongstructIF {
 	newInstance := new(FileToDownload)
 	filetodownload.GongCopyBasicFields(newInstance)
@@ -54,6 +70,14 @@ func (message *Message) GongCopy() GongstructIF {
 }
 
 // insertion point per named struct
+func (directorytosync *DirectoryToSync) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, directorytosync)
+}
+
+func (directorytoupload *DirectoryToUpload) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, directorytoupload)
+}
+
 func (filetodownload *FileToDownload) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, filetodownload)
 }
@@ -168,6 +192,40 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 	// insertion point per named struct
 	computeCommitsForType(
 		stage,
+		stage.DirectoryToSyncs,
+		stage.DirectoryToSync_stagedOrder,
+		stage.DirectoryToSyncs_reference,
+		&stage.DirectoryToSyncs_referenceOrder,
+		stage.DirectoryToSyncs_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.DirectoryToUploads,
+		stage.DirectoryToUpload_stagedOrder,
+		stage.DirectoryToUploads_reference,
+		&stage.DirectoryToUploads_referenceOrder,
+		stage.DirectoryToUploads_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
 		stage.FileToDownloads,
 		stage.FileToDownload_stagedOrder,
 		stage.FileToDownloads_reference,
@@ -252,6 +310,10 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 // ComputeReferenceAndOrders will creates a deep copy of each of the staged elements
 func (stage *Stage) ComputeReferenceAndOrders() {
 	// insertion point per named struct
+	__gong__computeReferencePass1(stage, stage.DirectoryToSyncs, &stage.DirectoryToSyncs_reference, &stage.DirectoryToSyncs_referenceOrder, &stage.DirectoryToSyncs_instance)
+
+	__gong__computeReferencePass1(stage, stage.DirectoryToUploads, &stage.DirectoryToUploads_reference, &stage.DirectoryToUploads_referenceOrder, &stage.DirectoryToUploads_instance)
+
 	__gong__computeReferencePass1(stage, stage.FileToDownloads, &stage.FileToDownloads_reference, &stage.FileToDownloads_referenceOrder, &stage.FileToDownloads_instance)
 
 	__gong__computeReferencePass1(stage, stage.FileToUploads, &stage.FileToUploads_reference, &stage.FileToUploads_referenceOrder, &stage.FileToUploads_instance)
@@ -259,6 +321,10 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass1(stage, stage.Messages, &stage.Messages_reference, &stage.Messages_referenceOrder, &stage.Messages_instance)
 
 	// insertion point per named struct
+	__gong__computeReferencePass2(stage.DirectoryToSyncs, stage.DirectoryToSyncs_reference, stage)
+
+	__gong__computeReferencePass2(stage.DirectoryToUploads, stage.DirectoryToUploads_reference, stage)
+
 	__gong__computeReferencePass2(stage.FileToDownloads, stage.FileToDownloads_reference, stage)
 
 	__gong__computeReferencePass2(stage.FileToUploads, stage.FileToUploads_reference, stage)
@@ -275,6 +341,14 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 // which is important for frontends such as web frontends
 // to avoid unnecessary re-renderings
 // insertion point per named struct
+func (directorytosync *DirectoryToSync) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.DirectoryToSync_stagedOrder, stage.DirectoryToSyncs_referenceOrder, directorytosync, "DirectoryToSync")
+}
+
+func (directorytoupload *DirectoryToUpload) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.DirectoryToUpload_stagedOrder, stage.DirectoryToUploads_referenceOrder, directorytoupload, "DirectoryToUpload")
+}
+
 func (filetodownload *FileToDownload) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.FileToDownload_stagedOrder, stage.FileToDownloads_referenceOrder, filetodownload, "FileToDownload")
 }
@@ -292,6 +366,24 @@ func (message *Message) GongGetOrder(stage *Stage) uint {
 // in the staging area
 // It is used to identify instances across sessions
 // insertion point per named struct
+func (directorytosync *DirectoryToSync) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(directorytosync, directorytosync.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (directorytosync *DirectoryToSync) GongGetReferenceIdentifier(stage *Stage) string {
+	return directorytosync.GongGetIdentifier(stage)
+}
+
+func (directorytoupload *DirectoryToUpload) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(directorytoupload, directorytoupload.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (directorytoupload *DirectoryToUpload) GongGetReferenceIdentifier(stage *Stage) string {
+	return directorytoupload.GongGetIdentifier(stage)
+}
+
 func (filetodownload *FileToDownload) GongGetIdentifier(stage *Stage) string {
 	return __gong__formatIdentifier(filetodownload, filetodownload.GongGetOrder(stage))
 }
@@ -322,6 +414,14 @@ func (message *Message) GongGetReferenceIdentifier(stage *Stage) string {
 // MarshallIdentifier returns the code to instantiate the instance
 // in a marshalling file
 // insertion point per named struct
+func (directorytosync *DirectoryToSync) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(directorytosync.GongGetIdentifier(stage), "DirectoryToSync", directorytosync.Name)
+}
+
+func (directorytoupload *DirectoryToUpload) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(directorytoupload.GongGetIdentifier(stage), "DirectoryToUpload", directorytoupload.Name)
+}
+
 func (filetodownload *FileToDownload) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(filetodownload.GongGetIdentifier(stage), "FileToDownload", filetodownload.Name)
 }
@@ -335,6 +435,14 @@ func (message *Message) GongMarshallIdentifier(stage *Stage) string {
 }
 
 // insertion point for unstaging
+func (directorytosync *DirectoryToSync) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(directorytosync.GongGetReferenceIdentifier(stage))
+}
+
+func (directorytoupload *DirectoryToUpload) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(directorytoupload.GongGetReferenceIdentifier(stage))
+}
+
 func (filetodownload *FileToDownload) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(filetodownload.GongGetReferenceIdentifier(stage))
 }

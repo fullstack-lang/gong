@@ -24,6 +24,10 @@ func (probe *Probe) ux_table() {
 	}
 	switch tableName {
 	// insertion point
+	case "DirectoryToSync":
+		updateProbeTable[*models.DirectoryToSync](probe)
+	case "DirectoryToUpload":
+		updateProbeTable[*models.DirectoryToUpload](probe)
 	case "FileToDownload":
 		updateProbeTable[*models.FileToDownload](probe)
 	case "FileToUpload":

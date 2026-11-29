@@ -49,6 +49,7 @@ func NewStackInstance(
 
 	// add orchestration
 	// insertion point
+	stage.SetOrchestratorOnAfterUpdate[models.DirectoryToUpload]()
 	stage.SetOrchestratorOnAfterUpdate[models.FileToUpload]()
 
 	return

@@ -13,6 +13,14 @@ export * from './lib/back-repo-data'
 export * from './lib/web-socket-service'
 
 
+export * from './lib/directorytosync-api'
+export * from './lib/directorytosync'
+export * from './lib/directorytosync.service'
+
+export * from './lib/directorytoupload-api'
+export * from './lib/directorytoupload'
+export * from './lib/directorytoupload.service'
+
 export * from './lib/filetodownload-api'
 export * from './lib/filetodownload'
 export * from './lib/filetodownload.service'

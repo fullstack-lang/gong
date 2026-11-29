@@ -67,6 +67,20 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
 }
 
+// ParseAstDirectoryFiles parses the stage file for this model from an in-memory directory map
+func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+	raw, ok := files["stage_load.go"]
+	if !ok {
+		return nil
+	}
+	fset := token.NewFileSet()
+	inFile, err := parser.ParseFile(fset, "stage_load.go", raw, parser.ParseComments)
+	if err != nil {
+		return err
+	}
+	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
+}
+
 // ParseAstFile Parse pathToFile and stages all instances declared in the file (or directory)
 func (stage *Stage) ParseAstFile(pathToFile string, preserveOrder bool) error {
 	if gong_runtime.IsDirectoryPath(pathToFile) {
@@ -178,6 +192,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					switch pkgAlias {
 			case "models":
 				switch typeName {
+				case "DirectoryToSync":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(DirectoryToSync), stage, ident.Name, instanceName, preserveOrder)
+				case "DirectoryToUpload":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(DirectoryToUpload), stage, ident.Name, instanceName, preserveOrder)
 				case "FileToDownload":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(FileToDownload), stage, ident.Name, instanceName, preserveOrder)
 				case "FileToUpload":
@@ -198,6 +216,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 							fieldName := selExpr.Sel.Name
 							rhs := node.Rhs[0]
 							switch inst := instance.(type) {
+				case *DirectoryToSync:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "SyncToken":
+						inst.SyncToken = GongExtractString(rhs)
+					case "EncodedFiles":
+						inst.EncodedFiles = GongExtractString(rhs)
+					case "DeletedFiles":
+						inst.DeletedFiles = GongExtractString(rhs)
+					}
+				case *DirectoryToUpload:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "EncodedFiles":
+						inst.EncodedFiles = GongExtractString(rhs)
+					}
 				case *FileToDownload:
 					switch fieldName {
 					case "Name":
@@ -396,6 +432,48 @@ func GongInitialize[P interface {
 }
 
 // insertion point per named struct
+type DirectoryToSyncUnmarshaller struct{}
+
+func (u *DirectoryToSyncUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(DirectoryToSync), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *DirectoryToSyncUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*DirectoryToSync)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "SyncToken":
+		instance.SyncToken = GongExtractString(valueExpr)
+	case "EncodedFiles":
+		instance.EncodedFiles = GongExtractString(valueExpr)
+	case "DeletedFiles":
+		instance.DeletedFiles = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type DirectoryToUploadUnmarshaller struct{}
+
+func (u *DirectoryToUploadUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(DirectoryToUpload), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *DirectoryToUploadUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*DirectoryToUpload)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "EncodedFiles":
+		instance.EncodedFiles = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
 type FileToDownloadUnmarshaller struct{}
 
 func (u *FileToDownloadUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {

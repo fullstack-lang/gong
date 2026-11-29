@@ -42,6 +42,32 @@ func FillUpFormFromGongstructName(
 
 	switch gongstructName {
 	// insertion point
+	case "DirectoryToSync":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "DirectoryToSync Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__DirectoryToSyncFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		directorytosync := new(models.DirectoryToSync)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(directorytosync, formGroup, probe)
+	case "DirectoryToUpload":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "DirectoryToUpload Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__DirectoryToUploadFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		directorytoupload := new(models.DirectoryToUpload)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(directorytoupload, formGroup, probe)
 	case "FileToDownload":
 		formGroup := (&form.FormGroup{
 			Name:  FormName,

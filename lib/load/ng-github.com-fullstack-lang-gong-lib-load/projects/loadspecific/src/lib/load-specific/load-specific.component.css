@@ -61,6 +61,7 @@
   overflow: hidden;
 }
 
+.dual-browse-content,
 .text-content {
   display: flex;
   flex-direction: column;
@@ -71,15 +72,15 @@
 }
 
 .save-title {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #1565c0;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
 
 .save-filename {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: #0d47a1;
   max-width: 100%;
@@ -89,9 +90,9 @@
 }
 
 .upload-icon {
-  font-size: 26px;
-  width: 26px;
-  height: 26px;
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
   color: rgba(0, 0, 0, 0.45);
   flex-shrink: 0;
 }
@@ -101,13 +102,14 @@
 }
 
 .upload-text {
-  font-size: 14px;
-  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.7);
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -119,8 +121,44 @@
   font-weight: 500;
 }
 
-.click-text:hover {
+.click-text:hover,
+.secondary-link:hover {
   text-decoration: underline;
+}
+
+.action-link {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(25, 118, 210, 0.08);
+}
+
+.sep {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.dir-chip {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dir-chip.dir-ready {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+
+.action-pill {
+  margin-left: 6px;
+  font-size: 11px;
+  color: #1565c0;
+  cursor: pointer;
 }
 
 .file-input {

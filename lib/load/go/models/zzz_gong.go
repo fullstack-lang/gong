@@ -117,6 +117,34 @@ type Stage struct {
 	gong_runtime.StageCore
 
 	// insertion point for definition of arrays registering instances
+	DirectoryToSyncs                map[*DirectoryToSync]struct{}
+	DirectoryToSyncs_instance       map[*DirectoryToSync]*DirectoryToSync
+	DirectoryToSyncs_mapString      map[string]*DirectoryToSync
+	DirectoryToSyncOrder            uint
+	DirectoryToSync_stagedOrder     map[*DirectoryToSync]uint
+	DirectoryToSync_orderStaged     map[uint]*DirectoryToSync
+	DirectoryToSyncs_reference      map[*DirectoryToSync]*DirectoryToSync
+	DirectoryToSyncs_referenceOrder map[*DirectoryToSync]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterDirectoryToSyncCreateCallback GongOnAfterCreateInterface[DirectoryToSync]
+	OnAfterDirectoryToSyncUpdateCallback GongOnAfterUpdateInterface[DirectoryToSync]
+	OnAfterDirectoryToSyncDeleteCallback GongOnAfterDeleteInterface[DirectoryToSync]
+
+	DirectoryToUploads                map[*DirectoryToUpload]struct{}
+	DirectoryToUploads_instance       map[*DirectoryToUpload]*DirectoryToUpload
+	DirectoryToUploads_mapString      map[string]*DirectoryToUpload
+	DirectoryToUploadOrder            uint
+	DirectoryToUpload_stagedOrder     map[*DirectoryToUpload]uint
+	DirectoryToUpload_orderStaged     map[uint]*DirectoryToUpload
+	DirectoryToUploads_reference      map[*DirectoryToUpload]*DirectoryToUpload
+	DirectoryToUploads_referenceOrder map[*DirectoryToUpload]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterDirectoryToUploadCreateCallback GongOnAfterCreateInterface[DirectoryToUpload]
+	OnAfterDirectoryToUploadUpdateCallback GongOnAfterUpdateInterface[DirectoryToUpload]
+	OnAfterDirectoryToUploadDeleteCallback GongOnAfterDeleteInterface[DirectoryToUpload]
+
 	FileToDownloads                map[*FileToDownload]struct{}
 	FileToDownloads_instance       map[*FileToDownload]*FileToDownload
 	FileToDownloads_mapString      map[string]*FileToDownload
@@ -240,6 +268,10 @@ func (stage *Stage) Squash() {
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
+	__gong__clearReferences(&stage.DirectoryToSyncs_reference, &stage.DirectoryToSyncs_instance, &stage.DirectoryToSyncs_referenceOrder)
+
+	__gong__clearReferences(&stage.DirectoryToUploads_reference, &stage.DirectoryToUploads_instance, &stage.DirectoryToUploads_referenceOrder)
+
 	__gong__clearReferences(&stage.FileToDownloads_reference, &stage.FileToDownloads_instance, &stage.FileToDownloads_referenceOrder)
 
 	__gong__clearReferences(&stage.FileToUploads_reference, &stage.FileToUploads_instance, &stage.FileToUploads_referenceOrder)
@@ -269,6 +301,10 @@ func (stage *Stage) Squash() {
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
+	stage.DirectoryToSyncOrder = __gong__recomputeOrder(stage.DirectoryToSync_stagedOrder)
+
+	stage.DirectoryToUploadOrder = __gong__recomputeOrder(stage.DirectoryToUpload_stagedOrder)
+
 	stage.FileToDownloadOrder = __gong__recomputeOrder(stage.FileToDownload_stagedOrder)
 
 	stage.FileToUploadOrder = __gong__recomputeOrder(stage.FileToUpload_stagedOrder)
@@ -291,6 +327,46 @@ func (stage *Stage) GetProbeIF() GongProbeIF {
 }
 
 // insertion point for stage ops
+func (*DirectoryToSync) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.DirectoryToSyncs, stage.DirectoryToSync_stagedOrder)
+}
+
+func (*DirectoryToSync) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.DirectoryToSync_orderStaged[order]
+}
+
+func (*DirectoryToSync) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.DirectoryToSyncs_mapString
+}
+
+func (*DirectoryToSync) GongGetInstancesSet(stage *Stage) any {
+	return &stage.DirectoryToSyncs
+}
+
+func (*DirectoryToSync) GongNewInstance() any {
+	return new(DirectoryToSync)
+}
+
+func (*DirectoryToUpload) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.DirectoryToUploads, stage.DirectoryToUpload_stagedOrder)
+}
+
+func (*DirectoryToUpload) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.DirectoryToUpload_orderStaged[order]
+}
+
+func (*DirectoryToUpload) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.DirectoryToUploads_mapString
+}
+
+func (*DirectoryToUpload) GongGetInstancesSet(stage *Stage) any {
+	return &stage.DirectoryToUploads
+}
+
+func (*DirectoryToUpload) GongNewInstance() any {
+	return new(DirectoryToUpload)
+}
+
 func (*FileToDownload) GongGetInstancesByOrder(stage *Stage) any {
 	return __gong__getStructInstancesByOrder(stage.FileToDownloads, stage.FileToDownload_stagedOrder)
 }
@@ -532,6 +608,12 @@ type BackRepoInterface = GongBackRepoInterface
 
 func NewStage(name string) (stage *Stage) {
 	stage = &Stage{ // insertion point for array initiatialisation
+		DirectoryToSyncs:           make(map[*DirectoryToSync]struct{}),
+		DirectoryToSyncs_mapString: make(map[string]*DirectoryToSync),
+
+		DirectoryToUploads:           make(map[*DirectoryToUpload]struct{}),
+		DirectoryToUploads_mapString: make(map[string]*DirectoryToUpload),
+
 		FileToDownloads:           make(map[*FileToDownload]struct{}),
 		FileToDownloads_mapString: make(map[string]*FileToDownload),
 
@@ -549,6 +631,14 @@ func NewStage(name string) (stage *Stage) {
 		// the to be removed stops here
 
 		// insertion point for order map initialisations
+		DirectoryToSync_stagedOrder: make(map[*DirectoryToSync]uint),
+		DirectoryToSync_orderStaged: make(map[uint]*DirectoryToSync),
+		DirectoryToSyncs_reference:  make(map[*DirectoryToSync]*DirectoryToSync),
+
+		DirectoryToUpload_stagedOrder: make(map[*DirectoryToUpload]uint),
+		DirectoryToUpload_orderStaged: make(map[uint]*DirectoryToUpload),
+		DirectoryToUploads_reference:  make(map[*DirectoryToUpload]*DirectoryToUpload),
+
 		FileToDownload_stagedOrder: make(map[*FileToDownload]uint),
 		FileToDownload_orderStaged: make(map[uint]*FileToDownload),
 		FileToDownloads_reference:  make(map[*FileToDownload]*FileToDownload),
@@ -563,6 +653,10 @@ func NewStage(name string) (stage *Stage) {
 
 		// end of insertion point
 		GongUnmarshallers: map[string]GongModelUnmarshaller{ // insertion point for unmarshallers
+			"DirectoryToSync": &DirectoryToSyncUnmarshaller{},
+
+			"DirectoryToUpload": &DirectoryToUploadUnmarshaller{},
+
 			"FileToDownload": &FileToDownloadUnmarshaller{},
 
 			"FileToUpload": &FileToUploadUnmarshaller{},
@@ -651,6 +745,8 @@ func (stage *Stage) Commit() {
 
 func (stage *Stage) ComputeInstancesNb() {
 	// insertion point for computing the map of number of instances per gongstruct
+	stage.Map_GongStructName_InstancesNb["DirectoryToSync"] = len(stage.DirectoryToSyncs)
+	stage.Map_GongStructName_InstancesNb["DirectoryToUpload"] = len(stage.DirectoryToUploads)
 	stage.Map_GongStructName_InstancesNb["FileToDownload"] = len(stage.FileToDownloads)
 	stage.Map_GongStructName_InstancesNb["FileToUpload"] = len(stage.FileToUploads)
 	stage.Map_GongStructName_InstancesNb["Message"] = len(stage.Messages)
@@ -694,6 +790,86 @@ func (stage *Stage) RestoreXL(dirPath string) {
 }
 
 // insertion point for cumulative sub template with model space calls
+// Stage puts directorytosync to the model stage
+func (directorytosync *DirectoryToSync) Stage(stage *Stage) *DirectoryToSync {
+	__gong__stage(stage.DirectoryToSyncs, stage.DirectoryToSync_stagedOrder, stage.DirectoryToSync_orderStaged, &stage.DirectoryToSyncOrder, stage.DirectoryToSyncs_mapString, directorytosync, directorytosync.Name)
+	return directorytosync
+}
+
+// StagePreserveOrder puts directorytosync to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.DirectoryToSyncOrder
+// - update stage.DirectoryToSyncOrder accordingly
+func (directorytosync *DirectoryToSync) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.DirectoryToSyncs, stage.DirectoryToSync_stagedOrder, stage.DirectoryToSync_orderStaged, &stage.DirectoryToSyncOrder, stage.DirectoryToSyncs_mapString, directorytosync, order, directorytosync.Name)
+}
+
+// Unstage removes directorytosync off the model stage
+func (directorytosync *DirectoryToSync) Unstage(stage *Stage) *DirectoryToSync {
+	__gong__unstage(stage.DirectoryToSyncs, stage.DirectoryToSyncs_mapString, directorytosync, directorytosync.Name)
+	return directorytosync
+}
+
+// UnstageVoid removes directorytosync off the model stage
+func (directorytosync *DirectoryToSync) UnstageVoid(stage *Stage) {
+	directorytosync.Unstage(stage)
+}
+
+func (directorytosync *DirectoryToSync) StageVoid(stage *Stage) {
+	directorytosync.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (directorytosync *DirectoryToSync) GetName() (res string) {
+	return directorytosync.Name
+}
+
+// for satisfaction of GongStruct interface
+func (directorytosync *DirectoryToSync) SetName(name string) {
+	directorytosync.Name = name
+}
+
+// Stage puts directorytoupload to the model stage
+func (directorytoupload *DirectoryToUpload) Stage(stage *Stage) *DirectoryToUpload {
+	__gong__stage(stage.DirectoryToUploads, stage.DirectoryToUpload_stagedOrder, stage.DirectoryToUpload_orderStaged, &stage.DirectoryToUploadOrder, stage.DirectoryToUploads_mapString, directorytoupload, directorytoupload.Name)
+	return directorytoupload
+}
+
+// StagePreserveOrder puts directorytoupload to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.DirectoryToUploadOrder
+// - update stage.DirectoryToUploadOrder accordingly
+func (directorytoupload *DirectoryToUpload) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.DirectoryToUploads, stage.DirectoryToUpload_stagedOrder, stage.DirectoryToUpload_orderStaged, &stage.DirectoryToUploadOrder, stage.DirectoryToUploads_mapString, directorytoupload, order, directorytoupload.Name)
+}
+
+// Unstage removes directorytoupload off the model stage
+func (directorytoupload *DirectoryToUpload) Unstage(stage *Stage) *DirectoryToUpload {
+	__gong__unstage(stage.DirectoryToUploads, stage.DirectoryToUploads_mapString, directorytoupload, directorytoupload.Name)
+	return directorytoupload
+}
+
+// UnstageVoid removes directorytoupload off the model stage
+func (directorytoupload *DirectoryToUpload) UnstageVoid(stage *Stage) {
+	directorytoupload.Unstage(stage)
+}
+
+func (directorytoupload *DirectoryToUpload) StageVoid(stage *Stage) {
+	directorytoupload.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (directorytoupload *DirectoryToUpload) GetName() (res string) {
+	return directorytoupload.Name
+}
+
+// for satisfaction of GongStruct interface
+func (directorytoupload *DirectoryToUpload) SetName(name string) {
+	directorytoupload.Name = name
+}
+
 // Stage puts filetodownload to the model stage
 func (filetodownload *FileToDownload) Stage(stage *Stage) *FileToDownload {
 	__gong__stage(stage.FileToDownloads, stage.FileToDownload_stagedOrder, stage.FileToDownload_orderStaged, &stage.FileToDownloadOrder, stage.FileToDownloads_mapString, filetodownload, filetodownload.Name)
@@ -815,6 +991,10 @@ func (message *Message) SetName(name string) {
 }
 
 func (stage *Stage) Reset() { // insertion point for array reset
+	__gong__resetStageType(&stage.DirectoryToSyncs, &stage.DirectoryToSyncs_mapString, &stage.DirectoryToSync_stagedOrder, &stage.DirectoryToSyncOrder)
+
+	__gong__resetStageType(&stage.DirectoryToUploads, &stage.DirectoryToUploads_mapString, &stage.DirectoryToUpload_stagedOrder, &stage.DirectoryToUploadOrder)
+
 	__gong__resetStageType(&stage.FileToDownloads, &stage.FileToDownloads_mapString, &stage.FileToDownload_stagedOrder, &stage.FileToDownloadOrder)
 
 	__gong__resetStageType(&stage.FileToUploads, &stage.FileToUploads_mapString, &stage.FileToUpload_stagedOrder, &stage.FileToUploadOrder)
@@ -925,6 +1105,16 @@ func (stage *Stage) GetInstancesSet[Type GongstructPtr]() *map[Type]struct{} {
 }
 
 // insertion point for instance with special fields
+func (DirectoryToSync) GongGetAssociationName() any {
+	return &DirectoryToSync{
+	}
+}
+
+func (DirectoryToUpload) GongGetAssociationName() any {
+	return &DirectoryToUpload{
+	}
+}
+
 func (FileToDownload) GongGetAssociationName() any {
 	return &FileToDownload{
 	}
@@ -963,6 +1153,16 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 
 	switch any(ret).(type) {
 	// insertion point of functions that provide maps for reverse associations
+	// reverse maps of direct associations of DirectoryToSync
+	case DirectoryToSync:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of DirectoryToUpload
+	case DirectoryToUpload:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of FileToDownload
 	case FileToDownload:
 		switch fieldname {
@@ -988,6 +1188,16 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 
 	switch any(ret).(type) {
 	// insertion point of functions that provide maps for reverse associations
+	// reverse maps of direct associations of DirectoryToSync
+	case DirectoryToSync:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of DirectoryToUpload
+	case DirectoryToUpload:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of FileToDownload
 	case FileToDownload:
 		switch fieldname {
@@ -1052,6 +1262,16 @@ type GongReverseField struct {
 type ReverseField = GongReverseField
 
 // insertion point for generic get reverse fields
+func (*DirectoryToSync) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
+func (*DirectoryToUpload) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
 func (*FileToDownload) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 	}
@@ -1081,6 +1301,44 @@ func GetReverseFields[Type GongstructIF]() (res []GongReverseField) {
 }
 
 // insertion point for get fields header method
+func (directorytosync *DirectoryToSync) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "SyncToken",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "EncodedFiles",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "DeletedFiles",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
+func (directorytoupload *DirectoryToUpload) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "EncodedFiles",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
 func (filetodownload *FileToDownload) GongGetFieldHeaders() (res []GongFieldHeader) {
 	// insertion point for list of field headers
 	res = []GongFieldHeader{
@@ -1181,6 +1439,32 @@ func (gongValueField *GongFieldValue) GetValueBool() bool {
 }
 
 // insertion point for generic get gongstruct field value
+func (directorytosync *DirectoryToSync) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = directorytosync.Name
+	case "SyncToken":
+		res.valueString = directorytosync.SyncToken
+	case "EncodedFiles":
+		res.valueString = directorytosync.EncodedFiles
+	case "DeletedFiles":
+		res.valueString = directorytosync.DeletedFiles
+	}
+	return
+}
+
+func (directorytoupload *DirectoryToUpload) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = directorytoupload.Name
+	case "EncodedFiles":
+		res.valueString = directorytoupload.EncodedFiles
+	}
+	return
+}
+
 func (filetodownload *FileToDownload) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
 	switch fieldName {
 	// string value of fields
@@ -1222,6 +1506,14 @@ func GetFieldStringValueFromPointer(instance GongstructIF, fieldName string, sta
 }
 
 // insertion point for generic get gongstruct name
+func (directorytosync *DirectoryToSync) GongGetGongstructName() string {
+	return "DirectoryToSync"
+}
+
+func (directorytoupload *DirectoryToUpload) GongGetGongstructName() string {
+	return "DirectoryToUpload"
+}
+
 func (filetodownload *FileToDownload) GongGetGongstructName() string {
 	return "FileToDownload"
 }
@@ -1245,6 +1537,10 @@ func GetGongstructNameFromPointer(instance GongstructIF) (res string) {
 
 func (stage *Stage) ResetMapStrings() {
 	// insertion point for generic get gongstruct name
+	__gong__rebuildMapString(stage.DirectoryToSyncs, &stage.DirectoryToSyncs_mapString)
+
+	__gong__rebuildMapString(stage.DirectoryToUploads, &stage.DirectoryToUploads_mapString)
+
 	__gong__rebuildMapString(stage.FileToDownloads, &stage.FileToDownloads_mapString)
 
 	__gong__rebuildMapString(stage.FileToUploads, &stage.FileToUploads_mapString)

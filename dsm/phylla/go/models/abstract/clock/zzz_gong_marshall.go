@@ -467,6 +467,42 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	return nil
 }
 
+// GetDirStageFileName returns the canonical stage file name for directory persistence.
+func (stage *Stage) GetDirStageFileName() string {
+	return "stage_phylla.go"
+}
+
+// MarshallDirectoryFiles marshals the stage content in memory as directory files
+// (stage_phylla.go and optionally go.mod), suitable for both native and WASM bridges.
+func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
+	skip := stage.GetSkipGoMod()
+	if len(skipGoMod) > 0 {
+		skip = skipGoMod[0]
+	}
+
+	files := make(map[string][]byte)
+	if !skip {
+		if dirName == "" {
+			dirName = "gong_data"
+		}
+		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		if err != nil {
+			return nil, err
+		}
+		if len(formattedGoMod) > 0 {
+			files["go.mod"] = formattedGoMod
+		}
+	}
+
+	code, err := stage.MarshallToDirectoryString("data")
+	if err != nil {
+		return nil, err
+	}
+	files["stage_phylla.go"] = []byte(code)
+
+	return files, nil
+}
+
 // MarshallToDirectoryString marshals the stage content into a Go source file string
 // suitable for directory-based module persistence (exposing StagePhylla).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
