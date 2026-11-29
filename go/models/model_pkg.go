@@ -5,6 +5,7 @@ import (
 	"go/token"
 	"go/types"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
@@ -19,9 +20,10 @@ type ModelPkg struct {
 	// Stage_ is where the ModelPkg lives
 	Stage_ *Stage
 
-	GongStructs map[string]*GongStruct `gorm:"-"` // sql3Lite does not support maps
-	GongEnums   map[string]*GongEnum   `gorm:"-"`
-	GongNotes   map[string]*GongNote   `gorm:"-"`
+	GongStructs    map[string]*GongStruct    `gorm:"-"` // sql3Lite does not support maps
+	GongEnums      map[string]*GongEnum      `gorm:"-"`
+	GongNotes      map[string]*GongNote      `gorm:"-"`
+	GongInterfaces map[string]*GongInterface `gorm:"-"`
 
 	// Fset is the token.FileSet for AST files
 	// swagger:ignore
@@ -201,6 +203,10 @@ func (modelPkg *ModelPkg) SerializeToStage() {
 				field.Stage(modelPkg.GetStage())
 				gongStruct.SliceOfPointerToGongStructFields = append(gongStruct.SliceOfPointerToGongStructFields,
 					field)
+
+			case *GongInterfaceField:
+				field.Stage(modelPkg.GetStage())
+				gongStruct.GongInterfaceFields = append(gongStruct.GongInterfaceFields, field)
 			}
 		}
 
@@ -214,6 +220,13 @@ func (modelPkg *ModelPkg) SerializeToStage() {
 	}
 	for _, gongNote := range modelPkg.GongNotes {
 		gongNote.Stage(modelPkg.GetStage())
+	}
+	for _, gongInterface := range modelPkg.GongInterfaces {
+		gongInterface.ModelPkg = modelPkg
+		gongInterface.Stage(modelPkg.GetStage())
+		for _, method := range gongInterface.GongInterfaceMethods {
+			method.Stage(modelPkg.GetStage())
+		}
 	}
 	modelPkg.GetStage().Commit()
 }
@@ -355,4 +368,86 @@ func (modelPkg *ModelPkg) LookupType(name string) types.Type {
 		return nil
 	}
 	return obj.Type()
+}
+
+// GetImplementingGongStructs returns all non-omitted GongStructs in modelPkg (sorted by Name)
+// that implement the named non-empty, non-generic interface defined in modelPkg.
+func (modelPkg *ModelPkg) GetImplementingGongStructs(interfaceName string) []*GongStruct {
+	if modelPkg.TypesPkg == nil || interfaceName == "" {
+		return nil
+	}
+	switch interfaceName {
+	case "GongstructIF", "Gongstruct", "GongstructPtr", "PointerToGongstruct":
+		return nil
+	}
+	obj := modelPkg.TypesPkg.Scope().Lookup(interfaceName)
+	typeName, ok := obj.(*types.TypeName)
+	if !ok {
+		return nil
+	}
+	named, ok := typeName.Type().(*types.Named)
+	if !ok || named.TypeParams().Len() > 0 {
+		return nil
+	}
+	iface, ok := named.Underlying().(*types.Interface)
+	if !ok || iface.Empty() {
+		return nil
+	}
+
+	var implementors []*GongStruct
+	for _, gs := range modelPkg.GongStructs {
+		if gs.IsOmittedForMarshalling {
+			continue
+		}
+		if gs.ModelPkg != nil && gs.ModelPkg.PkgPath != modelPkg.PkgPath {
+			continue
+		}
+		if modelPkg.Implements(gs.Name, interfaceName) {
+			implementors = append(implementors, gs)
+		}
+	}
+	sort.Slice(implementors, func(i, j int) bool {
+		return implementors[i].Name < implementors[j].Name
+	})
+	return implementors
+}
+
+// GetOrRegisterGongInterface returns or creates the GongInterface metadata for interfaceName
+// if at least one non-omitted GongStruct in modelPkg implements it.
+func (modelPkg *ModelPkg) GetOrRegisterGongInterface(interfaceName string) *GongInterface {
+	if modelPkg.GongInterfaces == nil {
+		modelPkg.GongInterfaces = make(map[string]*GongInterface)
+	}
+	key := modelPkg.PkgPath + "." + interfaceName
+	if existing, ok := modelPkg.GongInterfaces[key]; ok {
+		return existing
+	}
+	implementors := modelPkg.GetImplementingGongStructs(interfaceName)
+	if len(implementors) == 0 {
+		return nil
+	}
+	var methods []*GongInterfaceMethod
+	if modelPkg.TypesPkg != nil {
+		if obj := modelPkg.TypesPkg.Scope().Lookup(interfaceName); obj != nil {
+			if iface, ok := obj.Type().Underlying().(*types.Interface); ok {
+				for i := 0; i < iface.NumMethods(); i++ {
+					m := iface.Method(i)
+					sigStr := types.TypeString(m.Type(), types.RelativeTo(modelPkg.TypesPkg))
+					sigStr = strings.TrimPrefix(sigStr, "func")
+					methods = append(methods, &GongInterfaceMethod{
+						Name:      m.Name(),
+						Signature: m.Name() + sigStr,
+					})
+				}
+			}
+		}
+	}
+	gi := &GongInterface{
+		Name:                    interfaceName,
+		ModelPkg:                modelPkg,
+		ImplementingGongStructs: implementors,
+		GongInterfaceMethods:    methods,
+	}
+	modelPkg.GongInterfaces[key] = gi
+	return gi
 }

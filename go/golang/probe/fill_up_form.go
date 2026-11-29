@@ -37,7 +37,7 @@ func FillUpForm(
 		_ = instanceWithInferedType
 	}
 }
-`
+{{InterfaceCandidateHelpers}}`
 
 type FillUpFormInsertionId int
 
@@ -67,6 +67,8 @@ const (
 	// ButtonImplFileFieldSubTmplSetTimeField
 	ButtonImplSubTmplPointerField
 	ButtonImplSubTmplSliceOfPointersField
+	ButtonImplSubTmplInterfaceField
+	ButtonImplSubTmplSliceOfInterfacesField
 	ButtonImplSubTmplSliceOfPointersReversePointer
 	ButtonImplSubTmplAccordionStart
 	ButtonImplSubTmplAccordionEnd
@@ -87,6 +89,10 @@ map[ButtonImplSubTemplateId]string{
 		AssociationFieldToForm("{{FieldName}}", instanceWithInferedType.{{FieldName}}, formGroup, probe)`,
 	ButtonImplSubTmplSliceOfPointersField: `
 		AssociationSliceToForm("{{FieldName}}", instanceWithInferedType, &instanceWithInferedType.{{FieldName}}, formGroup, probe)`,
+	ButtonImplSubTmplInterfaceField: `
+		InterfaceFieldToForm("{{FieldName}}", instanceWithInferedType.{{FieldName}}, __gong__getCandidates_{{InterfaceName}}, "{{InterfaceName}}", formGroup, probe)`,
+	ButtonImplSubTmplSliceOfInterfacesField: `
+		InterfaceSliceToForm("{{FieldName}}", instanceWithInferedType, &instanceWithInferedType.{{FieldName}}, __gong__getCandidates_{{InterfaceName}}, "{{InterfaceName}}", formGroup, probe)`,
 	ButtonImplSubTmplSliceOfPointersReversePointer: `
 		AssociationReverseSliceToForm(
 			"{{AssocStructName}}",
@@ -160,6 +166,8 @@ func CodeGeneratorFillUpForm(
 				case *models.PointerToGongStructField:
 					abstractField = &field.AbstractField
 				case *models.SliceOfPointerToGongStructField:
+					abstractField = &field.AbstractField
+				case *models.GongInterfaceField:
 					abstractField = &field.AbstractField
 				}
 				if abstractField != nil {
@@ -235,6 +243,18 @@ func CodeGeneratorFillUpForm(
 					fieldToFormCode += models.Replace1(
 						ButtonImplFileFieldFieldSubTemplateCode[ButtonImplSubTmplSliceOfPointersField],
 						"{{FieldName}}", field.Name)
+				case *models.GongInterfaceField:
+					if !field.IsSlice {
+						fieldToFormCode += models.Replace2(
+							ButtonImplFileFieldFieldSubTemplateCode[ButtonImplSubTmplInterfaceField],
+							"{{FieldName}}", field.Name,
+							"{{InterfaceName}}", field.InterfaceName)
+					} else {
+						fieldToFormCode += models.Replace2(
+							ButtonImplFileFieldFieldSubTemplateCode[ButtonImplSubTmplSliceOfInterfacesField],
+							"{{FieldName}}", field.Name,
+							"{{InterfaceName}}", field.InterfaceName)
+					}
 				default:
 				}
 
@@ -286,14 +306,41 @@ func CodeGeneratorFillUpForm(
 		codeGO = strings.ReplaceAll(codeGO, toReplace, subStructCodes[insertionPerStructId])
 	}
 
+	// Generate __gong__getCandidates_<InterfaceName> helpers for distinct GongInterfaceFields
+	interfaceImpls := make(map[string][]*models.GongStruct)
+	for _, gongStruct := range gongStructs {
+		if !gongStruct.HasNameField() {
+			continue
+		}
+		for _, field := range gongStruct.Fields {
+			if gif, ok := field.(*models.GongInterfaceField); ok {
+				interfaceImpls[gif.InterfaceName] = gif.ImplementingGongStructs
+			}
+		}
+	}
+	var ifaceNames []string
+	for ifaceName := range interfaceImpls {
+		ifaceNames = append(ifaceNames, ifaceName)
+	}
+	sort.Strings(ifaceNames)
+
+	var candidateHelpers strings.Builder
+	for _, ifaceName := range ifaceNames {
+		candidateHelpers.WriteString(fmt.Sprintf("\nfunc __gong__getCandidates_%s(stage *models.Stage) (res []models.%s) {", ifaceName, ifaceName))
+		for _, impl := range interfaceImpls[ifaceName] {
+			candidateHelpers.WriteString(fmt.Sprintf("\n\tfor _, inst := range stage.GetInstancesByOrder[*models.%s]() {\n\t\tres = append(res, inst)\n\t}", impl.Name))
+		}
+		candidateHelpers.WriteString("\n\treturn\n}\n")
+	}
+
 	caserEnglish := cases.Title(language.English)
-	codeGO = models.Replace5(codeGO,
+	codeGO = models.Replace6(codeGO,
 		"{{PkgName}}", pkgName,
 		"{{TitlePkgName}}", caserEnglish.String(pkgName),
 		"{{pkgname}}", strings.ToLower(pkgName),
 		"	 | ", "	", // for the replacement of the of the first bar in the Gongstruct Type def
-
 		"{{PkgPathRoot}}", strings.ReplaceAll(pkgGoPath, "/models", ""),
+		"{{InterfaceCandidateHelpers}}", candidateHelpers.String(),
 	)
 
 	file, err := os.Create(filepath.Join(pkgPath, "probe/fill_up_form.go"))

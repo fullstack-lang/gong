@@ -62,6 +62,10 @@ type StageSetStructField struct {
 	Name              string
 	IsPointer         bool
 	IsSliceOfPointer  bool
+	IsInterface       bool
+	IsSliceInterface  bool
+	InterfaceName     string
+	LegacyFieldNames  []string
 	TargetPackagePath string
 	TargetStructName  string
 	BasicKind         types.BasicKind
@@ -78,6 +82,14 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 	var p2f map[string]*models.StageSetField
 	if len(pkgPathToField) > 0 {
 		p2f = pkgPathToField[0]
+	}
+	gifByName := make(map[string]*models.GongInterfaceField)
+	if gs, ok := mPkg.GongStructs[mPkg.PkgPath+"."+structName]; ok {
+		for _, field := range gs.Fields {
+			if gif, ok := field.(*models.GongInterfaceField); ok {
+				gifByName[gif.Name] = gif
+			}
+		}
 	}
 	var result []StageSetStructField
 	if mPkg.TypesPkg != nil {
@@ -98,6 +110,21 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 										inspectFields(embSt)
 									}
 								}
+								continue
+							}
+							if !fld.Exported() {
+								continue
+							}
+							// check GongInterfaceField (scalar or slice) from parsed GongStruct metadata (honors //gong:ignore & //gong:legacy)
+							if gif, ok := gifByName[fld.Name()]; ok {
+								result = append(result, StageSetStructField{
+									Name:              gif.Name,
+									IsInterface:       !gif.IsSlice,
+									IsSliceInterface:  gif.IsSlice,
+									InterfaceName:     gif.InterfaceName,
+									LegacyFieldNames:  gif.LegacyFieldNames,
+									TargetPackagePath: mPkg.PkgPath,
+								})
 								continue
 							}
 							// check pointer
@@ -291,6 +318,15 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 							TargetStructName:  f.GongStruct.Name,
 						})
 					}
+				case *models.GongInterfaceField:
+					result = append(result, StageSetStructField{
+						Name:              f.Name,
+						IsInterface:       !f.IsSlice,
+						IsSliceInterface:  f.IsSlice,
+						InterfaceName:     f.InterfaceName,
+						LegacyFieldNames:  f.LegacyFieldNames,
+						TargetPackagePath: mPkg.PkgPath,
+					})
 				}
 			}
 		}
@@ -572,7 +608,7 @@ func ResolveSubStages(
 				marshallBody.WriteString(fmt.Sprintf("\t\t\t\tlastStageVal = %q\n", f.Name))
 				marshallBody.WriteString("\t\t\t}\n")
 				for _, fld := range fields {
-					if fld.IsPointer || fld.IsSliceOfPointer {
+					if fld.IsPointer || fld.IsSliceOfPointer || fld.IsInterface || fld.IsSliceInterface {
 						continue
 					}
 					if fld.IsAny {
@@ -696,6 +732,46 @@ func ResolveSubStages(
 							marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", %sIdent, %sIdent, targetIdent))\n", fld.Name, fld.Name, sVar, sVar))
 							marshallBody.WriteString("\t\t\t}\n")
 						}
+					} else if fld.IsInterface {
+						unwrapFn := "GongUnwrapInterface"
+						if !f.IsLocal {
+							unwrapFn = f.ImportAlias + ".GongUnwrapInterface"
+						}
+						marshallBody.WriteString(fmt.Sprintf("\t\t\tif targetInst, ok := %s(%s.%s); ok {\n", unwrapFn, sVar, fld.Name))
+						marshallBody.WriteString(fmt.Sprintf("\t\t\t\tif lastStagePtr != %q {\n", f.Name))
+						marshallBody.WriteString("\t\t\t\t\tif pointers.Len() > 0 {\n")
+						marshallBody.WriteString("\t\t\t\t\t\tpointers.WriteString(\"\\n\")\n")
+						marshallBody.WriteString("\t\t\t\t\t}\n")
+						marshallBody.WriteString(fmt.Sprintf("\t\t\t\t\tlastStagePtr = %q\n", f.Name))
+						marshallBody.WriteString("\t\t\t\t}\n")
+						if rewriteStageIdent {
+							marshallBody.WriteString(fmt.Sprintf("\t\t\t\ttargetIdent := strings.Replace(targetInst.GongGetIdentifier(%s), \"__%s__\", \"__%s__\", 1)\n", stageExpr, f.PackageName, stageImportAlias))
+						} else {
+							marshallBody.WriteString(fmt.Sprintf("\t\t\t\ttargetIdent := targetInst.GongGetIdentifier(%s)\n", stageExpr))
+						}
+						marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, targetIdent))\n", fld.Name, sVar))
+						marshallBody.WriteString("\t\t\t}\n")
+					} else if fld.IsSliceInterface {
+						unwrapFn := "GongUnwrapInterface"
+						if !f.IsLocal {
+							unwrapFn = f.ImportAlias + ".GongUnwrapInterface"
+						}
+						marshallBody.WriteString(fmt.Sprintf("\t\t\tfor _, rawElem := range %s.%s {\n", sVar, fld.Name))
+						marshallBody.WriteString(fmt.Sprintf("\t\t\t\tif elem, ok := %s(rawElem); ok {\n", unwrapFn))
+						marshallBody.WriteString(fmt.Sprintf("\t\t\t\t\tif lastStagePtr != %q {\n", f.Name))
+						marshallBody.WriteString("\t\t\t\t\t\tif pointers.Len() > 0 {\n")
+						marshallBody.WriteString("\t\t\t\t\t\t\tpointers.WriteString(\"\\n\")\n")
+						marshallBody.WriteString("\t\t\t\t\t\t}\n")
+						marshallBody.WriteString(fmt.Sprintf("\t\t\t\t\t\tlastStagePtr = %q\n", f.Name))
+						marshallBody.WriteString("\t\t\t\t\t}\n")
+						if rewriteStageIdent {
+							marshallBody.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent := strings.Replace(elem.GongGetIdentifier(%s), \"__%s__\", \"__%s__\", 1)\n", stageExpr, f.PackageName, stageImportAlias))
+						} else {
+							marshallBody.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent := elem.GongGetIdentifier(%s)\n", stageExpr))
+						}
+						marshallBody.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", %sIdent, %sIdent, targetIdent))\n", fld.Name, fld.Name, sVar, sVar))
+						marshallBody.WriteString("\t\t\t\t}\n")
+						marshallBody.WriteString("\t\t\t}\n")
 					}
 				}
 
@@ -794,6 +870,16 @@ func ResolveSubStages(
 							}
 						}
 						assignCases.WriteString(fmt.Sprintf("\t\t\t\t\tcase \"%s\":\n\t\t\t\t\t\t__gong__assignSliceOfPointers(&inst.%s, rhs, identifierMap)\n", fld.Name, fld.Name))
+					}
+				} else if fld.IsInterface {
+					assignCases.WriteString(fmt.Sprintf("\t\t\t\t\tcase \"%s\":\n\t\t\t\t\t\tGongUnmarshallInterface(&inst.%s, rhs, identifierMap)\n", fld.Name, fld.Name))
+					for _, legacyName := range fld.LegacyFieldNames {
+						assignCases.WriteString(fmt.Sprintf("\t\t\t\t\tcase \"%s\":\n\t\t\t\t\t\tif __id, ok := rhs.(*ast.Ident); !ok || __id.Name != \"nil\" {\n\t\t\t\t\t\t\tGongUnmarshallInterface(&inst.%s, rhs, identifierMap)\n\t\t\t\t\t\t}\n", legacyName, fld.Name))
+					}
+				} else if fld.IsSliceInterface {
+					assignCases.WriteString(fmt.Sprintf("\t\t\t\t\tcase \"%s\":\n\t\t\t\t\t\tGongUnmarshallSliceOfInterfaces(&inst.%s, rhs, identifierMap)\n", fld.Name, fld.Name))
+					for _, legacyName := range fld.LegacyFieldNames {
+						assignCases.WriteString(fmt.Sprintf("\t\t\t\t\tcase \"%s\":\n\t\t\t\t\t\tGongUnmarshallSliceOfInterfaces(&inst.%s, rhs, identifierMap)\n", legacyName, fld.Name))
 					}
 				} else if fld.IsAny {
 					assignCases.WriteString(fmt.Sprintf("\t\t\t\t\tcase \"%s\":\n\t\t\t\t\t\tinst.%s = GongExtractExpr(rhs)\n", fld.Name, fld.Name))

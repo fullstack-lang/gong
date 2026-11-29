@@ -175,6 +175,10 @@ func saveAstructFields(
 			FormDivBasicFieldToField(&(_instance.TextFieldBespokeSize), formDiv)
 		case "TextArea":
 			FormDivBasicFieldToField(&(_instance.TextArea), formDiv)
+		case "AnInterface":
+			FormDivInterfaceFieldToField(&(_instance.AnInterface), probe.stageOfInterest, __gong__getCandidates_TelementsIF, formDiv)
+		case "AnInterfaceSlice":
+			FormDivSliceOfInterfacesToField(_instance, "AnInterfaceSlice", &(_instance.AnInterfaceSlice), __gong__getCandidates_TelementsIF, formDiv, probe)
 		case "Astruct:Anarrayofa":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Anarrayofa", func(owner *models.Astruct) *[]*models.Astruct { return &owner.Anarrayofa })
 		}

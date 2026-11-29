@@ -9,33 +9,14 @@ func (stager *Stager) enforceInfluenceCardinality() (needCommit bool) {
 	stage := stager.stage
 
 	for _, influence := range stager.stage.GetInstancesSorted[*Influence]() {
-		sourceCount := 0
-		if influence.SourceMovement != nil {
-			sourceCount++
-		}
-		if influence.SourceArtefactType != nil {
-			sourceCount++
-		}
-		if influence.SourceArtist != nil {
-			sourceCount++
-		}
+		_, hasSource := GongUnwrapInterface(influence.Source)
+		_, hasTarget := GongUnwrapInterface(influence.Target)
 
-		targetCount := 0
-		if influence.TargetMovement != nil {
-			targetCount++
-		}
-		if influence.TargetArtefactType != nil {
-			targetCount++
-		}
-		if influence.TargetArtist != nil {
-			targetCount++
-		}
-
-		if sourceCount != 1 || targetCount != 1 {
+		if !hasSource || !hasTarget {
 			influence.Unstage(stager.stage)
 			needCommit = true
 			if stage.probeIF != nil {
-				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Influence %s has %d sources and %d targets (must be exactly 1 each), unstaging it", influence.GetName(), sourceCount, targetCount))
+				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Influence %s is missing source or target, unstaging it", influence.GetName()))
 			}
 		}
 	}

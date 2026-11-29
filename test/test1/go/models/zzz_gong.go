@@ -1258,6 +1258,68 @@ type GongstructPtr interface {
 
 type PointerToGongstruct = GongstructPtr
 
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *Astruct:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AstructBstruct2Use:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AstructBstructUse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Bstruct:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Dstruct:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *F0123456789012345678901234567890:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Gstruct:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
+
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())
 }
@@ -2007,6 +2069,16 @@ func (astruct *Astruct) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "TextArea",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
+		{
+			Name:                 "AnInterface",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "TelementsIF",
+		},
+		{
+			Name:                 "AnInterfaceSlice",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "TelementsIF",
+		},
 	}
 	return
 }
@@ -2391,6 +2463,26 @@ func (astruct *Astruct) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.valueString = astruct.TextFieldBespokeSize
 	case "TextArea":
 		res.valueString = astruct.TextArea
+	case "AnInterface":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(astruct.AnInterface); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		}
+	case "AnInterfaceSlice":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range astruct.AnInterfaceSlice {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			}
+		}
 	}
 	return
 }

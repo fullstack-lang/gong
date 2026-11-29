@@ -194,9 +194,47 @@ func RunTypeAnalysis(modelPkg *ModelPkg, astPackage *ast.Package) {
 	stubBuf.WriteString("type StageStruct = Stage\n")
 	stubBuf.WriteString("type GongstructIF any\n\n")
 
+	// Record methods already declared by user code so synthetic stubs never collide
+	existingMethods := make(map[string]map[string]bool)
+	for _, f := range userAstFiles {
+		for _, decl := range f.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv == nil || len(fn.Recv.List) == 0 || fn.Name == nil {
+				continue
+			}
+			recvExpr := fn.Recv.List[0].Type
+			if star, ok := recvExpr.(*ast.StarExpr); ok {
+				recvExpr = star.X
+			}
+			if ident, ok := recvExpr.(*ast.Ident); ok {
+				if existingMethods[ident.Name] == nil {
+					existingMethods[ident.Name] = make(map[string]bool)
+				}
+				existingMethods[ident.Name][fn.Name.Name] = true
+			}
+		}
+	}
+
 	for _, gongStruct := range modelPkg.GongStructs {
-		stubBuf.WriteString(fmt.Sprintf("func (*%s) Stage(...*Stage) *%s { return nil }\n", gongStruct.Name, gongStruct.Name))
-		stubBuf.WriteString(fmt.Sprintf("func (*%s) Unstage(...*Stage) *%s { return nil }\n", gongStruct.Name, gongStruct.Name))
+		declared := existingMethods[gongStruct.Name]
+		if !declared["Stage"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) Stage(...*Stage) *%s { return nil }\n", gongStruct.Name, gongStruct.Name))
+		}
+		if !declared["Unstage"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) Unstage(...*Stage) *%s { return nil }\n", gongStruct.Name, gongStruct.Name))
+		}
+		if !declared["StageVoid"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) StageVoid(*Stage) {}\n", gongStruct.Name))
+		}
+		if !declared["UnstageVoid"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) UnstageVoid(*Stage) {}\n", gongStruct.Name))
+		}
+		if !declared["GetName"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) GetName() string { return \"\" }\n", gongStruct.Name))
+		}
+		if !declared["SetName"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) SetName(string) {}\n", gongStruct.Name))
+		}
 	}
 
 	stubFile, err := parser.ParseFile(modelPkg.Fset, "synthetic_gong_stubs.go", stubBuf.String(), 0)

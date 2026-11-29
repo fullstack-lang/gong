@@ -202,12 +202,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongEnumShape), stage, ident.Name, instanceName, preserveOrder)
 				case "GongEnumValueShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongEnumValueShape), stage, ident.Name, instanceName, preserveOrder)
+				case "GongInterfaceMethodShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(GongInterfaceMethodShape), stage, ident.Name, instanceName, preserveOrder)
+				case "GongInterfaceShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(GongInterfaceShape), stage, ident.Name, instanceName, preserveOrder)
 				case "GongNoteLinkShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongNoteLinkShape), stage, ident.Name, instanceName, preserveOrder)
 				case "GongNoteShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongNoteShape), stage, ident.Name, instanceName, preserveOrder)
 				case "GongStructShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongStructShape), stage, ident.Name, instanceName, preserveOrder)
+				case "ImplementsLinkShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(ImplementsLinkShape), stage, ident.Name, instanceName, preserveOrder)
 				case "LinkShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(LinkShape), stage, ident.Name, instanceName, preserveOrder)
 				}
@@ -249,6 +255,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsIncludedInStaticWebSite = GongExtractBool(rhs)
 					case "GongStructShapes":
 						__gong__assignSliceOfPointers(&inst.GongStructShapes, rhs, identifierMap)
+					case "GongInterfaceShapes":
+						__gong__assignSliceOfPointers(&inst.GongInterfaceShapes, rhs, identifierMap)
 					case "GongEnumShapes":
 						__gong__assignSliceOfPointers(&inst.GongEnumShapes, rhs, identifierMap)
 					case "GongNoteShapes":
@@ -267,6 +275,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.NodeGongStructsIsExpanded = GongExtractBool(rhs)
 					case "NodeGongStructNodeExpansion":
 						inst.NodeGongStructNodeExpansion = GongExtractString(rhs)
+					case "NodeGongInterfacesIsExpanded":
+						inst.NodeGongInterfacesIsExpanded = GongExtractBool(rhs)
+					case "NodeGongInterfaceNodeExpansion":
+						inst.NodeGongInterfaceNodeExpansion = GongExtractString(rhs)
 					case "NodeGongEnumsIsExpanded":
 						inst.NodeGongEnumsIsExpanded = GongExtractBool(rhs)
 					case "NodeGongEnumNodeExpansion":
@@ -320,6 +332,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IdentifierMeta = GongExtractExpr(rhs)
 					case "IsHidden":
 						inst.IsHidden = GongExtractBool(rhs)
+					}
+				case *GongInterfaceMethodShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Signature":
+						inst.Signature = GongExtractString(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					}
+				case *GongInterfaceShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IdentifierMeta":
+						inst.IdentifierMeta = GongExtractExpr(rhs)
+					case "GongInterfaceMethodShapes":
+						__gong__assignSliceOfPointers(&inst.GongInterfaceMethodShapes, rhs, identifierMap)
+					case "IsExpanded":
+						inst.IsExpanded = GongExtractBool(rhs)
 					}
 				case *GongNoteLinkShape:
 					switch fieldName {
@@ -379,8 +421,31 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.AttributeShapes, rhs, identifierMap)
 					case "LinkShapes":
 						__gong__assignSliceOfPointers(&inst.LinkShapes, rhs, identifierMap)
+					case "ImplementsLinkShapes":
+						__gong__assignSliceOfPointers(&inst.ImplementsLinkShapes, rhs, identifierMap)
 					case "IsSelected":
 						inst.IsSelected = GongExtractBool(rhs)
+					}
+				case *ImplementsLinkShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "IdentifierMeta":
+						inst.IdentifierMeta = GongExtractExpr(rhs)
+					case "InterfaceIdentifierMeta":
+						inst.InterfaceIdentifierMeta = GongExtractExpr(rhs)
+					case "StartOrientation":
+						GongUnmarshallEnum(&inst.StartOrientation, rhs)
+					case "StartRatio":
+						inst.StartRatio = GongExtractFloat(rhs)
+					case "EndOrientation":
+						GongUnmarshallEnum(&inst.EndOrientation, rhs)
+					case "EndRatio":
+						inst.EndRatio = GongExtractFloat(rhs)
+					case "CornerOffsetRatio":
+						inst.CornerOffsetRatio = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
 					}
 				case *LinkShape:
 					switch fieldName {
@@ -575,6 +640,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
 }
 
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
+}
+
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
 func GongUnmarshallEnum[T interface{ FromCodeString(string) error }](
 	ptr T,
@@ -648,6 +729,8 @@ func (u *ClassdiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF,
 		instance.IsIncludedInStaticWebSite = GongExtractBool(valueExpr)
 	case "GongStructShapes":
 		GongUnmarshallSliceOfPointers(&instance.GongStructShapes, valueExpr, identifierMap)
+	case "GongInterfaceShapes":
+		GongUnmarshallSliceOfPointers(&instance.GongInterfaceShapes, valueExpr, identifierMap)
 	case "GongEnumShapes":
 		GongUnmarshallSliceOfPointers(&instance.GongEnumShapes, valueExpr, identifierMap)
 	case "GongNoteShapes":
@@ -666,6 +749,10 @@ func (u *ClassdiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF,
 		instance.NodeGongStructsIsExpanded = GongExtractBool(valueExpr)
 	case "NodeGongStructNodeExpansion":
 		instance.NodeGongStructNodeExpansion = GongExtractString(valueExpr)
+	case "NodeGongInterfacesIsExpanded":
+		instance.NodeGongInterfacesIsExpanded = GongExtractBool(valueExpr)
+	case "NodeGongInterfaceNodeExpansion":
+		instance.NodeGongInterfaceNodeExpansion = GongExtractString(valueExpr)
 	case "NodeGongEnumsIsExpanded":
 		instance.NodeGongEnumsIsExpanded = GongExtractBool(valueExpr)
 	case "NodeGongEnumNodeExpansion":
@@ -755,6 +842,60 @@ func (u *GongEnumValueShapeUnmarshaller) UnmarshallField(stage *Stage, i Gongstr
 		instance.IdentifierMeta = GongExtractExpr(valueExpr)
 	case "IsHidden":
 		instance.IsHidden = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type GongInterfaceMethodShapeUnmarshaller struct{}
+
+func (u *GongInterfaceMethodShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(GongInterfaceMethodShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *GongInterfaceMethodShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*GongInterfaceMethodShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "Signature":
+		instance.Signature = GongExtractString(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type GongInterfaceShapeUnmarshaller struct{}
+
+func (u *GongInterfaceShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(GongInterfaceShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *GongInterfaceShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*GongInterfaceShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IdentifierMeta":
+		instance.IdentifierMeta = GongExtractExpr(valueExpr)
+	case "GongInterfaceMethodShapes":
+		GongUnmarshallSliceOfPointers(&instance.GongInterfaceMethodShapes, valueExpr, identifierMap)
+	case "IsExpanded":
+		instance.IsExpanded = GongExtractBool(valueExpr)
 	}
 	return nil
 }
@@ -850,8 +991,43 @@ func (u *GongStructShapeUnmarshaller) UnmarshallField(stage *Stage, i Gongstruct
 		GongUnmarshallSliceOfPointers(&instance.AttributeShapes, valueExpr, identifierMap)
 	case "LinkShapes":
 		GongUnmarshallSliceOfPointers(&instance.LinkShapes, valueExpr, identifierMap)
+	case "ImplementsLinkShapes":
+		GongUnmarshallSliceOfPointers(&instance.ImplementsLinkShapes, valueExpr, identifierMap)
 	case "IsSelected":
 		instance.IsSelected = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type ImplementsLinkShapeUnmarshaller struct{}
+
+func (u *ImplementsLinkShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ImplementsLinkShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ImplementsLinkShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ImplementsLinkShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "IdentifierMeta":
+		instance.IdentifierMeta = GongExtractExpr(valueExpr)
+	case "InterfaceIdentifierMeta":
+		instance.InterfaceIdentifierMeta = GongExtractExpr(valueExpr)
+	case "StartOrientation":
+		GongUnmarshallEnum(&instance.StartOrientation, valueExpr)
+	case "StartRatio":
+		instance.StartRatio = GongExtractFloat(valueExpr)
+	case "EndOrientation":
+		GongUnmarshallEnum(&instance.EndOrientation, valueExpr)
+	case "EndRatio":
+		instance.EndRatio = GongExtractFloat(valueExpr)
+	case "CornerOffsetRatio":
+		instance.CornerOffsetRatio = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
 	}
 	return nil
 }

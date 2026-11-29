@@ -119,6 +119,9 @@ func loadEmbeddedPackages(stage *gong.Stage, goModelsDir embed.FS, metaPackageIm
 			for _, gs := range modelPkg.GongStructs {
 				gs.ModelPkg = modelPkg
 			}
+			for _, gi := range modelPkg.GongInterfaces {
+				gi.ModelPkg = modelPkg
+			}
 			modelPkg.SerializeToStage()
 			allPkgs[dir] = pkgs
 		}

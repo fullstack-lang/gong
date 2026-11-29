@@ -286,6 +286,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.TextFieldBespokeSize = GongExtractString(rhs)
 					case "TextArea":
 						inst.TextArea = GongExtractString(rhs)
+					case "AnInterface":
+						GongUnmarshallInterface(&inst.AnInterface, rhs, identifierMap)
+					case "LegacyInterfaceB":
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.AnInterface, rhs, identifierMap)
+						}
+					case "LegacyInterfaceD":
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.AnInterface, rhs, identifierMap)
+						}
+					case "AnInterfaceSlice":
+						GongUnmarshallSliceOfInterfaces(&inst.AnInterfaceSlice, rhs, identifierMap)
 					}
 				case *AstructBstruct2Use:
 					switch fieldName {
@@ -501,6 +513,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
 }
 
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
+}
+
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
 func GongUnmarshallEnum[T interface{ FromCodeString(string) error }](
 	ptr T,
@@ -603,6 +631,18 @@ func (u *AstructUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.TextFieldBespokeSize = GongExtractString(valueExpr)
 	case "TextArea":
 		instance.TextArea = GongExtractString(valueExpr)
+	case "AnInterface":
+		GongUnmarshallInterface(&instance.AnInterface, valueExpr, identifierMap)
+	case "LegacyInterfaceB":
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.AnInterface, valueExpr, identifierMap)
+		}
+	case "LegacyInterfaceD":
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.AnInterface, valueExpr, identifierMap)
+		}
+	case "AnInterfaceSlice":
+		GongUnmarshallSliceOfInterfaces(&instance.AnInterfaceSlice, valueExpr, identifierMap)
 	}
 	return nil
 }

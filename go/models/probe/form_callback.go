@@ -213,6 +213,125 @@ func saveGongEnumValueFields(
 	}
 }
 
+func __gong__New__GongInterfaceFormCallback(
+	_instance *models.GongInterface,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (gonginterfaceFormCallback *FormCallback[*models.GongInterface]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveGongInterfaceFields,
+	)
+}
+
+type GongInterfaceFormCallback = FormCallback[*models.GongInterface]
+
+func saveGongInterfaceFields(
+	_instance *models.GongInterface,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "ModelPkg":
+			FormDivSelectFieldToField(&(_instance.ModelPkg), probe.stageOfInterest, formDiv)
+		case "ImplementingGongStructs":
+			FormDivSliceOfPointersToField(_instance, "ImplementingGongStructs", &(_instance.ImplementingGongStructs), formDiv, probe)
+		case "GongInterfaceMethods":
+			FormDivSliceOfPointersToField(_instance, "GongInterfaceMethods", &(_instance.GongInterfaceMethods), formDiv, probe)
+		}
+	}
+}
+
+func __gong__New__GongInterfaceFieldFormCallback(
+	_instance *models.GongInterfaceField,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (gonginterfacefieldFormCallback *FormCallback[*models.GongInterfaceField]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveGongInterfaceFieldFields,
+	)
+}
+
+type GongInterfaceFieldFormCallback = FormCallback[*models.GongInterfaceField]
+
+func saveGongInterfaceFieldFields(
+	_instance *models.GongInterfaceField,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "InterfaceName":
+			FormDivBasicFieldToField(&(_instance.InterfaceName), formDiv)
+		case "GongInterface":
+			FormDivSelectFieldToField(&(_instance.GongInterface), probe.stageOfInterest, formDiv)
+		case "IsSlice":
+			FormDivBasicFieldToField(&(_instance.IsSlice), formDiv)
+		case "ImplementingGongStructs":
+			FormDivSliceOfPointersToField(_instance, "ImplementingGongStructs", &(_instance.ImplementingGongStructs), formDiv, probe)
+		case "IsType":
+			FormDivBasicFieldToField(&(_instance.IsType), formDiv)
+		case "Index":
+			FormDivBasicFieldToField(&(_instance.Index), formDiv)
+		case "CompositeStructName":
+			FormDivBasicFieldToField(&(_instance.CompositeStructName), formDiv)
+		case "IsAccordionStart":
+			FormDivBasicFieldToField(&(_instance.IsAccordionStart), formDiv)
+		case "AccordionName":
+			FormDivBasicFieldToField(&(_instance.AccordionName), formDiv)
+		case "IsAccordionEnd":
+			FormDivBasicFieldToField(&(_instance.IsAccordionEnd), formDiv)
+		case "GongStruct:GongInterfaceFields":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "GongInterfaceFields", func(owner *models.GongStruct) *[]*models.GongInterfaceField { return &owner.GongInterfaceFields })
+		}
+	}
+}
+
+func __gong__New__GongInterfaceMethodFormCallback(
+	_instance *models.GongInterfaceMethod,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (gonginterfacemethodFormCallback *FormCallback[*models.GongInterfaceMethod]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveGongInterfaceMethodFields,
+	)
+}
+
+type GongInterfaceMethodFormCallback = FormCallback[*models.GongInterfaceMethod]
+
+func saveGongInterfaceMethodFields(
+	_instance *models.GongInterfaceMethod,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "Signature":
+			FormDivBasicFieldToField(&(_instance.Signature), formDiv)
+		case "GongInterface:GongInterfaceMethods":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "GongInterfaceMethods", func(owner *models.GongInterface) *[]*models.GongInterfaceMethod { return &owner.GongInterfaceMethods })
+		}
+	}
+}
+
 func __gong__New__GongLinkFormCallback(
 	_instance *models.GongLink,
 	probe *Probe,
@@ -316,12 +435,18 @@ func saveGongStructFields(
 			FormDivSliceOfPointersToField(_instance, "PointerToGongStructFields", &(_instance.PointerToGongStructFields), formDiv, probe)
 		case "SliceOfPointerToGongStructFields":
 			FormDivSliceOfPointersToField(_instance, "SliceOfPointerToGongStructFields", &(_instance.SliceOfPointerToGongStructFields), formDiv, probe)
+		case "GongInterfaceFields":
+			FormDivSliceOfPointersToField(_instance, "GongInterfaceFields", &(_instance.GongInterfaceFields), formDiv, probe)
 		case "HasOnAfterUpdateSignature":
 			FormDivBasicFieldToField(&(_instance.HasOnAfterUpdateSignature), formDiv)
 		case "IsIgnoredForFront":
 			FormDivBasicFieldToField(&(_instance.IsIgnoredForFront), formDiv)
 		case "IsOmittedForMarshalling":
 			FormDivBasicFieldToField(&(_instance.IsOmittedForMarshalling), formDiv)
+		case "GongInterface:ImplementingGongStructs":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ImplementingGongStructs", func(owner *models.GongInterface) *[]*models.GongStruct { return &owner.ImplementingGongStructs })
+		case "GongInterfaceField:ImplementingGongStructs":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ImplementingGongStructs", func(owner *models.GongInterfaceField) *[]*models.GongStruct { return &owner.ImplementingGongStructs })
 		}
 	}
 }

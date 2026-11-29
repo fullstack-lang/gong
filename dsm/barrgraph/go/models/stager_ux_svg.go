@@ -37,7 +37,12 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) (svg_ *svg.SVG) {
 	diagram.map_SvgRect_ArtefactTypeShape = make(map[*svg.Rect]*ArtefactTypeShape)
 	diagram.map_SvgRect_ArtistShape = make(map[*svg.Rect]*ArtistShape)
 
-	map_Artist_Influences := stager.stage.GetPointerReverseMap[Influence, Artist](GongGetAssociationName[Influence]().SourceArtist.Name)
+	map_Artist_Influences := make(map[*Artist][]*Influence)
+	for influence := range stager.stage.Influences {
+		if artist, ok := influence.Source.(*Artist); ok && artist != nil {
+			map_Artist_Influences[artist] = append(map_Artist_Influences[artist], influence)
+		}
+	}
 
 	svg_ = &svg.SVG{
 		Name:       diagram.Name,
@@ -495,11 +500,14 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) (svg_ *svg.SVG) {
 			continue
 		}
 		influence := influenceShape.Influence
+		if influence == nil {
+			continue
+		}
 
 		link := new(svg.Link)
 		link.Name = influenceShape.Name
 
-		link.Start = map_ArtElement_Rect[influence.source]
+		link.Start = map_ArtElement_Rect[influence.Source]
 
 		// might be hidden
 		if link.Start == nil {
@@ -508,7 +516,7 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) (svg_ *svg.SVG) {
 
 		link.StartArrowOffset = diagram.InfluenceArrowStartOffset
 
-		link.End = map_ArtElement_Rect[influence.target]
+		link.End = map_ArtElement_Rect[influence.Target]
 
 		// might be hidden
 		if link.End == nil {
@@ -528,26 +536,33 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) (svg_ *svg.SVG) {
 
 		link.Stroke = diagram.GrayColorCode
 
+		sourceArtefactType, isSourceArtefactType := influence.Source.(*ArtefactType)
+		hasSourceArtefactType := isSourceArtefactType && sourceArtefactType != nil
+		sourceMovement, isSourceMovement := influence.Source.(*Movement)
+		hasSourceMovement := isSourceMovement && sourceMovement != nil
+		targetMovement, isTargetMovement := influence.Target.(*Movement)
+		hasTargetMovement := isTargetMovement && targetMovement != nil
+
 		// exception for artefact types
-		if influence.SourceArtefactType != nil {
+		if hasSourceArtefactType {
 			link.Stroke = diagram.RedColorCode
 			link.StartArrowOffset = 0.0
 		}
 
-		if influence.TargetMovement != nil && influence.TargetMovement.IsFeatured {
-			if influence.SourceArtefactType == nil {
+		if hasTargetMovement && targetMovement.IsFeatured {
+			if !hasSourceArtefactType {
 				link.EndArrowOffset = 0.0
 			} else {
 				link.EndArrowOffset *= 2.0
 			}
 		}
 
-		if influence.SourceMovement != nil {
-			link.StartArrowOffset += float64(len(influence.SourceMovement.Places) *
+		if hasSourceMovement {
+			link.StartArrowOffset += float64(len(sourceMovement.Places) *
 				int(diagram.MovementBelowArcY_OffsetPerPlace))
 		}
 
-		if influence.TargetMovement != nil && influence.TargetMovement.HasTaxonomicFilter {
+		if hasTargetMovement && targetMovement.HasTaxonomicFilter {
 			link.EndArrowOffset *= 2.0
 		}
 

@@ -27,6 +27,9 @@ type GongStructShape struct {
 	// models of the composition of Link
 	LinkShapes []*LinkShape
 
+	// models of UML realization links to GongInterfaceShapes
+	ImplementsLinkShapes []*ImplementsLinkShape
+
 	// this is always false in the backend, but it can be set to true by the front end
 	// this means it is selected by the user
 	IsSelected bool
@@ -65,6 +68,11 @@ func (classdiagram *Classdiagram) RemoveGongStructShapeWithPackage(stage *Stage,
 		link.Unstage(stage)
 	}
 	gongstructshape.LinkShapes = []*LinkShape{}
+
+	for _, implLink := range gongstructshape.ImplementsLinkShapes {
+		implLink.Unstage(stage)
+	}
+	gongstructshape.ImplementsLinkShapes = []*ImplementsLinkShape{}
 
 	// remove association links that go to this gongstructshape
 	for _, fromGongStructShape := range classdiagram.GongStructShapes {

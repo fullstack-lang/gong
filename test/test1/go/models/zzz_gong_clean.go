@@ -37,6 +37,39 @@ func (stage *Stage) CleanPointer[T GongstructPtr](element *T) (modified bool) {
 	return
 }
 
+// CleanInterface is the Stage method that sets the interface field to nil if the referenced element is nil, typed-nil, or not staged.
+func (stage *Stage) CleanInterface[T any](element *T) (modified bool) {
+	if any(*element) == nil {
+		return false
+	}
+	inst, ok := GongUnwrapInterface(*element)
+	if !ok || !stage.IsStaged(inst) {
+		var zero T
+		*element = zero
+		return true
+	}
+	return false
+}
+
+// CleanInterfaceSlice is the Stage method that removes nil, typed-nil, and unstaged elements from a slice of interfaces.
+func (stage *Stage) CleanInterfaceSlice[T any](slice *[]T) (modified bool) {
+	if *slice == nil {
+		return false
+	}
+
+	var cleanedSlice []T
+	for _, element := range *slice {
+		if inst, ok := GongUnwrapInterface(element); ok && stage.IsStaged(inst) {
+			cleanedSlice = append(cleanedSlice, element)
+		}
+	}
+	modified = len(cleanedSlice) != len(*slice)
+	if modified {
+		*slice = cleanedSlice
+	}
+	return
+}
+
 type GongCleaner interface {
 	GongClean(stage *Stage) (modified bool)
 }
@@ -51,6 +84,7 @@ func (astruct *Astruct) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&astruct.Anotherarrayofb) || modified
 	modified = stage.CleanSlice(&astruct.AnarrayofbUse) || modified
 	modified = stage.CleanSlice(&astruct.Anarrayofb2Use) || modified
+	modified = stage.CleanInterfaceSlice(&astruct.AnInterfaceSlice) || modified
 	// insertion point per field
 	modified = stage.CleanPointer(&astruct.Associationtob) || modified
 	modified = stage.CleanPointer(&astruct.Anotherassociationtob_2) || modified
@@ -61,6 +95,7 @@ func (astruct *Astruct) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanPointer(&astruct.Dstruct3) || modified
 	modified = stage.CleanPointer(&astruct.Dstruct4) || modified
 	modified = stage.CleanPointer(&astruct.AnAstruct) || modified
+	modified = stage.CleanInterface(&astruct.AnInterface) || modified
 	return
 }
 

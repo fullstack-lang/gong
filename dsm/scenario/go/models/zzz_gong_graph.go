@@ -3814,3 +3814,417 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *ActorState:
+		if inst != nil {
+			return stage.ActorStates_reference[inst]
+		}
+	case *ActorStateShape:
+		if inst != nil {
+			return stage.ActorStateShapes_reference[inst]
+		}
+	case *ActorStateTransition:
+		if inst != nil {
+			return stage.ActorStateTransitions_reference[inst]
+		}
+	case *ActorStateTransitionShape:
+		if inst != nil {
+			return stage.ActorStateTransitionShapes_reference[inst]
+		}
+	case *Analysis:
+		if inst != nil {
+			return stage.Analysiss_reference[inst]
+		}
+	case *ControlPointShape:
+		if inst != nil {
+			return stage.ControlPointShapes_reference[inst]
+		}
+	case *Diagram:
+		if inst != nil {
+			return stage.Diagrams_reference[inst]
+		}
+	case *Document:
+		if inst != nil {
+			return stage.Documents_reference[inst]
+		}
+	case *DocumentUse:
+		if inst != nil {
+			return stage.DocumentUses_reference[inst]
+		}
+	case *EvolutionDirection:
+		if inst != nil {
+			return stage.EvolutionDirections_reference[inst]
+		}
+	case *EvolutionDirectionShape:
+		if inst != nil {
+			return stage.EvolutionDirectionShapes_reference[inst]
+		}
+	case *Foo:
+		if inst != nil {
+			return stage.Foos_reference[inst]
+		}
+	case *GeoObject:
+		if inst != nil {
+			return stage.GeoObjects_reference[inst]
+		}
+	case *GeoObjectUse:
+		if inst != nil {
+			return stage.GeoObjectUses_reference[inst]
+		}
+	case *Group:
+		if inst != nil {
+			return stage.Groups_reference[inst]
+		}
+	case *GroupUse:
+		if inst != nil {
+			return stage.GroupUses_reference[inst]
+		}
+	case *Library:
+		if inst != nil {
+			return stage.Librarys_reference[inst]
+		}
+	case *MapObject:
+		if inst != nil {
+			return stage.MapObjects_reference[inst]
+		}
+	case *MapObjectUse:
+		if inst != nil {
+			return stage.MapObjectUses_reference[inst]
+		}
+	case *Parameter:
+		if inst != nil {
+			return stage.Parameters_reference[inst]
+		}
+	case *ParameterCategory:
+		if inst != nil {
+			return stage.ParameterCategorys_reference[inst]
+		}
+	case *ParameterCategoryUse:
+		if inst != nil {
+			return stage.ParameterCategoryUses_reference[inst]
+		}
+	case *ParameterShape:
+		if inst != nil {
+			return stage.ParameterShapes_reference[inst]
+		}
+	case *ParametersAggregate:
+		if inst != nil {
+			return stage.ParametersAggregates_reference[inst]
+		}
+	case *ParametersAggregateShape:
+		if inst != nil {
+			return stage.ParametersAggregateShapes_reference[inst]
+		}
+	case *Position:
+		if inst != nil {
+			return stage.Positions_reference[inst]
+		}
+	case *Repository:
+		if inst != nil {
+			return stage.Repositorys_reference[inst]
+		}
+	case *Scenario:
+		if inst != nil {
+			return stage.Scenarios_reference[inst]
+		}
+	case *User:
+		if inst != nil {
+			return stage.Users_reference[inst]
+		}
+	case *UserUse:
+		if inst != nil {
+			return stage.UserUses_reference[inst]
+		}
+	case *Workspace:
+		if inst != nil {
+			return stage.Workspaces_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *ActorState:
+		if ref != nil {
+			if inst, ok := stage.ActorStates_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ActorStateShape:
+		if ref != nil {
+			if inst, ok := stage.ActorStateShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ActorStateTransition:
+		if ref != nil {
+			if inst, ok := stage.ActorStateTransitions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ActorStateTransitionShape:
+		if ref != nil {
+			if inst, ok := stage.ActorStateTransitionShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Analysis:
+		if ref != nil {
+			if inst, ok := stage.Analysiss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ControlPointShape:
+		if ref != nil {
+			if inst, ok := stage.ControlPointShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Diagram:
+		if ref != nil {
+			if inst, ok := stage.Diagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Document:
+		if ref != nil {
+			if inst, ok := stage.Documents_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DocumentUse:
+		if ref != nil {
+			if inst, ok := stage.DocumentUses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EvolutionDirection:
+		if ref != nil {
+			if inst, ok := stage.EvolutionDirections_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EvolutionDirectionShape:
+		if ref != nil {
+			if inst, ok := stage.EvolutionDirectionShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Foo:
+		if ref != nil {
+			if inst, ok := stage.Foos_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GeoObject:
+		if ref != nil {
+			if inst, ok := stage.GeoObjects_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GeoObjectUse:
+		if ref != nil {
+			if inst, ok := stage.GeoObjectUses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Group:
+		if ref != nil {
+			if inst, ok := stage.Groups_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GroupUse:
+		if ref != nil {
+			if inst, ok := stage.GroupUses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Library:
+		if ref != nil {
+			if inst, ok := stage.Librarys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MapObject:
+		if ref != nil {
+			if inst, ok := stage.MapObjects_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MapObjectUse:
+		if ref != nil {
+			if inst, ok := stage.MapObjectUses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Parameter:
+		if ref != nil {
+			if inst, ok := stage.Parameters_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParameterCategory:
+		if ref != nil {
+			if inst, ok := stage.ParameterCategorys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParameterCategoryUse:
+		if ref != nil {
+			if inst, ok := stage.ParameterCategoryUses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParameterShape:
+		if ref != nil {
+			if inst, ok := stage.ParameterShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParametersAggregate:
+		if ref != nil {
+			if inst, ok := stage.ParametersAggregates_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParametersAggregateShape:
+		if ref != nil {
+			if inst, ok := stage.ParametersAggregateShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Position:
+		if ref != nil {
+			if inst, ok := stage.Positions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Repository:
+		if ref != nil {
+			if inst, ok := stage.Repositorys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Scenario:
+		if ref != nil {
+			if inst, ok := stage.Scenarios_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *User:
+		if ref != nil {
+			if inst, ok := stage.Users_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *UserUse:
+		if ref != nil {
+			if inst, ok := stage.UserUses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Workspace:
+		if ref != nil {
+			if inst, ok := stage.Workspaces_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

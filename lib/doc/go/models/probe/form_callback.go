@@ -160,6 +160,8 @@ func saveClassdiagramFields(
 			FormDivBasicFieldToField(&(_instance.IsIncludedInStaticWebSite), formDiv)
 		case "GongStructShapes":
 			FormDivSliceOfPointersToField(_instance, "GongStructShapes", &(_instance.GongStructShapes), formDiv, probe)
+		case "GongInterfaceShapes":
+			FormDivSliceOfPointersToField(_instance, "GongInterfaceShapes", &(_instance.GongInterfaceShapes), formDiv, probe)
 		case "GongEnumShapes":
 			FormDivSliceOfPointersToField(_instance, "GongEnumShapes", &(_instance.GongEnumShapes), formDiv, probe)
 		case "GongNoteShapes":
@@ -178,6 +180,10 @@ func saveClassdiagramFields(
 			FormDivBasicFieldToField(&(_instance.NodeGongStructsIsExpanded), formDiv)
 		case "NodeGongStructNodeExpansion":
 			FormDivBasicFieldToField(&(_instance.NodeGongStructNodeExpansion), formDiv)
+		case "NodeGongInterfacesIsExpanded":
+			FormDivBasicFieldToField(&(_instance.NodeGongInterfacesIsExpanded), formDiv)
+		case "NodeGongInterfaceNodeExpansion":
+			FormDivBasicFieldToField(&(_instance.NodeGongInterfaceNodeExpansion), formDiv)
 		case "NodeGongEnumsIsExpanded":
 			FormDivBasicFieldToField(&(_instance.NodeGongEnumsIsExpanded), formDiv)
 		case "NodeGongEnumNodeExpansion":
@@ -305,6 +311,86 @@ func saveGongEnumValueShapeFields(
 			FormDivBasicFieldToField(&(_instance.IsHidden), formDiv)
 		case "GongEnumShape:GongEnumValueShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "GongEnumValueShapes", func(owner *models.GongEnumShape) *[]*models.GongEnumValueShape { return &owner.GongEnumValueShapes })
+		}
+	}
+}
+
+func __gong__New__GongInterfaceMethodShapeFormCallback(
+	_instance *models.GongInterfaceMethodShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (gonginterfacemethodshapeFormCallback *FormCallback[*models.GongInterfaceMethodShape]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveGongInterfaceMethodShapeFields,
+	)
+}
+
+type GongInterfaceMethodShapeFormCallback = FormCallback[*models.GongInterfaceMethodShape]
+
+func saveGongInterfaceMethodShapeFields(
+	_instance *models.GongInterfaceMethodShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "Signature":
+			FormDivBasicFieldToField(&(_instance.Signature), formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&(_instance.IsHidden), formDiv)
+		case "GongInterfaceShape:GongInterfaceMethodShapes":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "GongInterfaceMethodShapes", func(owner *models.GongInterfaceShape) *[]*models.GongInterfaceMethodShape { return &owner.GongInterfaceMethodShapes })
+		}
+	}
+}
+
+func __gong__New__GongInterfaceShapeFormCallback(
+	_instance *models.GongInterfaceShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (gonginterfaceshapeFormCallback *FormCallback[*models.GongInterfaceShape]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveGongInterfaceShapeFields,
+	)
+}
+
+type GongInterfaceShapeFormCallback = FormCallback[*models.GongInterfaceShape]
+
+func saveGongInterfaceShapeFields(
+	_instance *models.GongInterfaceShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&(_instance.X), formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&(_instance.Y), formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&(_instance.Width), formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&(_instance.Height), formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&(_instance.IsHidden), formDiv)
+		case "GongInterfaceMethodShapes":
+			FormDivSliceOfPointersToField(_instance, "GongInterfaceMethodShapes", &(_instance.GongInterfaceMethodShapes), formDiv, probe)
+		case "IsExpanded":
+			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
+		case "Classdiagram:GongInterfaceShapes":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "GongInterfaceShapes", func(owner *models.Classdiagram) *[]*models.GongInterfaceShape { return &owner.GongInterfaceShapes })
 		}
 	}
 }
@@ -438,10 +524,55 @@ func saveGongStructShapeFields(
 			FormDivSliceOfPointersToField(_instance, "AttributeShapes", &(_instance.AttributeShapes), formDiv, probe)
 		case "LinkShapes":
 			FormDivSliceOfPointersToField(_instance, "LinkShapes", &(_instance.LinkShapes), formDiv, probe)
+		case "ImplementsLinkShapes":
+			FormDivSliceOfPointersToField(_instance, "ImplementsLinkShapes", &(_instance.ImplementsLinkShapes), formDiv, probe)
 		case "IsSelected":
 			FormDivBasicFieldToField(&(_instance.IsSelected), formDiv)
 		case "Classdiagram:GongStructShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "GongStructShapes", func(owner *models.Classdiagram) *[]*models.GongStructShape { return &owner.GongStructShapes })
+		}
+	}
+}
+
+func __gong__New__ImplementsLinkShapeFormCallback(
+	_instance *models.ImplementsLinkShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (implementslinkshapeFormCallback *FormCallback[*models.ImplementsLinkShape]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveImplementsLinkShapeFields,
+	)
+}
+
+type ImplementsLinkShapeFormCallback = FormCallback[*models.ImplementsLinkShape]
+
+func saveImplementsLinkShapeFields(
+	_instance *models.ImplementsLinkShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "StartOrientation":
+			FormDivEnumStringFieldToField(&(_instance.StartOrientation), formDiv)
+		case "StartRatio":
+			FormDivBasicFieldToField(&(_instance.StartRatio), formDiv)
+		case "EndOrientation":
+			FormDivEnumStringFieldToField(&(_instance.EndOrientation), formDiv)
+		case "EndRatio":
+			FormDivBasicFieldToField(&(_instance.EndRatio), formDiv)
+		case "CornerOffsetRatio":
+			FormDivBasicFieldToField(&(_instance.CornerOffsetRatio), formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&(_instance.IsHidden), formDiv)
+		case "GongStructShape:ImplementsLinkShapes":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ImplementsLinkShapes", func(owner *models.GongStructShape) *[]*models.ImplementsLinkShape { return &owner.ImplementsLinkShapes })
 		}
 	}
 }

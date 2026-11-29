@@ -51,24 +51,8 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 	// create the influence
 	influence := new(Influence).Stage(stager.stage)
 	influence.Name = sourceArtElement.GetName() + " to " + targetArtElement.GetName()
-	influence.source = sourceArtElement
-	influence.target = targetArtElement
-
-	if movement, ok := sourceArtElement.(*Movement); ok {
-		influence.SourceMovement = movement
-	} else if artefactType, ok := sourceArtElement.(*ArtefactType); ok {
-		influence.SourceArtefactType = artefactType
-	} else if artist, ok := sourceArtElement.(*Artist); ok {
-		influence.SourceArtist = artist
-	}
-
-	if movement, ok := targetArtElement.(*Movement); ok {
-		influence.TargetMovement = movement
-	} else if artefactType, ok := targetArtElement.(*ArtefactType); ok {
-		influence.TargetArtefactType = artefactType
-	} else if artist, ok := targetArtElement.(*Artist); ok {
-		influence.TargetArtist = artist
-	}
+	influence.Source = sourceArtElement
+	influence.Target = targetArtElement
 
 	influenceShape := new(InfluenceShape).Stage(stager.stage)
 	influenceShape.Name = influence.Name

@@ -30,6 +30,21 @@ func (gongenumvalue *GongEnumValue) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (gonginterface *GongInterface) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.GongInterfaces[gonginterface]
+	return ok
+}
+
+func (gonginterfacefield *GongInterfaceField) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.GongInterfaceFields[gonginterfacefield]
+	return ok
+}
+
+func (gonginterfacemethod *GongInterfaceMethod) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.GongInterfaceMethods[gonginterfacemethod]
+	return ok
+}
+
 func (gonglink *GongLink) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.GongLinks[gonglink]
 	return ok
@@ -139,6 +154,66 @@ func (gongenumvalue *GongEnumValue) GongStageBranch(stage *Stage) {
 
 }
 
+func (gonginterface *GongInterface) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(gonginterface) {
+		return
+	}
+
+	gonginterface.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if gonginterface.ModelPkg != nil {
+		stage.StageBranch(gonginterface.ModelPkg)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gongstruct := range gonginterface.ImplementingGongStructs {
+		stage.StageBranch(_gongstruct)
+	}
+	for _, _gonginterfacemethod := range gonginterface.GongInterfaceMethods {
+		stage.StageBranch(_gonginterfacemethod)
+	}
+
+}
+
+func (gonginterfacefield *GongInterfaceField) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(gonginterfacefield) {
+		return
+	}
+
+	gonginterfacefield.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if gonginterfacefield.GongInterface != nil {
+		stage.StageBranch(gonginterfacefield.GongInterface)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gongstruct := range gonginterfacefield.ImplementingGongStructs {
+		stage.StageBranch(_gongstruct)
+	}
+
+}
+
+func (gonginterfacemethod *GongInterfaceMethod) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(gonginterfacemethod) {
+		return
+	}
+
+	gonginterfacemethod.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (gonglink *GongLink) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -195,6 +270,9 @@ func (gongstruct *GongStruct) GongStageBranch(stage *Stage) {
 	}
 	for _, _sliceofpointertogongstructfield := range gongstruct.SliceOfPointerToGongStructFields {
 		stage.StageBranch(_sliceofpointertogongstructfield)
+	}
+	for _, _gonginterfacefield := range gongstruct.GongInterfaceFields {
+		stage.StageBranch(_gonginterfacefield)
 	}
 
 }
@@ -336,6 +414,18 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchGongEnumValue(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *GongInterface:
+		toT := GongCopyBranchGongInterface(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *GongInterfaceField:
+		toT := GongCopyBranchGongInterfaceField(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *GongInterfaceMethod:
+		toT := GongCopyBranchGongInterfaceMethod(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *GongLink:
 		toT := GongCopyBranchGongLink(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -434,6 +524,66 @@ func GongCopyBranchGongEnumValue(mapOrigCopy map[any]any, gongenumvalueFrom *Gon
 	return
 }
 
+func GongCopyBranchGongInterface(mapOrigCopy map[any]any, gonginterfaceFrom *GongInterface) (gonginterfaceTo *GongInterface) {
+	var alreadyCopied bool
+	gonginterfaceTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, gonginterfaceFrom)
+	if alreadyCopied {
+		return
+	}
+	gonginterfaceFrom.GongCopyBasicFields(gonginterfaceTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if gonginterfaceFrom.ModelPkg != nil {
+		gonginterfaceTo.ModelPkg = GongCopyBranchModelPkg(mapOrigCopy, gonginterfaceFrom.ModelPkg)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gongstruct := range gonginterfaceFrom.ImplementingGongStructs {
+		gonginterfaceTo.ImplementingGongStructs = append(gonginterfaceTo.ImplementingGongStructs, GongCopyBranchGongStruct(mapOrigCopy, _gongstruct))
+	}
+	for _, _gonginterfacemethod := range gonginterfaceFrom.GongInterfaceMethods {
+		gonginterfaceTo.GongInterfaceMethods = append(gonginterfaceTo.GongInterfaceMethods, GongCopyBranchGongInterfaceMethod(mapOrigCopy, _gonginterfacemethod))
+	}
+
+	return
+}
+
+func GongCopyBranchGongInterfaceField(mapOrigCopy map[any]any, gonginterfacefieldFrom *GongInterfaceField) (gonginterfacefieldTo *GongInterfaceField) {
+	var alreadyCopied bool
+	gonginterfacefieldTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, gonginterfacefieldFrom)
+	if alreadyCopied {
+		return
+	}
+	gonginterfacefieldFrom.GongCopyBasicFields(gonginterfacefieldTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if gonginterfacefieldFrom.GongInterface != nil {
+		gonginterfacefieldTo.GongInterface = GongCopyBranchGongInterface(mapOrigCopy, gonginterfacefieldFrom.GongInterface)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gongstruct := range gonginterfacefieldFrom.ImplementingGongStructs {
+		gonginterfacefieldTo.ImplementingGongStructs = append(gonginterfacefieldTo.ImplementingGongStructs, GongCopyBranchGongStruct(mapOrigCopy, _gongstruct))
+	}
+
+	return
+}
+
+func GongCopyBranchGongInterfaceMethod(mapOrigCopy map[any]any, gonginterfacemethodFrom *GongInterfaceMethod) (gonginterfacemethodTo *GongInterfaceMethod) {
+	var alreadyCopied bool
+	gonginterfacemethodTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, gonginterfacemethodFrom)
+	if alreadyCopied {
+		return
+	}
+	gonginterfacemethodFrom.GongCopyBasicFields(gonginterfacemethodTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
 func GongCopyBranchGongLink(mapOrigCopy map[any]any, gonglinkFrom *GongLink) (gonglinkTo *GongLink) {
 	var alreadyCopied bool
 	gonglinkTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, gonglinkFrom)
@@ -489,6 +639,9 @@ func GongCopyBranchGongStruct(mapOrigCopy map[any]any, gongstructFrom *GongStruc
 	}
 	for _, _sliceofpointertogongstructfield := range gongstructFrom.SliceOfPointerToGongStructFields {
 		gongstructTo.SliceOfPointerToGongStructFields = append(gongstructTo.SliceOfPointerToGongStructFields, GongCopyBranchSliceOfPointerToGongStructField(mapOrigCopy, _sliceofpointertogongstructfield))
+	}
+	for _, _gonginterfacefield := range gongstructFrom.GongInterfaceFields {
+		gongstructTo.GongInterfaceFields = append(gongstructTo.GongInterfaceFields, GongCopyBranchGongInterfaceField(mapOrigCopy, _gonginterfacefield))
 	}
 
 	return
@@ -671,6 +824,66 @@ func (gongenumvalue *GongEnumValue) GongUnstageBranch(stage *Stage) {
 
 }
 
+func (gonginterface *GongInterface) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(gonginterface) {
+		return
+	}
+
+	gonginterface.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if gonginterface.ModelPkg != nil {
+		stage.UnstageBranch(gonginterface.ModelPkg)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gongstruct := range gonginterface.ImplementingGongStructs {
+		stage.UnstageBranch(_gongstruct)
+	}
+	for _, _gonginterfacemethod := range gonginterface.GongInterfaceMethods {
+		stage.UnstageBranch(_gonginterfacemethod)
+	}
+
+}
+
+func (gonginterfacefield *GongInterfaceField) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(gonginterfacefield) {
+		return
+	}
+
+	gonginterfacefield.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if gonginterfacefield.GongInterface != nil {
+		stage.UnstageBranch(gonginterfacefield.GongInterface)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gongstruct := range gonginterfacefield.ImplementingGongStructs {
+		stage.UnstageBranch(_gongstruct)
+	}
+
+}
+
+func (gonginterfacemethod *GongInterfaceMethod) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(gonginterfacemethod) {
+		return
+	}
+
+	gonginterfacemethod.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (gonglink *GongLink) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -727,6 +940,9 @@ func (gongstruct *GongStruct) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _sliceofpointertogongstructfield := range gongstruct.SliceOfPointerToGongStructFields {
 		stage.UnstageBranch(_sliceofpointertogongstructfield)
+	}
+	for _, _gonginterfacefield := range gongstruct.GongInterfaceFields {
+		stage.UnstageBranch(_gonginterfacefield)
 	}
 
 }
@@ -863,6 +1079,26 @@ func (reference *GongEnumValue) GongReconstructPointersFromReferences(stage *Sta
 	// insertion point for slice of pointers field
 }
 
+func (reference *GongInterface) GongReconstructPointersFromReferences(stage *Stage, instance *GongInterface) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.ModelPkg, stage.ModelPkgs_reference, instance.ModelPkg)
+	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ImplementingGongStructs, stage.GongStructs_reference, instance.ImplementingGongStructs)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.GongInterfaceMethods, stage.GongInterfaceMethods_reference, instance.GongInterfaceMethods)
+}
+
+func (reference *GongInterfaceField) GongReconstructPointersFromReferences(stage *Stage, instance *GongInterfaceField) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.GongInterface, stage.GongInterfaces_reference, instance.GongInterface)
+	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ImplementingGongStructs, stage.GongStructs_reference, instance.ImplementingGongStructs)
+}
+
+func (reference *GongInterfaceMethod) GongReconstructPointersFromReferences(stage *Stage, instance *GongInterfaceMethod) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *GongLink) GongReconstructPointersFromReferences(stage *Stage, instance *GongLink) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -881,6 +1117,7 @@ func (reference *GongStruct) GongReconstructPointersFromReferences(stage *Stage,
 	__gong__reconstructSliceOfPointersFromReferences(&reference.GongTimeFields, stage.GongTimeFields_reference, instance.GongTimeFields)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.PointerToGongStructFields, stage.PointerToGongStructFields_reference, instance.PointerToGongStructFields)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.SliceOfPointerToGongStructFields, stage.SliceOfPointerToGongStructFields_reference, instance.SliceOfPointerToGongStructFields)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.GongInterfaceFields, stage.GongInterfaceFields_reference, instance.GongInterfaceFields)
 }
 
 func (reference *GongTimeField) GongReconstructPointersFromReferences(stage *Stage, instance *GongTimeField) {
@@ -939,6 +1176,26 @@ func (reference *GongEnumValue) GongReconstructPointersFromInstances(stage *Stag
 	// insertion point for slice of pointers fields
 }
 
+func (reference *GongInterface) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.ModelPkg, stage.ModelPkgs_instance)
+	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ImplementingGongStructs, stage.GongStructs_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.GongInterfaceMethods, stage.GongInterfaceMethods_instance)
+}
+
+func (reference *GongInterfaceField) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.GongInterface, stage.GongInterfaces_instance)
+	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ImplementingGongStructs, stage.GongStructs_instance)
+}
+
+func (reference *GongInterfaceMethod) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
 func (reference *GongLink) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
@@ -957,6 +1214,7 @@ func (reference *GongStruct) GongReconstructPointersFromInstances(stage *Stage) 
 	__gong__reconstructSliceOfPointersFromInstances(&reference.GongTimeFields, stage.GongTimeFields_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.PointerToGongStructFields, stage.PointerToGongStructFields_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.SliceOfPointerToGongStructFields, stage.SliceOfPointerToGongStructFields_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.GongInterfaceFields, stage.GongInterfaceFields_instance)
 }
 
 func (reference *GongTimeField) GongReconstructPointersFromInstances(stage *Stage) {
@@ -1081,6 +1339,81 @@ func (gongenumvalue *GongEnumValue) GongDiff(stage *Stage, gongenumvalueOther *G
 
 // GongDiff computes the diff between the instance and another instance of same gong struct type
 // and returns the list of differences as strings
+func (gonginterface *GongInterface) GongDiff(stage *Stage, gonginterfaceOther *GongInterface) (diffs []string) {
+	// insertion point for field diffs
+	if gonginterface.Name != gonginterfaceOther.Name {
+		diffs = append(diffs, gonginterface.GongMarshallField(stage, "Name"))
+	}
+	if gonginterface.ModelPkg != gonginterfaceOther.ModelPkg {
+		diffs = append(diffs, gonginterface.GongMarshallField(stage, "ModelPkg"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, gonginterface, "ImplementingGongStructs", gonginterfaceOther.ImplementingGongStructs, gonginterface.ImplementingGongStructs); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, gonginterface, "GongInterfaceMethods", gonginterfaceOther.GongInterfaceMethods, gonginterface.GongInterfaceMethods); ops != "" {
+		diffs = append(diffs, ops)
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (gonginterfacefield *GongInterfaceField) GongDiff(stage *Stage, gonginterfacefieldOther *GongInterfaceField) (diffs []string) {
+	// insertion point for field diffs
+	if gonginterfacefield.Name != gonginterfacefieldOther.Name {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "Name"))
+	}
+	if gonginterfacefield.InterfaceName != gonginterfacefieldOther.InterfaceName {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "InterfaceName"))
+	}
+	if gonginterfacefield.GongInterface != gonginterfacefieldOther.GongInterface {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "GongInterface"))
+	}
+	if gonginterfacefield.IsSlice != gonginterfacefieldOther.IsSlice {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "IsSlice"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, gonginterfacefield, "ImplementingGongStructs", gonginterfacefieldOther.ImplementingGongStructs, gonginterfacefield.ImplementingGongStructs); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if gonginterfacefield.IsType != gonginterfacefieldOther.IsType {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "IsType"))
+	}
+	if gonginterfacefield.Index != gonginterfacefieldOther.Index {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "Index"))
+	}
+	if gonginterfacefield.CompositeStructName != gonginterfacefieldOther.CompositeStructName {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "CompositeStructName"))
+	}
+	if gonginterfacefield.IsAccordionStart != gonginterfacefieldOther.IsAccordionStart {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "IsAccordionStart"))
+	}
+	if gonginterfacefield.AccordionName != gonginterfacefieldOther.AccordionName {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "AccordionName"))
+	}
+	if gonginterfacefield.IsAccordionEnd != gonginterfacefieldOther.IsAccordionEnd {
+		diffs = append(diffs, gonginterfacefield.GongMarshallField(stage, "IsAccordionEnd"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (gonginterfacemethod *GongInterfaceMethod) GongDiff(stage *Stage, gonginterfacemethodOther *GongInterfaceMethod) (diffs []string) {
+	// insertion point for field diffs
+	if gonginterfacemethod.Name != gonginterfacemethodOther.Name {
+		diffs = append(diffs, gonginterfacemethod.GongMarshallField(stage, "Name"))
+	}
+	if gonginterfacemethod.Signature != gonginterfacemethodOther.Signature {
+		diffs = append(diffs, gonginterfacemethod.GongMarshallField(stage, "Signature"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
 func (gonglink *GongLink) GongDiff(stage *Stage, gonglinkOther *GongLink) (diffs []string) {
 	// insertion point for field diffs
 	if gonglink.Name != gonglinkOther.Name {
@@ -1133,6 +1466,9 @@ func (gongstruct *GongStruct) GongDiff(stage *Stage, gongstructOther *GongStruct
 		diffs = append(diffs, ops)
 	}
 	if ops := __gong__diffSliceOfPointers(stage, gongstruct, "SliceOfPointerToGongStructFields", gongstructOther.SliceOfPointerToGongStructFields, gongstruct.SliceOfPointerToGongStructFields); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, gongstruct, "GongInterfaceFields", gongstructOther.GongInterfaceFields, gongstruct.GongInterfaceFields); ops != "" {
 		diffs = append(diffs, ops)
 	}
 	if gongstruct.HasOnAfterUpdateSignature != gongstructOther.HasOnAfterUpdateSignature {
@@ -1501,6 +1837,270 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *GongBasicField:
+		if inst != nil {
+			return stage.GongBasicFields_reference[inst]
+		}
+	case *GongEnum:
+		if inst != nil {
+			return stage.GongEnums_reference[inst]
+		}
+	case *GongEnumValue:
+		if inst != nil {
+			return stage.GongEnumValues_reference[inst]
+		}
+	case *GongInterface:
+		if inst != nil {
+			return stage.GongInterfaces_reference[inst]
+		}
+	case *GongInterfaceField:
+		if inst != nil {
+			return stage.GongInterfaceFields_reference[inst]
+		}
+	case *GongInterfaceMethod:
+		if inst != nil {
+			return stage.GongInterfaceMethods_reference[inst]
+		}
+	case *GongLink:
+		if inst != nil {
+			return stage.GongLinks_reference[inst]
+		}
+	case *GongNote:
+		if inst != nil {
+			return stage.GongNotes_reference[inst]
+		}
+	case *GongStruct:
+		if inst != nil {
+			return stage.GongStructs_reference[inst]
+		}
+	case *GongTimeField:
+		if inst != nil {
+			return stage.GongTimeFields_reference[inst]
+		}
+	case *MetaReference:
+		if inst != nil {
+			return stage.MetaReferences_reference[inst]
+		}
+	case *ModelPkg:
+		if inst != nil {
+			return stage.ModelPkgs_reference[inst]
+		}
+	case *PointerToGongStructField:
+		if inst != nil {
+			return stage.PointerToGongStructFields_reference[inst]
+		}
+	case *SliceOfPointerToGongStructField:
+		if inst != nil {
+			return stage.SliceOfPointerToGongStructFields_reference[inst]
+		}
+	case *StageSetField:
+		if inst != nil {
+			return stage.StageSetFields_reference[inst]
+		}
+	case *StageSetModel:
+		if inst != nil {
+			return stage.StageSetModels_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *GongBasicField:
+		if ref != nil {
+			if inst, ok := stage.GongBasicFields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongEnum:
+		if ref != nil {
+			if inst, ok := stage.GongEnums_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongEnumValue:
+		if ref != nil {
+			if inst, ok := stage.GongEnumValues_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongInterface:
+		if ref != nil {
+			if inst, ok := stage.GongInterfaces_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongInterfaceField:
+		if ref != nil {
+			if inst, ok := stage.GongInterfaceFields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongInterfaceMethod:
+		if ref != nil {
+			if inst, ok := stage.GongInterfaceMethods_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongLink:
+		if ref != nil {
+			if inst, ok := stage.GongLinks_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongNote:
+		if ref != nil {
+			if inst, ok := stage.GongNotes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongStruct:
+		if ref != nil {
+			if inst, ok := stage.GongStructs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongTimeField:
+		if ref != nil {
+			if inst, ok := stage.GongTimeFields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MetaReference:
+		if ref != nil {
+			if inst, ok := stage.MetaReferences_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ModelPkg:
+		if ref != nil {
+			if inst, ok := stage.ModelPkgs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PointerToGongStructField:
+		if ref != nil {
+			if inst, ok := stage.PointerToGongStructFields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SliceOfPointerToGongStructField:
+		if ref != nil {
+			if inst, ok := stage.SliceOfPointerToGongStructFields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StageSetField:
+		if ref != nil {
+			if inst, ok := stage.StageSetFields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StageSetModel:
+		if ref != nil {
+			if inst, ok := stage.StageSetModels_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

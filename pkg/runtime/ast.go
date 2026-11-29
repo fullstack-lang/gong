@@ -307,12 +307,33 @@ func ExtractDate(expr ast.Expr) time.Time {
 	return time.Time{}
 }
 
-// UnmarshallSliceOfPointers handles append, slices.Delete, and slices.Insert for slice fields
+// UnmarshallSliceOfPointers handles append, slices.Delete, slices.Insert, nil, and composite literals for slice fields
 func UnmarshallSliceOfPointers[T any, M any](
 	slice *[]T,
 	valueExpr ast.Expr,
 	identifierMap map[string]M,
 ) error {
+	if ident, ok := valueExpr.(*ast.Ident); ok {
+		if ident.Name == "nil" {
+			*slice = nil
+		}
+		return nil
+	}
+	if compLit, ok := valueExpr.(*ast.CompositeLit); ok {
+		*slice = nil
+		for _, elt := range compLit.Elts {
+			if ident, ok := elt.(*ast.Ident); ok {
+				if val, ok := identifierMap[ident.Name]; ok {
+					if typed, ok := any(val).(T); ok {
+						*slice = append(*slice, typed)
+					}
+				} else {
+					log.Println("Ast2 CompositeLit Unkown identifier", ident.Name)
+				}
+			}
+		}
+		return nil
+	}
 	if call, ok := valueExpr.(*ast.CallExpr); ok {
 		funcName := ""
 		var isSlices bool
@@ -341,7 +362,9 @@ func UnmarshallSliceOfPointers[T any, M any](
 				}
 				if ident, ok := call.Args[2].(*ast.Ident); ok {
 					if val, ok := identifierMap[ident.Name]; ok {
-						*slice = slices.Insert(*slice, index, any(val).(T))
+						if typed, ok := any(val).(T); ok {
+							*slice = slices.Insert(*slice, index, typed)
+						}
 					} else {
 						log.Println("Ast2 Insert Unkown identifier", ident.Name)
 					}
@@ -352,7 +375,9 @@ func UnmarshallSliceOfPointers[T any, M any](
 				for i := 1; i < len(call.Args); i++ {
 					if ident, ok := call.Args[i].(*ast.Ident); ok {
 						if val, ok := identifierMap[ident.Name]; ok {
-							*slice = append(*slice, any(val).(T))
+							if typed, ok := any(val).(T); ok {
+								*slice = append(*slice, typed)
+							}
 						} else {
 							log.Println("Ast2 append Unkown identifier", ident.Name)
 						}
@@ -364,7 +389,7 @@ func UnmarshallSliceOfPointers[T any, M any](
 	return nil
 }
 
-// UnmarshallPointer handles assignment of a single pointer field
+// UnmarshallPointer handles assignment of a single pointer or interface field
 func UnmarshallPointer[T any, M any](
 	ptr *T,
 	valueExpr ast.Expr,
@@ -377,7 +402,9 @@ func UnmarshallPointer[T any, M any](
 			return
 		}
 		if val, ok := identifierMap[ident.Name]; ok {
-			*ptr = any(val).(T)
+			if typed, ok := any(val).(T); ok {
+				*ptr = typed
+			}
 		}
 	}
 }

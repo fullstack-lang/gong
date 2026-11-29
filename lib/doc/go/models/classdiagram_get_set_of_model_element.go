@@ -2,6 +2,7 @@ package models
 
 import (
 	"log"
+	"slices"
 	"strings"
 
 	gong "github.com/fullstack-lang/gong/go/models"
@@ -37,6 +38,62 @@ func (stager *Stager) compute_map_modelElement_shape(
 			map_Pkg_StructName_GongStruct[gongStruct.Name] = gongStruct
 		}
 	}
+
+	map_Pkg_InterfaceName_GongInterface := make(map[string]*gong.GongInterface)
+	for gongInterface := range *stager.gongStage.GetInstancesSet[*gong.GongInterface]() {
+		pkgName := "models"
+		if gongInterface.ModelPkg != nil && gongInterface.ModelPkg.PkgGoName != "" {
+			pkgName = gongInterface.ModelPkg.PkgGoName
+		}
+		map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name] = gongInterface
+		if len(stager.stage.MetaPackageImports) > 0 && gongInterface.ModelPkg != nil {
+			for _, imp := range stager.stage.MetaPackageImports {
+				cleanPath := strings.Trim(imp.Path, "\"")
+				if cleanPath == gongInterface.ModelPkg.PkgPath {
+					aliasPkg := strings.TrimPrefix(imp.Alias, "ref_")
+					map_Pkg_InterfaceName_GongInterface[aliasPkg+"."+gongInterface.Name] = gongInterface
+				}
+			}
+		}
+		if _, exists := map_Pkg_InterfaceName_GongInterface[gongInterface.Name]; !exists {
+			map_Pkg_InterfaceName_GongInterface[gongInterface.Name] = gongInterface
+		}
+	}
+
+	validGongInterfaceShapes := make([]*GongInterfaceShape, 0, len(classdiagram.GongInterfaceShapes))
+	for _, gongInterfaceShape := range classdiagram.GongInterfaceShapes {
+		pkgName, ifaceName := IdentifierMetaToPackageAndGongStructName(gongInterfaceShape.IdentifierMeta)
+		gongInterface, ok := map_Pkg_InterfaceName_GongInterface[pkgName+"."+ifaceName]
+		if !ok {
+			gongInterface, ok = map_Pkg_InterfaceName_GongInterface[ifaceName]
+		}
+		if !ok {
+			log.Println("Diagram", classdiagram.GetName(), "has an interface shape named", ifaceName, "but no gonginterface exists. Removing it.")
+			gongInterfaceShape.Unstage(stager.stage)
+			continue
+		}
+		validGongInterfaceShapes = append(validGongInterfaceShapes, gongInterfaceShape)
+		map_ModelElement_Shape[gongInterface] = gongInterfaceShape
+
+		validMethodShapes := make([]*GongInterfaceMethodShape, 0, len(gongInterfaceShape.GongInterfaceMethodShapes))
+		for _, methodShape := range gongInterfaceShape.GongInterfaceMethodShapes {
+			var methodFound bool
+			for _, method := range gongInterface.GongInterfaceMethods {
+				if method.Name == methodShape.Name {
+					map_ModelElement_Shape[method] = methodShape
+					methodFound = true
+					break
+				}
+			}
+			if !methodFound {
+				methodShape.Unstage(stager.stage)
+			} else {
+				validMethodShapes = append(validMethodShapes, methodShape)
+			}
+		}
+		gongInterfaceShape.GongInterfaceMethodShapes = validMethodShapes
+	}
+	classdiagram.GongInterfaceShapes = validGongInterfaceShapes
 
 	//
 	// Filter valid GongStructShapes (Fix for missing Structs)
@@ -86,7 +143,7 @@ func (stager *Stager) compute_map_modelElement_shape(
 		gongStructShape.AttributeShapes = validAttributeShapes
 
 		//
-		// Filter valid LinkShapes (Fix for missing Pointers)
+		// Filter valid LinkShapes (Fix for missing Pointers and Interfaces)
 		//
 		validLinkShapes := make([]*LinkShape, 0)
 		for _, linkShape := range gongStructShape.LinkShapes {
@@ -107,6 +164,13 @@ func (stager *Stager) compute_map_modelElement_shape(
 				}
 			}
 
+			for _, link := range gongStruct.GongInterfaceFields {
+				if link.GetName() == linkShapeName {
+					map_ModelElement_Shape[link] = linkShape
+					linkFound = true
+				}
+			}
+
 			if !linkFound {
 				log.Println("Diagram", classdiagram.GetName(), "has a link shape named", linkShapeName, "but no gongstruct link exists. Removing it.")
 				linkShape.Unstage(stager.stage)
@@ -115,6 +179,29 @@ func (stager *Stager) compute_map_modelElement_shape(
 			}
 		}
 		gongStructShape.LinkShapes = validLinkShapes
+
+		//
+		// Filter valid ImplementsLinkShapes
+		//
+		validImplementsLinks := make([]*ImplementsLinkShape, 0, len(gongStructShape.ImplementsLinkShapes))
+		for _, implLink := range gongStructShape.ImplementsLinkShapes {
+			ifacePkg, ifaceName := IdentifierMetaToPackageAndGongStructName(implLink.InterfaceIdentifierMeta)
+			gongInterface, ok := map_Pkg_InterfaceName_GongInterface[ifacePkg+"."+ifaceName]
+			if !ok {
+				gongInterface, ok = map_Pkg_InterfaceName_GongInterface[ifaceName]
+			}
+			_, ifaceInDiagram := map_ModelElement_Shape[gongInterface]
+			if !ok || !ifaceInDiagram || !slices.Contains(gongInterface.ImplementingGongStructs, gongStruct) {
+				implLink.Unstage(stager.stage)
+			} else {
+				map_ModelElement_Shape[ImplementsRelationKey{
+					GongStruct:    gongStruct,
+					GongInterface: gongInterface,
+				}] = implLink
+				validImplementsLinks = append(validImplementsLinks, implLink)
+			}
+		}
+		gongStructShape.ImplementsLinkShapes = validImplementsLinks
 	}
 	// Update the diagram with only valid structs
 	classdiagram.GongStructShapes = validGongStructShapes

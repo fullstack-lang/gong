@@ -334,12 +334,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
-		AssociationFieldToForm("SourceMovement", instanceWithInferedType.SourceMovement, formGroup, probe)
-		AssociationFieldToForm("SourceArtefactType", instanceWithInferedType.SourceArtefactType, formGroup, probe)
-		AssociationFieldToForm("SourceArtist", instanceWithInferedType.SourceArtist, formGroup, probe)
-		AssociationFieldToForm("TargetMovement", instanceWithInferedType.TargetMovement, formGroup, probe)
-		AssociationFieldToForm("TargetArtefactType", instanceWithInferedType.TargetArtefactType, formGroup, probe)
-		AssociationFieldToForm("TargetArtist", instanceWithInferedType.TargetArtist, formGroup, probe)
+		InterfaceFieldToForm("Source", instanceWithInferedType.Source, __gong__getCandidates_ArtElement, "ArtElement", formGroup, probe)
+		InterfaceFieldToForm("Target", instanceWithInferedType.Target, __gong__getCandidates_ArtElement, "ArtElement", formGroup, probe)
 		BasicFieldtoForm("IsHypothtical", instanceWithInferedType.IsHypothtical, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		formDivDivider := (&form.FormDiv{
@@ -502,4 +498,17 @@ func FillUpForm(
 	default:
 		_ = instanceWithInferedType
 	}
+}
+
+func __gong__getCandidates_ArtElement(stage *models.Stage) (res []models.ArtElement) {
+	for _, inst := range stage.GetInstancesByOrder[*models.ArtefactType]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Artist]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Movement]() {
+		res = append(res, inst)
+	}
+	return
 }

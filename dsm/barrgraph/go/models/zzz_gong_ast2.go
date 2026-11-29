@@ -519,18 +519,34 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
+					case "Source":
+						GongUnmarshallInterface(&inst.Source, rhs, identifierMap)
 					case "SourceMovement":
-						__gong__assignPointer(&inst.SourceMovement, rhs, identifierMap)
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.Source, rhs, identifierMap)
+						}
 					case "SourceArtefactType":
-						__gong__assignPointer(&inst.SourceArtefactType, rhs, identifierMap)
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.Source, rhs, identifierMap)
+						}
 					case "SourceArtist":
-						__gong__assignPointer(&inst.SourceArtist, rhs, identifierMap)
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.Source, rhs, identifierMap)
+						}
+					case "Target":
+						GongUnmarshallInterface(&inst.Target, rhs, identifierMap)
 					case "TargetMovement":
-						__gong__assignPointer(&inst.TargetMovement, rhs, identifierMap)
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.Target, rhs, identifierMap)
+						}
 					case "TargetArtefactType":
-						__gong__assignPointer(&inst.TargetArtefactType, rhs, identifierMap)
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.Target, rhs, identifierMap)
+						}
 					case "TargetArtist":
-						__gong__assignPointer(&inst.TargetArtist, rhs, identifierMap)
+						if __id, ok := rhs.(*ast.Ident); !ok || __id.Name != "nil" {
+							GongUnmarshallInterface(&inst.Target, rhs, identifierMap)
+						}
 					case "IsHypothtical":
 						inst.IsHypothtical = GongExtractBool(rhs)
 					}
@@ -771,6 +787,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	valueExpr ast.Expr,
 	identifierMap map[string]GongstructIF) {
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
 }
 
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
@@ -1180,18 +1212,34 @@ func (u *InfluenceUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fi
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
 		instance.IsExpanded = GongExtractBool(valueExpr)
+	case "Source":
+		GongUnmarshallInterface(&instance.Source, valueExpr, identifierMap)
 	case "SourceMovement":
-		GongUnmarshallPointer(&instance.SourceMovement, valueExpr, identifierMap)
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.Source, valueExpr, identifierMap)
+		}
 	case "SourceArtefactType":
-		GongUnmarshallPointer(&instance.SourceArtefactType, valueExpr, identifierMap)
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.Source, valueExpr, identifierMap)
+		}
 	case "SourceArtist":
-		GongUnmarshallPointer(&instance.SourceArtist, valueExpr, identifierMap)
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.Source, valueExpr, identifierMap)
+		}
+	case "Target":
+		GongUnmarshallInterface(&instance.Target, valueExpr, identifierMap)
 	case "TargetMovement":
-		GongUnmarshallPointer(&instance.TargetMovement, valueExpr, identifierMap)
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.Target, valueExpr, identifierMap)
+		}
 	case "TargetArtefactType":
-		GongUnmarshallPointer(&instance.TargetArtefactType, valueExpr, identifierMap)
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.Target, valueExpr, identifierMap)
+		}
 	case "TargetArtist":
-		GongUnmarshallPointer(&instance.TargetArtist, valueExpr, identifierMap)
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.Target, valueExpr, identifierMap)
+		}
 	case "IsHypothtical":
 		instance.IsHypothtical = GongExtractBool(valueExpr)
 	}

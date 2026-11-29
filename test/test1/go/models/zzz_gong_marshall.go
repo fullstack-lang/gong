@@ -536,6 +536,28 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := astruct.AnAstruct.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.AnAstruct = %s", astructIdent, targetIdent))
 			}
+			if targetInst, ok := GongUnwrapInterface(astruct.AnInterface); ok {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := targetInst.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.AnInterface = %s", astructIdent, targetIdent))
+			}
+			for _, rawElem := range astruct.AnInterfaceSlice {
+				if elem, ok := GongUnwrapInterface(rawElem); ok {
+					if lastStagePtr != "Stage" {
+						if pointers.Len() > 0 {
+							pointers.WriteString("\n")
+						}
+						lastStagePtr = "Stage"
+					}
+					targetIdent := elem.GongGetIdentifier(stage)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.AnInterfaceSlice = append(%s.AnInterfaceSlice, %s)", astructIdent, astructIdent, targetIdent))
+				}
+			}
 		}
 	}
 	if stage != nil {
@@ -1077,6 +1099,28 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				targetIdent := strings.Replace(astruct.AnAstruct.GongGetIdentifier(stage), "__models__", "__test1__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.AnAstruct = %s", astructIdent, targetIdent))
 			}
+			if targetInst, ok := GongUnwrapInterface(astruct.AnInterface); ok {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(targetInst.GongGetIdentifier(stage), "__models__", "__test1__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.AnInterface = %s", astructIdent, targetIdent))
+			}
+			for _, rawElem := range astruct.AnInterfaceSlice {
+				if elem, ok := GongUnwrapInterface(rawElem); ok {
+					if lastStagePtr != "Stage" {
+						if pointers.Len() > 0 {
+							pointers.WriteString("\n")
+						}
+						lastStagePtr = "Stage"
+					}
+					targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__test1__", 1)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.AnInterfaceSlice = append(%s.AnInterfaceSlice, %s)", astructIdent, astructIdent, targetIdent))
+				}
+			}
 		}
 	}
 	if stage != nil {
@@ -1446,6 +1490,20 @@ func (astruct *Astruct) GongMarshallField(stage *Stage, fieldName string) (res s
 		} else {
 			res = __gong__marshallPointer(ident, "AnAstruct", "nil")
 		}
+	case "AnInterface":
+		if __inst__, ok := GongUnwrapInterface(astruct.AnInterface); ok {
+			res = __gong__marshallPointer(ident, "AnInterface", __inst__.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "AnInterface", "nil")
+		}
+	case "AnInterfaceSlice":
+		var sb strings.Builder
+		for _, __raw__ := range astruct.AnInterfaceSlice {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				sb.WriteString(__gong__marshallSliceOfPointers(ident, "AnInterfaceSlice", __inst__.GongGetIdentifier(stage)))
+			}
+		}
+		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Astruct", fieldName)
 	}
@@ -1612,6 +1670,8 @@ func (astruct *Astruct) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(astruct.GongMarshallField(stage, "AnAstruct"))
 		initializerStatements.WriteString(astruct.GongMarshallField(stage, "TextFieldBespokeSize"))
 		initializerStatements.WriteString(astruct.GongMarshallField(stage, "TextArea"))
+		pointersInitializesStatements.WriteString(astruct.GongMarshallField(stage, "AnInterface"))
+		pointersInitializesStatements.WriteString(astruct.GongMarshallField(stage, "AnInterfaceSlice"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

@@ -387,6 +387,8 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", classdiagramIdent, classdiagram.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongStructsIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongStructsIsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongStructNodeExpansion = %s", classdiagramIdent, __gong__toRawStringLiteral(classdiagram.NodeGongStructNodeExpansion)))
+			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongInterfacesIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongInterfacesIsExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongInterfaceNodeExpansion = %s", classdiagramIdent, __gong__toRawStringLiteral(classdiagram.NodeGongInterfaceNodeExpansion)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongEnumsIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongEnumsIsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongEnumNodeExpansion = %s", classdiagramIdent, __gong__toRawStringLiteral(classdiagram.NodeGongEnumNodeExpansion)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongNotesIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongNotesIsExpanded))
@@ -400,6 +402,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GongStructShapes = append(%s.GongStructShapes, %s)", classdiagramIdent, classdiagramIdent, targetIdent))
+			}
+			for _, elem := range classdiagram.GongInterfaceShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceShapes = append(%s.GongInterfaceShapes, %s)", classdiagramIdent, classdiagramIdent, targetIdent))
 			}
 			for _, elem := range classdiagram.GongEnumShapes {
 				if lastStagePtr != "Stage" {
@@ -527,6 +539,65 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 		}
 	}
 	if stage != nil {
+		for _, gonginterfacemethodshape := range __gong__sortStageSetInstances(stage.GongInterfaceMethodShapes, stage.GongInterfaceMethodShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfacemethodshapeIdent := gonginterfacemethodshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.GongInterfaceMethodShape{Name: %s}).Stage(stage)", gonginterfacemethodshapeIdent, __gong__toRawStringLiteral(gonginterfacemethodshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfacemethodshapeIdent, __gong__toRawStringLiteral(gonginterfacemethodshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.Signature = %s", gonginterfacemethodshapeIdent, __gong__toRawStringLiteral(gonginterfacemethodshape.Signature)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", gonginterfacemethodshapeIdent, gonginterfacemethodshape.IsHidden))
+		}
+	}
+	if stage != nil {
+		for _, gonginterfaceshape := range __gong__sortStageSetInstances(stage.GongInterfaceShapes, stage.GongInterfaceShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfaceshapeIdent := gonginterfaceshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.GongInterfaceShape{Name: %s}).Stage(stage)", gonginterfaceshapeIdent, __gong__toRawStringLiteral(gonginterfaceshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfaceshapeIdent, __gong__toRawStringLiteral(gonginterfaceshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", gonginterfaceshapeIdent, gonginterfaceshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", gonginterfaceshapeIdent, gonginterfaceshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", gonginterfaceshapeIdent, gonginterfaceshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", gonginterfaceshapeIdent, gonginterfaceshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", gonginterfaceshapeIdent, gonginterfaceshape.IsHidden))
+			if str, ok := gonginterfaceshape.IdentifierMeta.(string); ok {
+				values.WriteString(fmt.Sprintf("\n\t%s.IdentifierMeta = %s", gonginterfaceshapeIdent, str))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", gonginterfaceshapeIdent, gonginterfaceshape.IsExpanded))
+			for _, elem := range gonginterfaceshape.GongInterfaceMethodShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceMethodShapes = append(%s.GongInterfaceMethodShapes, %s)", gonginterfaceshapeIdent, gonginterfaceshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
 		for _, gongnotelinkshape := range __gong__sortStageSetInstances(stage.GongNoteLinkShapes, stage.GongNoteLinkShape_stagedOrder) {
 			if lastStageDecl != "Stage" {
 				if declarations.Len() > 0 {
@@ -637,6 +708,55 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.LinkShapes = append(%s.LinkShapes, %s)", gongstructshapeIdent, gongstructshapeIdent, targetIdent))
 			}
+			for _, elem := range gongstructshape.ImplementsLinkShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImplementsLinkShapes = append(%s.ImplementsLinkShapes, %s)", gongstructshapeIdent, gongstructshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, implementslinkshape := range __gong__sortStageSetInstances(stage.ImplementsLinkShapes, stage.ImplementsLinkShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			implementslinkshapeIdent := implementslinkshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.ImplementsLinkShape{Name: %s}).Stage(stage)", implementslinkshapeIdent, __gong__toRawStringLiteral(implementslinkshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", implementslinkshapeIdent, __gong__toRawStringLiteral(implementslinkshape.Name)))
+			if str, ok := implementslinkshape.IdentifierMeta.(string); ok {
+				values.WriteString(fmt.Sprintf("\n\t%s.IdentifierMeta = %s", implementslinkshapeIdent, str))
+			}
+			if str, ok := implementslinkshape.InterfaceIdentifierMeta.(string); ok {
+				values.WriteString(fmt.Sprintf("\n\t%s.InterfaceIdentifierMeta = %s", implementslinkshapeIdent, str))
+			}
+			if implementslinkshape.StartOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = models.%s", implementslinkshapeIdent, implementslinkshape.StartOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = \"\"", implementslinkshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.StartRatio = %f", implementslinkshapeIdent, implementslinkshape.StartRatio))
+			if implementslinkshape.EndOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = models.%s", implementslinkshapeIdent, implementslinkshape.EndOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = \"\"", implementslinkshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.EndRatio = %f", implementslinkshapeIdent, implementslinkshape.EndRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.CornerOffsetRatio = %f", implementslinkshapeIdent, implementslinkshape.CornerOffsetRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", implementslinkshapeIdent, implementslinkshape.IsHidden))
 		}
 	}
 	if stage != nil {
@@ -907,6 +1027,8 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", classdiagramIdent, classdiagram.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongStructsIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongStructsIsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongStructNodeExpansion = %s", classdiagramIdent, __gong__toRawStringLiteral(classdiagram.NodeGongStructNodeExpansion)))
+			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongInterfacesIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongInterfacesIsExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongInterfaceNodeExpansion = %s", classdiagramIdent, __gong__toRawStringLiteral(classdiagram.NodeGongInterfaceNodeExpansion)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongEnumsIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongEnumsIsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongEnumNodeExpansion = %s", classdiagramIdent, __gong__toRawStringLiteral(classdiagram.NodeGongEnumNodeExpansion)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NodeGongNotesIsExpanded = %t", classdiagramIdent, classdiagram.NodeGongNotesIsExpanded))
@@ -920,6 +1042,16 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__doc__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GongStructShapes = append(%s.GongStructShapes, %s)", classdiagramIdent, classdiagramIdent, targetIdent))
+			}
+			for _, elem := range classdiagram.GongInterfaceShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__doc__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceShapes = append(%s.GongInterfaceShapes, %s)", classdiagramIdent, classdiagramIdent, targetIdent))
 			}
 			for _, elem := range classdiagram.GongEnumShapes {
 				if lastStagePtr != "Stage" {
@@ -1047,6 +1179,65 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 		}
 	}
 	if stage != nil {
+		for _, gonginterfacemethodshape := range __gong__sortStageSetInstances(stage.GongInterfaceMethodShapes, stage.GongInterfaceMethodShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfacemethodshapeIdent := strings.Replace(gonginterfacemethodshape.GongGetIdentifier(stage), "__models__", "__doc__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&doc.GongInterfaceMethodShape{Name: %s}).Stage(stage)", gonginterfacemethodshapeIdent, __gong__toRawStringLiteral(gonginterfacemethodshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfacemethodshapeIdent, __gong__toRawStringLiteral(gonginterfacemethodshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.Signature = %s", gonginterfacemethodshapeIdent, __gong__toRawStringLiteral(gonginterfacemethodshape.Signature)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", gonginterfacemethodshapeIdent, gonginterfacemethodshape.IsHidden))
+		}
+	}
+	if stage != nil {
+		for _, gonginterfaceshape := range __gong__sortStageSetInstances(stage.GongInterfaceShapes, stage.GongInterfaceShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfaceshapeIdent := strings.Replace(gonginterfaceshape.GongGetIdentifier(stage), "__models__", "__doc__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&doc.GongInterfaceShape{Name: %s}).Stage(stage)", gonginterfaceshapeIdent, __gong__toRawStringLiteral(gonginterfaceshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfaceshapeIdent, __gong__toRawStringLiteral(gonginterfaceshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", gonginterfaceshapeIdent, gonginterfaceshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", gonginterfaceshapeIdent, gonginterfaceshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", gonginterfaceshapeIdent, gonginterfaceshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", gonginterfaceshapeIdent, gonginterfaceshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", gonginterfaceshapeIdent, gonginterfaceshape.IsHidden))
+			if str, ok := gonginterfaceshape.IdentifierMeta.(string); ok {
+				values.WriteString(fmt.Sprintf("\n\t%s.IdentifierMeta = %s", gonginterfaceshapeIdent, str))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", gonginterfaceshapeIdent, gonginterfaceshape.IsExpanded))
+			for _, elem := range gonginterfaceshape.GongInterfaceMethodShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__doc__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceMethodShapes = append(%s.GongInterfaceMethodShapes, %s)", gonginterfaceshapeIdent, gonginterfaceshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
 		for _, gongnotelinkshape := range __gong__sortStageSetInstances(stage.GongNoteLinkShapes, stage.GongNoteLinkShape_stagedOrder) {
 			if lastStageDecl != "Stage" {
 				if declarations.Len() > 0 {
@@ -1157,6 +1348,55 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__doc__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.LinkShapes = append(%s.LinkShapes, %s)", gongstructshapeIdent, gongstructshapeIdent, targetIdent))
 			}
+			for _, elem := range gongstructshape.ImplementsLinkShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__doc__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImplementsLinkShapes = append(%s.ImplementsLinkShapes, %s)", gongstructshapeIdent, gongstructshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, implementslinkshape := range __gong__sortStageSetInstances(stage.ImplementsLinkShapes, stage.ImplementsLinkShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			implementslinkshapeIdent := strings.Replace(implementslinkshape.GongGetIdentifier(stage), "__models__", "__doc__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&doc.ImplementsLinkShape{Name: %s}).Stage(stage)", implementslinkshapeIdent, __gong__toRawStringLiteral(implementslinkshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", implementslinkshapeIdent, __gong__toRawStringLiteral(implementslinkshape.Name)))
+			if str, ok := implementslinkshape.IdentifierMeta.(string); ok {
+				values.WriteString(fmt.Sprintf("\n\t%s.IdentifierMeta = %s", implementslinkshapeIdent, str))
+			}
+			if str, ok := implementslinkshape.InterfaceIdentifierMeta.(string); ok {
+				values.WriteString(fmt.Sprintf("\n\t%s.InterfaceIdentifierMeta = %s", implementslinkshapeIdent, str))
+			}
+			if implementslinkshape.StartOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = doc.%s", implementslinkshapeIdent, implementslinkshape.StartOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = \"\"", implementslinkshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.StartRatio = %f", implementslinkshapeIdent, implementslinkshape.StartRatio))
+			if implementslinkshape.EndOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = doc.%s", implementslinkshapeIdent, implementslinkshape.EndOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = \"\"", implementslinkshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.EndRatio = %f", implementslinkshapeIdent, implementslinkshape.EndRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.CornerOffsetRatio = %f", implementslinkshapeIdent, implementslinkshape.CornerOffsetRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", implementslinkshapeIdent, implementslinkshape.IsHidden))
 		}
 	}
 	if stage != nil {
@@ -1322,6 +1562,10 @@ func (classdiagram *Classdiagram) GongMarshallField(stage *Stage, fieldName stri
 		res = __gong__marshallBool(ident, "NodeGongStructsIsExpanded", classdiagram.NodeGongStructsIsExpanded)
 	case "NodeGongStructNodeExpansion":
 		res = __gong__marshallString(ident, "NodeGongStructNodeExpansion", classdiagram.NodeGongStructNodeExpansion)
+	case "NodeGongInterfacesIsExpanded":
+		res = __gong__marshallBool(ident, "NodeGongInterfacesIsExpanded", classdiagram.NodeGongInterfacesIsExpanded)
+	case "NodeGongInterfaceNodeExpansion":
+		res = __gong__marshallString(ident, "NodeGongInterfaceNodeExpansion", classdiagram.NodeGongInterfaceNodeExpansion)
 	case "NodeGongEnumsIsExpanded":
 		res = __gong__marshallBool(ident, "NodeGongEnumsIsExpanded", classdiagram.NodeGongEnumsIsExpanded)
 	case "NodeGongEnumNodeExpansion":
@@ -1335,6 +1579,12 @@ func (classdiagram *Classdiagram) GongMarshallField(stage *Stage, fieldName stri
 		var sb strings.Builder
 		for _, _gongstructshape := range classdiagram.GongStructShapes {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "GongStructShapes", _gongstructshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "GongInterfaceShapes":
+		var sb strings.Builder
+		for _, _gonginterfaceshape := range classdiagram.GongInterfaceShapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "GongInterfaceShapes", _gonginterfaceshape.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	case "GongEnumShapes":
@@ -1440,6 +1690,58 @@ func (gongenumvalueshape *GongEnumValueShape) GongMarshallField(stage *Stage, fi
 	return
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := gonginterfacemethodshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", gonginterfacemethodshape.Name)
+	case "Signature":
+		res = __gong__marshallString(ident, "Signature", gonginterfacemethodshape.Signature)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", gonginterfacemethodshape.IsHidden)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct GongInterfaceMethodShape", fieldName)
+	}
+	return
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := gonginterfaceshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", gonginterfaceshape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", gonginterfaceshape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", gonginterfaceshape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", gonginterfaceshape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", gonginterfaceshape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", gonginterfaceshape.IsHidden)
+	case "IdentifierMeta":
+		if str, ok := gonginterfaceshape.IdentifierMeta.(string); ok {
+			res = __gong__marshallMeta(ident, "IdentifierMeta", str)
+		}
+	case "IsExpanded":
+		res = __gong__marshallBool(ident, "IsExpanded", gonginterfaceshape.IsExpanded)
+
+	case "GongInterfaceMethodShapes":
+		var sb strings.Builder
+		for _, _gonginterfacemethodshape := range gonginterfaceshape.GongInterfaceMethodShapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "GongInterfaceMethodShapes", _gonginterfacemethodshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	default:
+		log.Panicf("Unknown field %s for Gongstruct GongInterfaceShape", fieldName)
+	}
+	return
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
 	ident := gongnotelinkshape.GongGetIdentifier(stage)
 	_ = ident
@@ -1533,8 +1835,47 @@ func (gongstructshape *GongStructShape) GongMarshallField(stage *Stage, fieldNam
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "LinkShapes", _linkshape.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "ImplementsLinkShapes":
+		var sb strings.Builder
+		for _, _implementslinkshape := range gongstructshape.ImplementsLinkShapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ImplementsLinkShapes", _implementslinkshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct GongStructShape", fieldName)
+	}
+	return
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := implementslinkshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", implementslinkshape.Name)
+	case "IdentifierMeta":
+		if str, ok := implementslinkshape.IdentifierMeta.(string); ok {
+			res = __gong__marshallMeta(ident, "IdentifierMeta", str)
+		}
+	case "InterfaceIdentifierMeta":
+		if str, ok := implementslinkshape.InterfaceIdentifierMeta.(string); ok {
+			res = __gong__marshallMeta(ident, "InterfaceIdentifierMeta", str)
+		}
+	case "StartOrientation":
+		res = __gong__marshallEnumString(ident, "StartOrientation", implementslinkshape.StartOrientation.ToCodeString())
+	case "StartRatio":
+		res = __gong__marshallFloat(ident, "StartRatio", implementslinkshape.StartRatio)
+	case "EndOrientation":
+		res = __gong__marshallEnumString(ident, "EndOrientation", implementslinkshape.EndOrientation.ToCodeString())
+	case "EndRatio":
+		res = __gong__marshallFloat(ident, "EndRatio", implementslinkshape.EndRatio)
+	case "CornerOffsetRatio":
+		res = __gong__marshallFloat(ident, "CornerOffsetRatio", implementslinkshape.CornerOffsetRatio)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", implementslinkshape.IsHidden)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ImplementsLinkShape", fieldName)
 	}
 	return
 }
@@ -1618,6 +1959,7 @@ func (classdiagram *Classdiagram) GongMarshallAllFields(stage *Stage) (initRes s
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "Description"))
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "IsIncludedInStaticWebSite"))
 		pointersInitializesStatements.WriteString(classdiagram.GongMarshallField(stage, "GongStructShapes"))
+		pointersInitializesStatements.WriteString(classdiagram.GongMarshallField(stage, "GongInterfaceShapes"))
 		pointersInitializesStatements.WriteString(classdiagram.GongMarshallField(stage, "GongEnumShapes"))
 		pointersInitializesStatements.WriteString(classdiagram.GongMarshallField(stage, "GongNoteShapes"))
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "ShowNbInstances"))
@@ -1627,6 +1969,8 @@ func (classdiagram *Classdiagram) GongMarshallAllFields(stage *Stage) (initRes s
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "IsExpanded"))
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "NodeGongStructsIsExpanded"))
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "NodeGongStructNodeExpansion"))
+		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "NodeGongInterfacesIsExpanded"))
+		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "NodeGongInterfaceNodeExpansion"))
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "NodeGongEnumsIsExpanded"))
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "NodeGongEnumNodeExpansion"))
 		initializerStatements.WriteString(classdiagram.GongMarshallField(stage, "NodeGongNotesIsExpanded"))
@@ -1684,6 +2028,38 @@ func (gongenumvalueshape *GongEnumValueShape) GongMarshallAllFields(stage *Stage
 	ptrRes = pointersInitializesStatements.String()
 	return
 }
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(gonginterfacemethodshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(gonginterfacemethodshape.GongMarshallField(stage, "Signature"))
+		initializerStatements.WriteString(gonginterfacemethodshape.GongMarshallField(stage, "IsHidden"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (gonginterfaceshape *GongInterfaceShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "IdentifierMeta"))
+		pointersInitializesStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "GongInterfaceMethodShapes"))
+		initializerStatements.WriteString(gonginterfaceshape.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
 func (gongnotelinkshape *GongNoteLinkShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
 
 	var initializerStatements strings.Builder
@@ -1734,7 +2110,27 @@ func (gongstructshape *GongStructShape) GongMarshallAllFields(stage *Stage) (ini
 		initializerStatements.WriteString(gongstructshape.GongMarshallField(stage, "IdentifierMeta"))
 		pointersInitializesStatements.WriteString(gongstructshape.GongMarshallField(stage, "AttributeShapes"))
 		pointersInitializesStatements.WriteString(gongstructshape.GongMarshallField(stage, "LinkShapes"))
+		pointersInitializesStatements.WriteString(gongstructshape.GongMarshallField(stage, "ImplementsLinkShapes"))
 		initializerStatements.WriteString(gongstructshape.GongMarshallField(stage, "IsSelected"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (implementslinkshape *ImplementsLinkShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "IdentifierMeta"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "InterfaceIdentifierMeta"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "StartOrientation"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "StartRatio"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "EndOrientation"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "EndRatio"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "CornerOffsetRatio"))
+		initializerStatements.WriteString(implementslinkshape.GongMarshallField(stage, "IsHidden"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

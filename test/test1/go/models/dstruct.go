@@ -8,3 +8,5 @@ type Dstruct struct {
 	Gstruct  *Gstruct
 	Gstructs []*Gstruct
 }
+
+func (*Dstruct) IsTelement() {}

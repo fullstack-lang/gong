@@ -26,9 +26,10 @@ type Stager struct {
 
 	embeddedDiagrams bool
 
-	map_GongstructShape_Rect map[*GongStructShape]*svg_models.Rect
-	map_GongenumShape_Rect   map[*GongEnumShape]*svg_models.Rect
-	map_NoteShape_Rect       map[*GongNoteShape]*svg_models.Rect
+	map_GongstructShape_Rect    map[*GongStructShape]*svg_models.Rect
+	map_GonginterfaceShape_Rect map[*GongInterfaceShape]*svg_models.Rect
+	map_GongenumShape_Rect      map[*GongEnumShape]*svg_models.Rect
+	map_NoteShape_Rect          map[*GongNoteShape]*svg_models.Rect
 	map_Structname_Rect      map[string]*svg_models.Rect
 	map_Fieldname_Link       map[string]*svg_models.Link
 

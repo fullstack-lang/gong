@@ -110,4 +110,83 @@ func (onSortingEditon *OnSortingEditon[InstanceType, FieldType]) OnButtonPressed
 
 	tableStageForSelection.Commit()
 }
+
+func NewOnInterfaceSortingEdition[InstanceType models.PointerToGongstruct, FieldType any](
+	instance InstanceType,
+	field *[]FieldType,
+	getCandidates func(*models.Stage) []FieldType,
+	probe *Probe,
+) *OnInterfaceSortingEdition[InstanceType, FieldType] {
+	return &OnInterfaceSortingEdition[InstanceType, FieldType]{
+		instance:      instance,
+		field:         field,
+		getCandidates: getCandidates,
+		probe:         probe,
+	}
+}
+
+type OnInterfaceSortingEdition[InstanceType models.PointerToGongstruct, FieldType any] struct {
+	instance      InstanceType
+	field         *[]FieldType
+	getCandidates func(*models.Stage) []FieldType
+	probe         *Probe
+}
+
+func (onSortingEdition *OnInterfaceSortingEdition[InstanceType, FieldType]) OnButtonPressed() {
+	tableStackName := onSortingEdition.probe.formStage.GetName() +
+		string(table.StackNamePostFixForTableForAssociationSorting)
+
+	tableStageForSelection, _ := gongtable_fullstack.NewStackInstance(onSortingEdition.probe.r, tableStackName)
+	tableStageForSelection.Reset()
+
+	selectedInstancesTable := new(table.Table).Stage(tableStageForSelection)
+	selectedInstancesTable.Name = string(table.TableSortExtraName)
+	selectedInstancesTable.HasColumnSorting = false
+	selectedInstancesTable.HasFiltering = false
+	selectedInstancesTable.HasPaginator = false
+	selectedInstancesTable.HasCheckableRows = false
+	selectedInstancesTable.HasSaveButton = true
+	selectedInstancesTable.SaveButtonLabel = "Close form"
+	selectedInstancesTable.CanDragDropRows = true
+
+	for _, colName := range []string{"ID", "Type", "Name"} {
+		col := new(table.DisplayedColumn).Stage(tableStageForSelection)
+		col.Name = colName
+		selectedInstancesTable.DisplayedColumns = append(selectedInstancesTable.DisplayedColumns, col)
+	}
+
+	candidates := onSortingEdition.getCandidates(onSortingEdition.probe.stageOfInterest)
+	for _, cand := range candidates {
+		inst, ok := models.GongUnwrapInterface(cand)
+		if !ok {
+			continue
+		}
+		row := new(table.Row).Stage(tableStageForSelection)
+		row.Name = inst.GetName()
+		selectedInstancesTable.Rows = append(selectedInstancesTable.Rows, row)
+
+		cellID := (&table.Cell{Name: "ID"}).Stage(tableStageForSelection)
+		cellID.CellInt = (&table.CellInt{
+			Name:  "ID",
+			Value: int(onSortingEdition.probe.stageOfInterest.GetOrder(inst)),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellID)
+
+		cellType := (&table.Cell{Name: "Type"}).Stage(tableStageForSelection)
+		cellType.CellString = (&table.CellString{
+			Name:  inst.GongGetGongstructName(),
+			Value: inst.GongGetGongstructName(),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellType)
+
+		cellName := (&table.Cell{Name: "Name"}).Stage(tableStageForSelection)
+		cellName.CellString = (&table.CellString{
+			Name:  inst.GetName(),
+			Value: inst.GetName(),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellName)
+	}
+
+	tableStageForSelection.Commit()
+}
 `

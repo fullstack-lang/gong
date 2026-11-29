@@ -30,6 +30,12 @@ func (probe *Probe) ux_table() {
 		updateProbeTable[*models.GongEnum](probe)
 	case "GongEnumValue":
 		updateProbeTable[*models.GongEnumValue](probe)
+	case "GongInterface":
+		updateProbeTable[*models.GongInterface](probe)
+	case "GongInterfaceField":
+		updateProbeTable[*models.GongInterfaceField](probe)
+	case "GongInterfaceMethod":
+		updateProbeTable[*models.GongInterfaceMethod](probe)
 	case "GongLink":
 		updateProbeTable[*models.GongLink](probe)
 	case "GongNote":

@@ -361,6 +361,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
 }
 
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
+}
+
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
 func GongUnmarshallEnum[T interface{ FromCodeString(string) error }](
 	ptr T,
@@ -429,6 +445,9 @@ const (
 	GongAst2SubTmplBasicFieldEnumInt
 	GongAst2SubTmplPointerToStruct
 	GongAst2SubTmplSliceOfPointers
+	GongAst2SubTmplInterface
+	GongAst2SubTmplInterfaceLegacy
+	GongAst2SubTmplSliceOfInterfaces
 	GongAst2SubTmplAnyField
 )
 
@@ -465,6 +484,17 @@ map[GongAst2SubTemplateId]string{
 	GongAst2SubTmplSliceOfPointers: `
 	case "{{FieldName}}":
 		GongUnmarshallSliceOfPointers(&instance.{{FieldName}}, valueExpr, identifierMap)`,
+	GongAst2SubTmplInterface: `
+	case "{{FieldName}}":
+		GongUnmarshallInterface(&instance.{{FieldName}}, valueExpr, identifierMap)`,
+	GongAst2SubTmplInterfaceLegacy: `
+	case "{{LegacyFieldName}}":
+		if __id, ok := valueExpr.(*ast.Ident); !ok || __id.Name != "nil" {
+			GongUnmarshallInterface(&instance.{{FieldName}}, valueExpr, identifierMap)
+		}`,
+	GongAst2SubTmplSliceOfInterfaces: `
+	case "{{MatchFieldName}}":
+		GongUnmarshallSliceOfInterfaces(&instance.{{FieldName}}, valueExpr, identifierMap)`,
 	GongAst2SubTmplAnyField: `
 	case "{{FieldName}}":
 		instance.{{FieldName}} = GongExtractExpr(valueExpr)`,
@@ -558,6 +588,29 @@ func GongAst2(modelPkg *models.ModelPkg, pkgPath string) {
 						GongAst2FileFieldFieldSubTemplateCode[GongAst2SubTmplSliceOfPointers],
 						"{{FieldName}}", field.Name,
 						"{{AssocStructName}}", field.GongStruct.Name)
+				case *models.GongInterfaceField:
+					if !field.IsSlice {
+						perFieldCode += models.Replace1(
+							GongAst2FileFieldFieldSubTemplateCode[GongAst2SubTmplInterface],
+							"{{FieldName}}", field.Name)
+						for _, legacyName := range field.LegacyFieldNames {
+							perFieldCode += models.Replace2(
+								GongAst2FileFieldFieldSubTemplateCode[GongAst2SubTmplInterfaceLegacy],
+								"{{LegacyFieldName}}", legacyName,
+								"{{FieldName}}", field.Name)
+						}
+					} else {
+						perFieldCode += models.Replace2(
+							GongAst2FileFieldFieldSubTemplateCode[GongAst2SubTmplSliceOfInterfaces],
+							"{{MatchFieldName}}", field.Name,
+							"{{FieldName}}", field.Name)
+						for _, legacyName := range field.LegacyFieldNames {
+							perFieldCode += models.Replace2(
+								GongAst2FileFieldFieldSubTemplateCode[GongAst2SubTmplSliceOfInterfaces],
+								"{{MatchFieldName}}", legacyName,
+								"{{FieldName}}", field.Name)
+						}
+					}
 				default:
 				}
 

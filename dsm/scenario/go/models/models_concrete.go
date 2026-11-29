@@ -363,7 +363,8 @@ type Diagram struct {
 	IsChecked bool
 	// end of mandatory for --dsm
 
-	IsShowPrefix       bool
+	IsShowPrefix bool
+	//gong:ignore
 	DiagramListElement AbstractType
 
 	//gong:text, magic code to have the form editor have a text area instead of an input

@@ -126,25 +126,13 @@ func (stager *Stager) exportWebsite() {
 		}
 		for _, i := range influences {
 			source := ""
-			if i.SourceMovement != nil {
-				source = i.SourceMovement.Name
-			}
-			if i.SourceArtefactType != nil {
-				source = i.SourceArtefactType.Name
-			}
-			if i.SourceArtist != nil {
-				source = i.SourceArtist.Name
+			if _, ok := GongUnwrapInterface(i.Source); ok {
+				source = i.Source.GetName()
 			}
 
 			target := ""
-			if i.TargetMovement != nil {
-				target = i.TargetMovement.Name
-			}
-			if i.TargetArtefactType != nil {
-				target = i.TargetArtefactType.Name
-			}
-			if i.TargetArtist != nil {
-				target = i.TargetArtist.Name
+			if _, ok := GongUnwrapInterface(i.Target); ok {
+				target = i.Target.GetName()
 			}
 
 			page.MardownContent += fmt.Sprintf("| %s | %s | %s | %t |\n", i.Name, source, target, i.IsHypothtical)

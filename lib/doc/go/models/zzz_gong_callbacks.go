@@ -157,6 +157,58 @@ func (gongenumvalueshape *GongEnumValueShape) GongAfterDeleteFromFront(stage *St
 	}
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterGongInterfaceMethodShapeCreateCallback != nil {
+		stage.OnAfterGongInterfaceMethodShapeCreateCallback.OnAfterCreate(stage, gonginterfacemethodshape)
+	}
+}
+
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceMethodShapeUpdateCallback != nil {
+		var frontGongInterfaceMethodShape *GongInterfaceMethodShape
+		if front != nil {
+			frontGongInterfaceMethodShape, _ = front.(*GongInterfaceMethodShape)
+		}
+		stage.OnAfterGongInterfaceMethodShapeUpdateCallback.OnAfterUpdate(stage, gonginterfacemethodshape, frontGongInterfaceMethodShape)
+	}
+}
+
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceMethodShapeDeleteCallback != nil {
+		var frontGongInterfaceMethodShape *GongInterfaceMethodShape
+		if front != nil {
+			frontGongInterfaceMethodShape, _ = front.(*GongInterfaceMethodShape)
+		}
+		stage.OnAfterGongInterfaceMethodShapeDeleteCallback.OnAfterDelete(stage, gonginterfacemethodshape, frontGongInterfaceMethodShape)
+	}
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterGongInterfaceShapeCreateCallback != nil {
+		stage.OnAfterGongInterfaceShapeCreateCallback.OnAfterCreate(stage, gonginterfaceshape)
+	}
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceShapeUpdateCallback != nil {
+		var frontGongInterfaceShape *GongInterfaceShape
+		if front != nil {
+			frontGongInterfaceShape, _ = front.(*GongInterfaceShape)
+		}
+		stage.OnAfterGongInterfaceShapeUpdateCallback.OnAfterUpdate(stage, gonginterfaceshape, frontGongInterfaceShape)
+	}
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceShapeDeleteCallback != nil {
+		var frontGongInterfaceShape *GongInterfaceShape
+		if front != nil {
+			frontGongInterfaceShape, _ = front.(*GongInterfaceShape)
+		}
+		stage.OnAfterGongInterfaceShapeDeleteCallback.OnAfterDelete(stage, gonginterfaceshape, frontGongInterfaceShape)
+	}
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterGongNoteLinkShapeCreateCallback != nil {
 		stage.OnAfterGongNoteLinkShapeCreateCallback.OnAfterCreate(stage, gongnotelinkshape)
@@ -232,6 +284,32 @@ func (gongstructshape *GongStructShape) GongAfterDeleteFromFront(stage *Stage, f
 			frontGongStructShape, _ = front.(*GongStructShape)
 		}
 		stage.OnAfterGongStructShapeDeleteCallback.OnAfterDelete(stage, gongstructshape, frontGongStructShape)
+	}
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterImplementsLinkShapeCreateCallback != nil {
+		stage.OnAfterImplementsLinkShapeCreateCallback.OnAfterCreate(stage, implementslinkshape)
+	}
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterImplementsLinkShapeUpdateCallback != nil {
+		var frontImplementsLinkShape *ImplementsLinkShape
+		if front != nil {
+			frontImplementsLinkShape, _ = front.(*ImplementsLinkShape)
+		}
+		stage.OnAfterImplementsLinkShapeUpdateCallback.OnAfterUpdate(stage, implementslinkshape, frontImplementsLinkShape)
+	}
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterImplementsLinkShapeDeleteCallback != nil {
+		var frontImplementsLinkShape *ImplementsLinkShape
+		if front != nil {
+			frontImplementsLinkShape, _ = front.(*ImplementsLinkShape)
+		}
+		stage.OnAfterImplementsLinkShapeDeleteCallback.OnAfterDelete(stage, implementslinkshape, frontImplementsLinkShape)
 	}
 }
 

@@ -778,65 +778,25 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", influenceIdent, __gong__toRawStringLiteral(influence.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", influenceIdent, influence.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHypothtical = %t", influenceIdent, influence.IsHypothtical))
-			if influence.SourceMovement != nil {
+			if targetInst, ok := GongUnwrapInterface(influence.Source); ok {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
 						pointers.WriteString("\n")
 					}
 					lastStagePtr = "Stage"
 				}
-				targetIdent := influence.SourceMovement.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SourceMovement = %s", influenceIdent, targetIdent))
+				targetIdent := targetInst.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Source = %s", influenceIdent, targetIdent))
 			}
-			if influence.SourceArtefactType != nil {
+			if targetInst, ok := GongUnwrapInterface(influence.Target); ok {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
 						pointers.WriteString("\n")
 					}
 					lastStagePtr = "Stage"
 				}
-				targetIdent := influence.SourceArtefactType.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SourceArtefactType = %s", influenceIdent, targetIdent))
-			}
-			if influence.SourceArtist != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := influence.SourceArtist.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SourceArtist = %s", influenceIdent, targetIdent))
-			}
-			if influence.TargetMovement != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := influence.TargetMovement.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.TargetMovement = %s", influenceIdent, targetIdent))
-			}
-			if influence.TargetArtefactType != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := influence.TargetArtefactType.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.TargetArtefactType = %s", influenceIdent, targetIdent))
-			}
-			if influence.TargetArtist != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := influence.TargetArtist.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.TargetArtist = %s", influenceIdent, targetIdent))
+				targetIdent := targetInst.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Target = %s", influenceIdent, targetIdent))
 			}
 		}
 	}
@@ -1622,65 +1582,25 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", influenceIdent, __gong__toRawStringLiteral(influence.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", influenceIdent, influence.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHypothtical = %t", influenceIdent, influence.IsHypothtical))
-			if influence.SourceMovement != nil {
+			if targetInst, ok := GongUnwrapInterface(influence.Source); ok {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
 						pointers.WriteString("\n")
 					}
 					lastStagePtr = "Stage"
 				}
-				targetIdent := strings.Replace(influence.SourceMovement.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SourceMovement = %s", influenceIdent, targetIdent))
+				targetIdent := strings.Replace(targetInst.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Source = %s", influenceIdent, targetIdent))
 			}
-			if influence.SourceArtefactType != nil {
+			if targetInst, ok := GongUnwrapInterface(influence.Target); ok {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
 						pointers.WriteString("\n")
 					}
 					lastStagePtr = "Stage"
 				}
-				targetIdent := strings.Replace(influence.SourceArtefactType.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SourceArtefactType = %s", influenceIdent, targetIdent))
-			}
-			if influence.SourceArtist != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := strings.Replace(influence.SourceArtist.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SourceArtist = %s", influenceIdent, targetIdent))
-			}
-			if influence.TargetMovement != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := strings.Replace(influence.TargetMovement.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.TargetMovement = %s", influenceIdent, targetIdent))
-			}
-			if influence.TargetArtefactType != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := strings.Replace(influence.TargetArtefactType.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.TargetArtefactType = %s", influenceIdent, targetIdent))
-			}
-			if influence.TargetArtist != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := strings.Replace(influence.TargetArtist.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.TargetArtist = %s", influenceIdent, targetIdent))
+				targetIdent := strings.Replace(targetInst.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Target = %s", influenceIdent, targetIdent))
 			}
 		}
 	}
@@ -2301,41 +2221,17 @@ func (influence *Influence) GongMarshallField(stage *Stage, fieldName string) (r
 	case "IsHypothtical":
 		res = __gong__marshallBool(ident, "IsHypothtical", influence.IsHypothtical)
 
-	case "SourceMovement":
-		if influence.SourceMovement != nil {
-			res = __gong__marshallPointer(ident, "SourceMovement", influence.SourceMovement.GongGetIdentifier(stage))
+	case "Source":
+		if __inst__, ok := GongUnwrapInterface(influence.Source); ok {
+			res = __gong__marshallPointer(ident, "Source", __inst__.GongGetIdentifier(stage))
 		} else {
-			res = __gong__marshallPointer(ident, "SourceMovement", "nil")
+			res = __gong__marshallPointer(ident, "Source", "nil")
 		}
-	case "SourceArtefactType":
-		if influence.SourceArtefactType != nil {
-			res = __gong__marshallPointer(ident, "SourceArtefactType", influence.SourceArtefactType.GongGetIdentifier(stage))
+	case "Target":
+		if __inst__, ok := GongUnwrapInterface(influence.Target); ok {
+			res = __gong__marshallPointer(ident, "Target", __inst__.GongGetIdentifier(stage))
 		} else {
-			res = __gong__marshallPointer(ident, "SourceArtefactType", "nil")
-		}
-	case "SourceArtist":
-		if influence.SourceArtist != nil {
-			res = __gong__marshallPointer(ident, "SourceArtist", influence.SourceArtist.GongGetIdentifier(stage))
-		} else {
-			res = __gong__marshallPointer(ident, "SourceArtist", "nil")
-		}
-	case "TargetMovement":
-		if influence.TargetMovement != nil {
-			res = __gong__marshallPointer(ident, "TargetMovement", influence.TargetMovement.GongGetIdentifier(stage))
-		} else {
-			res = __gong__marshallPointer(ident, "TargetMovement", "nil")
-		}
-	case "TargetArtefactType":
-		if influence.TargetArtefactType != nil {
-			res = __gong__marshallPointer(ident, "TargetArtefactType", influence.TargetArtefactType.GongGetIdentifier(stage))
-		} else {
-			res = __gong__marshallPointer(ident, "TargetArtefactType", "nil")
-		}
-	case "TargetArtist":
-		if influence.TargetArtist != nil {
-			res = __gong__marshallPointer(ident, "TargetArtist", influence.TargetArtist.GongGetIdentifier(stage))
-		} else {
-			res = __gong__marshallPointer(ident, "TargetArtist", "nil")
+			res = __gong__marshallPointer(ident, "Target", "nil")
 		}
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Influence", fieldName)
@@ -2702,12 +2598,8 @@ func (influence *Influence) GongMarshallAllFields(stage *Stage) (initRes string,
 		initializerStatements.WriteString(influence.GongMarshallField(stage, "Name"))
 		initializerStatements.WriteString(influence.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(influence.GongMarshallField(stage, "IsExpanded"))
-		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "SourceMovement"))
-		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "SourceArtefactType"))
-		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "SourceArtist"))
-		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "TargetMovement"))
-		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "TargetArtefactType"))
-		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "TargetArtist"))
+		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "Source"))
+		pointersInitializesStatements.WriteString(influence.GongMarshallField(stage, "Target"))
 		initializerStatements.WriteString(influence.GongMarshallField(stage, "IsHypothtical"))
 	}
 	initRes = initializerStatements.String()

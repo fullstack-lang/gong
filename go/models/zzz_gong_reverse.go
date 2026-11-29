@@ -39,6 +39,43 @@ func (inst *GongEnumValue) GongGetReverseFieldOwnerName(stage *Stage, reverseFie
 	return
 }
 
+func (inst *GongInterface) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *GongInterfaceField) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "GongStruct":
+		switch reverseField.Fieldname {
+		case "GongInterfaceFields":
+			if _gongstruct, ok := stage.GongStruct_GongInterfaceFields_reverseMap[inst]; ok {
+				res = _gongstruct.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *GongInterfaceMethod) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "GongInterface":
+		switch reverseField.Fieldname {
+		case "GongInterfaceMethods":
+			if _gonginterface, ok := stage.GongInterface_GongInterfaceMethods_reverseMap[inst]; ok {
+				res = _gonginterface.Name
+			}
+		}
+	}
+	return
+}
+
 func (inst *GongLink) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""
@@ -61,7 +98,25 @@ func (inst *GongNote) GongGetReverseFieldOwnerName(stage *Stage, reverseField *G
 }
 
 func (inst *GongStruct) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
 	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "GongInterface":
+		switch reverseField.Fieldname {
+		case "ImplementingGongStructs":
+			if _gonginterface, ok := stage.GongInterface_ImplementingGongStructs_reverseMap[inst]; ok {
+				res = _gonginterface.Name
+			}
+		}
+	case "GongInterfaceField":
+		switch reverseField.Fieldname {
+		case "ImplementingGongStructs":
+			if _gonginterfacefield, ok := stage.GongInterfaceField_ImplementingGongStructs_reverseMap[inst]; ok {
+				res = _gonginterfacefield.Name
+			}
+		}
+	}
 	return
 }
 

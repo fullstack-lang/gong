@@ -105,6 +105,84 @@ func (gongenumvalue *GongEnumValue) GongAfterDeleteFromFront(stage *Stage, front
 	}
 }
 
+func (gonginterface *GongInterface) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterGongInterfaceCreateCallback != nil {
+		stage.OnAfterGongInterfaceCreateCallback.OnAfterCreate(stage, gonginterface)
+	}
+}
+
+func (gonginterface *GongInterface) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceUpdateCallback != nil {
+		var frontGongInterface *GongInterface
+		if front != nil {
+			frontGongInterface, _ = front.(*GongInterface)
+		}
+		stage.OnAfterGongInterfaceUpdateCallback.OnAfterUpdate(stage, gonginterface, frontGongInterface)
+	}
+}
+
+func (gonginterface *GongInterface) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceDeleteCallback != nil {
+		var frontGongInterface *GongInterface
+		if front != nil {
+			frontGongInterface, _ = front.(*GongInterface)
+		}
+		stage.OnAfterGongInterfaceDeleteCallback.OnAfterDelete(stage, gonginterface, frontGongInterface)
+	}
+}
+
+func (gonginterfacefield *GongInterfaceField) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterGongInterfaceFieldCreateCallback != nil {
+		stage.OnAfterGongInterfaceFieldCreateCallback.OnAfterCreate(stage, gonginterfacefield)
+	}
+}
+
+func (gonginterfacefield *GongInterfaceField) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceFieldUpdateCallback != nil {
+		var frontGongInterfaceField *GongInterfaceField
+		if front != nil {
+			frontGongInterfaceField, _ = front.(*GongInterfaceField)
+		}
+		stage.OnAfterGongInterfaceFieldUpdateCallback.OnAfterUpdate(stage, gonginterfacefield, frontGongInterfaceField)
+	}
+}
+
+func (gonginterfacefield *GongInterfaceField) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceFieldDeleteCallback != nil {
+		var frontGongInterfaceField *GongInterfaceField
+		if front != nil {
+			frontGongInterfaceField, _ = front.(*GongInterfaceField)
+		}
+		stage.OnAfterGongInterfaceFieldDeleteCallback.OnAfterDelete(stage, gonginterfacefield, frontGongInterfaceField)
+	}
+}
+
+func (gonginterfacemethod *GongInterfaceMethod) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterGongInterfaceMethodCreateCallback != nil {
+		stage.OnAfterGongInterfaceMethodCreateCallback.OnAfterCreate(stage, gonginterfacemethod)
+	}
+}
+
+func (gonginterfacemethod *GongInterfaceMethod) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceMethodUpdateCallback != nil {
+		var frontGongInterfaceMethod *GongInterfaceMethod
+		if front != nil {
+			frontGongInterfaceMethod, _ = front.(*GongInterfaceMethod)
+		}
+		stage.OnAfterGongInterfaceMethodUpdateCallback.OnAfterUpdate(stage, gonginterfacemethod, frontGongInterfaceMethod)
+	}
+}
+
+func (gonginterfacemethod *GongInterfaceMethod) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterGongInterfaceMethodDeleteCallback != nil {
+		var frontGongInterfaceMethod *GongInterfaceMethod
+		if front != nil {
+			frontGongInterfaceMethod, _ = front.(*GongInterfaceMethod)
+		}
+		stage.OnAfterGongInterfaceMethodDeleteCallback.OnAfterDelete(stage, gonginterfacemethod, frontGongInterfaceMethod)
+	}
+}
+
 func (gonglink *GongLink) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterGongLinkCreateCallback != nil {
 		stage.OnAfterGongLinkCreateCallback.OnAfterCreate(stage, gonglink)

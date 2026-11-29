@@ -156,6 +156,8 @@ const (
 	FormCallbackSubTmplBasicFieldEnumInt
 	FormCallbackSubTmplPointerToStruct
 	FormCallbackSubTmplSliceOfPointers
+	FormCallbackSubTmplInterface
+	FormCallbackSubTmplSliceOfInterfaces
 	FormCallbackSubTmplSliceOfPointersReversePointer
 )
 
@@ -180,6 +182,12 @@ map[FormCallbackSubTemplateId]string{
 	FormCallbackSubTmplSliceOfPointers: `
 		case "{{FieldName}}":
 			FormDivSliceOfPointersToField(_instance, "{{FieldName}}", &(_instance.{{FieldName}}), formDiv, probe)`,
+	FormCallbackSubTmplInterface: `
+		case "{{FieldName}}":
+			FormDivInterfaceFieldToField(&(_instance.{{FieldName}}), probe.stageOfInterest, __gong__getCandidates_{{InterfaceName}}, formDiv)`,
+	FormCallbackSubTmplSliceOfInterfaces: `
+		case "{{FieldName}}":
+			FormDivSliceOfInterfacesToField(_instance, "{{FieldName}}", &(_instance.{{FieldName}}), __gong__getCandidates_{{InterfaceName}}, formDiv, probe)`,
 	FormCallbackSubTmplSliceOfPointersReversePointer: `
 		case "{{AssocStructName}}:{{FieldName}}":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "{{FieldName}}", func(owner *models.{{AssocStructName}}) *[]*models.{{Structname}} { return &owner.{{FieldName}} })`,
@@ -256,6 +264,18 @@ func CodeGeneratorModelFormCallback(
 						FormCallbackFileFieldFieldSubTemplateCode[FormCallbackSubTmplSliceOfPointers],
 						"{{FieldName}}", field.Name,
 						"{{AssocStructName}}", field.GongStruct.Name)
+				case *models.GongInterfaceField:
+					if !field.IsSlice {
+						fieldToFormCode += models.Replace2(
+							FormCallbackFileFieldFieldSubTemplateCode[FormCallbackSubTmplInterface],
+							"{{FieldName}}", field.Name,
+							"{{InterfaceName}}", field.InterfaceName)
+					} else {
+						fieldToFormCode += models.Replace2(
+							FormCallbackFileFieldFieldSubTemplateCode[FormCallbackSubTmplSliceOfInterfaces],
+							"{{FieldName}}", field.Name,
+							"{{InterfaceName}}", field.InterfaceName)
+					}
 				default:
 				}
 

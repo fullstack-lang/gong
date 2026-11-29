@@ -1798,6 +1798,98 @@ type GongstructPtr interface {
 
 type PointerToGongstruct = GongstructPtr
 
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *ArtefactType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArtefactTypeShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Artist:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArtistShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ControlPointShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Desk:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Diagram:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Influence:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InfluenceShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Library:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Movement:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MovementShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Place:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
+
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())
 }
@@ -1886,12 +1978,6 @@ func (Diagram) GongGetAssociationName() any {
 
 func (Influence) GongGetAssociationName() any {
 	return &Influence{
-			SourceMovement: &Movement{Name: "SourceMovement"},
-			SourceArtefactType: &ArtefactType{Name: "SourceArtefactType"},
-			SourceArtist: &Artist{Name: "SourceArtist"},
-			TargetMovement: &Movement{Name: "TargetMovement"},
-			TargetArtefactType: &ArtefactType{Name: "TargetArtefactType"},
-			TargetArtist: &Artist{Name: "TargetArtist"},
 	}
 }
 
@@ -2056,108 +2142,6 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 	case Influence:
 		switch fieldname {
 		// insertion point for per direct association field
-		case "SourceMovement":
-			res := make(map[*Movement][]*Influence)
-			for influence := range stage.Influences {
-				if influence.SourceMovement != nil {
-					movement_ := influence.SourceMovement
-					var influences []*Influence
-					_, ok := res[movement_]
-					if ok {
-						influences = res[movement_]
-					} else {
-						influences = make([]*Influence, 0)
-					}
-					influences = append(influences, influence)
-					res[movement_] = influences
-				}
-			}
-			return any(res).(map[*End][]*Start)
-		case "SourceArtefactType":
-			res := make(map[*ArtefactType][]*Influence)
-			for influence := range stage.Influences {
-				if influence.SourceArtefactType != nil {
-					artefacttype_ := influence.SourceArtefactType
-					var influences []*Influence
-					_, ok := res[artefacttype_]
-					if ok {
-						influences = res[artefacttype_]
-					} else {
-						influences = make([]*Influence, 0)
-					}
-					influences = append(influences, influence)
-					res[artefacttype_] = influences
-				}
-			}
-			return any(res).(map[*End][]*Start)
-		case "SourceArtist":
-			res := make(map[*Artist][]*Influence)
-			for influence := range stage.Influences {
-				if influence.SourceArtist != nil {
-					artist_ := influence.SourceArtist
-					var influences []*Influence
-					_, ok := res[artist_]
-					if ok {
-						influences = res[artist_]
-					} else {
-						influences = make([]*Influence, 0)
-					}
-					influences = append(influences, influence)
-					res[artist_] = influences
-				}
-			}
-			return any(res).(map[*End][]*Start)
-		case "TargetMovement":
-			res := make(map[*Movement][]*Influence)
-			for influence := range stage.Influences {
-				if influence.TargetMovement != nil {
-					movement_ := influence.TargetMovement
-					var influences []*Influence
-					_, ok := res[movement_]
-					if ok {
-						influences = res[movement_]
-					} else {
-						influences = make([]*Influence, 0)
-					}
-					influences = append(influences, influence)
-					res[movement_] = influences
-				}
-			}
-			return any(res).(map[*End][]*Start)
-		case "TargetArtefactType":
-			res := make(map[*ArtefactType][]*Influence)
-			for influence := range stage.Influences {
-				if influence.TargetArtefactType != nil {
-					artefacttype_ := influence.TargetArtefactType
-					var influences []*Influence
-					_, ok := res[artefacttype_]
-					if ok {
-						influences = res[artefacttype_]
-					} else {
-						influences = make([]*Influence, 0)
-					}
-					influences = append(influences, influence)
-					res[artefacttype_] = influences
-				}
-			}
-			return any(res).(map[*End][]*Start)
-		case "TargetArtist":
-			res := make(map[*Artist][]*Influence)
-			for influence := range stage.Influences {
-				if influence.TargetArtist != nil {
-					artist_ := influence.TargetArtist
-					var influences []*Influence
-					_, ok := res[artist_]
-					if ok {
-						influences = res[artist_]
-					} else {
-						influences = make([]*Influence, 0)
-					}
-					influences = append(influences, influence)
-					res[artist_] = influences
-				}
-			}
-			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of InfluenceShape
 	case InfluenceShape:
@@ -3130,34 +3114,14 @@ func (influence *Influence) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
-			Name:                 "SourceMovement",
+			Name:                 "Source",
 			GongFieldValueType:   GongFieldValueTypePointer,
-			TargetGongstructName: "Movement",
+			TargetGongstructName: "ArtElement",
 		},
 		{
-			Name:                 "SourceArtefactType",
+			Name:                 "Target",
 			GongFieldValueType:   GongFieldValueTypePointer,
-			TargetGongstructName: "ArtefactType",
-		},
-		{
-			Name:                 "SourceArtist",
-			GongFieldValueType:   GongFieldValueTypePointer,
-			TargetGongstructName: "Artist",
-		},
-		{
-			Name:                 "TargetMovement",
-			GongFieldValueType:   GongFieldValueTypePointer,
-			TargetGongstructName: "Movement",
-		},
-		{
-			Name:                 "TargetArtefactType",
-			GongFieldValueType:   GongFieldValueTypePointer,
-			TargetGongstructName: "ArtefactType",
-		},
-		{
-			Name:                 "TargetArtist",
-			GongFieldValueType:   GongFieldValueTypePointer,
-			TargetGongstructName: "Artist",
+			TargetGongstructName: "ArtElement",
 		},
 		{
 			Name:               "IsHypothtical",
@@ -3899,41 +3863,17 @@ func (influence *Influence) GongGetFieldValue(fieldName string, stage *Stage) (r
 		res.valueString = fmt.Sprintf("%t", influence.IsExpanded)
 		res.valueBool = influence.IsExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
-	case "SourceMovement":
+	case "Source":
 		res.GongFieldValueType = GongFieldValueTypePointer
-		if influence.SourceMovement != nil {
-			res.valueString = influence.SourceMovement.Name
-			res.ids = influence.SourceMovement.GongGetUUID(stage)
+		if __inst__, ok := GongUnwrapInterface(influence.Source); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
 		}
-	case "SourceArtefactType":
+	case "Target":
 		res.GongFieldValueType = GongFieldValueTypePointer
-		if influence.SourceArtefactType != nil {
-			res.valueString = influence.SourceArtefactType.Name
-			res.ids = influence.SourceArtefactType.GongGetUUID(stage)
-		}
-	case "SourceArtist":
-		res.GongFieldValueType = GongFieldValueTypePointer
-		if influence.SourceArtist != nil {
-			res.valueString = influence.SourceArtist.Name
-			res.ids = influence.SourceArtist.GongGetUUID(stage)
-		}
-	case "TargetMovement":
-		res.GongFieldValueType = GongFieldValueTypePointer
-		if influence.TargetMovement != nil {
-			res.valueString = influence.TargetMovement.Name
-			res.ids = influence.TargetMovement.GongGetUUID(stage)
-		}
-	case "TargetArtefactType":
-		res.GongFieldValueType = GongFieldValueTypePointer
-		if influence.TargetArtefactType != nil {
-			res.valueString = influence.TargetArtefactType.Name
-			res.ids = influence.TargetArtefactType.GongGetUUID(stage)
-		}
-	case "TargetArtist":
-		res.GongFieldValueType = GongFieldValueTypePointer
-		if influence.TargetArtist != nil {
-			res.valueString = influence.TargetArtist.Name
-			res.ids = influence.TargetArtist.GongGetUUID(stage)
+		if __inst__, ok := GongUnwrapInterface(influence.Target); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
 		}
 	case "IsHypothtical":
 		res.valueString = fmt.Sprintf("%t", influence.IsHypothtical)

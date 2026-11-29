@@ -62,6 +62,15 @@ func SetupMapDocLinkRenaming(gongStage *gong_models.Stage, gongdocStage *Stage) 
 		// stage.Map_DocLink_Renaming[ident] = ident
 	}
 
+	for gongInterface := range *gongStage.GetInstancesSet[*gong_models.GongInterface]() {
+		ident := GongStructNameToIdentifier(gongInterface.Name)
+
+		var identifier GONG__Identifier
+		identifier.Ident = ident
+		identifier.Type = GONG__STRUCT_INSTANCE
+		gongdocStage.Map_DocLink_Renaming[ident] = identifier
+	}
+
 	for gongNote := range *gongStage.GetInstancesSet[*gong_models.GongNote]() {
 		ident := GongStructNameToIdentifier(gongNote.Name)
 

@@ -218,6 +218,110 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup{{` + string(rune(ModelGongGraphLookupReference)) + `}}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup{{` + string(rune(ModelGongGraphLookupInstance)) + `}}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}
 `
 
 // insertion points are places where the code is
@@ -236,6 +340,8 @@ const (
 	ModelGongGraphDiff
 	ModelGongGraphReconstructPointersFromInstances
 	ModelGongGraphReconstructPointersFromReferences
+	ModelGongGraphLookupReference
+	ModelGongGraphLookupInstance
 	ModelGongGraphStructInsertionsNb
 )
 
@@ -325,6 +431,18 @@ func ({{structname}} *{{Structname}}) GongDiff(stage *Stage, {{structname}}Other
 	return
 }
 `,
+	ModelGongGraphLookupReference: `
+	case *{{Structname}}:
+		if inst != nil {
+			return stage.{{Structname}}s_reference[inst]
+		}`,
+	ModelGongGraphLookupInstance: `
+	case *{{Structname}}:
+		if ref != nil {
+			if inst, ok := stage.{{Structname}}s_instance[ref]; ok {
+				return inst
+			}
+		}`,
 }
 
 type GongGraphFilePerStructSubTemplateId int
@@ -332,21 +450,32 @@ type GongGraphFilePerStructSubTemplateId int
 const (
 	GongGraphFileFieldSubTmplStagePointerField GongGraphFilePerStructSubTemplateId = iota
 	GongGraphFileFieldSubTmplStageSliceOfPointersField
+	GongGraphFileFieldSubTmplStageInterfaceField
+	GongGraphFileFieldSubTmplStageSliceOfInterfacesField
 	GongGraphFileFieldSubTmplCopyPointerField
 	GongGraphFileFieldSubTmplCopyPointerFieldAndStop
 	GongGraphFileFieldSubTmplCopySliceOfPointersField
 	GongGraphFileFieldSubTmplUnstagePointerField
 	GongGraphFileFieldSubTmplUnstageSliceOfPointersField
+	GongGraphFileFieldSubTmplUnstageInterfaceField
+	GongGraphFileFieldSubTmplUnstageSliceOfInterfacesField
 	GongGraphBasicFieldDiff
 
 	GongGraphPointerFieldDiff
 	GongGraphSliceOfPointerFieldDiff
+	GongGraphInterfaceFieldDiff
+	GongGraphSliceOfInterfaceFieldDiff
 
 	GongGraphPointerFieldReconstructPointersFromReferences
 	GongGraphPointerFieldReconstructPointersFromInstances
 
 	GongGraphSliceOfPointersFieldReconstructPointersFromReferences
 	GongGraphSliceOfPointersFieldReconstructPointersFromInstances
+
+	GongGraphInterfaceFieldReconstructPointersFromReferences
+	GongGraphInterfaceFieldReconstructPointersFromInstances
+	GongGraphSliceOfInterfacesFieldReconstructPointersFromReferences
+	GongGraphSliceOfInterfacesFieldReconstructPointersFromInstances
 )
 
 var GongGraphFileFieldFieldSubTemplateCode map[GongGraphFilePerStructSubTemplateId]string = // declaration of the sub templates
@@ -359,6 +488,16 @@ map[GongGraphFilePerStructSubTemplateId]string{
 	GongGraphFileFieldSubTmplStageSliceOfPointersField: `
 	for _, _{{assocstructname}} := range {{structname}}.{{FieldName}} {
 		stage.StageBranch(_{{assocstructname}})
+	}`,
+	GongGraphFileFieldSubTmplStageInterfaceField: `
+	if __inst__, ok := GongUnwrapInterface({{structname}}.{{FieldName}}); ok {
+		stage.StageBranch(__inst__)
+	}`,
+	GongGraphFileFieldSubTmplStageSliceOfInterfacesField: `
+	for _, __raw__ := range {{structname}}.{{FieldName}} {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}`,
 	GongGraphFileFieldSubTmplCopyPointerField: `
 	if {{structname}}From.{{FieldName}} != nil {
@@ -380,6 +519,16 @@ map[GongGraphFilePerStructSubTemplateId]string{
 	for _, _{{assocstructname}} := range {{structname}}.{{FieldName}} {
 		stage.UnstageBranch(_{{assocstructname}})
 	}`,
+	GongGraphFileFieldSubTmplUnstageInterfaceField: `
+	if __inst__, ok := GongUnwrapInterface({{structname}}.{{FieldName}}); ok {
+		stage.UnstageBranch(__inst__)
+	}`,
+	GongGraphFileFieldSubTmplUnstageSliceOfInterfacesField: `
+	for _, __raw__ := range {{structname}}.{{FieldName}} {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
+	}`,
 	GongGraphBasicFieldDiff: `
 	if {{structname}}.{{FieldName}} != {{structname}}Other.{{FieldName}} {
 		diffs = append(diffs, {{structname}}.GongMarshallField(stage, "{{FieldName}}"))
@@ -392,6 +541,14 @@ map[GongGraphFilePerStructSubTemplateId]string{
 	if ops := __gong__diffSliceOfPointers(stage, {{structname}}, "{{FieldName}}", {{structname}}Other.{{FieldName}}, {{structname}}.{{FieldName}}); ops != "" {
 		diffs = append(diffs, ops)
 	}`,
+	GongGraphInterfaceFieldDiff: `
+	if !GongEqualInterface({{structname}}.{{FieldName}}, {{structname}}Other.{{FieldName}}) {
+		diffs = append(diffs, {{structname}}.GongMarshallField(stage, "{{FieldName}}"))
+	}`,
+	GongGraphSliceOfInterfaceFieldDiff: `
+	if ops := __gong__diffSliceOfInterfaces(stage, {{structname}}, "{{FieldName}}", {{structname}}Other.{{FieldName}}, {{structname}}.{{FieldName}}); ops != "" {
+		diffs = append(diffs, ops)
+	}`,
 
 	GongGraphPointerFieldReconstructPointersFromReferences: `
 	__gong__reconstructPointer(&reference.{{FieldName}}, stage.{{AssocStructName}}s_reference, instance.{{FieldName}})`,
@@ -401,6 +558,14 @@ map[GongGraphFilePerStructSubTemplateId]string{
 	__gong__reconstructSliceOfPointersFromReferences(&reference.{{FieldName}}, stage.{{AssocStructName}}s_reference, instance.{{FieldName}})`,
 	GongGraphSliceOfPointersFieldReconstructPointersFromInstances: `
 	__gong__reconstructSliceOfPointersFromInstances(&reference.{{FieldName}}, stage.{{AssocStructName}}s_instance)`,
+	GongGraphInterfaceFieldReconstructPointersFromReferences: `
+	__gong__reconstructInterfaceFromReferences(stage, &reference.{{FieldName}}, instance.{{FieldName}})`,
+	GongGraphInterfaceFieldReconstructPointersFromInstances: `
+	__gong__reconstructInterfaceFromInstances(stage, &reference.{{FieldName}})`,
+	GongGraphSliceOfInterfacesFieldReconstructPointersFromReferences: `
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.{{FieldName}}, instance.{{FieldName}})`,
+	GongGraphSliceOfInterfacesFieldReconstructPointersFromInstances: `
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.{{FieldName}})`,
 }
 
 func CodeGeneratorModelGongGraph(
@@ -521,6 +686,64 @@ func CodeGeneratorModelGongGraph(
 						GongGraphFileFieldFieldSubTemplateCode[GongGraphSliceOfPointersFieldReconstructPointersFromInstances],
 						"{{FieldName}}", field.Name,
 						"{{AssocStructName}}", field.GongStruct.Name)
+				case *models.GongInterfaceField:
+					if !field.IsSlice {
+						pointerStagingCode += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphFileFieldSubTmplStageInterfaceField],
+							"{{FieldName}}", field.Name)
+						if field.IsType {
+							pointerCopyingCode += models.Replace1(
+								GongGraphFileFieldFieldSubTemplateCode[GongGraphFileFieldSubTmplCopyPointerFieldAndStop],
+								"{{FieldName}}", field.Name)
+						} else if len(field.ImplementingGongStructs) > 0 {
+							var copySb strings.Builder
+							copySb.WriteString(fmt.Sprintf("\n\tswitch __from__ := {{structname}}From.%s.(type) {", field.Name))
+							for _, impl := range field.ImplementingGongStructs {
+								copySb.WriteString(fmt.Sprintf("\n\tcase *%s:\n\t\tif __from__ != nil {\n\t\t\t{{structname}}To.%s = GongCopyBranch%s(mapOrigCopy, __from__)\n\t\t}", impl.Name, field.Name, impl.Name))
+							}
+							copySb.WriteString("\n\t}")
+							pointerCopyingCode += copySb.String()
+						}
+						pointerUnstagingCode += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphFileFieldSubTmplUnstageInterfaceField],
+							"{{FieldName}}", field.Name)
+						fieldDiff += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphInterfaceFieldDiff],
+							"{{FieldName}}", field.Name)
+						fieldReconstructPointersFromReferences += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphInterfaceFieldReconstructPointersFromReferences],
+							"{{FieldName}}", field.Name)
+						fieldReconstructPointersFromInstances += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphInterfaceFieldReconstructPointersFromInstances],
+							"{{FieldName}}", field.Name)
+					} else {
+						sliceOfPointerStagingCode += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphFileFieldSubTmplStageSliceOfInterfacesField],
+							"{{FieldName}}", field.Name)
+						if field.IsType {
+							sliceOfPointerCopyingCode += fmt.Sprintf("\n\t{{structname}}To.%s = append({{structname}}To.%s, {{structname}}From.%s...)", field.Name, field.Name, field.Name)
+						} else if len(field.ImplementingGongStructs) > 0 {
+							var copySb strings.Builder
+							copySb.WriteString(fmt.Sprintf("\n\tfor _, __elem__ := range {{structname}}From.%s {\n\t\tswitch __from__ := __elem__.(type) {", field.Name))
+							for _, impl := range field.ImplementingGongStructs {
+								copySb.WriteString(fmt.Sprintf("\n\t\tcase *%s:\n\t\t\tif __from__ != nil {\n\t\t\t\t{{structname}}To.%s = append({{structname}}To.%s, GongCopyBranch%s(mapOrigCopy, __from__))\n\t\t\t}", impl.Name, field.Name, field.Name, impl.Name))
+							}
+							copySb.WriteString("\n\t\t}\n\t}")
+							sliceOfPointerCopyingCode += copySb.String()
+						}
+						sliceOfPointerUnstagingCode += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphFileFieldSubTmplUnstageSliceOfInterfacesField],
+							"{{FieldName}}", field.Name)
+						fieldDiff += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphSliceOfInterfaceFieldDiff],
+							"{{FieldName}}", field.Name)
+						fieldReconstructSliceOfPointersFromReferences += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphSliceOfInterfacesFieldReconstructPointersFromReferences],
+							"{{FieldName}}", field.Name)
+						fieldReconstructSliceOfPointersFromInstances += models.Replace1(
+							GongGraphFileFieldFieldSubTemplateCode[GongGraphSliceOfInterfacesFieldReconstructPointersFromInstances],
+							"{{FieldName}}", field.Name)
+					}
 				default:
 					_ = field
 				}

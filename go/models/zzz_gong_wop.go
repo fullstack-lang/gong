@@ -81,6 +81,65 @@ func (from *GongEnumValue) GongCopyBasicFields(to *GongEnumValue) {
 	*to = *from
 }
 
+type GongInterface_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *GongInterface) GongCopyBasicFields(to *GongInterface) {
+	// insertion point
+	to.Name = from.Name
+}
+
+type GongInterfaceField_WOP struct {
+	// insertion point
+
+	Name string
+
+	InterfaceName string
+
+	IsSlice bool
+
+	IsType bool
+
+	Index int
+
+	CompositeStructName string
+
+	IsAccordionStart bool
+
+	AccordionName string
+
+	IsAccordionEnd bool
+}
+
+func (from *GongInterfaceField) GongCopyBasicFields(to *GongInterfaceField) {
+	// insertion point
+	to.Name = from.Name
+	to.InterfaceName = from.InterfaceName
+	to.IsSlice = from.IsSlice
+	to.IsType = from.IsType
+	to.Index = from.Index
+	to.CompositeStructName = from.CompositeStructName
+	to.IsAccordionStart = from.IsAccordionStart
+	to.AccordionName = from.AccordionName
+	to.IsAccordionEnd = from.IsAccordionEnd
+}
+
+type GongInterfaceMethod_WOP struct {
+	// insertion point
+
+	Name string
+
+	Signature string
+}
+
+func (from *GongInterfaceMethod) GongCopyBasicFields(to *GongInterfaceMethod) {
+	// insertion point
+	*to = *from
+}
+
 type GongLink_WOP struct {
 	// insertion point
 

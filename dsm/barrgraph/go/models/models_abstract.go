@@ -81,24 +81,16 @@ func (*ArtefactType) IsArtElement() {
 }
 
 // An Influence is between one Artist/Movement/ArtefactType and another
-//
-// since gong does not yet support interface, one have to mutliply source/target types
 type Influence struct {
 	Name string
 
 	AbstractTypeFields
 
-	SourceMovement     *Movement
-	SourceArtefactType *ArtefactType
-	SourceArtist       *Artist
+	//gong:legacy SourceMovement SourceArtefactType SourceArtist
+	Source ArtElement
 
-	source ArtElement
-
-	TargetMovement     *Movement
-	TargetArtefactType *ArtefactType
-	TargetArtist       *Artist
-
-	target ArtElement
+	//gong:legacy TargetMovement TargetArtefactType TargetArtist
+	Target ArtElement
 
 	// hypothetical, some influences are with ashed lines
 	// For instance, Marchine Art to Brancusi (indeed)

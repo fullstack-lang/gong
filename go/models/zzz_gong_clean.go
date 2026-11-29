@@ -37,6 +37,39 @@ func (stage *Stage) CleanPointer[T GongstructPtr](element *T) (modified bool) {
 	return
 }
 
+// CleanInterface is the Stage method that sets the interface field to nil if the referenced element is nil, typed-nil, or not staged.
+func (stage *Stage) CleanInterface[T any](element *T) (modified bool) {
+	if any(*element) == nil {
+		return false
+	}
+	inst, ok := GongUnwrapInterface(*element)
+	if !ok || !stage.IsStaged(inst) {
+		var zero T
+		*element = zero
+		return true
+	}
+	return false
+}
+
+// CleanInterfaceSlice is the Stage method that removes nil, typed-nil, and unstaged elements from a slice of interfaces.
+func (stage *Stage) CleanInterfaceSlice[T any](slice *[]T) (modified bool) {
+	if *slice == nil {
+		return false
+	}
+
+	var cleanedSlice []T
+	for _, element := range *slice {
+		if inst, ok := GongUnwrapInterface(element); ok && stage.IsStaged(inst) {
+			cleanedSlice = append(cleanedSlice, element)
+		}
+	}
+	modified = len(cleanedSlice) != len(*slice)
+	if modified {
+		*slice = cleanedSlice
+	}
+	return
+}
+
 type GongCleaner interface {
 	GongClean(stage *Stage) (modified bool)
 }
@@ -58,6 +91,25 @@ func (gongenum *GongEnum) GongClean(stage *Stage) (modified bool) {
 	return
 }
 
+// Clean garbage collect unstaged instances that are referenced by GongInterface
+func (gonginterface *GongInterface) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&gonginterface.ImplementingGongStructs) || modified
+	modified = stage.CleanSlice(&gonginterface.GongInterfaceMethods) || modified
+	// insertion point per field
+	modified = stage.CleanPointer(&gonginterface.ModelPkg) || modified
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by GongInterfaceField
+func (gonginterfacefield *GongInterfaceField) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&gonginterfacefield.ImplementingGongStructs) || modified
+	// insertion point per field
+	modified = stage.CleanPointer(&gonginterfacefield.GongInterface) || modified
+	return
+}
+
 // Clean garbage collect unstaged instances that are referenced by GongNote
 func (gongnote *GongNote) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
@@ -73,6 +125,7 @@ func (gongstruct *GongStruct) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&gongstruct.GongTimeFields) || modified
 	modified = stage.CleanSlice(&gongstruct.PointerToGongStructFields) || modified
 	modified = stage.CleanSlice(&gongstruct.SliceOfPointerToGongStructFields) || modified
+	modified = stage.CleanSlice(&gongstruct.GongInterfaceFields) || modified
 	// insertion point per field
 	return
 }

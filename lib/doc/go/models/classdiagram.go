@@ -16,6 +16,8 @@ type Classdiagram struct {
 	// list of gongstructshapes in the diagram
 	GongStructShapes []*GongStructShape
 
+	GongInterfaceShapes []*GongInterfaceShape
+
 	GongEnumShapes []*GongEnumShape
 
 	// list of notes in the diagram
@@ -37,6 +39,13 @@ type Classdiagram struct {
 	// NodeGongStructNodeExpansion stores the expanded status per individual named struct node
 	// within the "GongStructs" category, as a JSON string (e.g., "[true, false, true]").
 	NodeGongStructNodeExpansion string
+
+	// NodeGongInterfacesIsExpanded stores the expansion state of the "GongInterfaces" category node.
+	NodeGongInterfacesIsExpanded bool
+
+	// NodeGongInterfaceNodeExpansion stores the expanded status per individual interface node
+	// within the "GongInterfaces" category, as a JSON string.
+	NodeGongInterfaceNodeExpansion string
 
 	// NodeGongEnumsIsExpanded stores the expansion state of the "GongEnums" category node.
 	NodeGongEnumsIsExpanded bool

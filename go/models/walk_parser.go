@@ -95,16 +95,33 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 	modelPkg.GongEnums = make(map[string]*GongEnum)
 	modelPkg.GongStructs = make(map[string]*GongStruct)
 	modelPkg.GongNotes = make(map[string]*GongNote)
+	modelPkg.GongInterfaces = make(map[string]*GongInterface)
 
-	// parses all comments in the package
-	typeDocumentation := doc.New(astPackage, "./", doc.PreserveAST)
-	modelPkg.GenerateDocs(typeDocumentation)
-
+	// Extract ignore/omit directives from type declarations before doc.New mutates astPackage
 	map_StructName_hasIgnoreStatement := make(map[string]bool)
 	map_StructName_hasOmitStatement := make(map[string]bool)
-	for _, t := range typeDocumentation.Types {
-		map_StructName_hasIgnoreStatement[t.Name] = strings.Contains(t.Doc, "swagger:ignore") || strings.Contains(t.Doc, "gong:ignore")
-		map_StructName_hasOmitStatement[t.Name] = strings.Contains(t.Doc, "gong:omit")
+	for _, file := range astPackage.Files {
+		for _, decl := range file.Decls {
+			genDecl, ok := decl.(*ast.GenDecl)
+			if !ok {
+				continue
+			}
+			for _, spec := range genDecl.Specs {
+				typeSpec, ok := spec.(*ast.TypeSpec)
+				if !ok || typeSpec.Name == nil {
+					continue
+				}
+				var docText string
+				if genDecl.Doc != nil {
+					docText += genDecl.Doc.Text()
+				}
+				if typeSpec.Doc != nil {
+					docText += "\n" + typeSpec.Doc.Text()
+				}
+				map_StructName_hasIgnoreStatement[typeSpec.Name.Name] = strings.Contains(docText, "swagger:ignore") || strings.Contains(docText, "gong:ignore")
+				map_StructName_hasOmitStatement[typeSpec.Name.Name] = strings.Contains(docText, "gong:omit")
+			}
+		}
 	}
 
 	// in astPackage.Files is the map of filePath to file
@@ -338,6 +355,36 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 	}
 
 	RunTypeAnalysis(modelPkg, astPackage)
+
+	// Discover exported user-declared domain interfaces implemented by at least one GongStruct
+	for filePath, file := range astPackage.Files {
+		fileName := filepath.Base(filePath)
+		if slices.Contains(GeneratedModelFiles, fileName) || strings.HasPrefix(fileName, "yyy_") {
+			continue
+		}
+		for _, decl := range file.Decls {
+			genDecl, ok := decl.(*ast.GenDecl)
+			if !ok {
+				continue
+			}
+			for _, spec := range genDecl.Specs {
+				typeSpec, ok := spec.(*ast.TypeSpec)
+				if !ok || typeSpec.Name == nil || !unicode.IsUpper(rune(typeSpec.Name.Name[0])) {
+					continue
+				}
+				if map_StructName_hasIgnoreStatement[typeSpec.Name.Name] {
+					continue
+				}
+				if _, isIface := typeSpec.Type.(*ast.InterfaceType); isIface {
+					modelPkg.GetOrRegisterGongInterface(typeSpec.Name.Name)
+				}
+			}
+		}
+	}
+
+	// parses all comments in the package (note: doc.New filters unexported AST nodes in-place)
+	typeDocumentation := doc.New(astPackage, "./", doc.PreserveAST)
+	modelPkg.GenerateDocs(typeDocumentation)
 
 	// second pass
 	for filePath, file := range astPackage.Files {

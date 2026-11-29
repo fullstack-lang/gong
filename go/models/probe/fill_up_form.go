@@ -103,6 +103,86 @@ func FillUpForm(
 				return owner.GongEnumValues
 			})
 
+	case *models.GongInterface:
+		// insertion point
+		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationFieldToForm("ModelPkg", instanceWithInferedType.ModelPkg, formGroup, probe)
+		AssociationSliceToForm("ImplementingGongStructs", instanceWithInferedType, &instanceWithInferedType.ImplementingGongStructs, formGroup, probe)
+		AssociationSliceToForm("GongInterfaceMethods", instanceWithInferedType, &instanceWithInferedType.GongInterfaceMethods, formGroup, probe)
+		formDivDivider := (&form.FormDiv{
+			Name:       "",
+			IsADivider: true,
+		}).Stage(probe.formStage)
+		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+
+	case *models.GongInterfaceField:
+		// insertion point
+		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("InterfaceName", instanceWithInferedType.InterfaceName, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationFieldToForm("GongInterface", instanceWithInferedType.GongInterface, formGroup, probe)
+		BasicFieldtoForm("IsSlice", instanceWithInferedType.IsSlice, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationSliceToForm("ImplementingGongStructs", instanceWithInferedType, &instanceWithInferedType.ImplementingGongStructs, formGroup, probe)
+		BasicFieldtoForm("IsType", instanceWithInferedType.IsType, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("Index", instanceWithInferedType.Index, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("CompositeStructName", instanceWithInferedType.CompositeStructName, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		formGroup.FormDivs = append(formGroup.FormDivs, (&form.FormDiv{
+			Name:       "",
+			IsAStartAccordionGroup: true,
+			AccordionGroupName: "",
+		}).Stage(probe.formStage))
+		BasicFieldtoForm("IsAccordionStart", instanceWithInferedType.IsAccordionStart, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		formGroup.FormDivs = append(formGroup.FormDivs, (&form.FormDiv{
+			Name:       "",
+			IsAEndAccordionGroup:   true,
+		}).Stage(probe.formStage))
+		BasicFieldtoForm("AccordionName", instanceWithInferedType.AccordionName, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsAccordionEnd", instanceWithInferedType.IsAccordionEnd, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		formDivDivider := (&form.FormDiv{
+			Name:       "",
+			IsADivider: true,
+		}).Stage(probe.formStage)
+		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"GongStruct",
+			"GongInterfaceFields",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.GongStruct) []*models.GongInterfaceField {
+				return owner.GongInterfaceFields
+			})
+
+	case *models.GongInterfaceMethod:
+		// insertion point
+		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("Signature", instanceWithInferedType.Signature, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		formDivDivider := (&form.FormDiv{
+			Name:       "",
+			IsADivider: true,
+		}).Stage(probe.formStage)
+		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"GongInterface",
+			"GongInterfaceMethods",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.GongInterface) []*models.GongInterfaceMethod {
+				return owner.GongInterfaceMethods
+			})
+
 	case *models.GongLink:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
@@ -149,6 +229,7 @@ func FillUpForm(
 		AssociationSliceToForm("GongTimeFields", instanceWithInferedType, &instanceWithInferedType.GongTimeFields, formGroup, probe)
 		AssociationSliceToForm("PointerToGongStructFields", instanceWithInferedType, &instanceWithInferedType.PointerToGongStructFields, formGroup, probe)
 		AssociationSliceToForm("SliceOfPointerToGongStructFields", instanceWithInferedType, &instanceWithInferedType.SliceOfPointerToGongStructFields, formGroup, probe)
+		AssociationSliceToForm("GongInterfaceFields", instanceWithInferedType, &instanceWithInferedType.GongInterfaceFields, formGroup, probe)
 		BasicFieldtoForm("HasOnAfterUpdateSignature", instanceWithInferedType.HasOnAfterUpdateSignature, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsIgnoredForFront", instanceWithInferedType.IsIgnoredForFront, instanceWithInferedType, probe.formStage, formGroup,
@@ -160,6 +241,24 @@ func FillUpForm(
 			IsADivider: true,
 		}).Stage(probe.formStage)
 		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"GongInterface",
+			"ImplementingGongStructs",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.GongInterface) []*models.GongStruct {
+				return owner.ImplementingGongStructs
+			})
+		AssociationReverseSliceToForm(
+			"GongInterfaceField",
+			"ImplementingGongStructs",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.GongInterfaceField) []*models.GongStruct {
+				return owner.ImplementingGongStructs
+			})
 
 	case *models.GongTimeField:
 		// insertion point

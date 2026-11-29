@@ -78,6 +78,36 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.GongInterfaces {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "GongInterface", instances, (*GongInterface)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.GongInterfaceFields {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "GongInterfaceField", instances, (*GongInterfaceField)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.GongInterfaceMethods {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "GongInterfaceMethod", instances, (*GongInterfaceMethod)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.GongLinks {
 				instances = append(instances, instance)
 			}
@@ -207,6 +237,27 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "GongEnumValue", instances, (*GongEnumValue)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.GongInterfaces {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "GongInterface", instances, (*GongInterface)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.GongInterfaceFields {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "GongInterfaceField", instances, (*GongInterfaceField)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.GongInterfaceMethods {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "GongInterfaceMethod", instances, (*GongInterfaceMethod)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

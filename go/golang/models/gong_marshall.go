@@ -69,6 +69,8 @@ const (
 	GongMarshallFileFieldSubTmplSetTimeField
 	GongMarshallFileFieldSubTmplSetPointerField
 	GongMarshallFileFieldSubTmplSetSliceOfPointersField
+	GongMarshallFileFieldSubTmplSetInterfaceField
+	GongMarshallFileFieldSubTmplSetSliceOfInterfacesField
 	GongMarshallNonPointerFieldInitializerStatement
 	GongMarshallPointerFieldInitializerStatement
 )
@@ -113,6 +115,22 @@ map[GongMarshallFilePerStructSubTemplateId]string{
 		var sb strings.Builder
 		for _, _{{assocstructname}} := range {{structname}}.{{FieldName}} {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "{{FieldName}}", _{{assocstructname}}.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+`,
+	GongMarshallFileFieldSubTmplSetInterfaceField: `
+		if __inst__, ok := GongUnwrapInterface({{structname}}.{{FieldName}}); ok {
+			res = __gong__marshallPointer(ident, "{{FieldName}}", __inst__.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "{{FieldName}}", "nil")
+		}
+`,
+	GongMarshallFileFieldSubTmplSetSliceOfInterfacesField: `
+		var sb strings.Builder
+		for _, __raw__ := range {{structname}}.{{FieldName}} {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				sb.WriteString(__gong__marshallSliceOfPointers(ident, "{{FieldName}}", __inst__.GongGetIdentifier(stage)))
+			}
 		}
 		res = sb.String()
 `,
@@ -230,6 +248,22 @@ func CodeGeneratorModelGongMarshall(
 					GongMarshallFileFieldFieldSubTemplateCode[GongMarshallFileFieldSubTmplSetSliceOfPointersField],
 					"{{FieldName}}", field.Name,
 					"{{assocstructname}}", strings.ToLower(field.GongStruct.Name))
+				valInitCode += models.Replace1(
+					GongMarshallFileFieldFieldSubTemplateCode[GongMarshallPointerFieldInitializerStatement],
+					"{{FieldName}}", field.Name)
+				pointerInitCode2 += tmp
+			case *models.GongInterfaceField:
+				pointerInitCode2 += `	case "` + field.GetName() + `":`
+				var tmp string
+				if !field.IsSlice {
+					tmp = models.Replace1(
+						GongMarshallFileFieldFieldSubTemplateCode[GongMarshallFileFieldSubTmplSetInterfaceField],
+						"{{FieldName}}", field.Name)
+				} else {
+					tmp = models.Replace1(
+						GongMarshallFileFieldFieldSubTemplateCode[GongMarshallFileFieldSubTmplSetSliceOfInterfacesField],
+						"{{FieldName}}", field.Name)
+				}
 				valInitCode += models.Replace1(
 					GongMarshallFileFieldFieldSubTemplateCode[GongMarshallPointerFieldInitializerStatement],
 					"{{FieldName}}", field.Name)

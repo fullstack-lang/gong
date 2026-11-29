@@ -30,3 +30,5 @@ func (*Bstruct) GongGetUUIDCustom(stage *Stage) string {
 
 // When serializing with UUID, it is possible to force the UUID computed by default
 var _ (interface{ GongGetUUIDCustom(stage *Stage) string }) = (*Bstruct)(nil)
+
+func (*Bstruct) IsTelement() {}

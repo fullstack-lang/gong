@@ -183,7 +183,7 @@ func CodeGeneratorModelGongWop(
 			nbBasicFields := 0
 			for _, field := range gongStruct.Fields {
 				switch field.(type) {
-				case *models.PointerToGongStructField, *models.SliceOfPointerToGongStructField:
+				case *models.PointerToGongStructField, *models.SliceOfPointerToGongStructField, *models.GongInterfaceField:
 					hasPointerFields = true
 				case *models.GongBasicField, *models.GongTimeField:
 					nbBasicFields++

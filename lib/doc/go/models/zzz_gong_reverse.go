@@ -71,6 +71,38 @@ func (inst *GongEnumValueShape) GongGetReverseFieldOwnerName(stage *Stage, rever
 	return
 }
 
+func (inst *GongInterfaceMethodShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "GongInterfaceShape":
+		switch reverseField.Fieldname {
+		case "GongInterfaceMethodShapes":
+			if _gonginterfaceshape, ok := stage.GongInterfaceShape_GongInterfaceMethodShapes_reverseMap[inst]; ok {
+				res = _gonginterfaceshape.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *GongInterfaceShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "Classdiagram":
+		switch reverseField.Fieldname {
+		case "GongInterfaceShapes":
+			if _classdiagram, ok := stage.Classdiagram_GongInterfaceShapes_reverseMap[inst]; ok {
+				res = _classdiagram.Name
+			}
+		}
+	}
+	return
+}
+
 func (inst *GongNoteLinkShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""
@@ -113,6 +145,22 @@ func (inst *GongStructShape) GongGetReverseFieldOwnerName(stage *Stage, reverseF
 		case "GongStructShapes":
 			if _classdiagram, ok := stage.Classdiagram_GongStructShapes_reverseMap[inst]; ok {
 				res = _classdiagram.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *ImplementsLinkShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "GongStructShape":
+		switch reverseField.Fieldname {
+		case "ImplementsLinkShapes":
+			if _gongstructshape, ok := stage.GongStructShape_ImplementsLinkShapes_reverseMap[inst]; ok {
+				res = _gongstructshape.Name
 			}
 		}
 	}

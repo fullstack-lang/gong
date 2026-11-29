@@ -227,23 +227,11 @@ func (influence *Influence) GongStageBranch(stage *Stage) {
 	influence.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
-	if influence.SourceMovement != nil {
-		stage.StageBranch(influence.SourceMovement)
+	if __inst__, ok := GongUnwrapInterface(influence.Source); ok {
+		stage.StageBranch(__inst__)
 	}
-	if influence.SourceArtefactType != nil {
-		stage.StageBranch(influence.SourceArtefactType)
-	}
-	if influence.SourceArtist != nil {
-		stage.StageBranch(influence.SourceArtist)
-	}
-	if influence.TargetMovement != nil {
-		stage.StageBranch(influence.TargetMovement)
-	}
-	if influence.TargetArtefactType != nil {
-		stage.StageBranch(influence.TargetArtefactType)
-	}
-	if influence.TargetArtist != nil {
-		stage.StageBranch(influence.TargetArtist)
+	if __inst__, ok := GongUnwrapInterface(influence.Target); ok {
+		stage.StageBranch(__inst__)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -551,23 +539,33 @@ func GongCopyBranchInfluence(mapOrigCopy map[any]any, influenceFrom *Influence) 
 	influenceFrom.GongCopyBasicFields(influenceTo)
 
 	//insertion point for the staging of instances referenced by pointers
-	if influenceFrom.SourceMovement != nil {
-		influenceTo.SourceMovement = GongCopyBranchMovement(mapOrigCopy, influenceFrom.SourceMovement)
+	switch __from__ := influenceFrom.Source.(type) {
+	case *ArtefactType:
+		if __from__ != nil {
+			influenceTo.Source = GongCopyBranchArtefactType(mapOrigCopy, __from__)
+		}
+	case *Artist:
+		if __from__ != nil {
+			influenceTo.Source = GongCopyBranchArtist(mapOrigCopy, __from__)
+		}
+	case *Movement:
+		if __from__ != nil {
+			influenceTo.Source = GongCopyBranchMovement(mapOrigCopy, __from__)
+		}
 	}
-	if influenceFrom.SourceArtefactType != nil {
-		influenceTo.SourceArtefactType = GongCopyBranchArtefactType(mapOrigCopy, influenceFrom.SourceArtefactType)
-	}
-	if influenceFrom.SourceArtist != nil {
-		influenceTo.SourceArtist = GongCopyBranchArtist(mapOrigCopy, influenceFrom.SourceArtist)
-	}
-	if influenceFrom.TargetMovement != nil {
-		influenceTo.TargetMovement = GongCopyBranchMovement(mapOrigCopy, influenceFrom.TargetMovement)
-	}
-	if influenceFrom.TargetArtefactType != nil {
-		influenceTo.TargetArtefactType = GongCopyBranchArtefactType(mapOrigCopy, influenceFrom.TargetArtefactType)
-	}
-	if influenceFrom.TargetArtist != nil {
-		influenceTo.TargetArtist = GongCopyBranchArtist(mapOrigCopy, influenceFrom.TargetArtist)
+	switch __from__ := influenceFrom.Target.(type) {
+	case *ArtefactType:
+		if __from__ != nil {
+			influenceTo.Target = GongCopyBranchArtefactType(mapOrigCopy, __from__)
+		}
+	case *Artist:
+		if __from__ != nil {
+			influenceTo.Target = GongCopyBranchArtist(mapOrigCopy, __from__)
+		}
+	case *Movement:
+		if __from__ != nil {
+			influenceTo.Target = GongCopyBranchMovement(mapOrigCopy, __from__)
+		}
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -819,23 +817,11 @@ func (influence *Influence) GongUnstageBranch(stage *Stage) {
 	influence.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
-	if influence.SourceMovement != nil {
-		stage.UnstageBranch(influence.SourceMovement)
+	if __inst__, ok := GongUnwrapInterface(influence.Source); ok {
+		stage.UnstageBranch(__inst__)
 	}
-	if influence.SourceArtefactType != nil {
-		stage.UnstageBranch(influence.SourceArtefactType)
-	}
-	if influence.SourceArtist != nil {
-		stage.UnstageBranch(influence.SourceArtist)
-	}
-	if influence.TargetMovement != nil {
-		stage.UnstageBranch(influence.TargetMovement)
-	}
-	if influence.TargetArtefactType != nil {
-		stage.UnstageBranch(influence.TargetArtefactType)
-	}
-	if influence.TargetArtist != nil {
-		stage.UnstageBranch(influence.TargetArtist)
+	if __inst__, ok := GongUnwrapInterface(influence.Target); ok {
+		stage.UnstageBranch(__inst__)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -981,12 +967,8 @@ func (reference *Diagram) GongReconstructPointersFromReferences(stage *Stage, in
 
 func (reference *Influence) GongReconstructPointersFromReferences(stage *Stage, instance *Influence) {
 	// insertion point for pointers field
-	__gong__reconstructPointer(&reference.SourceMovement, stage.Movements_reference, instance.SourceMovement)
-	__gong__reconstructPointer(&reference.SourceArtefactType, stage.ArtefactTypes_reference, instance.SourceArtefactType)
-	__gong__reconstructPointer(&reference.SourceArtist, stage.Artists_reference, instance.SourceArtist)
-	__gong__reconstructPointer(&reference.TargetMovement, stage.Movements_reference, instance.TargetMovement)
-	__gong__reconstructPointer(&reference.TargetArtefactType, stage.ArtefactTypes_reference, instance.TargetArtefactType)
-	__gong__reconstructPointer(&reference.TargetArtist, stage.Artists_reference, instance.TargetArtist)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Source, instance.Source)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Target, instance.Target)
 	// insertion point for slice of pointers field
 }
 
@@ -1067,12 +1049,8 @@ func (reference *Diagram) GongReconstructPointersFromInstances(stage *Stage) {
 
 func (reference *Influence) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
-	__gong__reconstructPointerFromInstance(&reference.SourceMovement, stage.Movements_instance)
-	__gong__reconstructPointerFromInstance(&reference.SourceArtefactType, stage.ArtefactTypes_instance)
-	__gong__reconstructPointerFromInstance(&reference.SourceArtist, stage.Artists_instance)
-	__gong__reconstructPointerFromInstance(&reference.TargetMovement, stage.Movements_instance)
-	__gong__reconstructPointerFromInstance(&reference.TargetArtefactType, stage.ArtefactTypes_instance)
-	__gong__reconstructPointerFromInstance(&reference.TargetArtist, stage.Artists_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Source)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Target)
 	// insertion point for slice of pointers fields
 }
 
@@ -1564,23 +1542,11 @@ func (influence *Influence) GongDiff(stage *Stage, influenceOther *Influence) (d
 	if influence.IsExpanded != influenceOther.IsExpanded {
 		diffs = append(diffs, influence.GongMarshallField(stage, "IsExpanded"))
 	}
-	if influence.SourceMovement != influenceOther.SourceMovement {
-		diffs = append(diffs, influence.GongMarshallField(stage, "SourceMovement"))
+	if !GongEqualInterface(influence.Source, influenceOther.Source) {
+		diffs = append(diffs, influence.GongMarshallField(stage, "Source"))
 	}
-	if influence.SourceArtefactType != influenceOther.SourceArtefactType {
-		diffs = append(diffs, influence.GongMarshallField(stage, "SourceArtefactType"))
-	}
-	if influence.SourceArtist != influenceOther.SourceArtist {
-		diffs = append(diffs, influence.GongMarshallField(stage, "SourceArtist"))
-	}
-	if influence.TargetMovement != influenceOther.TargetMovement {
-		diffs = append(diffs, influence.GongMarshallField(stage, "TargetMovement"))
-	}
-	if influence.TargetArtefactType != influenceOther.TargetArtefactType {
-		diffs = append(diffs, influence.GongMarshallField(stage, "TargetArtefactType"))
-	}
-	if influence.TargetArtist != influenceOther.TargetArtist {
-		diffs = append(diffs, influence.GongMarshallField(stage, "TargetArtist"))
+	if !GongEqualInterface(influence.Target, influenceOther.Target) {
+		diffs = append(diffs, influence.GongMarshallField(stage, "Target"))
 	}
 	if influence.IsHypothtical != influenceOther.IsHypothtical {
 		diffs = append(diffs, influence.GongMarshallField(stage, "IsHypothtical"))
@@ -1881,6 +1847,240 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *ArtefactType:
+		if inst != nil {
+			return stage.ArtefactTypes_reference[inst]
+		}
+	case *ArtefactTypeShape:
+		if inst != nil {
+			return stage.ArtefactTypeShapes_reference[inst]
+		}
+	case *Artist:
+		if inst != nil {
+			return stage.Artists_reference[inst]
+		}
+	case *ArtistShape:
+		if inst != nil {
+			return stage.ArtistShapes_reference[inst]
+		}
+	case *ControlPointShape:
+		if inst != nil {
+			return stage.ControlPointShapes_reference[inst]
+		}
+	case *Desk:
+		if inst != nil {
+			return stage.Desks_reference[inst]
+		}
+	case *Diagram:
+		if inst != nil {
+			return stage.Diagrams_reference[inst]
+		}
+	case *Influence:
+		if inst != nil {
+			return stage.Influences_reference[inst]
+		}
+	case *InfluenceShape:
+		if inst != nil {
+			return stage.InfluenceShapes_reference[inst]
+		}
+	case *Library:
+		if inst != nil {
+			return stage.Librarys_reference[inst]
+		}
+	case *Movement:
+		if inst != nil {
+			return stage.Movements_reference[inst]
+		}
+	case *MovementShape:
+		if inst != nil {
+			return stage.MovementShapes_reference[inst]
+		}
+	case *Place:
+		if inst != nil {
+			return stage.Places_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *ArtefactType:
+		if ref != nil {
+			if inst, ok := stage.ArtefactTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ArtefactTypeShape:
+		if ref != nil {
+			if inst, ok := stage.ArtefactTypeShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Artist:
+		if ref != nil {
+			if inst, ok := stage.Artists_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ArtistShape:
+		if ref != nil {
+			if inst, ok := stage.ArtistShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ControlPointShape:
+		if ref != nil {
+			if inst, ok := stage.ControlPointShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Desk:
+		if ref != nil {
+			if inst, ok := stage.Desks_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Diagram:
+		if ref != nil {
+			if inst, ok := stage.Diagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Influence:
+		if ref != nil {
+			if inst, ok := stage.Influences_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *InfluenceShape:
+		if ref != nil {
+			if inst, ok := stage.InfluenceShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Library:
+		if ref != nil {
+			if inst, ok := stage.Librarys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Movement:
+		if ref != nil {
+			if inst, ok := stage.Movements_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MovementShape:
+		if ref != nil {
+			if inst, ok := stage.MovementShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Place:
+		if ref != nil {
+			if inst, ok := stage.Places_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

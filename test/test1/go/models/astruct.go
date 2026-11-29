@@ -94,6 +94,12 @@ type Astruct struct {
 
 	//gong:text, magic code to have the form editor have a text area instead of an input
 	TextArea string
+
+	// Polymorphic associations (Stage-only GongInterfaceField, scalar and slice)
+	//gong:legacy LegacyInterfaceB LegacyInterfaceD
+	AnInterface TelementsIF
+
+	AnInterfaceSlice []TelementsIF
 }
 
 // presence of this function will let gong generates orchestrator code

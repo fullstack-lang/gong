@@ -62,6 +62,8 @@ func FillUpForm(
 			false, true, 600, true, 300, false)
 		BasicFieldtoForm("TextArea", instanceWithInferedType.TextArea, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
+		InterfaceFieldToForm("AnInterface", instanceWithInferedType.AnInterface, __gong__getCandidates_TelementsIF, "TelementsIF", formGroup, probe)
+		InterfaceSliceToForm("AnInterfaceSlice", instanceWithInferedType, &instanceWithInferedType.AnInterfaceSlice, __gong__getCandidates_TelementsIF, "TelementsIF", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -222,4 +224,17 @@ func FillUpForm(
 	default:
 		_ = instanceWithInferedType
 	}
+}
+
+func __gong__getCandidates_TelementsIF(stage *models.Stage) (res []models.TelementsIF) {
+	for _, inst := range stage.GetInstancesByOrder[*models.Bstruct]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Dstruct]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Gstruct]() {
+		res = append(res, inst)
+	}
+	return
 }

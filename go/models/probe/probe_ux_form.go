@@ -81,6 +81,45 @@ func FillUpFormFromGongstructName(
 		gongenumvalue := new(models.GongEnumValue)
 		formGroup.HasSuppressButton = !isNewInstance
 		FillUpForm(gongenumvalue, formGroup, probe)
+	case "GongInterface":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "GongInterface Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__GongInterfaceFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		gonginterface := new(models.GongInterface)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(gonginterface, formGroup, probe)
+	case "GongInterfaceField":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "GongInterfaceField Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__GongInterfaceFieldFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		gonginterfacefield := new(models.GongInterfaceField)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(gonginterfacefield, formGroup, probe)
+	case "GongInterfaceMethod":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "GongInterfaceMethod Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__GongInterfaceMethodFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		gonginterfacemethod := new(models.GongInterfaceMethod)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(gonginterfacemethod, formGroup, probe)
 	case "GongLink":
 		formGroup := (&form.FormGroup{
 			Name:  FormName,

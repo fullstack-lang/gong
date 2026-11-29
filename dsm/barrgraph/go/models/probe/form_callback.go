@@ -572,18 +572,10 @@ func saveInfluenceFields(
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
-		case "SourceMovement":
-			FormDivSelectFieldToField(&(_instance.SourceMovement), probe.stageOfInterest, formDiv)
-		case "SourceArtefactType":
-			FormDivSelectFieldToField(&(_instance.SourceArtefactType), probe.stageOfInterest, formDiv)
-		case "SourceArtist":
-			FormDivSelectFieldToField(&(_instance.SourceArtist), probe.stageOfInterest, formDiv)
-		case "TargetMovement":
-			FormDivSelectFieldToField(&(_instance.TargetMovement), probe.stageOfInterest, formDiv)
-		case "TargetArtefactType":
-			FormDivSelectFieldToField(&(_instance.TargetArtefactType), probe.stageOfInterest, formDiv)
-		case "TargetArtist":
-			FormDivSelectFieldToField(&(_instance.TargetArtist), probe.stageOfInterest, formDiv)
+		case "Source":
+			FormDivInterfaceFieldToField(&(_instance.Source), probe.stageOfInterest, __gong__getCandidates_ArtElement, formDiv)
+		case "Target":
+			FormDivInterfaceFieldToField(&(_instance.Target), probe.stageOfInterest, __gong__getCandidates_ArtElement, formDiv)
 		case "IsHypothtical":
 			FormDivBasicFieldToField(&(_instance.IsHypothtical), formDiv)
 		}

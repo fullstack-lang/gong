@@ -29,6 +29,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.Classdiagram_GongStructShapes_reverseMap[_gongstructshape] = classdiagram
 		}
 	}
+	stage.Classdiagram_GongInterfaceShapes_reverseMap = make(map[*GongInterfaceShape]*Classdiagram)
+	for classdiagram := range stage.Classdiagrams {
+		_ = classdiagram
+		for _, _gonginterfaceshape := range classdiagram.GongInterfaceShapes {
+			stage.Classdiagram_GongInterfaceShapes_reverseMap[_gonginterfaceshape] = classdiagram
+		}
+	}
 	stage.Classdiagram_GongEnumShapes_reverseMap = make(map[*GongEnumShape]*Classdiagram)
 	for classdiagram := range stage.Classdiagrams {
 		_ = classdiagram
@@ -64,6 +71,16 @@ func (stage *Stage) ComputeReverseMaps() {
 		}
 	}
 
+	// Compute reverse map for named struct GongInterfaceShape
+	// insertion point per field
+	stage.GongInterfaceShape_GongInterfaceMethodShapes_reverseMap = make(map[*GongInterfaceMethodShape]*GongInterfaceShape)
+	for gonginterfaceshape := range stage.GongInterfaceShapes {
+		_ = gonginterfaceshape
+		for _, _gonginterfacemethodshape := range gonginterfaceshape.GongInterfaceMethodShapes {
+			stage.GongInterfaceShape_GongInterfaceMethodShapes_reverseMap[_gonginterfacemethodshape] = gonginterfaceshape
+		}
+	}
+
 	// Compute reverse map for named struct GongNoteShape
 	// insertion point per field
 	stage.GongNoteShape_GongNoteLinkShapes_reverseMap = make(map[*GongNoteLinkShape]*GongNoteShape)
@@ -90,6 +107,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.GongStructShape_LinkShapes_reverseMap[_linkshape] = gongstructshape
 		}
 	}
+	stage.GongStructShape_ImplementsLinkShapes_reverseMap = make(map[*ImplementsLinkShape]*GongStructShape)
+	for gongstructshape := range stage.GongStructShapes {
+		_ = gongstructshape
+		for _, _implementslinkshape := range gongstructshape.ImplementsLinkShapes {
+			stage.GongStructShape_ImplementsLinkShapes_reverseMap[_implementslinkshape] = gongstructshape
+		}
+	}
 
 	// end of insertion point per named struct
 }
@@ -106,11 +130,17 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 
 	res = __gong__appendInstances(res, stage.GongEnumValueShapes)
 
+	res = __gong__appendInstances(res, stage.GongInterfaceMethodShapes)
+
+	res = __gong__appendInstances(res, stage.GongInterfaceShapes)
+
 	res = __gong__appendInstances(res, stage.GongNoteLinkShapes)
 
 	res = __gong__appendInstances(res, stage.GongNoteShapes)
 
 	res = __gong__appendInstances(res, stage.GongStructShapes)
+
+	res = __gong__appendInstances(res, stage.ImplementsLinkShapes)
 
 	res = __gong__appendInstances(res, stage.LinkShapes)
 
@@ -148,6 +178,18 @@ func (gongenumvalueshape *GongEnumValueShape) GongCopy() GongstructIF {
 	return newInstance
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongCopy() GongstructIF {
+	newInstance := new(GongInterfaceMethodShape)
+	gonginterfacemethodshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongCopy() GongstructIF {
+	newInstance := new(GongInterfaceShape)
+	gonginterfaceshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongCopy() GongstructIF {
 	newInstance := new(GongNoteLinkShape)
 	gongnotelinkshape.GongCopyBasicFields(newInstance)
@@ -163,6 +205,12 @@ func (gongnoteshape *GongNoteShape) GongCopy() GongstructIF {
 func (gongstructshape *GongStructShape) GongCopy() GongstructIF {
 	newInstance := new(GongStructShape)
 	gongstructshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongCopy() GongstructIF {
+	newInstance := new(ImplementsLinkShape)
+	implementslinkshape.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -193,6 +241,14 @@ func (gongenumvalueshape *GongEnumValueShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, gongenumvalueshape)
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, gonginterfacemethodshape)
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, gonginterfaceshape)
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, gongnotelinkshape)
 }
@@ -203,6 +259,10 @@ func (gongnoteshape *GongNoteShape) GongGetUUID(stage *Stage) string {
 
 func (gongstructshape *GongStructShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, gongstructshape)
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, implementslinkshape)
 }
 
 func (linkshape *LinkShape) GongGetUUID(stage *Stage) string {
@@ -396,6 +456,40 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 	)
 	computeCommitsForType(
 		stage,
+		stage.GongInterfaceMethodShapes,
+		stage.GongInterfaceMethodShape_stagedOrder,
+		stage.GongInterfaceMethodShapes_reference,
+		&stage.GongInterfaceMethodShapes_referenceOrder,
+		stage.GongInterfaceMethodShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.GongInterfaceShapes,
+		stage.GongInterfaceShape_stagedOrder,
+		stage.GongInterfaceShapes_reference,
+		&stage.GongInterfaceShapes_referenceOrder,
+		stage.GongInterfaceShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
 		stage.GongNoteLinkShapes,
 		stage.GongNoteLinkShape_stagedOrder,
 		stage.GongNoteLinkShapes_reference,
@@ -435,6 +529,23 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 		stage.GongStructShapes_reference,
 		&stage.GongStructShapes_referenceOrder,
 		stage.GongStructShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.ImplementsLinkShapes,
+		stage.ImplementsLinkShape_stagedOrder,
+		stage.ImplementsLinkShapes_reference,
+		&stage.ImplementsLinkShapes_referenceOrder,
+		stage.ImplementsLinkShapes_instance,
 		&newInstancesSlice,
 		&fieldsEditSlice,
 		&deletedInstancesSlice,
@@ -507,11 +618,17 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.GongEnumValueShapes, &stage.GongEnumValueShapes_reference, &stage.GongEnumValueShapes_referenceOrder, &stage.GongEnumValueShapes_instance)
 
+	__gong__computeReferencePass1(stage, stage.GongInterfaceMethodShapes, &stage.GongInterfaceMethodShapes_reference, &stage.GongInterfaceMethodShapes_referenceOrder, &stage.GongInterfaceMethodShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.GongInterfaceShapes, &stage.GongInterfaceShapes_reference, &stage.GongInterfaceShapes_referenceOrder, &stage.GongInterfaceShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.GongNoteLinkShapes, &stage.GongNoteLinkShapes_reference, &stage.GongNoteLinkShapes_referenceOrder, &stage.GongNoteLinkShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.GongNoteShapes, &stage.GongNoteShapes_reference, &stage.GongNoteShapes_referenceOrder, &stage.GongNoteShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.GongStructShapes, &stage.GongStructShapes_reference, &stage.GongStructShapes_referenceOrder, &stage.GongStructShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.ImplementsLinkShapes, &stage.ImplementsLinkShapes_reference, &stage.ImplementsLinkShapes_referenceOrder, &stage.ImplementsLinkShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.LinkShapes, &stage.LinkShapes_reference, &stage.LinkShapes_referenceOrder, &stage.LinkShapes_instance)
 
@@ -526,11 +643,17 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass2(stage.GongEnumValueShapes, stage.GongEnumValueShapes_reference, stage)
 
+	__gong__computeReferencePass2(stage.GongInterfaceMethodShapes, stage.GongInterfaceMethodShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.GongInterfaceShapes, stage.GongInterfaceShapes_reference, stage)
+
 	__gong__computeReferencePass2(stage.GongNoteLinkShapes, stage.GongNoteLinkShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.GongNoteShapes, stage.GongNoteShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.GongStructShapes, stage.GongStructShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.ImplementsLinkShapes, stage.ImplementsLinkShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.LinkShapes, stage.LinkShapes_reference, stage)
 
@@ -564,6 +687,14 @@ func (gongenumvalueshape *GongEnumValueShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.GongEnumValueShape_stagedOrder, stage.GongEnumValueShapes_referenceOrder, gongenumvalueshape, "GongEnumValueShape")
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.GongInterfaceMethodShape_stagedOrder, stage.GongInterfaceMethodShapes_referenceOrder, gonginterfacemethodshape, "GongInterfaceMethodShape")
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.GongInterfaceShape_stagedOrder, stage.GongInterfaceShapes_referenceOrder, gonginterfaceshape, "GongInterfaceShape")
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.GongNoteLinkShape_stagedOrder, stage.GongNoteLinkShapes_referenceOrder, gongnotelinkshape, "GongNoteLinkShape")
 }
@@ -574,6 +705,10 @@ func (gongnoteshape *GongNoteShape) GongGetOrder(stage *Stage) uint {
 
 func (gongstructshape *GongStructShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.GongStructShape_stagedOrder, stage.GongStructShapes_referenceOrder, gongstructshape, "GongStructShape")
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ImplementsLinkShape_stagedOrder, stage.ImplementsLinkShapes_referenceOrder, implementslinkshape, "ImplementsLinkShape")
 }
 
 func (linkshape *LinkShape) GongGetOrder(stage *Stage) uint {
@@ -630,6 +765,24 @@ func (gongenumvalueshape *GongEnumValueShape) GongGetReferenceIdentifier(stage *
 	return gongenumvalueshape.GongGetIdentifier(stage)
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(gonginterfacemethodshape, gonginterfacemethodshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return gonginterfacemethodshape.GongGetIdentifier(stage)
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(gonginterfaceshape, gonginterfaceshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (gonginterfaceshape *GongInterfaceShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return gonginterfaceshape.GongGetIdentifier(stage)
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongGetIdentifier(stage *Stage) string {
 	return __gong__formatIdentifier(gongnotelinkshape, gongnotelinkshape.GongGetOrder(stage))
 }
@@ -655,6 +808,15 @@ func (gongstructshape *GongStructShape) GongGetIdentifier(stage *Stage) string {
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (gongstructshape *GongStructShape) GongGetReferenceIdentifier(stage *Stage) string {
 	return gongstructshape.GongGetIdentifier(stage)
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(implementslinkshape, implementslinkshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (implementslinkshape *ImplementsLinkShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return implementslinkshape.GongGetIdentifier(stage)
 }
 
 func (linkshape *LinkShape) GongGetIdentifier(stage *Stage) string {
@@ -689,6 +851,14 @@ func (gongenumvalueshape *GongEnumValueShape) GongMarshallIdentifier(stage *Stag
 	return __gong__marshallIdentifier(gongenumvalueshape.GongGetIdentifier(stage), "GongEnumValueShape", gongenumvalueshape.Name)
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(gonginterfacemethodshape.GongGetIdentifier(stage), "GongInterfaceMethodShape", gonginterfacemethodshape.Name)
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(gonginterfaceshape.GongGetIdentifier(stage), "GongInterfaceShape", gonginterfaceshape.Name)
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(gongnotelinkshape.GongGetIdentifier(stage), "GongNoteLinkShape", gongnotelinkshape.Name)
 }
@@ -699,6 +869,10 @@ func (gongnoteshape *GongNoteShape) GongMarshallIdentifier(stage *Stage) string 
 
 func (gongstructshape *GongStructShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(gongstructshape.GongGetIdentifier(stage), "GongStructShape", gongstructshape.Name)
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(implementslinkshape.GongGetIdentifier(stage), "ImplementsLinkShape", implementslinkshape.Name)
 }
 
 func (linkshape *LinkShape) GongMarshallIdentifier(stage *Stage) string {
@@ -726,6 +900,14 @@ func (gongenumvalueshape *GongEnumValueShape) GongMarshallUnstaging(stage *Stage
 	return __gong__marshallUnstaging(gongenumvalueshape.GongGetReferenceIdentifier(stage))
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(gonginterfacemethodshape.GongGetReferenceIdentifier(stage))
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(gonginterfaceshape.GongGetReferenceIdentifier(stage))
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(gongnotelinkshape.GongGetReferenceIdentifier(stage))
 }
@@ -736,6 +918,10 @@ func (gongnoteshape *GongNoteShape) GongMarshallUnstaging(stage *Stage) string {
 
 func (gongstructshape *GongStructShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(gongstructshape.GongGetReferenceIdentifier(stage))
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(implementslinkshape.GongGetReferenceIdentifier(stage))
 }
 
 func (linkshape *LinkShape) GongMarshallUnstaging(stage *Stage) string {

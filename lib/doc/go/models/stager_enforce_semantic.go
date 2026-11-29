@@ -2,6 +2,7 @@ package models
 
 import (
 	"log"
+	"slices"
 	"strings"
 
 	gong "github.com/fullstack-lang/gong/go/models"
@@ -61,6 +62,55 @@ func (stager *Stager) enforceSemanticShapeWithCorrectMEtaIDentifiers() (needComm
 			}
 		}
 		return map_StructName_GongStruct[structName]
+	}
+
+	map_Pkg_InterfaceName_GongInterface := make(map[string]*gong.GongInterface)
+	map_InterfaceName_GongInterface := make(map[string]*gong.GongInterface)
+	for gongInterface := range *stager.gongStage.GetInstancesSet[*gong.GongInterface]() {
+		pkgName := "models"
+		if gongInterface.ModelPkg != nil && gongInterface.ModelPkg.PkgGoName != "" {
+			pkgName = gongInterface.ModelPkg.PkgGoName
+		}
+		map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name] = gongInterface
+		if _, exists := map_InterfaceName_GongInterface[gongInterface.Name]; !exists {
+			map_InterfaceName_GongInterface[gongInterface.Name] = gongInterface
+		}
+	}
+	getGongInterface := func(pkgName, ifaceName string) *gong.GongInterface {
+		if pkgName != "" {
+			if gi, ok := map_Pkg_InterfaceName_GongInterface[pkgName+"."+ifaceName]; ok {
+				return gi
+			}
+		}
+		return map_InterfaceName_GongInterface[ifaceName]
+	}
+
+	for gongInterfaceShape := range *stager.stage.GetInstancesSet[*GongInterfaceShape]() {
+		pkgName, ifaceName := IdentifierMetaToPackageAndGongStructName(gongInterfaceShape.IdentifierMeta)
+		gongInterface := getGongInterface(pkgName, ifaceName)
+		if gongInterface == nil {
+			log.Println("doc removed interface shape", ifaceName)
+			gongInterfaceShape.Unstage(stager.stage)
+			needCommit = true
+			continue
+		}
+		for _, methodShape := range gongInterfaceShape.GongInterfaceMethodShapes {
+			var found bool
+			for _, m := range gongInterface.GongInterfaceMethods {
+				if m.Name == methodShape.Name {
+					if m.Signature != "" && methodShape.Signature != m.Signature {
+						methodShape.Signature = m.Signature
+						needCommit = true
+					}
+					found = true
+					break
+				}
+			}
+			if !found {
+				methodShape.Unstage(stager.stage)
+				needCommit = true
+			}
+		}
 	}
 
 	for gongStructShape := range *stager.stage.GetInstancesSet[*GongStructShape]() {
@@ -183,12 +233,52 @@ func (stager *Stager) enforceSemanticShapeWithCorrectMEtaIDentifiers() (needComm
 						needCommit = true
 					}
 					fieldFound = true
+				case *gong.GongInterfaceField:
+					targetGI := realField.GongInterface
+					if targetGI == nil {
+						targetGI = getGongInterface(pkgName, realField.InterfaceName)
+					}
+					if targetGI == nil {
+						break
+					}
+					expectedTargetMultiplicity := ZERO_ONE
+					if realField.IsSlice {
+						expectedTargetMultiplicity = MANY
+					}
+					expectedSourceMultiplicity := MANY
+					expectedFieldTypeIdentifierMeta := stager.computeExpectedInterfaceIdentifierMeta(targetGI, linkShape.FieldTypeIdentifierMeta)
+
+					if linkShape.TargetMultiplicity != expectedTargetMultiplicity {
+						linkShape.TargetMultiplicity = expectedTargetMultiplicity
+						needCommit = true
+					}
+					if linkShape.SourceMultiplicity != expectedSourceMultiplicity {
+						linkShape.SourceMultiplicity = expectedSourceMultiplicity
+						needCommit = true
+					}
+					if expectedFieldTypeIdentifierMeta != "" && linkShape.FieldTypeIdentifierMeta != expectedFieldTypeIdentifierMeta {
+						linkShape.FieldTypeIdentifierMeta = expectedFieldTypeIdentifierMeta
+						needCommit = true
+					}
+					fieldFound = true
 				}
 			}
 		}
 		if !fieldFound {
 			log.Println("doc removed link shape", structname, fieldShapeName)
 			linkShape.Unstage(stager.stage)
+			needCommit = true
+		}
+	}
+
+	for implLink := range *stager.stage.GetInstancesSet[*ImplementsLinkShape]() {
+		structPkg, structName := IdentifierMetaToPackageAndGongStructName(implLink.IdentifierMeta)
+		ifacePkg, ifaceName := IdentifierMetaToPackageAndGongStructName(implLink.InterfaceIdentifierMeta)
+		gs := getGongStruct(structPkg, structName)
+		gi := getGongInterface(ifacePkg, ifaceName)
+		if gs == nil || gi == nil || !slices.Contains(gi.ImplementingGongStructs, gs) {
+			log.Println("doc removed implements link shape", structName, ifaceName)
+			implLink.Unstage(stager.stage)
 			needCommit = true
 		}
 	}
@@ -279,4 +369,32 @@ func (stager *Stager) computeExpectedFieldTypeIdentifierMeta(targetGS *gong.Gong
 
 	// 4. Default to GongStructNameToIdentifierWithPackage
 	return GongStructNameToIdentifierWithPackage(targetPkgName, targetStructName) + "{}"
+}
+
+func (stager *Stager) computeExpectedInterfaceIdentifierMeta(targetGI *gong.GongInterface, currentFieldTypeIdentifierMeta any) string {
+	targetIfaceName := targetGI.Name
+	targetPkgName := "models"
+	if targetGI.ModelPkg != nil && targetGI.ModelPkg.PkgGoName != "" {
+		targetPkgName = targetGI.ModelPkg.PkgGoName
+	}
+
+	if currentFieldTypeIdentifierMeta != nil {
+		currentPkg, currentName := IdentifierMetaToPackageAndGongStructName(currentFieldTypeIdentifierMeta)
+		if currentName == targetIfaceName && (currentPkg == targetPkgName || currentPkg == "") {
+			if str, ok := currentFieldTypeIdentifierMeta.(string); ok {
+				return str
+			}
+		}
+	}
+
+	for gongInterfaceShape := range *stager.stage.GetInstancesSet[*GongInterfaceShape]() {
+		pkg, name := IdentifierMetaToPackageAndGongStructName(gongInterfaceShape.IdentifierMeta)
+		if name == targetIfaceName && (pkg == targetPkgName || targetPkgName == "models" || pkg == "") {
+			if str, ok := gongInterfaceShape.IdentifierMeta.(string); ok {
+				return str
+			}
+		}
+	}
+
+	return "new(" + GongStructNameToIdentifierWithPackage(targetPkgName, targetIfaceName) + ")"
 }

@@ -19,6 +19,7 @@ type GongStruct struct {
 	GongTimeFields                   []*GongTimeField
 	PointerToGongStructFields        []*PointerToGongStructField
 	SliceOfPointerToGongStructFields []*SliceOfPointerToGongStructField
+	GongInterfaceFields              []*GongInterfaceField
 
 	// HasOnAfterUpdateSignature is used to generate orchestrator code
 	HasOnAfterUpdateSignature bool
@@ -77,6 +78,9 @@ func (gongStruct *GongStruct) ComputeFielProloguesEpilogues(field FieldInterface
 	if !isWithinAnAnonymousStruct {
 		return "", "", "", "", "", ""
 	}
+	if _, isInterfaceField := field.(*GongInterfaceField); isInterfaceField {
+		return "", "", "", "", "", ""
+	}
 
 	prefix := fieldNameSplitted[0]
 
@@ -88,6 +92,9 @@ func (gongStruct *GongStruct) ComputeFielProloguesEpilogues(field FieldInterface
 	var indexesOfFieldsWithPrefixWOP []int
 	var indexOfTheFieldOfInterestWOP int
 	for idx, _field := range gongStruct.Fields {
+		if _, isInterfaceField := _field.(*GongInterfaceField); isInterfaceField {
+			continue
+		}
 
 		_fieldName := _field.GetName()
 		_fieldNameSplitted := strings.Split(_fieldName, ".")

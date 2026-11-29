@@ -126,7 +126,7 @@ func (p *ControlPointShapeProxy) ControlPointUpdated(controlPoint *svg.ControlPo
 		p.controlPointShape.X_Relative = controlPoint.X_Relative
 		p.controlPointShape.Y_Relative = controlPoint.Y_Relative
 
-		if controlPoint.ClosestRect.GetName() != p.influenceShape.Influence.source.GetName() {
+		if p.influenceShape.Influence.Source == nil || controlPoint.ClosestRect.GetName() != p.influenceShape.Influence.Source.GetName() {
 			p.controlPointShape.IsStartShapeTheClosestShape = false
 		} else {
 			p.controlPointShape.IsStartShapeTheClosestShape = true

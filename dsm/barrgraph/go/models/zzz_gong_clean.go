@@ -37,6 +37,39 @@ func (stage *Stage) CleanPointer[T GongstructPtr](element *T) (modified bool) {
 	return
 }
 
+// CleanInterface is the Stage method that sets the interface field to nil if the referenced element is nil, typed-nil, or not staged.
+func (stage *Stage) CleanInterface[T any](element *T) (modified bool) {
+	if any(*element) == nil {
+		return false
+	}
+	inst, ok := GongUnwrapInterface(*element)
+	if !ok || !stage.IsStaged(inst) {
+		var zero T
+		*element = zero
+		return true
+	}
+	return false
+}
+
+// CleanInterfaceSlice is the Stage method that removes nil, typed-nil, and unstaged elements from a slice of interfaces.
+func (stage *Stage) CleanInterfaceSlice[T any](slice *[]T) (modified bool) {
+	if *slice == nil {
+		return false
+	}
+
+	var cleanedSlice []T
+	for _, element := range *slice {
+		if inst, ok := GongUnwrapInterface(element); ok && stage.IsStaged(inst) {
+			cleanedSlice = append(cleanedSlice, element)
+		}
+	}
+	modified = len(cleanedSlice) != len(*slice)
+	if modified {
+		*slice = cleanedSlice
+	}
+	return
+}
+
 type GongCleaner interface {
 	GongClean(stage *Stage) (modified bool)
 }
@@ -89,12 +122,8 @@ func (diagram *Diagram) GongClean(stage *Stage) (modified bool) {
 func (influence *Influence) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	// insertion point per field
-	modified = stage.CleanPointer(&influence.SourceMovement) || modified
-	modified = stage.CleanPointer(&influence.SourceArtefactType) || modified
-	modified = stage.CleanPointer(&influence.SourceArtist) || modified
-	modified = stage.CleanPointer(&influence.TargetMovement) || modified
-	modified = stage.CleanPointer(&influence.TargetArtefactType) || modified
-	modified = stage.CleanPointer(&influence.TargetArtist) || modified
+	modified = stage.CleanInterface(&influence.Source) || modified
+	modified = stage.CleanInterface(&influence.Target) || modified
 	return
 }
 

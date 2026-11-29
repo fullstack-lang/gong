@@ -84,6 +84,32 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		)
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
+	case *models.GongInterfaceMethodShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     instancesTyped.GetName(),
+			TypeLabel: "GongInterfaceMethodShape",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__GongInterfaceMethodShapeFormCallback(
+			instancesTyped,
+			probe,
+			formGroup,
+		)
+		formGroup.HasSuppressButton = true
+		FillUpForm(instancesTyped, formGroup, probe)
+	case *models.GongInterfaceShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     instancesTyped.GetName(),
+			TypeLabel: "GongInterfaceShape",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__GongInterfaceShapeFormCallback(
+			instancesTyped,
+			probe,
+			formGroup,
+		)
+		formGroup.HasSuppressButton = true
+		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.GongNoteLinkShape:
 		formGroup := (&form.FormGroup{
 			Name:      formName,
@@ -117,6 +143,19 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 			TypeLabel: "GongStructShape",
 		}).Stage(formStage)
 		formGroup.OnSave = __gong__New__GongStructShapeFormCallback(
+			instancesTyped,
+			probe,
+			formGroup,
+		)
+		formGroup.HasSuppressButton = true
+		FillUpForm(instancesTyped, formGroup, probe)
+	case *models.ImplementsLinkShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     instancesTyped.GetName(),
+			TypeLabel: "ImplementsLinkShape",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__ImplementsLinkShapeFormCallback(
 			instancesTyped,
 			probe,
 			formGroup,

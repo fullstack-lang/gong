@@ -431,6 +431,122 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 		}
 	}
 	if stage != nil {
+		for _, gonginterface := range __gong__sortStageSetInstances(stage.GongInterfaces, stage.GongInterface_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfaceIdent := gonginterface.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.GongInterface{Name: %s}).Stage(stage)", gonginterfaceIdent, __gong__toRawStringLiteral(gonginterface.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfaceIdent, __gong__toRawStringLiteral(gonginterface.Name)))
+			if gonginterface.ModelPkg != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := gonginterface.ModelPkg.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ModelPkg = %s", gonginterfaceIdent, targetIdent))
+			}
+			for _, elem := range gonginterface.ImplementingGongStructs {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImplementingGongStructs = append(%s.ImplementingGongStructs, %s)", gonginterfaceIdent, gonginterfaceIdent, targetIdent))
+			}
+			for _, elem := range gonginterface.GongInterfaceMethods {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceMethods = append(%s.GongInterfaceMethods, %s)", gonginterfaceIdent, gonginterfaceIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, gonginterfacefield := range __gong__sortStageSetInstances(stage.GongInterfaceFields, stage.GongInterfaceField_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfacefieldIdent := gonginterfacefield.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.GongInterfaceField{Name: %s}).Stage(stage)", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.InterfaceName = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.InterfaceName)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSlice = %t", gonginterfacefieldIdent, gonginterfacefield.IsSlice))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsType = %t", gonginterfacefieldIdent, gonginterfacefield.IsType))
+			values.WriteString(fmt.Sprintf("\n\t%s.Index = %d", gonginterfacefieldIdent, gonginterfacefield.Index))
+			values.WriteString(fmt.Sprintf("\n\t%s.CompositeStructName = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.CompositeStructName)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsAccordionStart = %t", gonginterfacefieldIdent, gonginterfacefield.IsAccordionStart))
+			values.WriteString(fmt.Sprintf("\n\t%s.AccordionName = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.AccordionName)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsAccordionEnd = %t", gonginterfacefieldIdent, gonginterfacefield.IsAccordionEnd))
+			if gonginterfacefield.GongInterface != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := gonginterfacefield.GongInterface.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterface = %s", gonginterfacefieldIdent, targetIdent))
+			}
+			for _, elem := range gonginterfacefield.ImplementingGongStructs {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImplementingGongStructs = append(%s.ImplementingGongStructs, %s)", gonginterfacefieldIdent, gonginterfacefieldIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, gonginterfacemethod := range __gong__sortStageSetInstances(stage.GongInterfaceMethods, stage.GongInterfaceMethod_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfacemethodIdent := gonginterfacemethod.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.GongInterfaceMethod{Name: %s}).Stage(stage)", gonginterfacemethodIdent, __gong__toRawStringLiteral(gonginterfacemethod.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfacemethodIdent, __gong__toRawStringLiteral(gonginterfacemethod.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.Signature = %s", gonginterfacemethodIdent, __gong__toRawStringLiteral(gonginterfacemethod.Signature)))
+		}
+	}
+	if stage != nil {
 		for _, gonglink := range __gong__sortStageSetInstances(stage.GongLinks, stage.GongLink_stagedOrder) {
 			if lastStageDecl != "Stage" {
 				if declarations.Len() > 0 {
@@ -541,6 +657,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SliceOfPointerToGongStructFields = append(%s.SliceOfPointerToGongStructFields, %s)", gongstructIdent, gongstructIdent, targetIdent))
+			}
+			for _, elem := range gongstruct.GongInterfaceFields {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceFields = append(%s.GongInterfaceFields, %s)", gongstructIdent, gongstructIdent, targetIdent))
 			}
 			if gongstruct.ModelPkg != nil {
 				if lastStagePtr != "Stage" {
@@ -1023,6 +1149,122 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 		}
 	}
 	if stage != nil {
+		for _, gonginterface := range __gong__sortStageSetInstances(stage.GongInterfaces, stage.GongInterface_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfaceIdent := strings.Replace(gonginterface.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongInterface{Name: %s}).Stage(stage)", gonginterfaceIdent, __gong__toRawStringLiteral(gonginterface.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfaceIdent, __gong__toRawStringLiteral(gonginterface.Name)))
+			if gonginterface.ModelPkg != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(gonginterface.ModelPkg.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ModelPkg = %s", gonginterfaceIdent, targetIdent))
+			}
+			for _, elem := range gonginterface.ImplementingGongStructs {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImplementingGongStructs = append(%s.ImplementingGongStructs, %s)", gonginterfaceIdent, gonginterfaceIdent, targetIdent))
+			}
+			for _, elem := range gonginterface.GongInterfaceMethods {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceMethods = append(%s.GongInterfaceMethods, %s)", gonginterfaceIdent, gonginterfaceIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, gonginterfacefield := range __gong__sortStageSetInstances(stage.GongInterfaceFields, stage.GongInterfaceField_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfacefieldIdent := strings.Replace(gonginterfacefield.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongInterfaceField{Name: %s}).Stage(stage)", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.InterfaceName = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.InterfaceName)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSlice = %t", gonginterfacefieldIdent, gonginterfacefield.IsSlice))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsType = %t", gonginterfacefieldIdent, gonginterfacefield.IsType))
+			values.WriteString(fmt.Sprintf("\n\t%s.Index = %d", gonginterfacefieldIdent, gonginterfacefield.Index))
+			values.WriteString(fmt.Sprintf("\n\t%s.CompositeStructName = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.CompositeStructName)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsAccordionStart = %t", gonginterfacefieldIdent, gonginterfacefield.IsAccordionStart))
+			values.WriteString(fmt.Sprintf("\n\t%s.AccordionName = %s", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.AccordionName)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsAccordionEnd = %t", gonginterfacefieldIdent, gonginterfacefield.IsAccordionEnd))
+			if gonginterfacefield.GongInterface != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(gonginterfacefield.GongInterface.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterface = %s", gonginterfacefieldIdent, targetIdent))
+			}
+			for _, elem := range gonginterfacefield.ImplementingGongStructs {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImplementingGongStructs = append(%s.ImplementingGongStructs, %s)", gonginterfacefieldIdent, gonginterfacefieldIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, gonginterfacemethod := range __gong__sortStageSetInstances(stage.GongInterfaceMethods, stage.GongInterfaceMethod_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			gonginterfacemethodIdent := strings.Replace(gonginterfacemethod.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongInterfaceMethod{Name: %s}).Stage(stage)", gonginterfacemethodIdent, __gong__toRawStringLiteral(gonginterfacemethod.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", gonginterfacemethodIdent, __gong__toRawStringLiteral(gonginterfacemethod.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.Signature = %s", gonginterfacemethodIdent, __gong__toRawStringLiteral(gonginterfacemethod.Signature)))
+		}
+	}
+	if stage != nil {
 		for _, gonglink := range __gong__sortStageSetInstances(stage.GongLinks, stage.GongLink_stagedOrder) {
 			if lastStageDecl != "Stage" {
 				if declarations.Len() > 0 {
@@ -1133,6 +1375,16 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__gong__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SliceOfPointerToGongStructFields = append(%s.SliceOfPointerToGongStructFields, %s)", gongstructIdent, gongstructIdent, targetIdent))
+			}
+			for _, elem := range gongstruct.GongInterfaceFields {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__gong__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.GongInterfaceFields = append(%s.GongInterfaceFields, %s)", gongstructIdent, gongstructIdent, targetIdent))
 			}
 			if gongstruct.ModelPkg != nil {
 				if lastStagePtr != "Stage" {
@@ -1496,6 +1748,93 @@ func (gongenumvalue *GongEnumValue) GongMarshallField(stage *Stage, fieldName st
 	return
 }
 
+func (gonginterface *GongInterface) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := gonginterface.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", gonginterface.Name)
+
+	case "ModelPkg":
+		if gonginterface.ModelPkg != nil {
+			res = __gong__marshallPointer(ident, "ModelPkg", gonginterface.ModelPkg.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "ModelPkg", "nil")
+		}
+	case "ImplementingGongStructs":
+		var sb strings.Builder
+		for _, _gongstruct := range gonginterface.ImplementingGongStructs {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ImplementingGongStructs", _gongstruct.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "GongInterfaceMethods":
+		var sb strings.Builder
+		for _, _gonginterfacemethod := range gonginterface.GongInterfaceMethods {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "GongInterfaceMethods", _gonginterfacemethod.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	default:
+		log.Panicf("Unknown field %s for Gongstruct GongInterface", fieldName)
+	}
+	return
+}
+
+func (gonginterfacefield *GongInterfaceField) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := gonginterfacefield.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", gonginterfacefield.Name)
+	case "InterfaceName":
+		res = __gong__marshallString(ident, "InterfaceName", gonginterfacefield.InterfaceName)
+	case "IsSlice":
+		res = __gong__marshallBool(ident, "IsSlice", gonginterfacefield.IsSlice)
+	case "IsType":
+		res = __gong__marshallBool(ident, "IsType", gonginterfacefield.IsType)
+	case "Index":
+		res = __gong__marshallInt(ident, "Index", gonginterfacefield.Index)
+	case "CompositeStructName":
+		res = __gong__marshallString(ident, "CompositeStructName", gonginterfacefield.CompositeStructName)
+	case "IsAccordionStart":
+		res = __gong__marshallBool(ident, "IsAccordionStart", gonginterfacefield.IsAccordionStart)
+	case "AccordionName":
+		res = __gong__marshallString(ident, "AccordionName", gonginterfacefield.AccordionName)
+	case "IsAccordionEnd":
+		res = __gong__marshallBool(ident, "IsAccordionEnd", gonginterfacefield.IsAccordionEnd)
+
+	case "GongInterface":
+		if gonginterfacefield.GongInterface != nil {
+			res = __gong__marshallPointer(ident, "GongInterface", gonginterfacefield.GongInterface.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "GongInterface", "nil")
+		}
+	case "ImplementingGongStructs":
+		var sb strings.Builder
+		for _, _gongstruct := range gonginterfacefield.ImplementingGongStructs {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ImplementingGongStructs", _gongstruct.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	default:
+		log.Panicf("Unknown field %s for Gongstruct GongInterfaceField", fieldName)
+	}
+	return
+}
+
+func (gonginterfacemethod *GongInterfaceMethod) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := gonginterfacemethod.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", gonginterfacemethod.Name)
+	case "Signature":
+		res = __gong__marshallString(ident, "Signature", gonginterfacemethod.Signature)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct GongInterfaceMethod", fieldName)
+	}
+	return
+}
+
 func (gonglink *GongLink) GongMarshallField(stage *Stage, fieldName string) (res string) {
 	ident := gonglink.GongGetIdentifier(stage)
 	_ = ident
@@ -1571,6 +1910,12 @@ func (gongstruct *GongStruct) GongMarshallField(stage *Stage, fieldName string) 
 		var sb strings.Builder
 		for _, _sliceofpointertogongstructfield := range gongstruct.SliceOfPointerToGongStructFields {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "SliceOfPointerToGongStructFields", _sliceofpointertogongstructfield.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "GongInterfaceFields":
+		var sb strings.Builder
+		for _, _gonginterfacefield := range gongstruct.GongInterfaceFields {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "GongInterfaceFields", _gonginterfacefield.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	default:
@@ -1820,6 +2165,53 @@ func (gongenumvalue *GongEnumValue) GongMarshallAllFields(stage *Stage) (initRes
 	ptrRes = pointersInitializesStatements.String()
 	return
 }
+func (gonginterface *GongInterface) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(gonginterface.GongMarshallField(stage, "Name"))
+		pointersInitializesStatements.WriteString(gonginterface.GongMarshallField(stage, "ModelPkg"))
+		pointersInitializesStatements.WriteString(gonginterface.GongMarshallField(stage, "ImplementingGongStructs"))
+		pointersInitializesStatements.WriteString(gonginterface.GongMarshallField(stage, "GongInterfaceMethods"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (gonginterfacefield *GongInterfaceField) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "InterfaceName"))
+		pointersInitializesStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "GongInterface"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "IsSlice"))
+		pointersInitializesStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "ImplementingGongStructs"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "IsType"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "Index"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "CompositeStructName"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "IsAccordionStart"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "AccordionName"))
+		initializerStatements.WriteString(gonginterfacefield.GongMarshallField(stage, "IsAccordionEnd"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (gonginterfacemethod *GongInterfaceMethod) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(gonginterfacemethod.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(gonginterfacemethod.GongMarshallField(stage, "Signature"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
 func (gonglink *GongLink) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
 
 	var initializerStatements strings.Builder
@@ -1857,6 +2249,7 @@ func (gongstruct *GongStruct) GongMarshallAllFields(stage *Stage) (initRes strin
 		pointersInitializesStatements.WriteString(gongstruct.GongMarshallField(stage, "GongTimeFields"))
 		pointersInitializesStatements.WriteString(gongstruct.GongMarshallField(stage, "PointerToGongStructFields"))
 		pointersInitializesStatements.WriteString(gongstruct.GongMarshallField(stage, "SliceOfPointerToGongStructFields"))
+		pointersInitializesStatements.WriteString(gongstruct.GongMarshallField(stage, "GongInterfaceFields"))
 		initializerStatements.WriteString(gongstruct.GongMarshallField(stage, "HasOnAfterUpdateSignature"))
 		initializerStatements.WriteString(gongstruct.GongMarshallField(stage, "IsIgnoredForFront"))
 		initializerStatements.WriteString(gongstruct.GongMarshallField(stage, "IsOmittedForMarshalling"))

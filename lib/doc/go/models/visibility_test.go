@@ -13,6 +13,9 @@ func TestShapeVisibilityInterface(t *testing.T) {
 	// Verify that all 7 shapes implement ShapeWithVisibility
 	shapes := []ShapeWithVisibility{
 		&GongStructShape{},
+		&GongInterfaceShape{},
+		&GongInterfaceMethodShape{},
+		&ImplementsLinkShape{},
 		&LinkShape{},
 		&AttributeShape{},
 		&GongEnumShape{},

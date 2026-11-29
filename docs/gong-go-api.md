@@ -45,6 +45,23 @@ type Bstruct struct {
 }
 ```
 
+Gong also supports **Stage-only polymorphic associations** (`GongInterfaceField`, excluded from `_WOP`/SQLite) when a struct field is typed as a package-level Go interface (scalar `0..1`) or slice of interfaces (`0..N`) implemented by one or more concrete gongstructs in `models`:
+
+```go
+type TelementsIF interface {
+    IsTelement()
+    GetName() string
+}
+
+func (*Bstruct) IsTelement() {}
+
+type Astruct struct {
+    Name string
+    AnInterface      TelementsIF
+    AnInterfaceSlice []TelementsIF
+}
+```
+
 In the same package, *gong generate* will generate `zzz....go` files, that includes the generated functions `Stage()` and `Unstage` functions for each gongstruct.
 
 Calling `Stage()` to an instance is straightforward.

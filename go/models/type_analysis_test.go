@@ -243,3 +243,100 @@ func TestSynthesizeStageSetFromDependencies(t *testing.T) {
 	}
 }
 
+func TestGongInterfaceFieldParsing(t *testing.T) {
+	const src = `package models
+
+type ArtElement interface {
+	IsArtElement()
+	GetName() string
+}
+
+type MarkerTarget interface {
+	isMarkerTarget()
+}
+
+type CallbackProxy interface {
+	OnClicked()
+}
+
+type GenericIF[T any] interface {
+	Val() T
+}
+
+type Artist struct {
+	Name string
+}
+
+func (*Artist) IsArtElement() {}
+func (*Artist) isMarkerTarget() {}
+
+type Movement struct {
+	Name string
+}
+
+func (*Movement) IsArtElement() {}
+
+type Note struct {
+	Name string
+
+	//gong:legacy SourceMovement SourceArtist
+	Source ArtElement
+
+	Targets []MarkerTarget
+
+	Proxy CallbackProxy
+	RawIF GongstructIF
+	privateSource ArtElement
+}
+`
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "models.go", src, parser.ParseComments)
+	if err != nil {
+		t.Fatalf("ParseFile failed: %v", err)
+	}
+	pkgs := map[string]*ast.Package{
+		"models": {
+			Name:  "models",
+			Files: map[string]*ast.File{"models.go": f},
+		},
+	}
+
+	stage := NewStage("")
+	modelPkg := NewModelPkg(stage)
+	modelPkg.PkgPath = "github.com/example/art/go/models"
+	modelPkg.Fset = fset
+
+	WalkParser(pkgs, modelPkg, nil)
+	modelPkg.SerializeToStage()
+
+	noteGS := modelPkg.GongStructs[modelPkg.PkgPath+".Note"]
+	if noteGS == nil {
+		t.Fatal("expected Note GongStruct")
+	}
+
+	if len(noteGS.GongInterfaceFields) != 2 {
+		t.Fatalf("expected exactly 2 GongInterfaceFields on Note (Source, Targets), got %d", len(noteGS.GongInterfaceFields))
+	}
+
+	srcField := noteGS.GongInterfaceFields[0]
+	if srcField.Name != "Source" || srcField.InterfaceName != "ArtElement" || srcField.IsSlice {
+		t.Errorf("unexpected Source field metadata: %+v", srcField)
+	}
+	if len(srcField.ImplementingGongStructs) != 2 ||
+		srcField.ImplementingGongStructs[0].Name != "Artist" ||
+		srcField.ImplementingGongStructs[1].Name != "Movement" {
+		t.Errorf("expected ImplementingGongStructs [Artist, Movement], got %v", srcField.ImplementingGongStructs)
+	}
+	if !slices.Equal(srcField.LegacyFieldNames, []string{"SourceMovement", "SourceArtist"}) {
+		t.Errorf("expected LegacyFieldNames [SourceMovement SourceArtist], got %v", srcField.LegacyFieldNames)
+	}
+
+	targetsField := noteGS.GongInterfaceFields[1]
+	if targetsField.Name != "Targets" || targetsField.InterfaceName != "MarkerTarget" || !targetsField.IsSlice {
+		t.Errorf("unexpected Targets field metadata: %+v", targetsField)
+	}
+	if len(targetsField.ImplementingGongStructs) != 1 || targetsField.ImplementingGongStructs[0].Name != "Artist" {
+		t.Errorf("expected ImplementingGongStructs [Artist], got %v", targetsField.ImplementingGongStructs)
+	}
+}
+

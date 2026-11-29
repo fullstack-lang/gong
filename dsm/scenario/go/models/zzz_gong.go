@@ -3470,6 +3470,188 @@ type GongstructPtr interface {
 
 type PointerToGongstruct = GongstructPtr
 
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *ActorState:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ActorStateShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ActorStateTransition:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ActorStateTransitionShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Analysis:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ControlPointShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Diagram:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Document:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DocumentUse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EvolutionDirection:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EvolutionDirectionShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Foo:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *GeoObject:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *GeoObjectUse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Group:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *GroupUse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Library:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MapObject:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MapObjectUse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Parameter:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ParameterCategory:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ParameterCategoryUse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ParameterShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ParametersAggregate:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ParametersAggregateShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Position:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Repository:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Scenario:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *User:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *UserUse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Workspace:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
+
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())
 }

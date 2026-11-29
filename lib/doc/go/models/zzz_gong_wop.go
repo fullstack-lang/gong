@@ -51,6 +51,10 @@ type Classdiagram_WOP struct {
 
 	NodeGongStructNodeExpansion string
 
+	NodeGongInterfacesIsExpanded bool
+
+	NodeGongInterfaceNodeExpansion string
+
 	NodeGongEnumsIsExpanded bool
 
 	NodeGongEnumNodeExpansion string
@@ -72,6 +76,8 @@ func (from *Classdiagram) GongCopyBasicFields(to *Classdiagram) {
 	to.IsExpanded = from.IsExpanded
 	to.NodeGongStructsIsExpanded = from.NodeGongStructsIsExpanded
 	to.NodeGongStructNodeExpansion = from.NodeGongStructNodeExpansion
+	to.NodeGongInterfacesIsExpanded = from.NodeGongInterfacesIsExpanded
+	to.NodeGongInterfaceNodeExpansion = from.NodeGongInterfaceNodeExpansion
 	to.NodeGongEnumsIsExpanded = from.NodeGongEnumsIsExpanded
 	to.NodeGongEnumNodeExpansion = from.NodeGongEnumNodeExpansion
 	to.NodeGongNotesIsExpanded = from.NodeGongNotesIsExpanded
@@ -143,6 +149,53 @@ type GongEnumValueShape_WOP struct {
 func (from *GongEnumValueShape) GongCopyBasicFields(to *GongEnumValueShape) {
 	// insertion point
 	*to = *from
+}
+
+type GongInterfaceMethodShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	Signature string
+
+	IsHidden bool
+}
+
+func (from *GongInterfaceMethodShape) GongCopyBasicFields(to *GongInterfaceMethodShape) {
+	// insertion point
+	*to = *from
+}
+
+type GongInterfaceShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IdentifierMeta any
+
+	IsExpanded bool
+}
+
+func (from *GongInterfaceShape) GongCopyBasicFields(to *GongInterfaceShape) {
+	// insertion point
+	to.Name = from.Name
+	to.X = from.X
+	to.Y = from.Y
+	to.Width = from.Width
+	to.Height = from.Height
+	to.IsHidden = from.IsHidden
+	to.IdentifierMeta = from.IdentifierMeta
+	to.IsExpanded = from.IsExpanded
 }
 
 type GongNoteLinkShape_WOP struct {
@@ -233,6 +286,33 @@ func (from *GongStructShape) GongCopyBasicFields(to *GongStructShape) {
 	to.IsHidden = from.IsHidden
 	to.IdentifierMeta = from.IdentifierMeta
 	to.IsSelected = from.IsSelected
+}
+
+type ImplementsLinkShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	IdentifierMeta any
+
+	InterfaceIdentifierMeta any
+
+	StartOrientation OrientationType
+
+	StartRatio float64
+
+	EndOrientation OrientationType
+
+	EndRatio float64
+
+	CornerOffsetRatio float64
+
+	IsHidden bool
+}
+
+func (from *ImplementsLinkShape) GongCopyBasicFields(to *ImplementsLinkShape) {
+	// insertion point
+	*to = *from
 }
 
 type LinkShape_WOP struct {

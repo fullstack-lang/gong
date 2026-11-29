@@ -198,6 +198,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongEnum), stage, ident.Name, instanceName, preserveOrder)
 				case "GongEnumValue":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongEnumValue), stage, ident.Name, instanceName, preserveOrder)
+				case "GongInterface":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(GongInterface), stage, ident.Name, instanceName, preserveOrder)
+				case "GongInterfaceField":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(GongInterfaceField), stage, ident.Name, instanceName, preserveOrder)
+				case "GongInterfaceMethod":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(GongInterfaceMethod), stage, ident.Name, instanceName, preserveOrder)
 				case "GongLink":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(GongLink), stage, ident.Name, instanceName, preserveOrder)
 				case "GongNote":
@@ -279,6 +285,49 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					case "Value":
 						inst.Value = GongExtractString(rhs)
 					}
+				case *GongInterface:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "ModelPkg":
+						__gong__assignPointer(&inst.ModelPkg, rhs, identifierMap)
+					case "ImplementingGongStructs":
+						__gong__assignSliceOfPointers(&inst.ImplementingGongStructs, rhs, identifierMap)
+					case "GongInterfaceMethods":
+						__gong__assignSliceOfPointers(&inst.GongInterfaceMethods, rhs, identifierMap)
+					}
+				case *GongInterfaceField:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "InterfaceName":
+						inst.InterfaceName = GongExtractString(rhs)
+					case "GongInterface":
+						__gong__assignPointer(&inst.GongInterface, rhs, identifierMap)
+					case "IsSlice":
+						inst.IsSlice = GongExtractBool(rhs)
+					case "ImplementingGongStructs":
+						__gong__assignSliceOfPointers(&inst.ImplementingGongStructs, rhs, identifierMap)
+					case "IsType":
+						inst.IsType = GongExtractBool(rhs)
+					case "Index":
+						inst.Index = GongExtractInt(rhs)
+					case "CompositeStructName":
+						inst.CompositeStructName = GongExtractString(rhs)
+					case "IsAccordionStart":
+						inst.IsAccordionStart = GongExtractBool(rhs)
+					case "AccordionName":
+						inst.AccordionName = GongExtractString(rhs)
+					case "IsAccordionEnd":
+						inst.IsAccordionEnd = GongExtractBool(rhs)
+					}
+				case *GongInterfaceMethod:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Signature":
+						inst.Signature = GongExtractString(rhs)
+					}
 				case *GongLink:
 					switch fieldName {
 					case "Name":
@@ -311,6 +360,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.PointerToGongStructFields, rhs, identifierMap)
 					case "SliceOfPointerToGongStructFields":
 						__gong__assignSliceOfPointers(&inst.SliceOfPointerToGongStructFields, rhs, identifierMap)
+					case "GongInterfaceFields":
+						__gong__assignSliceOfPointers(&inst.GongInterfaceFields, rhs, identifierMap)
 					case "HasOnAfterUpdateSignature":
 						inst.HasOnAfterUpdateSignature = GongExtractBool(rhs)
 					case "IsIgnoredForFront":
@@ -597,6 +648,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
 }
 
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
+}
+
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
 func GongUnmarshallEnum[T interface{ FromCodeString(string) error }](
 	ptr T,
@@ -707,6 +774,85 @@ func (u *GongEnumValueUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 	return nil
 }
 
+type GongInterfaceUnmarshaller struct{}
+
+func (u *GongInterfaceUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(GongInterface), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *GongInterfaceUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*GongInterface)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "ModelPkg":
+		GongUnmarshallPointer(&instance.ModelPkg, valueExpr, identifierMap)
+	case "ImplementingGongStructs":
+		GongUnmarshallSliceOfPointers(&instance.ImplementingGongStructs, valueExpr, identifierMap)
+	case "GongInterfaceMethods":
+		GongUnmarshallSliceOfPointers(&instance.GongInterfaceMethods, valueExpr, identifierMap)
+	}
+	return nil
+}
+
+type GongInterfaceFieldUnmarshaller struct{}
+
+func (u *GongInterfaceFieldUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(GongInterfaceField), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *GongInterfaceFieldUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*GongInterfaceField)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "InterfaceName":
+		instance.InterfaceName = GongExtractString(valueExpr)
+	case "GongInterface":
+		GongUnmarshallPointer(&instance.GongInterface, valueExpr, identifierMap)
+	case "IsSlice":
+		instance.IsSlice = GongExtractBool(valueExpr)
+	case "ImplementingGongStructs":
+		GongUnmarshallSliceOfPointers(&instance.ImplementingGongStructs, valueExpr, identifierMap)
+	case "IsType":
+		instance.IsType = GongExtractBool(valueExpr)
+	case "Index":
+		instance.Index = GongExtractInt(valueExpr)
+	case "CompositeStructName":
+		instance.CompositeStructName = GongExtractString(valueExpr)
+	case "IsAccordionStart":
+		instance.IsAccordionStart = GongExtractBool(valueExpr)
+	case "AccordionName":
+		instance.AccordionName = GongExtractString(valueExpr)
+	case "IsAccordionEnd":
+		instance.IsAccordionEnd = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type GongInterfaceMethodUnmarshaller struct{}
+
+func (u *GongInterfaceMethodUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(GongInterfaceMethod), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *GongInterfaceMethodUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*GongInterfaceMethod)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "Signature":
+		instance.Signature = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
 type GongLinkUnmarshaller struct{}
 
 func (u *GongLinkUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
@@ -772,6 +918,8 @@ func (u *GongStructUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, f
 		GongUnmarshallSliceOfPointers(&instance.PointerToGongStructFields, valueExpr, identifierMap)
 	case "SliceOfPointerToGongStructFields":
 		GongUnmarshallSliceOfPointers(&instance.SliceOfPointerToGongStructFields, valueExpr, identifierMap)
+	case "GongInterfaceFields":
+		GongUnmarshallSliceOfPointers(&instance.GongInterfaceFields, valueExpr, identifierMap)
 	case "HasOnAfterUpdateSignature":
 		instance.HasOnAfterUpdateSignature = GongExtractBool(valueExpr)
 	case "IsIgnoredForFront":

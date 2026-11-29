@@ -60,6 +60,7 @@ const (
 	ModelGongStructInsertionClearReferences
 
 	ModelGongStructInsertionStageOps
+	ModelGongStructInsertionUnwrapInterface
 
 	ModelGongStructInsertionsNb
 )
@@ -254,6 +255,12 @@ func (*{{Structname}}) GongNewInstance() any {
 	return new({{Structname}})
 }
 `,
+	ModelGongStructInsertionUnwrapInterface: `
+	case *{{Structname}}:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true`,
 }
 
 // Sub sub Templates identifiers per gong field
@@ -288,6 +295,8 @@ const (
 	GongFileFieldSubTmplStringValueTimeFieldBespokeFormat
 	GongFileFieldSubTmplStringValuePointerField
 	GongFileFieldSubTmplStringValueSliceOfPointersField
+	GongFileFieldSubTmplStringValueInterfaceField
+	GongFileFieldSubTmplStringValueSliceOfInterfacesField
 
 	GongFileFieldSubTmplAssociationNamePointerField
 	GongFileFieldSubTmplAssociationNameSliceOfPointersField
@@ -458,6 +467,28 @@ map[GongFilePerStructSubTemplateId]string{
 			}
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
+		}`,
+	GongFileFieldSubTmplStringValueInterfaceField: `
+	case "{{FieldName}}":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface({{structname}}.{{FieldName}}); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		}`,
+	GongFileFieldSubTmplStringValueSliceOfInterfacesField: `
+	case "{{FieldName}}":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range {{structname}}.{{FieldName}} {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			}
 		}`,
 
 	GongFileFieldSubTmplAssociationNamePointerField: `
@@ -687,6 +718,24 @@ func CodeGeneratorModelGong(
 						GongFileFieldFieldSubTemplateCode[GongFileFieldSubTmplStringHeaderSliceOfPointersField],
 						"{{AssocStructName}}", field.GongStruct.Name,
 						"{{FieldName}}", field.GetName())
+				case *models.GongInterfaceField:
+					if !field.IsSlice {
+						fieldStringValues += models.Replace1(
+							GongFileFieldFieldSubTemplateCode[GongFileFieldSubTmplStringValueInterfaceField],
+							"{{FieldName}}", field.Name)
+						fieldHeaders += models.Replace2(
+							GongFileFieldFieldSubTemplateCode[GongFileFieldSubTmplStringHeaderPointerField],
+							"{{AssocStructName}}", field.InterfaceName,
+							"{{FieldName}}", field.GetName())
+					} else {
+						fieldStringValues += models.Replace1(
+							GongFileFieldFieldSubTemplateCode[GongFileFieldSubTmplStringValueSliceOfInterfacesField],
+							"{{FieldName}}", field.Name)
+						fieldHeaders += models.Replace2(
+							GongFileFieldFieldSubTemplateCode[GongFileFieldSubTmplStringHeaderSliceOfPointersField],
+							"{{AssocStructName}}", field.InterfaceName,
+							"{{FieldName}}", field.GetName())
+					}
 				default:
 				}
 

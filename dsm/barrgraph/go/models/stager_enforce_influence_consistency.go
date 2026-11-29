@@ -9,35 +9,20 @@ func (stager *Stager) enforceInfluenceConsistency() (needCommit bool) {
 	stage := stager.stage
 
 	for _, influence := range stager.stage.GetInstancesSorted[*Influence]() {
-		if influence.SourceMovement != nil {
-			influence.source = influence.SourceMovement
+		if _, ok := GongUnwrapInterface(influence.Source); !ok {
+			continue
 		}
-		if influence.SourceArtefactType != nil {
-			influence.source = influence.SourceArtefactType
-		}
-		if influence.SourceArtist != nil {
-			influence.source = influence.SourceArtist
-		}
-
-		if influence.TargetMovement != nil {
-			influence.target = influence.TargetMovement
-		}
-		if influence.TargetArtefactType != nil {
-			influence.target = influence.TargetArtefactType
-		}
-		if influence.TargetArtist != nil {
-			influence.target = influence.TargetArtist
-		}
-
-		if influence.source == nil || influence.target == nil {
+		if _, ok := GongUnwrapInterface(influence.Target); !ok {
 			continue
 		}
 
-		if influence.Name != influence.source.GetName()+" to "+influence.target.GetName() {
-			influence.Name = influence.source.GetName() + " to " + influence.target.GetName()
+		expectedName := influence.Source.GetName() + " to " + influence.Target.GetName()
+		if influence.Name != expectedName {
+			oldName := influence.GetName()
+			influence.Name = expectedName
 			needCommit = true
 			if stage.probeIF != nil {
-				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Influence %s has a name not consistent with its source and target, setting it to %s", influence.GetName(), influence.Name))
+				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Influence %s has a name not consistent with its source and target, setting it to %s", oldName, influence.Name))
 			}
 		}
 	}

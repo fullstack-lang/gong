@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/types"
 	"log"
+	"slices"
 	"sort"
 	"strings"
 
@@ -174,6 +175,12 @@ func (stager *Stager) tree() {
 			structToGlobalIdx[gs] = i
 		}
 
+		gonginterfaces := stager.gongStage.GetInstancesSorted[*gong.GongInterface]()
+		ifaceToGlobalIdx := make(map[*gong.GongInterface]int, len(gonginterfaces))
+		for i, gi := range gonginterfaces {
+			ifaceToGlobalIdx[gi] = i
+		}
+
 		gongenums := stager.gongStage.GetInstancesSorted[*gong.GongEnum]()
 		enumToGlobalIdx := make(map[*gong.GongEnum]int, len(gongenums))
 		for i, ge := range gongenums {
@@ -202,6 +209,25 @@ func (stager *Stager) tree() {
 				},
 			}
 			nodeClassdiagram.Children = append(nodeClassdiagram.Children, nodeGongStructs)
+
+			var nodeGongInterfaces *tree.Node
+			if len(gonginterfaces) > 0 {
+				nbGonginterfacesInDiagram := 0
+				for _, gi := range gonginterfaces {
+					if _, isInDiagram := map_modelElement_shape[gi]; isInDiagram {
+						nbGonginterfacesInDiagram++
+					}
+				}
+				nodeGongInterfaces = &tree.Node{
+					Name:       fmt.Sprintf("Gonginterfaces (%d/%d)", nbGonginterfacesInDiagram, len(gonginterfaces)),
+					IsExpanded: classDiagram.NodeGongInterfacesIsExpanded,
+					OnIsExpandedChange: func(isExpanded bool) {
+						classDiagram.NodeGongInterfacesIsExpanded = isExpanded
+						stager.stage.Commit()
+					},
+				}
+				nodeClassdiagram.Children = append(nodeClassdiagram.Children, nodeGongInterfaces)
+			}
 
 			nbGongenumsInDiagram := 0
 			for _, gongEnumItem := range gongenums {
@@ -241,6 +267,15 @@ func (stager *Stager) tree() {
 					pkgName = gongStruct.ModelPkg.PkgGoName
 				}
 				nodeGongStructs.Children = append(nodeGongStructs.Children, stager.createStructNode(classDiagram, gongStruct, idx, pkgName, selected, map_modelElement_shape))
+			}
+			if nodeGongInterfaces != nil {
+				for idx, gi := range gonginterfaces {
+					pkgName := "models"
+					if gi.ModelPkg != nil && gi.ModelPkg.PkgGoName != "" {
+						pkgName = gi.ModelPkg.PkgGoName
+					}
+					nodeGongInterfaces.Children = append(nodeGongInterfaces.Children, stager.createInterfaceNode(classDiagram, gi, idx, pkgName, selected, map_modelElement_shape))
+				}
 			}
 			for idx, gongEnum := range gongenums {
 				nodeGongEnums.Children = append(nodeGongEnums.Children, stager.createEnumNode(classDiagram, gongEnum, idx, "models", selected, map_modelElement_shape))
@@ -308,6 +343,24 @@ func (stager *Stager) tree() {
 						for _, mgs := range matchedModelPkg.GongStructs {
 							if mgs == gs {
 								pkgStructs = append(pkgStructs, gs)
+								break
+							}
+						}
+					}
+				}
+
+				var pkgInterfaces []*gong.GongInterface
+				for _, gi := range gonginterfaces {
+					if (gi.ModelPkg != nil && gi.ModelPkg.PkgPath != "" && gi.ModelPkg.PkgPath == cleanPath) ||
+						(gi.ModelPkg != nil && gi.ModelPkg == matchedModelPkg) {
+						pkgInterfaces = append(pkgInterfaces, gi)
+					}
+				}
+				if len(pkgInterfaces) == 0 && matchedModelPkg != nil {
+					for _, gi := range gonginterfaces {
+						for _, mgi := range matchedModelPkg.GongInterfaces {
+							if mgi == gi {
+								pkgInterfaces = append(pkgInterfaces, gi)
 								break
 							}
 						}
@@ -395,6 +448,28 @@ func (stager *Stager) tree() {
 				parentNode.Children = append(parentNode.Children, nodePkgGongStructs)
 				for _, gs := range pkgStructs {
 					nodePkgGongStructs.Children = append(nodePkgGongStructs.Children, stager.createStructNode(classDiagram, gs, structToGlobalIdx[gs], pkgName, selected, map_modelElement_shape))
+				}
+
+				// 1b. Gonginterfaces (if any)
+				if len(pkgInterfaces) > 0 {
+					nbPkgGonginterfacesInDiagram := 0
+					for _, gi := range pkgInterfaces {
+						if _, isInDiagram := map_modelElement_shape[gi]; isInDiagram {
+							nbPkgGonginterfacesInDiagram++
+						}
+					}
+					nodePkgGongInterfaces := &tree.Node{
+						Name:       fmt.Sprintf("Gonginterfaces (%d/%d)", nbPkgGonginterfacesInDiagram, len(pkgInterfaces)),
+						IsExpanded: classDiagram.NodeGongInterfacesIsExpanded,
+						OnIsExpandedChange: func(isExpanded bool) {
+							classDiagram.NodeGongInterfacesIsExpanded = isExpanded
+							stager.stage.Commit()
+						},
+					}
+					parentNode.Children = append(parentNode.Children, nodePkgGongInterfaces)
+					for _, gi := range pkgInterfaces {
+						nodePkgGongInterfaces.Children = append(nodePkgGongInterfaces.Children, stager.createInterfaceNode(classDiagram, gi, ifaceToGlobalIdx[gi], pkgName, selected, map_modelElement_shape))
+					}
 				}
 
 				// 2. Gongenums (if any)
@@ -624,12 +699,12 @@ func (stager *Stager) createStructNode(
 			}
 
 			nodeNamedStruct.Children = append(nodeNamedStruct.Children, nodeField)
-		case *gong.PointerToGongStructField, *gong.SliceOfPointerToGongStructField:
+		case *gong.PointerToGongStructField, *gong.SliceOfPointerToGongStructField, *gong.GongInterfaceField:
 			shape, isInDiagram := map_modelElement_shape[field]
 
 			linkShape, isALinkShape := shape.(*LinkShape)
 			if isInDiagram && !isALinkShape {
-				log.Fatalln("A pointer or slice of pointer field should be mapped to a link shape")
+				log.Fatalln("A pointer, slice of pointer, or interface field should be mapped to a link shape")
 			}
 
 			isTargetGongstructAbsent := false
@@ -640,6 +715,18 @@ func (stager *Stager) createStructNode(
 			}
 			if sliceField, ok := field.(*gong.SliceOfPointerToGongStructField); ok {
 				if _, ok2 := map_modelElement_shape[sliceField.GongStruct]; !ok2 {
+					isTargetGongstructAbsent = true
+				}
+			}
+			if ifaceField, ok := field.(*gong.GongInterfaceField); ok {
+				targetInDiagram := false
+				if ifaceField.GongInterface != nil {
+					_, targetInDiagram = map_modelElement_shape[ifaceField.GongInterface]
+				}
+				if !targetInDiagram {
+					targetInDiagram, _ = classDiagram.HasGongInterfaceShapeWithPackage("", ifaceField.InterfaceName)
+				}
+				if !targetInDiagram {
 					isTargetGongstructAbsent = true
 				}
 			}
@@ -656,6 +743,15 @@ func (stager *Stager) createStructNode(
 						return fmt.Sprintf("*%s", field.GongStruct.Name)
 					case *gong.SliceOfPointerToGongStructField:
 						return fmt.Sprintf("[]*%s", field.GongStruct.Name)
+					case *gong.GongInterfaceField:
+						base := fmt.Sprintf("%s (interface)", field.InterfaceName)
+						if field.IsSlice {
+							base = fmt.Sprintf("[]%s (interface)", field.InterfaceName)
+						}
+						if isTargetGongstructAbsent {
+							return base + " — check " + field.InterfaceName + " in Gonginterfaces first"
+						}
+						return base
 					default:
 						return ""
 					}
@@ -688,7 +784,178 @@ func (stager *Stager) createStructNode(
 		}
 	}
 
+	// Append UML realization ("implements <Interface>") links for any GongInterface satisfied by gongStruct
+	for _, gi := range stager.gongStage.GetInstancesSorted[*gong.GongInterface]() {
+		if !slices.Contains(gi.ImplementingGongStructs, gongStruct) {
+			continue
+		}
+		gi := gi
+		ifaceShapeRaw, isIfaceInDiagram := map_modelElement_shape[gi]
+		ifaceShape, _ := ifaceShapeRaw.(*GongInterfaceShape)
+
+		relKey := ImplementsRelationKey{GongStruct: gongStruct, GongInterface: gi}
+		implShapeRaw, isImplInDiagram := map_modelElement_shape[relKey]
+		implLinkShape, _ := implShapeRaw.(*ImplementsLinkShape)
+
+		nodeImpl := &tree.Node{
+			Name:               "implements " + gi.Name,
+			HasCheckboxButton:  true,
+			IsChecked:          isImplInDiagram,
+			IsCheckboxDisabled: !isGongStructShapeInDiagram || !isIfaceInDiagram || stager.embeddedDiagrams || !selected,
+			HasToolTip:         true,
+			ToolTipText: func() string {
+				if !isIfaceInDiagram {
+					return "Check " + gi.Name + " in Gonginterfaces first to enable implements link"
+				}
+				return "Dashed UML realization link to " + gi.Name
+			}(),
+			ToolTipPosition: tree.Right,
+		}
+		nodeImpl.OnIsCheckedChanged = func(isChecked bool) {
+			if isChecked {
+				classDiagram.AddImplementsLinkShape(stager.stage, gongStructShape, ifaceShape)
+				stager.stage.Commit()
+			} else {
+				classDiagram.RemoveImplementsLinkShape(stager.stage, implLinkShape, gongStructShape)
+				stager.stage.Commit()
+			}
+		}
+		if isImplInDiagram && implLinkShape != nil {
+			stager.addVisibilityButton(nodeImpl, implLinkShape)
+		}
+		nodeNamedStruct.Children = append(nodeNamedStruct.Children, nodeImpl)
+	}
+
 	return nodeNamedStruct
+}
+
+func (stager *Stager) createInterfaceNode(
+	classDiagram *Classdiagram,
+	gongInterface *gong.GongInterface,
+	idx int,
+	pkgName string,
+	selected bool,
+	map_modelElement_shape map[ModelElement]Shape,
+) *tree.Node {
+	shape, isInterfaceInDiagram := map_modelElement_shape[gongInterface]
+	gongInterfaceShape, ok := shape.(*GongInterfaceShape)
+	if isInterfaceInDiagram && !ok {
+		log.Fatalln("a gonginterface should be associated to a gonginterface shape")
+	}
+
+	isExpanded, err := nodestates.IsNodeExpanded(classDiagram.NodeGongInterfaceNodeExpansion, idx)
+	if err != nil {
+		isExpanded = false
+	}
+
+	node := &tree.Node{
+		Name:               gongInterface.Name,
+		HasCheckboxButton:  true,
+		IsChecked:          isInterfaceInDiagram,
+		IsExpanded:         isExpanded,
+		IsCheckboxDisabled: stager.embeddedDiagrams || !selected,
+	}
+	if isInterfaceInDiagram {
+		stager.addVisibilityButton(node, gongInterfaceShape)
+	}
+	node.OnIsCheckedChanged = func(isChecked bool) {
+		if isChecked {
+			diagramPackage := getTheDiagramPackage(stager.stage)
+			classDiagram.AddGongInterfaceShapeWithPackage(stager.stage, diagramPackage, pkgName, gongInterface.Name)
+			stager.stage.Commit()
+		} else {
+			classDiagram.RemoveGongInterfaceShapeWithPackage(stager.stage, pkgName, gongInterface.Name)
+			stager.stage.Commit()
+		}
+	}
+	node.OnIsExpandedChange = func(isExpanded bool) {
+		currentExpansionStateInDiagram := classDiagram.NodeGongInterfaceNodeExpansion
+		if nodestates.ToggleNodeExpanded(&currentExpansionStateInDiagram, idx) == nil {
+			classDiagram.NodeGongInterfaceNodeExpansion = currentExpansionStateInDiagram
+			stager.stage.Commit()
+		}
+	}
+
+	// 1. Implementing GongStructs (dashed realization links)
+	for _, implGS := range gongInterface.ImplementingGongStructs {
+		implGS := implGS
+		structShapeRaw, isStructInDiagram := map_modelElement_shape[implGS]
+		implStructShape, _ := structShapeRaw.(*GongStructShape)
+
+		relKey := ImplementsRelationKey{GongStruct: implGS, GongInterface: gongInterface}
+		implLinkRaw, isImplInDiagram := map_modelElement_shape[relKey]
+		implLinkShape, _ := implLinkRaw.(*ImplementsLinkShape)
+
+		nodeImpl := &tree.Node{
+			Name:               implGS.Name + " (implements)",
+			HasCheckboxButton:  true,
+			IsChecked:          isImplInDiagram,
+			IsCheckboxDisabled: !isInterfaceInDiagram || !isStructInDiagram || stager.embeddedDiagrams || !selected,
+			HasToolTip:         true,
+			ToolTipText: func() string {
+				if !isInterfaceInDiagram || !isStructInDiagram {
+					return fmt.Sprintf("Check both %s and %s in diagram to enable implements link", implGS.Name, gongInterface.Name)
+				}
+				return fmt.Sprintf("Dashed UML realization link from %s to %s", implGS.Name, gongInterface.Name)
+			}(),
+			ToolTipPosition: tree.Right,
+		}
+		nodeImpl.OnIsCheckedChanged = func(isChecked bool) {
+			if isChecked {
+				classDiagram.AddImplementsLinkShape(stager.stage, implStructShape, gongInterfaceShape)
+				stager.stage.Commit()
+			} else {
+				classDiagram.RemoveImplementsLinkShape(stager.stage, implLinkShape, implStructShape)
+				stager.stage.Commit()
+			}
+		}
+		if isImplInDiagram && implLinkShape != nil {
+			stager.addVisibilityButton(nodeImpl, implLinkShape)
+		}
+		node.Children = append(node.Children, nodeImpl)
+	}
+
+	// 2. Interface Methods (inside the «interface» box)
+	for _, method := range gongInterface.GongInterfaceMethods {
+		method := method
+		methodShapeRaw, isMethodInDiagram := map_modelElement_shape[method]
+		methodShape, _ := methodShapeRaw.(*GongInterfaceMethodShape)
+
+		label := method.Signature
+		if label == "" {
+			label = method.Name + "()"
+		}
+		nodeMethod := &tree.Node{
+			Name:               label,
+			HasCheckboxButton:  true,
+			IsChecked:          isMethodInDiagram,
+			IsCheckboxDisabled: !isInterfaceInDiagram || stager.embeddedDiagrams || !selected,
+		}
+		nodeMethod.OnIsCheckedChanged = func(isChecked bool) {
+			if isChecked {
+				classDiagram.AddGongInterfaceMethodShapeToDiagram(
+					stager.stage,
+					gongInterfaceShape,
+					gongInterface,
+					method,
+				)
+				stager.stage.Commit()
+			} else {
+				classDiagram.RemoveGongInterfaceMethodShapeFromDiagram(
+					stager.stage,
+					gongInterfaceShape,
+					method,
+				)
+				stager.stage.Commit()
+			}
+		}
+		if isMethodInDiagram && methodShape != nil {
+			stager.addVisibilityButton(nodeMethod, methodShape)
+		}
+		node.Children = append(node.Children, nodeMethod)
+	}
+
+	return node
 }
 
 func (stager *Stager) createEnumNode(
@@ -849,6 +1116,11 @@ func (stager *Stager) createNoteNode(
 			}
 			for _, shape := range classDiagram.GongEnumShapes {
 				if GongEnumIdentifierMetaToGongEnumName(shape.IdentifierMeta) == gongLink.Name {
+					isTargetAbsent = false
+				}
+			}
+			for _, shape := range classDiagram.GongInterfaceShapes {
+				if GongInterfaceIdentifierMetaToInterfaceName(shape.IdentifierMeta) == gongLink.Name {
 					isTargetAbsent = false
 				}
 			}

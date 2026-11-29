@@ -69,6 +69,9 @@ func GenerateFieldParser(
 		// }
 		initialLen := len(owningGongstruct.Fields)
 		for _, fieldNameIdent := range field.Names {
+			if !ast.IsExported(fieldNameIdent.Name) {
+				continue
+			}
 			fieldName := fieldNameIdent.Name
 			if prefix != "" {
 				fieldName = prefix + "." + fieldName
@@ -180,6 +183,19 @@ func GenerateFieldParser(
 							owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
 						}
 
+					} else if gongIface := modelPkg.GetOrRegisterGongInterface(__fieldType.Name); gongIface != nil {
+						gongField := &GongInterfaceField{
+							Name:                    fieldName,
+							InterfaceName:           __fieldType.Name,
+							GongInterface:           gongIface,
+							IsSlice:                 false,
+							ImplementingGongStructs: gongIface.ImplementingGongStructs,
+							LegacyFieldNames:        dirs.legacyFieldNames,
+							IsType:                  dirs.isType,
+							Index:                   len(owningGongstruct.Fields),
+							CompositeStructName:     compositeTypeStructName,
+						}
+						owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
 					} else {
 						// log.Println("Cannot parse field of type ", __fieldType.Name)
 					}
@@ -228,6 +244,7 @@ func GenerateFieldParser(
 								GongStruct:          targetGongstruct,
 								Index:               len(owningGongstruct.Fields),
 								CompositeStructName: compositeTypeStructName,
+								IsType:              dirs.isType,
 							}
 
 						if field.Doc != nil {
@@ -243,7 +260,10 @@ func GenerateFieldParser(
 					}
 				}
 			case *ast.ArrayType:
-				// for slice of pointers to struct
+				if __fieldType.Len != nil {
+					break
+				}
+				// for slice of pointers to struct or slice of interfaces
 				switch elt := __fieldType.Elt.(type) {
 				case *ast.StarExpr:
 					switch X := elt.X.(type) {
@@ -258,6 +278,21 @@ func GenerateFieldParser(
 								}
 							owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
 						}
+					}
+				case *ast.Ident:
+					if gongIface := modelPkg.GetOrRegisterGongInterface(elt.Name); gongIface != nil {
+						gongField := &GongInterfaceField{
+							Name:                    fieldName,
+							InterfaceName:           elt.Name,
+							GongInterface:           gongIface,
+							IsSlice:                 true,
+							ImplementingGongStructs: gongIface.ImplementingGongStructs,
+							LegacyFieldNames:        dirs.legacyFieldNames,
+							IsType:                  dirs.isType,
+							Index:                   len(owningGongstruct.Fields),
+							CompositeStructName:     compositeTypeStructName,
+						}
+						owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
 					}
 				}
 			case *ast.StructType:
@@ -295,6 +330,10 @@ func GenerateFieldParser(
 				f.IsAccordionStart = isAccordionStart
 				f.AccordionName = accordionName
 				f.IsAccordionEnd = isAccordionEnd
+			case *GongInterfaceField:
+				f.IsAccordionStart = isAccordionStart
+				f.AccordionName = accordionName
+				f.IsAccordionEnd = isAccordionEnd
 			}
 		}
 	}
@@ -312,6 +351,8 @@ type fieldDirectives struct {
 	accordionName     string
 	isAccordionEnd    bool
 	isTimeFormOnly    bool
+	isType            bool
+	legacyFieldNames  []string
 }
 
 func extractFieldDirectives(commentGroups ...*ast.CommentGroup) (d fieldDirectives) {
@@ -323,6 +364,19 @@ func extractFieldDirectives(commentGroups ...*ast.CommentGroup) (d fieldDirectiv
 			text := comment.Text
 			if strings.Contains(text, "swagger:ignore") || strings.Contains(text, "gong:ignore") {
 				d.isIgnoredField = true
+			}
+			if strings.Contains(text, "gong:type") {
+				d.isType = true
+			}
+			if idx := strings.Index(text, "gong:legacy"); idx != -1 {
+				rest := text[idx+len("gong:legacy"):]
+				for _, tok := range strings.FieldsFunc(rest, func(r rune) bool {
+					return r == ' ' || r == '\t' || r == ','
+				}) {
+					if tok != "" && !strings.HasPrefix(tok, "//") {
+						d.legacyFieldNames = append(d.legacyFieldNames, tok)
+					}
+				}
 			}
 			if strings.Contains(text, "gong:text") {
 				d.isTextArea = true
@@ -525,6 +579,19 @@ func extractFieldsFromTypesStruct(
 						CompositeStructName: compositeTypeStructName,
 					}
 					owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
+				} else if pkg != nil && pkg.Path() == modelPkg.PkgPath {
+					if gongIface := modelPkg.GetOrRegisterGongInterface(typeName); gongIface != nil {
+						gongField := &GongInterfaceField{
+							Name:                    fieldName,
+							InterfaceName:           typeName,
+							GongInterface:           gongIface,
+							IsSlice:                 false,
+							ImplementingGongStructs: gongIface.ImplementingGongStructs,
+							Index:                   len(owningGongstruct.Fields),
+							CompositeStructName:     compositeTypeStructName,
+						}
+						owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
+					}
 				}
 			}
 
@@ -570,6 +637,21 @@ func extractFieldsFromTypesStruct(
 							GongStruct:          targetGongstruct,
 							Index:               len(owningGongstruct.Fields),
 							CompositeStructName: compositeTypeStructName,
+						}
+						owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
+					}
+				}
+			} else if elemNamed, ok := ft.Elem().(*types.Named); ok {
+				if elemPkg := elemNamed.Obj().Pkg(); elemPkg != nil && elemPkg.Path() == modelPkg.PkgPath {
+					if gongIface := modelPkg.GetOrRegisterGongInterface(elemNamed.Obj().Name()); gongIface != nil {
+						gongField := &GongInterfaceField{
+							Name:                    fieldName,
+							InterfaceName:           elemNamed.Obj().Name(),
+							GongInterface:           gongIface,
+							IsSlice:                 true,
+							ImplementingGongStructs: gongIface.ImplementingGongStructs,
+							Index:                   len(owningGongstruct.Fields),
+							CompositeStructName:     compositeTypeStructName,
 						}
 						owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
 					}

@@ -20,6 +20,7 @@ func (stager *Stager) Svg() {
 	// log.Println("stager.GenerateSvg")
 
 	stager.map_GongstructShape_Rect = make(map[*GongStructShape]*svg_models.Rect)
+	stager.map_GonginterfaceShape_Rect = make(map[*GongInterfaceShape]*svg_models.Rect)
 	stager.map_GongenumShape_Rect = make(map[*GongEnumShape]*svg_models.Rect)
 	stager.map_NoteShape_Rect = make(map[*GongNoteShape]*svg_models.Rect)
 
@@ -207,7 +208,123 @@ func (stager *Stager) Svg() {
 		}
 	}
 
-	// display links between gongstruct shapes
+	//
+	// GongInterfaceShapes (rendered before LinkShapes so interface endpoints are in map_Structname_Rect)
+	//
+	for _, gongInterfaceShape := range classdiagram.GongInterfaceShapes {
+		if gongInterfaceShape.IsHidden {
+			continue
+		}
+
+		ifacePkg, _ := IdentifierMetaToPackageAndGongStructName(gongInterfaceShape.IdentifierMeta)
+		ifaceName := GongInterfaceIdentifierMetaToInterfaceName(gongInterfaceShape.IdentifierMeta)
+
+		rectLayer := new(svg_models.Layer)
+		rectLayer.Name = "LayerInterface" + ifaceName
+		svg.Layers = append(svg.Layers, rectLayer)
+
+		rect := new(svg_models.Rect)
+		rect.Name = ifaceName
+
+		rect.OnSelect = func() {}
+		rect.OnMove = func(x, y float64) {
+			gongInterfaceShape.X = x
+			gongInterfaceShape.Y = y
+			stager.stage.CommitWithSuspendedCallbacks()
+			stager.navigationTree()
+		}
+		rect.OnResize = func(x, y, width, height float64) {
+			gongInterfaceShape.X = x
+			gongInterfaceShape.Y = y
+			gongInterfaceShape.Width = width
+			gongInterfaceShape.Height = height
+
+			stager.stage.CommitWithSuspendedCallbacks()
+			stager.navigationTree()
+		}
+
+		stager.map_GonginterfaceShape_Rect[gongInterfaceShape] = rect
+		stager.map_Structname_Rect[ifaceName] = rect
+		if ifacePkg != "" {
+			stager.map_Structname_Rect[ifacePkg+"."+ifaceName] = rect
+		}
+
+		rectLayer.Rects = append(rectLayer.Rects, rect)
+		rect.X = gongInterfaceShape.X
+		rect.Y = gongInterfaceShape.Y
+		rect.Width = gongInterfaceShape.Width
+		rect.Height = gongInterfaceShape.Height
+
+		rect.Stroke = svg_models.Mediumpurple.ToString()
+		rect.StrokeOpacity = 1.0
+		rect.StrokeWidth = ClassBoxStrokeWidth
+		rect.StrokeDashArrayWhenSelected = "5 5"
+
+		rect.FillOpacity = 100
+		rect.Color = svg_models.White.ToString()
+		rect.RX = 8
+
+		rect.CanMoveHorizontaly = true
+		rect.CanMoveVerticaly = true
+		rect.IsSelectable = true
+		rect.CanHaveBottomHandle = true
+		rect.CanHaveLeftHandle = true
+		rect.CanHaveTopHandle = true
+		rect.CanHaveRightHandle = true
+
+		stereo := new(svg_models.RectAnchoredText)
+		stereo.Name = "«interface»"
+		stereo.Content = "«interface»"
+		stereo.X_Offset = 0
+		stereo.Y_Offset = 16
+		stereo.RectAnchorType = svg_models.RECT_TOP
+		stereo.TextAnchorType = svg_models.TEXT_ANCHOR_CENTER
+		stereo.FontStyle = "italic"
+		stereo.FontSize = "12"
+		stereo.Color = svg_models.Gray.ToString()
+		stereo.FillOpacity = 1.0
+		rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, stereo)
+
+		title := new(svg_models.RectAnchoredText)
+		title.Name = IdentifierToGongStructName(ifaceName)
+		if ifacePkg != "" && ifacePkg != "models" {
+			title.Content = ifacePkg + "." + title.Name
+		} else {
+			title.Content = title.Name
+		}
+		title.X_Offset = 0
+		title.Y_Offset = 34
+		title.RectAnchorType = svg_models.RECT_TOP
+		title.TextAnchorType = svg_models.TEXT_ANCHOR_CENTER
+		title.FontWeight = "bold"
+		title.Color = svg_models.Black.ToString()
+		title.FillOpacity = 1.0
+		rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, title)
+
+		visibleMethodIdx := 0
+		for _, methodShape := range gongInterfaceShape.GongInterfaceMethodShapes {
+			if methodShape.IsHidden {
+				continue
+			}
+			label := methodShape.Signature
+			if label == "" {
+				label = methodShape.Name + "()"
+			}
+			methodText := new(svg_models.RectAnchoredText)
+			methodText.Name = label
+			methodText.Content = label
+			methodText.X_Offset = 10
+			methodText.Y_Offset = 56 + float64(visibleMethodIdx)*HeightBetween2AttributeShapes
+			methodText.RectAnchorType = svg_models.RECT_TOP_LEFT
+			methodText.TextAnchorType = svg_models.TEXT_ANCHOR_START
+			methodText.Color = "black"
+			methodText.FillOpacity = 1.0
+			rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, methodText)
+			visibleMethodIdx++
+		}
+	}
+
+	// display links between gongstruct shapes (and gonginterface shapes)
 	for _, gongstructShape := range classdiagram.GongStructShapes {
 		if gongstructShape.IsHidden {
 			continue
@@ -375,6 +492,66 @@ func (stager *Stager) Svg() {
 				sourceMultiplicity.FontSize = "15"
 				sourceMultiplicity.LetterSpacing = "0.1em"
 			}
+		}
+
+		for _, implLink := range gongstructShape.ImplementsLinkShapes {
+			if implLink.IsHidden {
+				continue
+			}
+			endPkg, endIfaceName := IdentifierMetaToPackageAndGongStructName(implLink.InterfaceIdentifierMeta)
+			endRect, ok := stager.map_Structname_Rect[endPkg+"."+endIfaceName]
+			if !ok {
+				endRect, ok = stager.map_Structname_Rect[endIfaceName]
+			}
+			if !ok || endRect == nil {
+				continue
+			}
+
+			link := new(svg_models.Link)
+			link.Name = startRect.Name + " - implements - " + endRect.Name
+
+			link.Impl = &svg_models.LinkImplProxy{
+				OnLinkUpdated: func(updatedLink *svg_models.Link) {
+					implLink.StartOrientation = OrientationType(updatedLink.StartOrientation)
+					implLink.StartRatio = updatedLink.StartRatio
+					implLink.EndOrientation = OrientationType(updatedLink.EndOrientation)
+					implLink.EndRatio = updatedLink.EndRatio
+					implLink.CornerOffsetRatio = updatedLink.CornerOffsetRatio
+
+					stager.stage.CommitWithSuspendedCallbacks()
+					stager.navigationTree()
+				},
+			}
+
+			linkLayer := new(svg_models.Layer)
+			linkLayer.Links = append(linkLayer.Links, link)
+			svg.Layers = append(svg.Layers, linkLayer)
+
+			link.Stroke = svg_models.Mediumpurple.ToString()
+			link.StrokeOpacity = 1.0
+			link.StrokeWidth = 2.5
+			link.StrokeDashArray = "6 4"
+			link.HasEndArrow = true
+			link.EndArrowSize = 9
+			link.Type = svg_models.LINK_TYPE_FLOATING_ORTHOGONAL
+
+			link.StartOrientation = svg_models.OrientationType(implLink.StartOrientation)
+			if link.StartOrientation == "" {
+				link.StartOrientation = svg_models.ORIENTATION_HORIZONTAL
+			}
+			link.StartRatio = implLink.StartRatio
+
+			link.EndOrientation = svg_models.OrientationType(implLink.EndOrientation)
+			if link.EndOrientation == "" {
+				link.EndOrientation = svg_models.ORIENTATION_HORIZONTAL
+			}
+			link.EndRatio = implLink.EndRatio
+
+			link.CornerOffsetRatio = implLink.CornerOffsetRatio
+			link.CornerRadius = 8
+
+			link.Start = startRect
+			link.End = endRect
 		}
 	}
 

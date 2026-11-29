@@ -95,6 +95,9 @@ func (astruct *Astruct) GongStageBranch(stage *Stage) {
 	if astruct.AnAstruct != nil {
 		stage.StageBranch(astruct.AnAstruct)
 	}
+	if __inst__, ok := GongUnwrapInterface(astruct.AnInterface); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _bstruct := range astruct.Anarrayofb {
@@ -114,6 +117,11 @@ func (astruct *Astruct) GongStageBranch(stage *Stage) {
 	}
 	for _, _astructbstruct2use := range astruct.Anarrayofb2Use {
 		stage.StageBranch(_astructbstruct2use)
+	}
+	for _, __raw__ := range astruct.AnInterfaceSlice {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 
 }
@@ -305,6 +313,20 @@ func GongCopyBranchAstruct(mapOrigCopy map[any]any, astructFrom *Astruct) (astru
 	if astructFrom.AnAstruct != nil {
 		astructTo.AnAstruct = GongCopyBranchAstruct(mapOrigCopy, astructFrom.AnAstruct)
 	}
+	switch __from__ := astructFrom.AnInterface.(type) {
+	case *Bstruct:
+		if __from__ != nil {
+			astructTo.AnInterface = GongCopyBranchBstruct(mapOrigCopy, __from__)
+		}
+	case *Dstruct:
+		if __from__ != nil {
+			astructTo.AnInterface = GongCopyBranchDstruct(mapOrigCopy, __from__)
+		}
+	case *Gstruct:
+		if __from__ != nil {
+			astructTo.AnInterface = GongCopyBranchGstruct(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _bstruct := range astructFrom.Anarrayofb {
@@ -324,6 +346,22 @@ func GongCopyBranchAstruct(mapOrigCopy map[any]any, astructFrom *Astruct) (astru
 	}
 	for _, _astructbstruct2use := range astructFrom.Anarrayofb2Use {
 		astructTo.Anarrayofb2Use = append(astructTo.Anarrayofb2Use, GongCopyBranchAstructBstruct2Use(mapOrigCopy, _astructbstruct2use))
+	}
+	for _, __elem__ := range astructFrom.AnInterfaceSlice {
+		switch __from__ := __elem__.(type) {
+		case *Bstruct:
+			if __from__ != nil {
+				astructTo.AnInterfaceSlice = append(astructTo.AnInterfaceSlice, GongCopyBranchBstruct(mapOrigCopy, __from__))
+			}
+		case *Dstruct:
+			if __from__ != nil {
+				astructTo.AnInterfaceSlice = append(astructTo.AnInterfaceSlice, GongCopyBranchDstruct(mapOrigCopy, __from__))
+			}
+		case *Gstruct:
+			if __from__ != nil {
+				astructTo.AnInterfaceSlice = append(astructTo.AnInterfaceSlice, GongCopyBranchGstruct(mapOrigCopy, __from__))
+			}
+		}
 	}
 
 	return
@@ -483,6 +521,9 @@ func (astruct *Astruct) GongUnstageBranch(stage *Stage) {
 	if astruct.AnAstruct != nil {
 		stage.UnstageBranch(astruct.AnAstruct)
 	}
+	if __inst__, ok := GongUnwrapInterface(astruct.AnInterface); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _bstruct := range astruct.Anarrayofb {
@@ -502,6 +543,11 @@ func (astruct *Astruct) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _astructbstruct2use := range astruct.Anarrayofb2Use {
 		stage.UnstageBranch(_astructbstruct2use)
+	}
+	for _, __raw__ := range astruct.AnInterfaceSlice {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 
 }
@@ -623,6 +669,7 @@ func (reference *Astruct) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructPointer(&reference.Dstruct3, stage.Dstructs_reference, instance.Dstruct3)
 	__gong__reconstructPointer(&reference.Dstruct4, stage.Dstructs_reference, instance.Dstruct4)
 	__gong__reconstructPointer(&reference.AnAstruct, stage.Astructs_reference, instance.AnAstruct)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.AnInterface, instance.AnInterface)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Anarrayofb, stage.Bstructs_reference, instance.Anarrayofb)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Dstruct4s, stage.Dstructs_reference, instance.Dstruct4s)
@@ -630,6 +677,7 @@ func (reference *Astruct) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Anotherarrayofb, stage.Bstructs_reference, instance.Anotherarrayofb)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.AnarrayofbUse, stage.AstructBstructUses_reference, instance.AnarrayofbUse)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Anarrayofb2Use, stage.AstructBstruct2Uses_reference, instance.Anarrayofb2Use)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.AnInterfaceSlice, instance.AnInterfaceSlice)
 }
 
 func (reference *AstructBstruct2Use) GongReconstructPointersFromReferences(stage *Stage, instance *AstructBstruct2Use) {
@@ -679,6 +727,7 @@ func (reference *Astruct) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructPointerFromInstance(&reference.Dstruct3, stage.Dstructs_instance)
 	__gong__reconstructPointerFromInstance(&reference.Dstruct4, stage.Dstructs_instance)
 	__gong__reconstructPointerFromInstance(&reference.AnAstruct, stage.Astructs_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.AnInterface)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Anarrayofb, stage.Bstructs_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Dstruct4s, stage.Dstructs_instance)
@@ -686,6 +735,7 @@ func (reference *Astruct) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Anotherarrayofb, stage.Bstructs_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.AnarrayofbUse, stage.AstructBstructUses_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Anarrayofb2Use, stage.AstructBstruct2Uses_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.AnInterfaceSlice)
 }
 
 func (reference *AstructBstruct2Use) GongReconstructPointersFromInstances(stage *Stage) {
@@ -823,6 +873,12 @@ func (astruct *Astruct) GongDiff(stage *Stage, astructOther *Astruct) (diffs []s
 	}
 	if astruct.TextArea != astructOther.TextArea {
 		diffs = append(diffs, astruct.GongMarshallField(stage, "TextArea"))
+	}
+	if !GongEqualInterface(astruct.AnInterface, astructOther.AnInterface) {
+		diffs = append(diffs, astruct.GongMarshallField(stage, "AnInterface"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, astruct, "AnInterfaceSlice", astructOther.AnInterfaceSlice, astruct.AnInterfaceSlice); ops != "" {
+		diffs = append(diffs, ops)
 	}
 
 	return
@@ -1074,6 +1130,180 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *Astruct:
+		if inst != nil {
+			return stage.Astructs_reference[inst]
+		}
+	case *AstructBstruct2Use:
+		if inst != nil {
+			return stage.AstructBstruct2Uses_reference[inst]
+		}
+	case *AstructBstructUse:
+		if inst != nil {
+			return stage.AstructBstructUses_reference[inst]
+		}
+	case *Bstruct:
+		if inst != nil {
+			return stage.Bstructs_reference[inst]
+		}
+	case *Dstruct:
+		if inst != nil {
+			return stage.Dstructs_reference[inst]
+		}
+	case *F0123456789012345678901234567890:
+		if inst != nil {
+			return stage.F0123456789012345678901234567890s_reference[inst]
+		}
+	case *Gstruct:
+		if inst != nil {
+			return stage.Gstructs_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *Astruct:
+		if ref != nil {
+			if inst, ok := stage.Astructs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AstructBstruct2Use:
+		if ref != nil {
+			if inst, ok := stage.AstructBstruct2Uses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AstructBstructUse:
+		if ref != nil {
+			if inst, ok := stage.AstructBstructUses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Bstruct:
+		if ref != nil {
+			if inst, ok := stage.Bstructs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Dstruct:
+		if ref != nil {
+			if inst, ok := stage.Dstructs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *F0123456789012345678901234567890:
+		if ref != nil {
+			if inst, ok := stage.F0123456789012345678901234567890s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Gstruct:
+		if ref != nil {
+			if inst, ok := stage.Gstructs_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

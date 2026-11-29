@@ -40,6 +40,16 @@ func (gongenumvalueshape *GongEnumValueShape) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.GongInterfaceMethodShapes[gonginterfacemethodshape]
+	return ok
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.GongInterfaceShapes[gonginterfaceshape]
+	return ok
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.GongNoteLinkShapes[gongnotelinkshape]
 	return ok
@@ -52,6 +62,11 @@ func (gongnoteshape *GongNoteShape) GongIsStaged(stage *Stage) bool {
 
 func (gongstructshape *GongStructShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.GongStructShapes[gongstructshape]
+	return ok
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ImplementsLinkShapes[implementslinkshape]
 	return ok
 }
 
@@ -97,6 +112,9 @@ func (classdiagram *Classdiagram) GongStageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _gongstructshape := range classdiagram.GongStructShapes {
 		stage.StageBranch(_gongstructshape)
+	}
+	for _, _gonginterfaceshape := range classdiagram.GongInterfaceShapes {
+		stage.StageBranch(_gonginterfaceshape)
 	}
 	for _, _gongenumshape := range classdiagram.GongEnumShapes {
 		stage.StageBranch(_gongenumshape)
@@ -161,6 +179,39 @@ func (gongenumvalueshape *GongEnumValueShape) GongStageBranch(stage *Stage) {
 
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(gonginterfacemethodshape) {
+		return
+	}
+
+	gonginterfacemethodshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(gonginterfaceshape) {
+		return
+	}
+
+	gonginterfaceshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gonginterfacemethodshape := range gonginterfaceshape.GongInterfaceMethodShapes {
+		stage.StageBranch(_gonginterfacemethodshape)
+	}
+
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -212,6 +263,24 @@ func (gongstructshape *GongStructShape) GongStageBranch(stage *Stage) {
 	for _, _linkshape := range gongstructshape.LinkShapes {
 		stage.StageBranch(_linkshape)
 	}
+	for _, _implementslinkshape := range gongstructshape.ImplementsLinkShapes {
+		stage.StageBranch(_implementslinkshape)
+	}
+
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(implementslinkshape) {
+		return
+	}
+
+	implementslinkshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
 
 }
 
@@ -261,6 +330,14 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchGongEnumValueShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *GongInterfaceMethodShape:
+		toT := GongCopyBranchGongInterfaceMethodShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *GongInterfaceShape:
+		toT := GongCopyBranchGongInterfaceShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *GongNoteLinkShape:
 		toT := GongCopyBranchGongNoteLinkShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -271,6 +348,10 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *GongStructShape:
 		toT := GongCopyBranchGongStructShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *ImplementsLinkShape:
+		toT := GongCopyBranchImplementsLinkShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *LinkShape:
@@ -312,6 +393,9 @@ func GongCopyBranchClassdiagram(mapOrigCopy map[any]any, classdiagramFrom *Class
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _gongstructshape := range classdiagramFrom.GongStructShapes {
 		classdiagramTo.GongStructShapes = append(classdiagramTo.GongStructShapes, GongCopyBranchGongStructShape(mapOrigCopy, _gongstructshape))
+	}
+	for _, _gonginterfaceshape := range classdiagramFrom.GongInterfaceShapes {
+		classdiagramTo.GongInterfaceShapes = append(classdiagramTo.GongInterfaceShapes, GongCopyBranchGongInterfaceShape(mapOrigCopy, _gonginterfaceshape))
 	}
 	for _, _gongenumshape := range classdiagramFrom.GongEnumShapes {
 		classdiagramTo.GongEnumShapes = append(classdiagramTo.GongEnumShapes, GongCopyBranchGongEnumShape(mapOrigCopy, _gongenumshape))
@@ -377,6 +461,39 @@ func GongCopyBranchGongEnumValueShape(mapOrigCopy map[any]any, gongenumvalueshap
 	return
 }
 
+func GongCopyBranchGongInterfaceMethodShape(mapOrigCopy map[any]any, gonginterfacemethodshapeFrom *GongInterfaceMethodShape) (gonginterfacemethodshapeTo *GongInterfaceMethodShape) {
+	var alreadyCopied bool
+	gonginterfacemethodshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, gonginterfacemethodshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	gonginterfacemethodshapeFrom.GongCopyBasicFields(gonginterfacemethodshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchGongInterfaceShape(mapOrigCopy map[any]any, gonginterfaceshapeFrom *GongInterfaceShape) (gonginterfaceshapeTo *GongInterfaceShape) {
+	var alreadyCopied bool
+	gonginterfaceshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, gonginterfaceshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	gonginterfaceshapeFrom.GongCopyBasicFields(gonginterfaceshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gonginterfacemethodshape := range gonginterfaceshapeFrom.GongInterfaceMethodShapes {
+		gonginterfaceshapeTo.GongInterfaceMethodShapes = append(gonginterfaceshapeTo.GongInterfaceMethodShapes, GongCopyBranchGongInterfaceMethodShape(mapOrigCopy, _gonginterfacemethodshape))
+	}
+
+	return
+}
+
 func GongCopyBranchGongNoteLinkShape(mapOrigCopy map[any]any, gongnotelinkshapeFrom *GongNoteLinkShape) (gongnotelinkshapeTo *GongNoteLinkShape) {
 	var alreadyCopied bool
 	gongnotelinkshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, gongnotelinkshapeFrom)
@@ -427,6 +544,24 @@ func GongCopyBranchGongStructShape(mapOrigCopy map[any]any, gongstructshapeFrom 
 	for _, _linkshape := range gongstructshapeFrom.LinkShapes {
 		gongstructshapeTo.LinkShapes = append(gongstructshapeTo.LinkShapes, GongCopyBranchLinkShape(mapOrigCopy, _linkshape))
 	}
+	for _, _implementslinkshape := range gongstructshapeFrom.ImplementsLinkShapes {
+		gongstructshapeTo.ImplementsLinkShapes = append(gongstructshapeTo.ImplementsLinkShapes, GongCopyBranchImplementsLinkShape(mapOrigCopy, _implementslinkshape))
+	}
+
+	return
+}
+
+func GongCopyBranchImplementsLinkShape(mapOrigCopy map[any]any, implementslinkshapeFrom *ImplementsLinkShape) (implementslinkshapeTo *ImplementsLinkShape) {
+	var alreadyCopied bool
+	implementslinkshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, implementslinkshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	implementslinkshapeFrom.GongCopyBasicFields(implementslinkshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
 
 	return
 }
@@ -487,6 +622,9 @@ func (classdiagram *Classdiagram) GongUnstageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _gongstructshape := range classdiagram.GongStructShapes {
 		stage.UnstageBranch(_gongstructshape)
+	}
+	for _, _gonginterfaceshape := range classdiagram.GongInterfaceShapes {
+		stage.UnstageBranch(_gonginterfaceshape)
 	}
 	for _, _gongenumshape := range classdiagram.GongEnumShapes {
 		stage.UnstageBranch(_gongenumshape)
@@ -551,6 +689,39 @@ func (gongenumvalueshape *GongEnumValueShape) GongUnstageBranch(stage *Stage) {
 
 }
 
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(gonginterfacemethodshape) {
+		return
+	}
+
+	gonginterfacemethodshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (gonginterfaceshape *GongInterfaceShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(gonginterfaceshape) {
+		return
+	}
+
+	gonginterfaceshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _gonginterfacemethodshape := range gonginterfaceshape.GongInterfaceMethodShapes {
+		stage.UnstageBranch(_gonginterfacemethodshape)
+	}
+
+}
+
 func (gongnotelinkshape *GongNoteLinkShape) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -602,6 +773,24 @@ func (gongstructshape *GongStructShape) GongUnstageBranch(stage *Stage) {
 	for _, _linkshape := range gongstructshape.LinkShapes {
 		stage.UnstageBranch(_linkshape)
 	}
+	for _, _implementslinkshape := range gongstructshape.ImplementsLinkShapes {
+		stage.UnstageBranch(_implementslinkshape)
+	}
+
+}
+
+func (implementslinkshape *ImplementsLinkShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(implementslinkshape) {
+		return
+	}
+
+	implementslinkshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
 
 }
 
@@ -630,6 +819,7 @@ func (reference *Classdiagram) GongReconstructPointersFromReferences(stage *Stag
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.GongStructShapes, stage.GongStructShapes_reference, instance.GongStructShapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.GongInterfaceShapes, stage.GongInterfaceShapes_reference, instance.GongInterfaceShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.GongEnumShapes, stage.GongEnumShapes_reference, instance.GongEnumShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.GongNoteShapes, stage.GongNoteShapes_reference, instance.GongNoteShapes)
 }
@@ -652,6 +842,17 @@ func (reference *GongEnumValueShape) GongReconstructPointersFromReferences(stage
 	// insertion point for slice of pointers field
 }
 
+func (reference *GongInterfaceMethodShape) GongReconstructPointersFromReferences(stage *Stage, instance *GongInterfaceMethodShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *GongInterfaceShape) GongReconstructPointersFromReferences(stage *Stage, instance *GongInterfaceShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.GongInterfaceMethodShapes, stage.GongInterfaceMethodShapes_reference, instance.GongInterfaceMethodShapes)
+}
+
 func (reference *GongNoteLinkShape) GongReconstructPointersFromReferences(stage *Stage, instance *GongNoteLinkShape) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -668,6 +869,12 @@ func (reference *GongStructShape) GongReconstructPointersFromReferences(stage *S
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.AttributeShapes, stage.AttributeShapes_reference, instance.AttributeShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.LinkShapes, stage.LinkShapes_reference, instance.LinkShapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ImplementsLinkShapes, stage.ImplementsLinkShapes_reference, instance.ImplementsLinkShapes)
+}
+
+func (reference *ImplementsLinkShape) GongReconstructPointersFromReferences(stage *Stage, instance *ImplementsLinkShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
 }
 
 func (reference *LinkShape) GongReconstructPointersFromReferences(stage *Stage, instance *LinkShape) {
@@ -685,6 +892,7 @@ func (reference *Classdiagram) GongReconstructPointersFromInstances(stage *Stage
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.GongStructShapes, stage.GongStructShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.GongInterfaceShapes, stage.GongInterfaceShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.GongEnumShapes, stage.GongEnumShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.GongNoteShapes, stage.GongNoteShapes_instance)
 }
@@ -707,6 +915,17 @@ func (reference *GongEnumValueShape) GongReconstructPointersFromInstances(stage 
 	// insertion point for slice of pointers fields
 }
 
+func (reference *GongInterfaceMethodShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *GongInterfaceShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.GongInterfaceMethodShapes, stage.GongInterfaceMethodShapes_instance)
+}
+
 func (reference *GongNoteLinkShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
@@ -723,6 +942,12 @@ func (reference *GongStructShape) GongReconstructPointersFromInstances(stage *St
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.AttributeShapes, stage.AttributeShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.LinkShapes, stage.LinkShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ImplementsLinkShapes, stage.ImplementsLinkShapes_instance)
+}
+
+func (reference *ImplementsLinkShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
 }
 
 func (reference *LinkShape) GongReconstructPointersFromInstances(stage *Stage) {
@@ -773,6 +998,9 @@ func (classdiagram *Classdiagram) GongDiff(stage *Stage, classdiagramOther *Clas
 	if ops := __gong__diffSliceOfPointers(stage, classdiagram, "GongStructShapes", classdiagramOther.GongStructShapes, classdiagram.GongStructShapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, classdiagram, "GongInterfaceShapes", classdiagramOther.GongInterfaceShapes, classdiagram.GongInterfaceShapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if ops := __gong__diffSliceOfPointers(stage, classdiagram, "GongEnumShapes", classdiagramOther.GongEnumShapes, classdiagram.GongEnumShapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -799,6 +1027,12 @@ func (classdiagram *Classdiagram) GongDiff(stage *Stage, classdiagramOther *Clas
 	}
 	if classdiagram.NodeGongStructNodeExpansion != classdiagramOther.NodeGongStructNodeExpansion {
 		diffs = append(diffs, classdiagram.GongMarshallField(stage, "NodeGongStructNodeExpansion"))
+	}
+	if classdiagram.NodeGongInterfacesIsExpanded != classdiagramOther.NodeGongInterfacesIsExpanded {
+		diffs = append(diffs, classdiagram.GongMarshallField(stage, "NodeGongInterfacesIsExpanded"))
+	}
+	if classdiagram.NodeGongInterfaceNodeExpansion != classdiagramOther.NodeGongInterfaceNodeExpansion {
+		diffs = append(diffs, classdiagram.GongMarshallField(stage, "NodeGongInterfaceNodeExpansion"))
 	}
 	if classdiagram.NodeGongEnumsIsExpanded != classdiagramOther.NodeGongEnumsIsExpanded {
 		diffs = append(diffs, classdiagram.GongMarshallField(stage, "NodeGongEnumsIsExpanded"))
@@ -889,6 +1123,58 @@ func (gongenumvalueshape *GongEnumValueShape) GongDiff(stage *Stage, gongenumval
 	}
 	if gongenumvalueshape.IsHidden != gongenumvalueshapeOther.IsHidden {
 		diffs = append(diffs, gongenumvalueshape.GongMarshallField(stage, "IsHidden"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (gonginterfacemethodshape *GongInterfaceMethodShape) GongDiff(stage *Stage, gonginterfacemethodshapeOther *GongInterfaceMethodShape) (diffs []string) {
+	// insertion point for field diffs
+	if gonginterfacemethodshape.Name != gonginterfacemethodshapeOther.Name {
+		diffs = append(diffs, gonginterfacemethodshape.GongMarshallField(stage, "Name"))
+	}
+	if gonginterfacemethodshape.Signature != gonginterfacemethodshapeOther.Signature {
+		diffs = append(diffs, gonginterfacemethodshape.GongMarshallField(stage, "Signature"))
+	}
+	if gonginterfacemethodshape.IsHidden != gonginterfacemethodshapeOther.IsHidden {
+		diffs = append(diffs, gonginterfacemethodshape.GongMarshallField(stage, "IsHidden"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (gonginterfaceshape *GongInterfaceShape) GongDiff(stage *Stage, gonginterfaceshapeOther *GongInterfaceShape) (diffs []string) {
+	// insertion point for field diffs
+	if gonginterfaceshape.Name != gonginterfaceshapeOther.Name {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "Name"))
+	}
+	if gonginterfaceshape.X != gonginterfaceshapeOther.X {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "X"))
+	}
+	if gonginterfaceshape.Y != gonginterfaceshapeOther.Y {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "Y"))
+	}
+	if gonginterfaceshape.Width != gonginterfaceshapeOther.Width {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "Width"))
+	}
+	if gonginterfaceshape.Height != gonginterfaceshapeOther.Height {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "Height"))
+	}
+	if gonginterfaceshape.IsHidden != gonginterfaceshapeOther.IsHidden {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if gonginterfaceshape.IdentifierMeta != gonginterfaceshapeOther.IdentifierMeta {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "IdentifierMeta"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, gonginterfaceshape, "GongInterfaceMethodShapes", gonginterfaceshapeOther.GongInterfaceMethodShapes, gonginterfaceshape.GongInterfaceMethodShapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if gonginterfaceshape.IsExpanded != gonginterfaceshapeOther.IsExpanded {
+		diffs = append(diffs, gonginterfaceshape.GongMarshallField(stage, "IsExpanded"))
 	}
 
 	return
@@ -989,8 +1275,46 @@ func (gongstructshape *GongStructShape) GongDiff(stage *Stage, gongstructshapeOt
 	if ops := __gong__diffSliceOfPointers(stage, gongstructshape, "LinkShapes", gongstructshapeOther.LinkShapes, gongstructshape.LinkShapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, gongstructshape, "ImplementsLinkShapes", gongstructshapeOther.ImplementsLinkShapes, gongstructshape.ImplementsLinkShapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if gongstructshape.IsSelected != gongstructshapeOther.IsSelected {
 		diffs = append(diffs, gongstructshape.GongMarshallField(stage, "IsSelected"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (implementslinkshape *ImplementsLinkShape) GongDiff(stage *Stage, implementslinkshapeOther *ImplementsLinkShape) (diffs []string) {
+	// insertion point for field diffs
+	if implementslinkshape.Name != implementslinkshapeOther.Name {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "Name"))
+	}
+	if implementslinkshape.IdentifierMeta != implementslinkshapeOther.IdentifierMeta {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "IdentifierMeta"))
+	}
+	if implementslinkshape.InterfaceIdentifierMeta != implementslinkshapeOther.InterfaceIdentifierMeta {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "InterfaceIdentifierMeta"))
+	}
+	if implementslinkshape.StartOrientation != implementslinkshapeOther.StartOrientation {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "StartOrientation"))
+	}
+	if implementslinkshape.StartRatio != implementslinkshapeOther.StartRatio {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "StartRatio"))
+	}
+	if implementslinkshape.EndOrientation != implementslinkshapeOther.EndOrientation {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "EndOrientation"))
+	}
+	if implementslinkshape.EndRatio != implementslinkshapeOther.EndRatio {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "EndRatio"))
+	}
+	if implementslinkshape.CornerOffsetRatio != implementslinkshapeOther.CornerOffsetRatio {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "CornerOffsetRatio"))
+	}
+	if implementslinkshape.IsHidden != implementslinkshapeOther.IsHidden {
+		diffs = append(diffs, implementslinkshape.GongMarshallField(stage, "IsHidden"))
 	}
 
 	return
@@ -1205,6 +1529,230 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *AttributeShape:
+		if inst != nil {
+			return stage.AttributeShapes_reference[inst]
+		}
+	case *Classdiagram:
+		if inst != nil {
+			return stage.Classdiagrams_reference[inst]
+		}
+	case *DiagramPackage:
+		if inst != nil {
+			return stage.DiagramPackages_reference[inst]
+		}
+	case *GongEnumShape:
+		if inst != nil {
+			return stage.GongEnumShapes_reference[inst]
+		}
+	case *GongEnumValueShape:
+		if inst != nil {
+			return stage.GongEnumValueShapes_reference[inst]
+		}
+	case *GongInterfaceMethodShape:
+		if inst != nil {
+			return stage.GongInterfaceMethodShapes_reference[inst]
+		}
+	case *GongInterfaceShape:
+		if inst != nil {
+			return stage.GongInterfaceShapes_reference[inst]
+		}
+	case *GongNoteLinkShape:
+		if inst != nil {
+			return stage.GongNoteLinkShapes_reference[inst]
+		}
+	case *GongNoteShape:
+		if inst != nil {
+			return stage.GongNoteShapes_reference[inst]
+		}
+	case *GongStructShape:
+		if inst != nil {
+			return stage.GongStructShapes_reference[inst]
+		}
+	case *ImplementsLinkShape:
+		if inst != nil {
+			return stage.ImplementsLinkShapes_reference[inst]
+		}
+	case *LinkShape:
+		if inst != nil {
+			return stage.LinkShapes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *AttributeShape:
+		if ref != nil {
+			if inst, ok := stage.AttributeShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Classdiagram:
+		if ref != nil {
+			if inst, ok := stage.Classdiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DiagramPackage:
+		if ref != nil {
+			if inst, ok := stage.DiagramPackages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongEnumShape:
+		if ref != nil {
+			if inst, ok := stage.GongEnumShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongEnumValueShape:
+		if ref != nil {
+			if inst, ok := stage.GongEnumValueShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongInterfaceMethodShape:
+		if ref != nil {
+			if inst, ok := stage.GongInterfaceMethodShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongInterfaceShape:
+		if ref != nil {
+			if inst, ok := stage.GongInterfaceShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongNoteLinkShape:
+		if ref != nil {
+			if inst, ok := stage.GongNoteLinkShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongNoteShape:
+		if ref != nil {
+			if inst, ok := stage.GongNoteShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GongStructShape:
+		if ref != nil {
+			if inst, ok := stage.GongStructShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ImplementsLinkShape:
+		if ref != nil {
+			if inst, ok := stage.ImplementsLinkShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LinkShape:
+		if ref != nil {
+			if inst, ok := stage.LinkShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

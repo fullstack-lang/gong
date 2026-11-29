@@ -98,6 +98,26 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.GongInterfaceMethodShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "GongInterfaceMethodShape", instances, (*GongInterfaceMethodShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.GongInterfaceShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "GongInterfaceShape", instances, (*GongInterfaceShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.GongNoteLinkShapes {
 				instances = append(instances, instance)
 			}
@@ -122,6 +142,16 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 				instances = append(instances, instance)
 			}
 			if err := stage.SerializeCSVZip(zw, "GongStructShape", instances, (*GongStructShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ImplementsLinkShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ImplementsLinkShape", instances, (*ImplementsLinkShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
 				_ = zw.Close()
 				return nil, err
 			}
@@ -184,6 +214,20 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.GongInterfaceMethodShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "GongInterfaceMethodShape", instances, (*GongInterfaceMethodShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.GongInterfaceShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "GongInterfaceShape", instances, (*GongInterfaceShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.GongNoteLinkShapes {
 				instances = append(instances, instance)
 			}
@@ -202,6 +246,13 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "GongStructShape", instances, (*GongStructShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ImplementsLinkShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ImplementsLinkShape", instances, (*ImplementsLinkShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

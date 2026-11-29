@@ -34,12 +34,18 @@ func (probe *Probe) ux_table() {
 		updateProbeTable[*models.GongEnumShape](probe)
 	case "GongEnumValueShape":
 		updateProbeTable[*models.GongEnumValueShape](probe)
+	case "GongInterfaceMethodShape":
+		updateProbeTable[*models.GongInterfaceMethodShape](probe)
+	case "GongInterfaceShape":
+		updateProbeTable[*models.GongInterfaceShape](probe)
 	case "GongNoteLinkShape":
 		updateProbeTable[*models.GongNoteLinkShape](probe)
 	case "GongNoteShape":
 		updateProbeTable[*models.GongNoteShape](probe)
 	case "GongStructShape":
 		updateProbeTable[*models.GongStructShape](probe)
+	case "ImplementsLinkShape":
+		updateProbeTable[*models.ImplementsLinkShape](probe)
 	case "LinkShape":
 		updateProbeTable[*models.LinkShape](probe)
 	}

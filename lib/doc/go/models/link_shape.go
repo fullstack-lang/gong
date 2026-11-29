@@ -75,9 +75,13 @@ func (classdiagram *Classdiagram) AddLinkShape(
 	gongStruct *gong.GongStruct,
 	field gong.FieldInterface,
 	gongStructShape *GongStructShape) {
-	diagramPackage := getTheDiagramPackage(stage)
+	activeDiagram := classdiagram
+	if activeDiagram == nil {
+		diagramPackage := getTheDiagramPackage(stage)
+		activeDiagram = diagramPackage.SelectedClassdiagram
+	}
 
-	switch field.(type) {
+	switch realField := field.(type) {
 	case *gong.PointerToGongStructField, *gong.SliceOfPointerToGongStructField:
 
 		var targetStructName string
@@ -85,25 +89,25 @@ func (classdiagram *Classdiagram) AddLinkShape(
 		var sourceMultiplicity MultiplicityType
 		var targetMultiplicity MultiplicityType
 
-		switch realField := field.(type) {
+		switch rf := realField.(type) {
 		case *gong.PointerToGongStructField:
-			targetStructName = realField.GongStruct.Name
-			if realField.GongStruct.ModelPkg != nil && realField.GongStruct.ModelPkg.PkgGoName != "" {
-				targetPkgName = realField.GongStruct.ModelPkg.PkgGoName
+			targetStructName = rf.GongStruct.Name
+			if rf.GongStruct.ModelPkg != nil && rf.GongStruct.ModelPkg.PkgGoName != "" {
+				targetPkgName = rf.GongStruct.ModelPkg.PkgGoName
 			}
 			sourceMultiplicity = MANY
 			targetMultiplicity = ZERO_ONE
 		case *gong.SliceOfPointerToGongStructField:
-			targetStructName = realField.GongStruct.Name
-			if realField.GongStruct.ModelPkg != nil && realField.GongStruct.ModelPkg.PkgGoName != "" {
-				targetPkgName = realField.GongStruct.ModelPkg.PkgGoName
+			targetStructName = rf.GongStruct.Name
+			if rf.GongStruct.ModelPkg != nil && rf.GongStruct.ModelPkg.PkgGoName != "" {
+				targetPkgName = rf.GongStruct.ModelPkg.PkgGoName
 			}
 			sourceMultiplicity = MANY
 			targetMultiplicity = MANY
 		}
 		targetSourceGongStructShape := false
 		var targetGongStructShape *GongStructShape
-		for _, _gongstructshape := range diagramPackage.SelectedClassdiagram.GongStructShapes {
+		for _, _gongstructshape := range activeDiagram.GongStructShapes {
 			pkg, name := IdentifierMetaToPackageAndGongStructName(_gongstructshape.IdentifierMeta)
 			if (targetPkgName == "" || pkg == targetPkgName) && name == targetStructName && !targetSourceGongStructShape {
 				targetSourceGongStructShape = true
@@ -111,7 +115,7 @@ func (classdiagram *Classdiagram) AddLinkShape(
 			}
 		}
 		if !targetSourceGongStructShape {
-			for _, _gongstructshape := range diagramPackage.SelectedClassdiagram.GongStructShapes {
+			for _, _gongstructshape := range activeDiagram.GongStructShapes {
 				if IdentifierMetaToGongStructName(_gongstructshape.IdentifierMeta) == targetStructName && !targetSourceGongStructShape {
 					targetSourceGongStructShape = true
 					targetGongStructShape = _gongstructshape
@@ -121,20 +125,11 @@ func (classdiagram *Classdiagram) AddLinkShape(
 		if !targetSourceGongStructShape {
 			log.Panicf("GongStructShape %s of field not present ", targetStructName)
 		}
-		_ = targetGongStructShape
 
 		linkShape := new(LinkShape).Stage(stage)
 		linkShape.Name = field.GetName()
 		linkShape.SourceMultiplicity = sourceMultiplicity
-		linkShape.SourceMultiplicityOffsetX = 0
-		linkShape.SourceMultiplicityOffsetY = 0
-
 		linkShape.TargetMultiplicity = targetMultiplicity
-		linkShape.TargetMultiplicityOffsetX = 0
-		linkShape.TargetMultiplicityOffsetY = 0
-
-		linkShape.FieldOffsetX = 0
-		linkShape.FieldOffsetY = 0
 
 		if metaStr, ok := gongStructShape.IdentifierMeta.(string); ok {
 			linkShape.IdentifierMeta = metaStr + "." + field.GetName()
@@ -149,6 +144,51 @@ func (classdiagram *Classdiagram) AddLinkShape(
 		linkShape.X = (gongStructShape.X+targetGongStructShape.X)/2.0 +
 			gongStructShape.Width*1.5
 		linkShape.Y = (gongStructShape.Y+targetGongStructShape.Y)/2.0 +
+			gongStructShape.Height/2.0
+
+		linkShape.StartOrientation = ORIENTATION_HORIZONTAL
+		linkShape.StartRatio = 0.5
+		linkShape.EndOrientation = ORIENTATION_HORIZONTAL
+		linkShape.EndRatio = 0.5
+		linkShape.CornerOffsetRatio = 1.38
+
+	case *gong.GongInterfaceField:
+		targetInterfaceName := realField.InterfaceName
+		var targetPkgName string
+		if realField.GongInterface != nil && realField.GongInterface.ModelPkg != nil && realField.GongInterface.ModelPkg.PkgGoName != "" {
+			targetPkgName = realField.GongInterface.ModelPkg.PkgGoName
+		}
+
+		foundTarget, targetInterfaceShape := activeDiagram.HasGongInterfaceShapeWithPackage(targetPkgName, targetInterfaceName)
+		if !foundTarget {
+			foundTarget, targetInterfaceShape = activeDiagram.HasGongInterfaceShapeWithPackage("", targetInterfaceName)
+		}
+		if !foundTarget || targetInterfaceShape == nil {
+			log.Panicf("GongInterfaceShape %s of field not present ", targetInterfaceName)
+		}
+
+		linkShape := new(LinkShape).Stage(stage)
+		linkShape.Name = field.GetName()
+		linkShape.SourceMultiplicity = MANY
+		if realField.IsSlice {
+			linkShape.TargetMultiplicity = MANY
+		} else {
+			linkShape.TargetMultiplicity = ZERO_ONE
+		}
+
+		if metaStr, ok := gongStructShape.IdentifierMeta.(string); ok {
+			linkShape.IdentifierMeta = metaStr + "." + field.GetName()
+		} else {
+			fieldIdentifier := GongstructAndFieldnameToFieldIdentifier(gongStruct.Name, field.GetName())
+			linkShape.IdentifierMeta = moveStructLiteralToType(fieldIdentifier)
+		}
+		linkShape.FieldTypeIdentifierMeta = targetInterfaceShape.IdentifierMeta
+
+		gongStructShape.LinkShapes = append(gongStructShape.LinkShapes, linkShape)
+
+		linkShape.X = (gongStructShape.X+targetInterfaceShape.X)/2.0 +
+			gongStructShape.Width*1.5
+		linkShape.Y = (gongStructShape.Y+targetInterfaceShape.Y)/2.0 +
 			gongStructShape.Height/2.0
 
 		linkShape.StartOrientation = ORIENTATION_HORIZONTAL
