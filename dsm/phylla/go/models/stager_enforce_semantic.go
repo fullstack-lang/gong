@@ -130,8 +130,14 @@ func (stager *Stager) enforceSemanticOnePass(needCommit bool, stage *Stage) bool
 		{"Enforce tube vase abstract name", stager.enforceTubeVaseAbstractName, true},
 		{"Enforce plant has stool abstract", stager.enforcePlantHasStoolAbstract, true},
 		{"Enforce stool abstract name", stager.enforceStoolAbstractName, true},
+		{"Enforce plant has clock legacy abstract", stager.enforcePlantHasClockLegacyAbstract, true},
+		{"Enforce clock legacy abstract name", stager.enforceClockLegacyAbstractName, true},
 		{"Enforce plant has clock abstract", stager.enforcePlantHasClockAbstract, true},
 		{"Enforce clock abstract name", stager.enforceClockAbstractName, true},
+		{"Enforce plant has mirror abstract", stager.enforcePlantHasMirrorAbstract, true},
+		{"Enforce mirror abstract name", stager.enforceMirrorAbstractName, true},
+		{"Enforce plant has table abstract", stager.enforcePlantHasTableAbstract, true},
+		{"Enforce table abstract name", stager.enforceTableAbstractName, true},
 		{"Enforce plant has music abstract", stager.enforcePlantHasMusicAbstract, true},
 		{"Enforce music abstract name", stager.enforceMusicAbstractName, true},
 		{"Enforce plant has reference rhombus", stager.enforcePlantHasReferenceRhombus, true},
@@ -206,12 +212,27 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 				return true
 			}
 		}
+		for _, d := range p.ClockLegacy3DDiagrams {
+			if d.IsChecked {
+				return true
+			}
+		}
 		for _, d := range p.Clock2DDiagrams {
 			if d.IsChecked {
 				return true
 			}
 		}
 		for _, d := range p.Clock3DDiagrams {
+			if d.IsChecked {
+				return true
+			}
+		}
+		for _, d := range p.Mirror3DDiagrams {
+			if d.IsChecked {
+				return true
+			}
+		}
+		for _, d := range p.Table3DDiagrams {
 			if d.IsChecked {
 				return true
 			}
@@ -290,6 +311,12 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 						modified = true
 					}
 				}
+				for _, d := range plant.ClockLegacy3DDiagrams {
+					if d.IsChecked {
+						d.IsChecked = false
+						modified = true
+					}
+				}
 				for _, d := range plant.Clock2DDiagrams {
 					if d.IsChecked {
 						d.IsChecked = false
@@ -297,6 +324,18 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 					}
 				}
 				for _, d := range plant.Clock3DDiagrams {
+					if d.IsChecked {
+						d.IsChecked = false
+						modified = true
+					}
+				}
+				for _, d := range plant.Mirror3DDiagrams {
+					if d.IsChecked {
+						d.IsChecked = false
+						modified = true
+					}
+				}
+				for _, d := range plant.Table3DDiagrams {
 					if d.IsChecked {
 						d.IsChecked = false
 						modified = true
@@ -351,6 +390,12 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 				} else if len(p.Stool2DDiagrams) > 0 {
 					p.Stool2DDiagrams[0].IsChecked = true
 				}
+			} else if p.PlantType == ClockLegacy {
+				if len(p.ClockLegacy3DDiagrams) > 0 {
+					p.ClockLegacy3DDiagrams[0].IsChecked = true
+					p.ClockLegacy3DDiagrams[0].IsExpanded = true
+					p.IsClockLegacy3DDiagramsNodeExpanded = true
+				}
 			} else if p.PlantType == Clock {
 				if len(p.Clock3DDiagrams) > 0 {
 					p.Clock3DDiagrams[0].IsChecked = true
@@ -358,6 +403,18 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 					p.IsClock3DDiagramsNodeExpanded = true
 				} else if len(p.Clock2DDiagrams) > 0 {
 					p.Clock2DDiagrams[0].IsChecked = true
+				}
+			} else if p.PlantType == Mirror {
+				if len(p.Mirror3DDiagrams) > 0 {
+					p.Mirror3DDiagrams[0].IsChecked = true
+					p.Mirror3DDiagrams[0].IsExpanded = true
+					p.IsMirror3DDiagramsNodeExpanded = true
+				}
+			} else if p.PlantType == Table {
+				if len(p.Table3DDiagrams) > 0 {
+					p.Table3DDiagrams[0].IsChecked = true
+					p.Table3DDiagrams[0].IsExpanded = true
+					p.IsTable3DDiagramsNodeExpanded = true
 				}
 			} else {
 				if len(p.Plant2DDiagrams) > 0 {
@@ -398,7 +455,19 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
 			modified = true
 			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))
+		} else if stager.selectedPlant.PlantType == ClockLegacy && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_CLOCK_LEGACY_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
+			modified = true
+			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))
 		} else if stager.selectedPlant.PlantType == Clock && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_CLOCK_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
+			modified = true
+			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))
+		} else if stager.selectedPlant.PlantType == Mirror && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_MIRROR_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
+			modified = true
+			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))
+		} else if stager.selectedPlant.PlantType == Table && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_TABLE_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
 			modified = true
 			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))

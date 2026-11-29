@@ -8,6 +8,9 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"
 )
 
@@ -146,6 +149,43 @@ func saveStageSet_Clock3DDiagram_Stage(
 		switch formDiv.Name {
 		case "Name":
 			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "IsHiddenClockOuterDisc3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenClockOuterDisc3DShape, formDiv)
+		case "ClockOuterDisc3DShape":
+			StageSetFormDivSelectFieldToField(&inst.ClockOuterDisc3DShape, probe.stageOfInterest.GetInstancesSet[*models.ClockOuterDisc3DShape](), formDiv)
+		case "IsHiddenClockHoursDisc3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenClockHoursDisc3DShape, formDiv)
+		case "ClockHoursDisc3DShape":
+			StageSetFormDivSelectFieldToField(&inst.ClockHoursDisc3DShape, probe.stageOfInterest.GetInstancesSet[*models.ClockHoursDisc3DShape](), formDiv)
+		case "IsHiddenClockMinutesDisc3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenClockMinutesDisc3DShape, formDiv)
+		case "ClockMinutesDisc3DShape":
+			StageSetFormDivSelectFieldToField(&inst.ClockMinutesDisc3DShape, probe.stageOfInterest.GetInstancesSet[*models.ClockMinutesDisc3DShape](), formDiv)
+		case "IsHiddenTiledFloor3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
+		case "TiledFloor3DShape":
+			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
+		case "Rendered3DShape":
+			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
+		case "IsChecked":
+			FormDivBasicFieldToField(&inst.IsChecked, formDiv)
+		case "ComputedPrefix":
+			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
+		case "IsExpanded":
+			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		}
+	}
+}
+
+func saveStageSet_ClockLegacy3DDiagram_Stage(
+	inst *models.ClockLegacy3DDiagram,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "IsHiddenClockTopCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenClockTopCurveShape, formDiv)
 		case "ClockTopCurveShape":
@@ -223,6 +263,39 @@ func saveStageSet_Library_Stage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "IsRootLibrary":
 			FormDivBasicFieldToField(&inst.IsRootLibrary, formDiv)
+		}
+	}
+}
+
+func saveStageSet_Mirror3DDiagram_Stage(
+	inst *models.Mirror3DDiagram,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "IsHiddenMirrorCore3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenMirrorCore3DShape, formDiv)
+		case "MirrorCore3DShape":
+			StageSetFormDivSelectFieldToField(&inst.MirrorCore3DShape, probe.stageOfInterest.GetInstancesSet[*models.MirrorCore3DShape](), formDiv)
+		case "IsHiddenMirrorPetals3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenMirrorPetals3DShape, formDiv)
+		case "MirrorPetals3DShape":
+			StageSetFormDivSelectFieldToField(&inst.MirrorPetals3DShape, probe.stageOfInterest.GetInstancesSet[*models.MirrorPetals3DShape](), formDiv)
+		case "IsHiddenTiledFloor3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
+		case "TiledFloor3DShape":
+			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
+		case "Rendered3DShape":
+			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
+		case "IsChecked":
+			FormDivBasicFieldToField(&inst.IsChecked, formDiv)
+		case "ComputedPrefix":
+			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
+		case "IsExpanded":
+			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		}
 	}
 }
@@ -409,8 +482,14 @@ func saveStageSet_PlantAbstract_Stage(
 			StageSetFormDivSelectFieldToField(&inst.TubeVaseAbstract, probe.stageOfInterest.GetInstancesSet[*models.TubeVaseAbstract](), formDiv)
 		case "StoolAbstract":
 			StageSetFormDivSelectFieldToField(&inst.StoolAbstract, probe.stageOfInterest.StoolStage.GetInstancesSet[*stool.StoolAbstract](), formDiv)
+		case "ClockLegacyAbstract":
+			StageSetFormDivSelectFieldToField(&inst.ClockLegacyAbstract, probe.stageOfInterest.ClocklegacyStage.GetInstancesSet[*clocklegacy.ClockLegacyAbstract](), formDiv)
 		case "ClockAbstract":
 			StageSetFormDivSelectFieldToField(&inst.ClockAbstract, probe.stageOfInterest.ClockStage.GetInstancesSet[*clock.ClockAbstract](), formDiv)
+		case "MirrorAbstract":
+			StageSetFormDivSelectFieldToField(&inst.MirrorAbstract, probe.stageOfInterest.MirrorStage.GetInstancesSet[*mirror.MirrorAbstract](), formDiv)
+		case "TableAbstract":
+			StageSetFormDivSelectFieldToField(&inst.TableAbstract, probe.stageOfInterest.LowtableStage.GetInstancesSet[*lowtable.TableAbstract](), formDiv)
 		case "MusicAbstract":
 			StageSetFormDivSelectFieldToField(&inst.MusicAbstract, probe.stageOfInterest.MusicStage.GetInstancesSet[*music.MusicAbstract](), formDiv)
 		case "CurrentView":
@@ -445,6 +524,10 @@ func saveStageSet_PlantAbstract_Stage(
 			FormDivBasicFieldToField(&inst.IsStool3DDiagramsNodeExpanded, formDiv)
 		case "Stool3DDiagrams":
 			FormDivSliceOfPointersToField(inst, "Stool3DDiagrams", &inst.Stool3DDiagrams, formDiv, probe)
+		case "IsClockLegacy3DDiagramsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsClockLegacy3DDiagramsNodeExpanded, formDiv)
+		case "ClockLegacy3DDiagrams":
+			FormDivSliceOfPointersToField(inst, "ClockLegacy3DDiagrams", &inst.ClockLegacy3DDiagrams, formDiv, probe)
 		case "IsClock2DDiagramsNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsClock2DDiagramsNodeExpanded, formDiv)
 		case "Clock2DDiagrams":
@@ -453,6 +536,14 @@ func saveStageSet_PlantAbstract_Stage(
 			FormDivBasicFieldToField(&inst.IsClock3DDiagramsNodeExpanded, formDiv)
 		case "Clock3DDiagrams":
 			FormDivSliceOfPointersToField(inst, "Clock3DDiagrams", &inst.Clock3DDiagrams, formDiv, probe)
+		case "IsMirror3DDiagramsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsMirror3DDiagramsNodeExpanded, formDiv)
+		case "Mirror3DDiagrams":
+			FormDivSliceOfPointersToField(inst, "Mirror3DDiagrams", &inst.Mirror3DDiagrams, formDiv, probe)
+		case "IsTable3DDiagramsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsTable3DDiagramsNodeExpanded, formDiv)
+		case "Table3DDiagrams":
+			FormDivSliceOfPointersToField(inst, "Table3DDiagrams", &inst.Table3DDiagrams, formDiv, probe)
 		case "AxesShape":
 			StageSetFormDivSelectFieldToField(&inst.AxesShape, probe.stageOfInterest.GetInstancesSet[*models.AxesShape](), formDiv)
 		case "RhombusStuff":
@@ -647,6 +738,43 @@ func saveStageSet_Stool3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.IsHiddenRotatedSeatAndLegs3DShape, formDiv)
 		case "RotatedSeatAndLegs3DShape":
 			StageSetFormDivSelectFieldToField(&inst.RotatedSeatAndLegs3DShape, probe.stageOfInterest.GetInstancesSet[*models.RotatedSeatAndLegs3DShape](), formDiv)
+		case "IsHiddenTiledFloor3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
+		case "TiledFloor3DShape":
+			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
+		case "Rendered3DShape":
+			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
+		case "IsChecked":
+			FormDivBasicFieldToField(&inst.IsChecked, formDiv)
+		case "ComputedPrefix":
+			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
+		case "IsExpanded":
+			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		}
+	}
+}
+
+func saveStageSet_Table3DDiagram_Stage(
+	inst *models.Table3DDiagram,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "IsHiddenTableInner3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenTableInner3DShape, formDiv)
+		case "TableInner3DShape":
+			StageSetFormDivSelectFieldToField(&inst.TableInner3DShape, probe.stageOfInterest.GetInstancesSet[*models.TableInner3DShape](), formDiv)
+		case "IsHiddenTableExtensions3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenTableExtensions3DShape, formDiv)
+		case "TableExtensions3DShape":
+			StageSetFormDivSelectFieldToField(&inst.TableExtensions3DShape, probe.stageOfInterest.GetInstancesSet[*models.TableExtensions3DShape](), formDiv)
+		case "IsHiddenTableLegs3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenTableLegs3DShape, formDiv)
+		case "TableLegs3DShape":
+			StageSetFormDivSelectFieldToField(&inst.TableLegs3DShape, probe.stageOfInterest.GetInstancesSet[*models.TableLegs3DShape](), formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
 		case "TiledFloor3DShape":
@@ -1190,8 +1318,88 @@ func saveStageSet_MusicAbstract_MusicStage(
 	}
 }
 
-func saveStageSet_ClockAbstract_ClockStage(
-	inst *clock.ClockAbstract,
+func saveStageSet_MirrorAbstract_MirrorStage(
+	inst *mirror.MirrorAbstract,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "RadialRepetitions":
+			FormDivBasicFieldToField(&inst.RadialRepetitions, formDiv)
+		case "IsReverseChirality":
+			FormDivBasicFieldToField(&inst.IsReverseChirality, formDiv)
+		case "Transparency":
+			FormDivBasicFieldToField(&inst.Transparency, formDiv)
+		case "PetalCount":
+			FormDivBasicFieldToField(&inst.PetalCount, formDiv)
+		case "LogScaleA":
+			FormDivBasicFieldToField(&inst.LogScaleA, formDiv)
+		case "LogScaleB":
+			FormDivBasicFieldToField(&inst.LogScaleB, formDiv)
+		case "FirstCurveScale":
+			FormDivBasicFieldToField(&inst.FirstCurveScale, formDiv)
+		case "TipFilletRadius":
+			FormDivBasicFieldToField(&inst.TipFilletRadius, formDiv)
+		case "GapOffset":
+			FormDivBasicFieldToField(&inst.GapOffset, formDiv)
+		case "Thickness":
+			FormDivBasicFieldToField(&inst.Thickness, formDiv)
+		case "Scale":
+			FormDivBasicFieldToField(&inst.Scale, formDiv)
+		case "UseDistinctPetalColor":
+			FormDivBasicFieldToField(&inst.UseDistinctPetalColor, formDiv)
+		}
+	}
+}
+
+func saveStageSet_TableAbstract_LowtableStage(
+	inst *lowtable.TableAbstract,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "RadialRepetitions":
+			FormDivBasicFieldToField(&inst.RadialRepetitions, formDiv)
+		case "IsReverseChirality":
+			FormDivBasicFieldToField(&inst.IsReverseChirality, formDiv)
+		case "Transparency":
+			FormDivBasicFieldToField(&inst.Transparency, formDiv)
+		case "ExtensionCount":
+			FormDivBasicFieldToField(&inst.ExtensionCount, formDiv)
+		case "IsStackedMode":
+			FormDivBasicFieldToField(&inst.IsStackedMode, formDiv)
+		case "ExplosionOffset":
+			FormDivBasicFieldToField(&inst.ExplosionOffset, formDiv)
+		case "FirstCurveScale":
+			FormDivBasicFieldToField(&inst.FirstCurveScale, formDiv)
+		case "TipFilletRadius":
+			FormDivBasicFieldToField(&inst.TipFilletRadius, formDiv)
+		case "GapOffset":
+			FormDivBasicFieldToField(&inst.GapOffset, formDiv)
+		case "TableThickness":
+			FormDivBasicFieldToField(&inst.TableThickness, formDiv)
+		case "LegsHeight":
+			FormDivBasicFieldToField(&inst.LegsHeight, formDiv)
+		case "LegRadius":
+			FormDivBasicFieldToField(&inst.LegRadius, formDiv)
+		case "InnerLegInset":
+			FormDivBasicFieldToField(&inst.InnerLegInset, formDiv)
+		case "ExtLegInset":
+			FormDivBasicFieldToField(&inst.ExtLegInset, formDiv)
+		case "Scale":
+			FormDivBasicFieldToField(&inst.Scale, formDiv)
+		}
+	}
+}
+
+func saveStageSet_ClockLegacyAbstract_ClocklegacyStage(
+	inst *clocklegacy.ClockLegacyAbstract,
 	probe *Probe,
 	formGroup *form.FormGroup,
 ) {
@@ -1213,6 +1421,55 @@ func saveStageSet_ClockAbstract_ClockStage(
 			FormDivBasicFieldToField(&inst.RelativeHeight, formDiv)
 		case "ProjectionAngle":
 			FormDivBasicFieldToField(&inst.ProjectionAngle, formDiv)
+		}
+	}
+}
+
+func saveStageSet_ClockAbstract_ClockStage(
+	inst *clock.ClockAbstract,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "RadialRepetitions":
+			FormDivBasicFieldToField(&inst.RadialRepetitions, formDiv)
+		case "IsReverseChirality":
+			FormDivBasicFieldToField(&inst.IsReverseChirality, formDiv)
+		case "Transparency":
+			FormDivBasicFieldToField(&inst.Transparency, formDiv)
+		case "Hour":
+			FormDivBasicFieldToField(&inst.Hour, formDiv)
+		case "Minute":
+			FormDivBasicFieldToField(&inst.Minute, formDiv)
+		case "ZeroHourAngle":
+			FormDivBasicFieldToField(&inst.ZeroHourAngle, formDiv)
+		case "Scale":
+			FormDivBasicFieldToField(&inst.Scale, formDiv)
+		case "ExtentExtraSpace":
+			FormDivBasicFieldToField(&inst.ExtentExtraSpace, formDiv)
+		case "HourHoleRadialPos":
+			FormDivBasicFieldToField(&inst.HourHoleRadialPos, formDiv)
+		case "HourHoleRadius":
+			FormDivBasicFieldToField(&inst.HourHoleRadius, formDiv)
+		case "MinuteHoleRadialPos":
+			FormDivBasicFieldToField(&inst.MinuteHoleRadialPos, formDiv)
+		case "MinuteHoleRadius":
+			FormDivBasicFieldToField(&inst.MinuteHoleRadius, formDiv)
+		case "ShaftRadius":
+			FormDivBasicFieldToField(&inst.ShaftRadius, formDiv)
+		case "PlateThickness":
+			FormDivBasicFieldToField(&inst.PlateThickness, formDiv)
+		case "LayerSpacing":
+			FormDivBasicFieldToField(&inst.LayerSpacing, formDiv)
+		case "HasHangingKeyhole":
+			FormDivBasicFieldToField(&inst.HasHangingKeyhole, formDiv)
+		case "HangingBumpTipY":
+			FormDivBasicFieldToField(&inst.HangingBumpTipY, formDiv)
+		case "HangingBumpDiamMM":
+			FormDivBasicFieldToField(&inst.HangingBumpDiamMM, formDiv)
 		}
 	}
 }
@@ -1488,6 +1745,36 @@ func StageSetNewInstance_Clock3DDiagram_Stage(probe *Probe) {
 	probe.formStage.Commit()
 }
 
+func StageSetNewInstance_ClockLegacy3DDiagram_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New ClockLegacy3DDiagram",
+	}).Stage(probe.formStage)
+	inst := new(models.ClockLegacy3DDiagram)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_ClockLegacy3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_ClockLegacy3DDiagram_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
 func StageSetNewInstance_CutLine3DShape_Stage(probe *Probe) {
 	probe.formStage.Reset()
 	formGroup := (&form.FormGroup{
@@ -1565,6 +1852,36 @@ func StageSetNewInstance_Library_Stage(probe *Probe) {
 			saveStageSet_Library_Stage(inst, probe, formGroup)
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Library_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_Mirror3DDiagram_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New Mirror3DDiagram",
+	}).Stage(probe.formStage)
+	inst := new(models.Mirror3DDiagram)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_Mirror3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_Mirror3DDiagram_Stage(probe)
 			probe.ux_tree()
 			if probe.docStager != nil {
 				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
@@ -1938,6 +2255,36 @@ func StageSetNewInstance_Stool3DDiagram_Stage(probe *Probe) {
 	probe.formStage.Commit()
 }
 
+func StageSetNewInstance_Table3DDiagram_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New Table3DDiagram",
+	}).Stage(probe.formStage)
+	inst := new(models.Table3DDiagram)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_Table3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_Table3DDiagram_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
 func StageSetNewInstance_TopCurvePlane1Shape_Stage(probe *Probe) {
 	probe.formStage.Reset()
 	formGroup := (&form.FormGroup{
@@ -2195,6 +2542,96 @@ func StageSetNewInstance_MusicAbstract_MusicStage(probe *Probe) {
 			saveStageSet_MusicAbstract_MusicStage(inst, probe, formGroup)
 			probe.stageOfInterest.MusicStage.Commit()
 			updateStageSetTable_MusicAbstract_MusicStage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_MirrorAbstract_MirrorStage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New MirrorAbstract",
+	}).Stage(probe.formStage)
+	inst := new(mirror.MirrorAbstract)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.MirrorStage.Lock()
+			defer probe.stageOfInterest.MirrorStage.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest.MirrorStage)
+			saveStageSet_MirrorAbstract_MirrorStage(inst, probe, formGroup)
+			probe.stageOfInterest.MirrorStage.Commit()
+			updateStageSetTable_MirrorAbstract_MirrorStage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_TableAbstract_LowtableStage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New TableAbstract",
+	}).Stage(probe.formStage)
+	inst := new(lowtable.TableAbstract)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.LowtableStage.Lock()
+			defer probe.stageOfInterest.LowtableStage.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest.LowtableStage)
+			saveStageSet_TableAbstract_LowtableStage(inst, probe, formGroup)
+			probe.stageOfInterest.LowtableStage.Commit()
+			updateStageSetTable_TableAbstract_LowtableStage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_ClockLegacyAbstract_ClocklegacyStage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New ClockLegacyAbstract",
+	}).Stage(probe.formStage)
+	inst := new(clocklegacy.ClockLegacyAbstract)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.ClocklegacyStage.Lock()
+			defer probe.stageOfInterest.ClocklegacyStage.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest.ClocklegacyStage)
+			saveStageSet_ClockLegacyAbstract_ClocklegacyStage(inst, probe, formGroup)
+			probe.stageOfInterest.ClocklegacyStage.Commit()
+			updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe)
 			probe.ux_tree()
 			if probe.docStager != nil {
 				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())

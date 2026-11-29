@@ -14,17 +14,39 @@ type ClockAbstract_WOP struct {
 
 	RadialRepetitions int
 
+	IsReverseChirality bool
+
 	Transparency float64
 
-	RelativeTubeDiameter float64
+	Hour float64
 
-	RelativeHeight3DTorus float64
+	Minute float64
 
-	ClockTorusVerticalScale float64
+	ZeroHourAngle float64
 
-	RelativeHeight float64
+	Scale float64
 
-	ProjectionAngle float64
+	ExtentExtraSpace float64
+
+	HourHoleRadialPos float64
+
+	HourHoleRadius float64
+
+	MinuteHoleRadialPos float64
+
+	MinuteHoleRadius float64
+
+	ShaftRadius float64
+
+	PlateThickness float64
+
+	LayerSpacing float64
+
+	HasHangingKeyhole bool
+
+	HangingBumpTipY float64
+
+	HangingBumpDiamMM float64
 }
 
 func (from *ClockAbstract) GongCopyBasicFields(to *ClockAbstract) {

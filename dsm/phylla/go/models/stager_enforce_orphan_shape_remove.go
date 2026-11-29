@@ -135,6 +135,14 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	refSeatAndLegs3DShape := make(map[*SeatAndLegs3DShape]bool)
 	refRotatedSeatAndLegs3DShape := make(map[*RotatedSeatAndLegs3DShape]bool)
 	refClockTopCurveShape := make(map[*ClockTopCurveShape]bool)
+	refClockOuterDisc3DShape := make(map[*ClockOuterDisc3DShape]bool)
+	refClockHoursDisc3DShape := make(map[*ClockHoursDisc3DShape]bool)
+	refClockMinutesDisc3DShape := make(map[*ClockMinutesDisc3DShape]bool)
+	refMirrorCore3DShape := make(map[*MirrorCore3DShape]bool)
+	refMirrorPetals3DShape := make(map[*MirrorPetals3DShape]bool)
+	refTableInner3DShape := make(map[*TableInner3DShape]bool)
+	refTableExtensions3DShape := make(map[*TableExtensions3DShape]bool)
+	refTableLegs3DShape := make(map[*TableLegs3DShape]bool)
 	refSeatTopCurveShape := make(map[*SeatTopCurveShape]bool)
 	refPartiallyRotatedSeatTopCurveShape := make(map[*PartiallyRotatedSeatTopCurveShape]bool)
 	refSeatBottomCurveShape := make(map[*SeatBottomCurveShape]bool)
@@ -604,7 +612,7 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
 		}
 	}
-	for diagram := range *stage.GetInstancesSet[*Clock3DDiagram]() {
+	for diagram := range *stage.GetInstancesSet[*ClockLegacy3DDiagram]() {
 		if diagram.Rendered3DShape != nil {
 			refRendered3DShape[diagram.Rendered3DShape] = true
 		}
@@ -616,6 +624,54 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 		}
 		if diagram.ClockTopCurveShape != nil {
 			refClockTopCurveShape[diagram.ClockTopCurveShape] = true
+		}
+		if diagram.TiledFloor3DShape != nil {
+			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
+		}
+	}
+	for diagram := range *stage.GetInstancesSet[*Clock3DDiagram]() {
+		if diagram.Rendered3DShape != nil {
+			refRendered3DShape[diagram.Rendered3DShape] = true
+		}
+		if diagram.ClockOuterDisc3DShape != nil {
+			refClockOuterDisc3DShape[diagram.ClockOuterDisc3DShape] = true
+		}
+		if diagram.ClockHoursDisc3DShape != nil {
+			refClockHoursDisc3DShape[diagram.ClockHoursDisc3DShape] = true
+		}
+		if diagram.ClockMinutesDisc3DShape != nil {
+			refClockMinutesDisc3DShape[diagram.ClockMinutesDisc3DShape] = true
+		}
+		if diagram.TiledFloor3DShape != nil {
+			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
+		}
+	}
+	for diagram := range *stage.GetInstancesSet[*Mirror3DDiagram]() {
+		if diagram.Rendered3DShape != nil {
+			refRendered3DShape[diagram.Rendered3DShape] = true
+		}
+		if diagram.MirrorCore3DShape != nil {
+			refMirrorCore3DShape[diagram.MirrorCore3DShape] = true
+		}
+		if diagram.MirrorPetals3DShape != nil {
+			refMirrorPetals3DShape[diagram.MirrorPetals3DShape] = true
+		}
+		if diagram.TiledFloor3DShape != nil {
+			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
+		}
+	}
+	for diagram := range *stage.GetInstancesSet[*Table3DDiagram]() {
+		if diagram.Rendered3DShape != nil {
+			refRendered3DShape[diagram.Rendered3DShape] = true
+		}
+		if diagram.TableInner3DShape != nil {
+			refTableInner3DShape[diagram.TableInner3DShape] = true
+		}
+		if diagram.TableExtensions3DShape != nil {
+			refTableExtensions3DShape[diagram.TableExtensions3DShape] = true
+		}
+		if diagram.TableLegs3DShape != nil {
+			refTableLegs3DShape[diagram.TableLegs3DShape] = true
 		}
 		if diagram.TiledFloor3DShape != nil {
 			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
@@ -1502,6 +1558,55 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 
 	for shape := range *stage.GetInstancesSet[*Leaves3DShape]() {
 		if !refLeaves3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+
+	for shape := range *stage.GetInstancesSet[*ClockOuterDisc3DShape]() {
+		if !refClockOuterDisc3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*ClockHoursDisc3DShape]() {
+		if !refClockHoursDisc3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*ClockMinutesDisc3DShape]() {
+		if !refClockMinutesDisc3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*MirrorCore3DShape]() {
+		if !refMirrorCore3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*MirrorPetals3DShape]() {
+		if !refMirrorPetals3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*TableInner3DShape]() {
+		if !refTableInner3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*TableExtensions3DShape]() {
+		if !refTableExtensions3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*TableLegs3DShape]() {
+		if !refTableLegs3DShape[shape] {
 			shape.Unstage(stage)
 			needCommit = true
 		}

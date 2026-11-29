@@ -2,8 +2,11 @@ package models
 
 import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
 )
 
 // PlantAbstract
@@ -24,7 +27,10 @@ const (
 	VIEW_VASE_TRAPEZE_2D     ViewType = "Vase Trapeze 2D"
 	VIEW_VASE_TRAPEZE_3D     ViewType = "Vase Trapeze 3D"
 	VIEW_STOOL_3D            ViewType = "Stool 3D"
+	VIEW_CLOCK_LEGACY_3D     ViewType = "Clock Legacy 3D"
 	VIEW_CLOCK_3D            ViewType = "Clock 3D"
+	VIEW_MIRROR_3D           ViewType = "Mirror 3D"
+	VIEW_TABLE_3D            ViewType = "Table 3D"
 	VIEW_ABOUT_SPIRAL_PLANTS ViewType = "About Spiral Plants"
 	VIEW_MUSIC_SCORE         ViewType = "Music Score"
 )
@@ -36,7 +42,10 @@ const (
 	TubeVase    PlantType = "Tube Vase"
 	VaseTrapeze PlantType = "Vase Trapeze"
 	Stool       PlantType = "Stool"
+	ClockLegacy PlantType = "Clock Legacy"
 	Clock       PlantType = "Clock"
+	Mirror      PlantType = "Mirror"
+	Table       PlantType = "Table"
 	Music       PlantType = "Music"
 )
 
@@ -65,10 +74,13 @@ type PlantAbstract struct {
 
 	PlantType PlantType
 
-	TubeVaseAbstract *TubeVaseAbstract
-	StoolAbstract    *stool.StoolAbstract
-	ClockAbstract    *clock.ClockAbstract
-	MusicAbstract    *music.MusicAbstract
+	TubeVaseAbstract    *TubeVaseAbstract
+	StoolAbstract       *stool.StoolAbstract
+	ClockLegacyAbstract *clocklegacy.ClockLegacyAbstract
+	ClockAbstract       *clock.ClockAbstract
+	MirrorAbstract      *mirror.MirrorAbstract
+	TableAbstract       *lowtable.TableAbstract
+	MusicAbstract       *music.MusicAbstract
 
 	CurrentView ViewType
 
@@ -95,11 +107,20 @@ type PlantAbstract struct {
 	IsStool3DDiagramsNodeExpanded bool
 	Stool3DDiagrams               []*Stool3DDiagram
 
+	IsClockLegacy3DDiagramsNodeExpanded bool
+	ClockLegacy3DDiagrams               []*ClockLegacy3DDiagram
+
 	IsClock2DDiagramsNodeExpanded bool
 	Clock2DDiagrams               []*Clock2DDiagram
 
 	IsClock3DDiagramsNodeExpanded bool
 	Clock3DDiagrams               []*Clock3DDiagram
+
+	IsMirror3DDiagramsNodeExpanded bool
+	Mirror3DDiagrams               []*Mirror3DDiagram
+
+	IsTable3DDiagramsNodeExpanded bool
+	Table3DDiagrams               []*Table3DDiagram
 
 	AxesShape *AxesShape
 

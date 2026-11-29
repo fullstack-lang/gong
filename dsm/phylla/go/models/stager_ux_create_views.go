@@ -44,10 +44,13 @@ func (stager *Stager) createViews() {
 	isTubeVase := (plant != nil && plant.PlantType == TubeVase)
 	isTrapezeVase := (plant != nil && plant.PlantType == VaseTrapeze)
 	isStool := (plant != nil && plant.PlantType == Stool)
+	isClockLegacy := (plant != nil && plant.PlantType == ClockLegacy)
 	isClock := (plant != nil && plant.PlantType == Clock)
+	isMirror := (plant != nil && plant.PlantType == Mirror)
+	isTable := (plant != nil && plant.PlantType == Table)
 	isMusic := (plant != nil && plant.PlantType == Music)
 
-	var isPlant2DChecked, isPlant3DChecked, isVase2DChecked, isTubeVase3DChecked, isStool2DChecked, isStool3DChecked, isClock2DChecked, isClock3DChecked, isMusicScoreChecked bool
+	var isPlant2DChecked, isPlant3DChecked, isVase2DChecked, isTubeVase3DChecked, isStool2DChecked, isStool3DChecked, isClockLegacy3DChecked, isClock2DChecked, isClock3DChecked, isMirror3DChecked, isTable3DChecked, isMusicScoreChecked bool
 	if plant != nil {
 		for _, d := range plant.Plant2DDiagrams {
 			if d.IsChecked {
@@ -79,6 +82,11 @@ func (stager *Stager) createViews() {
 				isStool3DChecked = true
 			}
 		}
+		for _, d := range plant.ClockLegacy3DDiagrams {
+			if d.IsChecked {
+				isClockLegacy3DChecked = true
+			}
+		}
 		for _, d := range plant.Clock2DDiagrams {
 			if d.IsChecked {
 				isClock2DChecked = true
@@ -87,6 +95,16 @@ func (stager *Stager) createViews() {
 		for _, d := range plant.Clock3DDiagrams {
 			if d.IsChecked {
 				isClock3DChecked = true
+			}
+		}
+		for _, d := range plant.Mirror3DDiagrams {
+			if d.IsChecked {
+				isMirror3DChecked = true
+			}
+		}
+		for _, d := range plant.Table3DDiagrams {
+			if d.IsChecked {
+				isTable3DChecked = true
 			}
 		}
 		if plant.MusicAbstract != nil && plant.MusicAbstract.IsChecked {
@@ -99,7 +117,13 @@ func (stager *Stager) createViews() {
 			plant.CurrentView = VIEW_PLANT_2D
 		} else if plant.PlantType == Stool && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_STOOL_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_PLANT_2D
+		} else if plant.PlantType == ClockLegacy && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_CLOCK_LEGACY_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			plant.CurrentView = VIEW_PLANT_2D
 		} else if plant.PlantType == Clock && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_CLOCK_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			plant.CurrentView = VIEW_PLANT_2D
+		} else if plant.PlantType == Mirror && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_MIRROR_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			plant.CurrentView = VIEW_PLANT_2D
+		} else if plant.PlantType == Table && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_TABLE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_PLANT_2D
 		} else if plant.PlantType == Music && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_MUSIC_SCORE && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_MUSIC_SCORE
@@ -130,7 +154,10 @@ func (stager *Stager) createViews() {
 		view3Name = string(VIEW_VASE_TRAPEZE_3D)
 	}
 	viewStool3DName := string(VIEW_STOOL_3D)
+	viewClockLegacy3DName := string(VIEW_CLOCK_LEGACY_3D)
 	viewClock3DName := string(VIEW_CLOCK_3D)
+	viewMirror3DName := string(VIEW_MIRROR_3D)
+	viewTable3DName := string(VIEW_TABLE_3D)
 	viewMusicScoreName := string(VIEW_MUSIC_SCORE)
 	viewAboutSpiralPlantsName := string(VIEW_ABOUT_SPIRAL_PLANTS)
 
@@ -146,7 +173,10 @@ func (stager *Stager) createViews() {
 		isView3Selected = (currentView == VIEW_VASE_TRAPEZE_3D)
 	}
 	isViewStool3DSelected := (currentView == VIEW_STOOL_3D)
+	isViewClockLegacy3DSelected := (currentView == VIEW_CLOCK_LEGACY_3D)
 	isViewClock3DSelected := (currentView == VIEW_CLOCK_3D)
+	isViewMirror3DSelected := (currentView == VIEW_MIRROR_3D)
+	isViewTable3DSelected := (currentView == VIEW_TABLE_3D)
 	isViewMusicScoreSelected := (currentView == VIEW_MUSIC_SCORE)
 	isViewAboutSpiralPlantsSelected := (currentView == VIEW_ABOUT_SPIRAL_PLANTS)
 
@@ -154,7 +184,7 @@ func (stager *Stager) createViews() {
 		isViewMusicScoreSelected = true
 		isView0Selected = false
 		isViewPlant3DSelected = false
-	} else if !isView0Selected && !isViewPlant3DSelected && !isView1Selected && !isView2Selected && !isView3Selected && !isViewStool3DSelected && !isViewClock3DSelected && !isViewMusicScoreSelected && !isViewAboutSpiralPlantsSelected {
+	} else if !isView0Selected && !isViewPlant3DSelected && !isView1Selected && !isView2Selected && !isView3Selected && !isViewStool3DSelected && !isViewClockLegacy3DSelected && !isViewClock3DSelected && !isViewMirror3DSelected && !isViewTable3DSelected && !isViewMusicScoreSelected && !isViewAboutSpiralPlantsSelected {
 		if isMusic {
 			isViewMusicScoreSelected = true
 		} else {
@@ -222,13 +252,21 @@ func (stager *Stager) createViews() {
 			},
 		},
 	}
-	if isPlant2DChecked || isStool2DChecked || isClock2DChecked || (!isVase2DChecked && !isTubeVase3DChecked && !isStool3DChecked && !isClock3DChecked) {
+	if isPlant2DChecked || isStool2DChecked || isClock2DChecked || isClockLegacy || isClock || isMirror || isTable || (!isVase2DChecked && !isTubeVase3DChecked && !isStool3DChecked && !isClock3DChecked) {
 		stager.splitStage.StageBranch(v0)
 	}
 	v0.OnClick = func() {
 		plant := stager.GetCurrentPlant()
-		if plant != nil && plant.CurrentView != VIEW_PLANT_2D {
-			plant.CurrentView = VIEW_PLANT_2D
+		if plant != nil {
+			if plant.CurrentView != VIEW_PLANT_2D {
+				plant.CurrentView = VIEW_PLANT_2D
+			}
+			if !isPlant2DChecked && len(plant.Plant2DDiagrams) > 0 {
+				uncheckAllDiagrams(stager)
+				plant.Plant2DDiagrams[0].IsChecked = true
+				plant.Plant2DDiagrams[0].IsExpanded = true
+				plant.IsPlant2DDiagramsNodeExpanded = true
+			}
 			stager.stage.Commit()
 		}
 	}
@@ -620,12 +658,12 @@ func (stager *Stager) createViews() {
 		}
 	}
 
-	if isClock {
-		vClock := &split.View{
-			Name:           viewClock3DName,
+	addObject3DView := func(viewName string, isSelected bool, threeStageName string, sliderStageName string, onSelect func()) {
+		vObj := &split.View{
+			Name:           viewName,
 			Direction:      split.Horizontal,
 			IsSizeInPixel:  true,
-			IsSelectedView: isViewClock3DSelected,
+			IsSelectedView: isSelected,
 			RootAsSplitAreas: []*split.AsSplitArea{
 				{
 					Name:             "Sidebar with both trees",
@@ -667,7 +705,7 @@ func (stager *Stager) createViews() {
 							{
 								IsAny: true,
 								Threejs: &split.Threejs{
-									StackName: stager.clock3dStage.GetName(),
+									StackName: threeStageName,
 								},
 							},
 						},
@@ -676,22 +714,81 @@ func (stager *Stager) createViews() {
 				{
 					Size: 585,
 					Form: &split.Form{
-						StackName: stager.sliderClockStage.GetName(),
+						StackName: sliderStageName,
 					},
 				},
 			},
 		}
-		if isClock3DChecked {
-			stager.splitStage.StageBranch(vClock)
-		}
-		vClock.OnClick = func() {
+		stager.splitStage.StageBranch(vObj)
+		vObj.OnClick = onSelect
+	}
+
+	if isClockLegacy {
+		addObject3DView(viewClockLegacy3DName, isViewClockLegacy3DSelected, stager.clockLegacy3dStage.GetName(), stager.sliderClockLegacyStage.GetName(), func() {
 			plant := stager.GetCurrentPlant()
-			if plant != nil && plant.CurrentView != VIEW_CLOCK_3D {
+			if plant != nil {
+				plant.CurrentView = VIEW_CLOCK_LEGACY_3D
+				if !isClockLegacy3DChecked && len(plant.ClockLegacy3DDiagrams) > 0 {
+					uncheckAllDiagrams(stager)
+					plant.ClockLegacy3DDiagrams[0].IsChecked = true
+					plant.ClockLegacy3DDiagrams[0].IsExpanded = true
+					plant.IsClockLegacy3DDiagramsNodeExpanded = true
+				}
+				stager.stage.Commit()
+			}
+			stager.UpdateClockLegacy3DStage()
+		})
+	}
+
+	if isClock {
+		addObject3DView(viewClock3DName, isViewClock3DSelected, stager.clock3dStage.GetName(), stager.sliderClockStage.GetName(), func() {
+			plant := stager.GetCurrentPlant()
+			if plant != nil {
 				plant.CurrentView = VIEW_CLOCK_3D
+				if !isClock3DChecked && len(plant.Clock3DDiagrams) > 0 {
+					uncheckAllDiagrams(stager)
+					plant.Clock3DDiagrams[0].IsChecked = true
+					plant.Clock3DDiagrams[0].IsExpanded = true
+					plant.IsClock3DDiagramsNodeExpanded = true
+				}
 				stager.stage.Commit()
 			}
 			stager.UpdateClock3DStage()
-		}
+		})
+	}
+
+	if isMirror {
+		addObject3DView(viewMirror3DName, isViewMirror3DSelected, stager.mirror3dStage.GetName(), stager.sliderMirrorStage.GetName(), func() {
+			plant := stager.GetCurrentPlant()
+			if plant != nil {
+				plant.CurrentView = VIEW_MIRROR_3D
+				if !isMirror3DChecked && len(plant.Mirror3DDiagrams) > 0 {
+					uncheckAllDiagrams(stager)
+					plant.Mirror3DDiagrams[0].IsChecked = true
+					plant.Mirror3DDiagrams[0].IsExpanded = true
+					plant.IsMirror3DDiagramsNodeExpanded = true
+				}
+				stager.stage.Commit()
+			}
+			stager.UpdateMirror3DStage()
+		})
+	}
+
+	if isTable {
+		addObject3DView(viewTable3DName, isViewTable3DSelected, stager.table3dStage.GetName(), stager.sliderTableStage.GetName(), func() {
+			plant := stager.GetCurrentPlant()
+			if plant != nil {
+				plant.CurrentView = VIEW_TABLE_3D
+				if !isTable3DChecked && len(plant.Table3DDiagrams) > 0 {
+					uncheckAllDiagrams(stager)
+					plant.Table3DDiagrams[0].IsChecked = true
+					plant.Table3DDiagrams[0].IsExpanded = true
+					plant.IsTable3DDiagramsNodeExpanded = true
+				}
+				stager.stage.Commit()
+			}
+			stager.UpdateTable3DStage()
+		})
 	}
 
 	if isMusic {

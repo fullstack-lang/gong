@@ -353,12 +353,114 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clockabstractIdent, __gong__toRawStringLiteral(clockabstract.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clockabstractIdent, clockabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", clockabstractIdent, clockabstract.IsReverseChirality))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clockabstractIdent, clockabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", clockabstractIdent, clockabstract.RelativeTubeDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", clockabstractIdent, clockabstract.RelativeHeight3DTorus))
-			values.WriteString(fmt.Sprintf("\n\t%s.ClockTorusVerticalScale = %f", clockabstractIdent, clockabstract.ClockTorusVerticalScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", clockabstractIdent, clockabstract.RelativeHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", clockabstractIdent, clockabstract.ProjectionAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Hour = %f", clockabstractIdent, clockabstract.Hour))
+			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
+			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadialPos = %f", clockabstractIdent, clockabstract.MinuteHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadius = %f", clockabstractIdent, clockabstract.MinuteHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShaftRadius = %f", clockabstractIdent, clockabstract.ShaftRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.PlateThickness = %f", clockabstractIdent, clockabstract.PlateThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayerSpacing = %f", clockabstractIdent, clockabstract.LayerSpacing))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		for _, clocklegacyabstract := range __gong__sortStageSetInstances(stage.ClocklegacyStage.ClockLegacyAbstracts, stage.ClocklegacyStage.ClockLegacyAbstract_stagedOrder) {
+			if lastStageDecl != "ClocklegacyStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "ClocklegacyStage"
+			}
+			clocklegacyabstractIdent := clocklegacyabstract.GongGetIdentifier(stage.ClocklegacyStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&clocklegacy.ClockLegacyAbstract{Name: %s}).Stage(stage.ClocklegacyStage)", clocklegacyabstractIdent, __gong__toRawStringLiteral(clocklegacyabstract.Name)))
+			if lastStageVal != "ClocklegacyStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "ClocklegacyStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clocklegacyabstractIdent, __gong__toRawStringLiteral(clocklegacyabstract.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clocklegacyabstractIdent, clocklegacyabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clocklegacyabstractIdent, clocklegacyabstract.Transparency))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeTubeDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeHeight3DTorus))
+			values.WriteString(fmt.Sprintf("\n\t%s.ClockTorusVerticalScale = %f", clocklegacyabstractIdent, clocklegacyabstract.ClockTorusVerticalScale))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", clocklegacyabstractIdent, clocklegacyabstract.ProjectionAngle))
+		}
+	}
+	if stage.LowtableStage != nil {
+		for _, tableabstract := range __gong__sortStageSetInstances(stage.LowtableStage.TableAbstracts, stage.LowtableStage.TableAbstract_stagedOrder) {
+			if lastStageDecl != "LowtableStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "LowtableStage"
+			}
+			tableabstractIdent := tableabstract.GongGetIdentifier(stage.LowtableStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&lowtable.TableAbstract{Name: %s}).Stage(stage.LowtableStage)", tableabstractIdent, __gong__toRawStringLiteral(tableabstract.Name)))
+			if lastStageVal != "LowtableStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "LowtableStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tableabstractIdent, __gong__toRawStringLiteral(tableabstract.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", tableabstractIdent, tableabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", tableabstractIdent, tableabstract.IsReverseChirality))
+			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", tableabstractIdent, tableabstract.Transparency))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtensionCount = %d", tableabstractIdent, tableabstract.ExtensionCount))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsStackedMode = %t", tableabstractIdent, tableabstract.IsStackedMode))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExplosionOffset = %f", tableabstractIdent, tableabstract.ExplosionOffset))
+			values.WriteString(fmt.Sprintf("\n\t%s.FirstCurveScale = %f", tableabstractIdent, tableabstract.FirstCurveScale))
+			values.WriteString(fmt.Sprintf("\n\t%s.TipFilletRadius = %f", tableabstractIdent, tableabstract.TipFilletRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.GapOffset = %f", tableabstractIdent, tableabstract.GapOffset))
+			values.WriteString(fmt.Sprintf("\n\t%s.TableThickness = %f", tableabstractIdent, tableabstract.TableThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.LegsHeight = %f", tableabstractIdent, tableabstract.LegsHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.LegRadius = %f", tableabstractIdent, tableabstract.LegRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.InnerLegInset = %f", tableabstractIdent, tableabstract.InnerLegInset))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtLegInset = %f", tableabstractIdent, tableabstract.ExtLegInset))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", tableabstractIdent, tableabstract.Scale))
+		}
+	}
+	if stage.MirrorStage != nil {
+		for _, mirrorabstract := range __gong__sortStageSetInstances(stage.MirrorStage.MirrorAbstracts, stage.MirrorStage.MirrorAbstract_stagedOrder) {
+			if lastStageDecl != "MirrorStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "MirrorStage"
+			}
+			mirrorabstractIdent := mirrorabstract.GongGetIdentifier(stage.MirrorStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&mirror.MirrorAbstract{Name: %s}).Stage(stage.MirrorStage)", mirrorabstractIdent, __gong__toRawStringLiteral(mirrorabstract.Name)))
+			if lastStageVal != "MirrorStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "MirrorStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirrorabstractIdent, __gong__toRawStringLiteral(mirrorabstract.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", mirrorabstractIdent, mirrorabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", mirrorabstractIdent, mirrorabstract.IsReverseChirality))
+			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", mirrorabstractIdent, mirrorabstract.Transparency))
+			values.WriteString(fmt.Sprintf("\n\t%s.PetalCount = %d", mirrorabstractIdent, mirrorabstract.PetalCount))
+			values.WriteString(fmt.Sprintf("\n\t%s.LogScaleA = %f", mirrorabstractIdent, mirrorabstract.LogScaleA))
+			values.WriteString(fmt.Sprintf("\n\t%s.LogScaleB = %f", mirrorabstractIdent, mirrorabstract.LogScaleB))
+			values.WriteString(fmt.Sprintf("\n\t%s.FirstCurveScale = %f", mirrorabstractIdent, mirrorabstract.FirstCurveScale))
+			values.WriteString(fmt.Sprintf("\n\t%s.TipFilletRadius = %f", mirrorabstractIdent, mirrorabstract.TipFilletRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.GapOffset = %f", mirrorabstractIdent, mirrorabstract.GapOffset))
+			values.WriteString(fmt.Sprintf("\n\t%s.Thickness = %f", mirrorabstractIdent, mirrorabstract.Thickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", mirrorabstractIdent, mirrorabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.UseDistinctPetalColor = %t", mirrorabstractIdent, mirrorabstract.UseDistinctPetalColor))
 		}
 	}
 	if stage.MusicStage != nil {
@@ -614,23 +716,13 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockTopCurveShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockTopCurveShape))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTorus3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenTorus3DShape))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSampledPoints3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenSampledPoints3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockOuterDisc3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockOuterDisc3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockHoursDisc3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockHoursDisc3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockMinutesDisc3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockMinutesDisc3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenTiledFloor3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", clock3ddiagramIdent, clock3ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", clock3ddiagramIdent, clock3ddiagram.IsExpanded))
-			if clock3ddiagram.SampledPoints3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := clock3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SampledPoints3DShape = %s", clock3ddiagramIdent, targetIdent))
-			}
 			if clock3ddiagram.Rendered3DShape != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -640,6 +732,52 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := clock3ddiagram.Rendered3DShape.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", clock3ddiagramIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, clocklegacy3ddiagram := range __gong__sortStageSetInstances(stage.ClockLegacy3DDiagrams, stage.ClockLegacy3DDiagram_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			clocklegacy3ddiagramIdent := clocklegacy3ddiagram.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.ClockLegacy3DDiagram{Name: %s}).Stage(stage)", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockTopCurveShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenClockTopCurveShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTorus3DShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenTorus3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSampledPoints3DShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenSampledPoints3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsExpanded))
+			if clocklegacy3ddiagram.SampledPoints3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := clocklegacy3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SampledPoints3DShape = %s", clocklegacy3ddiagramIdent, targetIdent))
+			}
+			if clocklegacy3ddiagram.Rendered3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := clocklegacy3ddiagram.Rendered3DShape.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", clocklegacy3ddiagramIdent, targetIdent))
 			}
 		}
 	}
@@ -722,6 +860,41 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibraries = append(%s.SubLibraries, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, mirror3ddiagram := range __gong__sortStageSetInstances(stage.Mirror3DDiagrams, stage.Mirror3DDiagram_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			mirror3ddiagramIdent := mirror3ddiagram.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.Mirror3DDiagram{Name: %s}).Stage(stage)", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorCore3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorCore3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorPetals3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorPetals3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", mirror3ddiagramIdent, mirror3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", mirror3ddiagramIdent, mirror3ddiagram.IsExpanded))
+			if mirror3ddiagram.Rendered3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := mirror3ddiagram.Rendered3DShape.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", mirror3ddiagramIdent, targetIdent))
 			}
 		}
 	}
@@ -969,8 +1142,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTubeVase3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsTubeVase3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsStool2DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsStool2DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsStool3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsStool3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsClockLegacy3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClockLegacy3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsClock2DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClock2DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsClock3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClock3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsMirror3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsMirror3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsTable3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsTable3DDiagramsNodeExpanded))
 			if plantabstract.TubeVaseAbstract != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -991,6 +1167,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := plantabstract.StoolAbstract.GongGetIdentifier(stage.StoolStage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.StoolAbstract = %s", plantabstractIdent, targetIdent))
 			}
+			if plantabstract.ClockLegacyAbstract != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := plantabstract.ClockLegacyAbstract.GongGetIdentifier(stage.ClocklegacyStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockLegacyAbstract = %s", plantabstractIdent, targetIdent))
+			}
 			if plantabstract.ClockAbstract != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1000,6 +1186,26 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := plantabstract.ClockAbstract.GongGetIdentifier(stage.ClockStage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockAbstract = %s", plantabstractIdent, targetIdent))
+			}
+			if plantabstract.MirrorAbstract != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := plantabstract.MirrorAbstract.GongGetIdentifier(stage.MirrorStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.MirrorAbstract = %s", plantabstractIdent, targetIdent))
+			}
+			if plantabstract.TableAbstract != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := plantabstract.TableAbstract.GongGetIdentifier(stage.LowtableStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.TableAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.MusicAbstract != nil {
 				if lastStagePtr != "Stage" {
@@ -1071,6 +1277,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stool3DDiagrams = append(%s.Stool3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
+			for _, elem := range plantabstract.ClockLegacy3DDiagrams {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockLegacy3DDiagrams = append(%s.ClockLegacy3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
 			for _, elem := range plantabstract.Clock2DDiagrams {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1090,6 +1306,26 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Clock3DDiagrams = append(%s.Clock3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
+			for _, elem := range plantabstract.Mirror3DDiagrams {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Mirror3DDiagrams = append(%s.Mirror3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
+			for _, elem := range plantabstract.Table3DDiagrams {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Table3DDiagrams = append(%s.Table3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 		}
 	}
@@ -1258,6 +1494,42 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := stool3ddiagram.Rendered3DShape.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", stool3ddiagramIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, table3ddiagram := range __gong__sortStageSetInstances(stage.Table3DDiagrams, stage.Table3DDiagram_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			table3ddiagramIdent := table3ddiagram.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.Table3DDiagram{Name: %s}).Stage(stage)", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTableInner3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTableInner3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTableExtensions3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTableExtensions3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTableLegs3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTableLegs3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", table3ddiagramIdent, table3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", table3ddiagramIdent, table3ddiagram.IsExpanded))
+			if table3ddiagram.Rendered3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := table3ddiagram.Rendered3DShape.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", table3ddiagramIdent, targetIdent))
 			}
 		}
 	}
@@ -1689,6 +1961,9 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"%s
 )
 
@@ -1699,6 +1974,9 @@ var (
 	_ *models.Stage
 	_ *stool.Stage
 	_ *music.Stage
+	_ *mirror.Stage
+	_ *lowtable.Stage
+	_ *clocklegacy.Stage
 	_ *clock.Stage
 )%s
 
@@ -1835,12 +2113,114 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clockabstractIdent, __gong__toRawStringLiteral(clockabstract.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clockabstractIdent, clockabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", clockabstractIdent, clockabstract.IsReverseChirality))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clockabstractIdent, clockabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", clockabstractIdent, clockabstract.RelativeTubeDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", clockabstractIdent, clockabstract.RelativeHeight3DTorus))
-			values.WriteString(fmt.Sprintf("\n\t%s.ClockTorusVerticalScale = %f", clockabstractIdent, clockabstract.ClockTorusVerticalScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", clockabstractIdent, clockabstract.RelativeHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", clockabstractIdent, clockabstract.ProjectionAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Hour = %f", clockabstractIdent, clockabstract.Hour))
+			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
+			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadialPos = %f", clockabstractIdent, clockabstract.MinuteHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadius = %f", clockabstractIdent, clockabstract.MinuteHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShaftRadius = %f", clockabstractIdent, clockabstract.ShaftRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.PlateThickness = %f", clockabstractIdent, clockabstract.PlateThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayerSpacing = %f", clockabstractIdent, clockabstract.LayerSpacing))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		for _, clocklegacyabstract := range __gong__sortStageSetInstances(stage.ClocklegacyStage.ClockLegacyAbstracts, stage.ClocklegacyStage.ClockLegacyAbstract_stagedOrder) {
+			if lastStageDecl != "ClocklegacyStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "ClocklegacyStage"
+			}
+			clocklegacyabstractIdent := clocklegacyabstract.GongGetIdentifier(stage.ClocklegacyStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&clocklegacy.ClockLegacyAbstract{Name: %s}).Stage(stage.ClocklegacyStage)", clocklegacyabstractIdent, __gong__toRawStringLiteral(clocklegacyabstract.Name)))
+			if lastStageVal != "ClocklegacyStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "ClocklegacyStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clocklegacyabstractIdent, __gong__toRawStringLiteral(clocklegacyabstract.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clocklegacyabstractIdent, clocklegacyabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clocklegacyabstractIdent, clocklegacyabstract.Transparency))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeTubeDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeHeight3DTorus))
+			values.WriteString(fmt.Sprintf("\n\t%s.ClockTorusVerticalScale = %f", clocklegacyabstractIdent, clocklegacyabstract.ClockTorusVerticalScale))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", clocklegacyabstractIdent, clocklegacyabstract.ProjectionAngle))
+		}
+	}
+	if stage.LowtableStage != nil {
+		for _, tableabstract := range __gong__sortStageSetInstances(stage.LowtableStage.TableAbstracts, stage.LowtableStage.TableAbstract_stagedOrder) {
+			if lastStageDecl != "LowtableStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "LowtableStage"
+			}
+			tableabstractIdent := tableabstract.GongGetIdentifier(stage.LowtableStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&lowtable.TableAbstract{Name: %s}).Stage(stage.LowtableStage)", tableabstractIdent, __gong__toRawStringLiteral(tableabstract.Name)))
+			if lastStageVal != "LowtableStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "LowtableStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tableabstractIdent, __gong__toRawStringLiteral(tableabstract.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", tableabstractIdent, tableabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", tableabstractIdent, tableabstract.IsReverseChirality))
+			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", tableabstractIdent, tableabstract.Transparency))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtensionCount = %d", tableabstractIdent, tableabstract.ExtensionCount))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsStackedMode = %t", tableabstractIdent, tableabstract.IsStackedMode))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExplosionOffset = %f", tableabstractIdent, tableabstract.ExplosionOffset))
+			values.WriteString(fmt.Sprintf("\n\t%s.FirstCurveScale = %f", tableabstractIdent, tableabstract.FirstCurveScale))
+			values.WriteString(fmt.Sprintf("\n\t%s.TipFilletRadius = %f", tableabstractIdent, tableabstract.TipFilletRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.GapOffset = %f", tableabstractIdent, tableabstract.GapOffset))
+			values.WriteString(fmt.Sprintf("\n\t%s.TableThickness = %f", tableabstractIdent, tableabstract.TableThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.LegsHeight = %f", tableabstractIdent, tableabstract.LegsHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.LegRadius = %f", tableabstractIdent, tableabstract.LegRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.InnerLegInset = %f", tableabstractIdent, tableabstract.InnerLegInset))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtLegInset = %f", tableabstractIdent, tableabstract.ExtLegInset))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", tableabstractIdent, tableabstract.Scale))
+		}
+	}
+	if stage.MirrorStage != nil {
+		for _, mirrorabstract := range __gong__sortStageSetInstances(stage.MirrorStage.MirrorAbstracts, stage.MirrorStage.MirrorAbstract_stagedOrder) {
+			if lastStageDecl != "MirrorStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "MirrorStage"
+			}
+			mirrorabstractIdent := mirrorabstract.GongGetIdentifier(stage.MirrorStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&mirror.MirrorAbstract{Name: %s}).Stage(stage.MirrorStage)", mirrorabstractIdent, __gong__toRawStringLiteral(mirrorabstract.Name)))
+			if lastStageVal != "MirrorStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "MirrorStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirrorabstractIdent, __gong__toRawStringLiteral(mirrorabstract.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", mirrorabstractIdent, mirrorabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", mirrorabstractIdent, mirrorabstract.IsReverseChirality))
+			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", mirrorabstractIdent, mirrorabstract.Transparency))
+			values.WriteString(fmt.Sprintf("\n\t%s.PetalCount = %d", mirrorabstractIdent, mirrorabstract.PetalCount))
+			values.WriteString(fmt.Sprintf("\n\t%s.LogScaleA = %f", mirrorabstractIdent, mirrorabstract.LogScaleA))
+			values.WriteString(fmt.Sprintf("\n\t%s.LogScaleB = %f", mirrorabstractIdent, mirrorabstract.LogScaleB))
+			values.WriteString(fmt.Sprintf("\n\t%s.FirstCurveScale = %f", mirrorabstractIdent, mirrorabstract.FirstCurveScale))
+			values.WriteString(fmt.Sprintf("\n\t%s.TipFilletRadius = %f", mirrorabstractIdent, mirrorabstract.TipFilletRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.GapOffset = %f", mirrorabstractIdent, mirrorabstract.GapOffset))
+			values.WriteString(fmt.Sprintf("\n\t%s.Thickness = %f", mirrorabstractIdent, mirrorabstract.Thickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", mirrorabstractIdent, mirrorabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.UseDistinctPetalColor = %t", mirrorabstractIdent, mirrorabstract.UseDistinctPetalColor))
 		}
 	}
 	if stage.MusicStage != nil {
@@ -2096,23 +2476,13 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockTopCurveShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockTopCurveShape))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTorus3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenTorus3DShape))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSampledPoints3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenSampledPoints3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockOuterDisc3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockOuterDisc3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockHoursDisc3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockHoursDisc3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockMinutesDisc3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockMinutesDisc3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenTiledFloor3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", clock3ddiagramIdent, clock3ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", clock3ddiagramIdent, clock3ddiagram.IsExpanded))
-			if clock3ddiagram.SampledPoints3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := strings.Replace(clock3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SampledPoints3DShape = %s", clock3ddiagramIdent, targetIdent))
-			}
 			if clock3ddiagram.Rendered3DShape != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -2122,6 +2492,52 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				targetIdent := strings.Replace(clock3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", clock3ddiagramIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, clocklegacy3ddiagram := range __gong__sortStageSetInstances(stage.ClockLegacy3DDiagrams, stage.ClockLegacy3DDiagram_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			clocklegacy3ddiagramIdent := strings.Replace(clocklegacy3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ClockLegacy3DDiagram{Name: %s}).Stage(stage)", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockTopCurveShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenClockTopCurveShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTorus3DShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenTorus3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSampledPoints3DShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenSampledPoints3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsExpanded))
+			if clocklegacy3ddiagram.SampledPoints3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(clocklegacy3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SampledPoints3DShape = %s", clocklegacy3ddiagramIdent, targetIdent))
+			}
+			if clocklegacy3ddiagram.Rendered3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(clocklegacy3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", clocklegacy3ddiagramIdent, targetIdent))
 			}
 		}
 	}
@@ -2204,6 +2620,41 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibraries = append(%s.SubLibraries, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, mirror3ddiagram := range __gong__sortStageSetInstances(stage.Mirror3DDiagrams, stage.Mirror3DDiagram_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			mirror3ddiagramIdent := strings.Replace(mirror3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Mirror3DDiagram{Name: %s}).Stage(stage)", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorCore3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorCore3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorPetals3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorPetals3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", mirror3ddiagramIdent, mirror3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", mirror3ddiagramIdent, mirror3ddiagram.IsExpanded))
+			if mirror3ddiagram.Rendered3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(mirror3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", mirror3ddiagramIdent, targetIdent))
 			}
 		}
 	}
@@ -2451,8 +2902,11 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTubeVase3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsTubeVase3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsStool2DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsStool2DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsStool3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsStool3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsClockLegacy3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClockLegacy3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsClock2DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClock2DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsClock3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClock3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsMirror3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsMirror3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsTable3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsTable3DDiagramsNodeExpanded))
 			if plantabstract.TubeVaseAbstract != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -2473,6 +2927,16 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				targetIdent := plantabstract.StoolAbstract.GongGetIdentifier(stage.StoolStage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.StoolAbstract = %s", plantabstractIdent, targetIdent))
 			}
+			if plantabstract.ClockLegacyAbstract != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := plantabstract.ClockLegacyAbstract.GongGetIdentifier(stage.ClocklegacyStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockLegacyAbstract = %s", plantabstractIdent, targetIdent))
+			}
 			if plantabstract.ClockAbstract != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -2482,6 +2946,26 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				targetIdent := plantabstract.ClockAbstract.GongGetIdentifier(stage.ClockStage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockAbstract = %s", plantabstractIdent, targetIdent))
+			}
+			if plantabstract.MirrorAbstract != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := plantabstract.MirrorAbstract.GongGetIdentifier(stage.MirrorStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.MirrorAbstract = %s", plantabstractIdent, targetIdent))
+			}
+			if plantabstract.TableAbstract != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := plantabstract.TableAbstract.GongGetIdentifier(stage.LowtableStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.TableAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.MusicAbstract != nil {
 				if lastStagePtr != "Stage" {
@@ -2553,6 +3037,16 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stool3DDiagrams = append(%s.Stool3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
+			for _, elem := range plantabstract.ClockLegacy3DDiagrams {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockLegacy3DDiagrams = append(%s.ClockLegacy3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
 			for _, elem := range plantabstract.Clock2DDiagrams {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -2572,6 +3066,26 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Clock3DDiagrams = append(%s.Clock3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
+			for _, elem := range plantabstract.Mirror3DDiagrams {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Mirror3DDiagrams = append(%s.Mirror3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
+			for _, elem := range plantabstract.Table3DDiagrams {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Table3DDiagrams = append(%s.Table3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 		}
 	}
@@ -2740,6 +3254,42 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				targetIdent := strings.Replace(stool3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", stool3ddiagramIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, table3ddiagram := range __gong__sortStageSetInstances(stage.Table3DDiagrams, stage.Table3DDiagram_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			table3ddiagramIdent := strings.Replace(table3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Table3DDiagram{Name: %s}).Stage(stage)", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTableInner3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTableInner3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTableExtensions3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTableExtensions3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTableLegs3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTableLegs3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", table3ddiagramIdent, table3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", table3ddiagramIdent, table3ddiagram.IsExpanded))
+			if table3ddiagram.Rendered3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(table3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", table3ddiagramIdent, targetIdent))
 			}
 		}
 	}
@@ -3163,6 +3713,9 @@ import (
 	phylla "github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"%s
 )
 
@@ -3173,6 +3726,9 @@ var (
 	_ *phylla.Stage
 	_ *stool.Stage
 	_ *music.Stage
+	_ *mirror.Stage
+	_ *lowtable.Stage
+	_ *clocklegacy.Stage
 	_ *clock.Stage
 )%s
 
@@ -3448,12 +4004,12 @@ func (clock3ddiagram *Clock3DDiagram) GongMarshallField(stage *Stage, fieldName 
 	switch fieldName {
 	case "Name":
 		res = __gong__marshallString(ident, "Name", clock3ddiagram.Name)
-	case "IsHiddenClockTopCurveShape":
-		res = __gong__marshallBool(ident, "IsHiddenClockTopCurveShape", clock3ddiagram.IsHiddenClockTopCurveShape)
-	case "IsHiddenTorus3DShape":
-		res = __gong__marshallBool(ident, "IsHiddenTorus3DShape", clock3ddiagram.IsHiddenTorus3DShape)
-	case "IsHiddenSampledPoints3DShape":
-		res = __gong__marshallBool(ident, "IsHiddenSampledPoints3DShape", clock3ddiagram.IsHiddenSampledPoints3DShape)
+	case "IsHiddenClockOuterDisc3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenClockOuterDisc3DShape", clock3ddiagram.IsHiddenClockOuterDisc3DShape)
+	case "IsHiddenClockHoursDisc3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenClockHoursDisc3DShape", clock3ddiagram.IsHiddenClockHoursDisc3DShape)
+	case "IsHiddenClockMinutesDisc3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenClockMinutesDisc3DShape", clock3ddiagram.IsHiddenClockMinutesDisc3DShape)
 	case "IsHiddenTiledFloor3DShape":
 		res = __gong__marshallBool(ident, "IsHiddenTiledFloor3DShape", clock3ddiagram.IsHiddenTiledFloor3DShape)
 	case "IsChecked":
@@ -3463,12 +4019,6 @@ func (clock3ddiagram *Clock3DDiagram) GongMarshallField(stage *Stage, fieldName 
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", clock3ddiagram.IsExpanded)
 
-	case "SampledPoints3DShape":
-		if clock3ddiagram.SampledPoints3DShape != nil {
-			res = __gong__marshallPointer(ident, "SampledPoints3DShape", clock3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage))
-		} else {
-			res = __gong__marshallPointer(ident, "SampledPoints3DShape", "nil")
-		}
 	case "Rendered3DShape":
 		if clock3ddiagram.Rendered3DShape != nil {
 			res = __gong__marshallPointer(ident, "Rendered3DShape", clock3ddiagram.Rendered3DShape.GongGetIdentifier(stage))
@@ -3477,6 +4027,84 @@ func (clock3ddiagram *Clock3DDiagram) GongMarshallField(stage *Stage, fieldName 
 		}
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Clock3DDiagram", fieldName)
+	}
+	return
+}
+
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := clockhoursdisc3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", clockhoursdisc3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ClockHoursDisc3DShape", fieldName)
+	}
+	return
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := clocklegacy3ddiagram.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", clocklegacy3ddiagram.Name)
+	case "IsHiddenClockTopCurveShape":
+		res = __gong__marshallBool(ident, "IsHiddenClockTopCurveShape", clocklegacy3ddiagram.IsHiddenClockTopCurveShape)
+	case "IsHiddenTorus3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTorus3DShape", clocklegacy3ddiagram.IsHiddenTorus3DShape)
+	case "IsHiddenSampledPoints3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenSampledPoints3DShape", clocklegacy3ddiagram.IsHiddenSampledPoints3DShape)
+	case "IsHiddenTiledFloor3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTiledFloor3DShape", clocklegacy3ddiagram.IsHiddenTiledFloor3DShape)
+	case "IsChecked":
+		res = __gong__marshallBool(ident, "IsChecked", clocklegacy3ddiagram.IsChecked)
+	case "ComputedPrefix":
+		res = __gong__marshallString(ident, "ComputedPrefix", clocklegacy3ddiagram.ComputedPrefix)
+	case "IsExpanded":
+		res = __gong__marshallBool(ident, "IsExpanded", clocklegacy3ddiagram.IsExpanded)
+
+	case "SampledPoints3DShape":
+		if clocklegacy3ddiagram.SampledPoints3DShape != nil {
+			res = __gong__marshallPointer(ident, "SampledPoints3DShape", clocklegacy3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "SampledPoints3DShape", "nil")
+		}
+	case "Rendered3DShape":
+		if clocklegacy3ddiagram.Rendered3DShape != nil {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", clocklegacy3ddiagram.Rendered3DShape.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", "nil")
+		}
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ClockLegacy3DDiagram", fieldName)
+	}
+	return
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := clockminutesdisc3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", clockminutesdisc3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ClockMinutesDisc3DShape", fieldName)
+	}
+	return
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := clockouterdisc3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", clockouterdisc3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ClockOuterDisc3DShape", fieldName)
 	}
 	return
 }
@@ -4025,6 +4653,63 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongMarshallField(stage *Sta
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct MidArcVectorShapeGrid", fieldName)
+	}
+	return
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := mirror3ddiagram.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", mirror3ddiagram.Name)
+	case "IsHiddenMirrorCore3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenMirrorCore3DShape", mirror3ddiagram.IsHiddenMirrorCore3DShape)
+	case "IsHiddenMirrorPetals3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenMirrorPetals3DShape", mirror3ddiagram.IsHiddenMirrorPetals3DShape)
+	case "IsHiddenTiledFloor3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTiledFloor3DShape", mirror3ddiagram.IsHiddenTiledFloor3DShape)
+	case "IsChecked":
+		res = __gong__marshallBool(ident, "IsChecked", mirror3ddiagram.IsChecked)
+	case "ComputedPrefix":
+		res = __gong__marshallString(ident, "ComputedPrefix", mirror3ddiagram.ComputedPrefix)
+	case "IsExpanded":
+		res = __gong__marshallBool(ident, "IsExpanded", mirror3ddiagram.IsExpanded)
+
+	case "Rendered3DShape":
+		if mirror3ddiagram.Rendered3DShape != nil {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", mirror3ddiagram.Rendered3DShape.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", "nil")
+		}
+	default:
+		log.Panicf("Unknown field %s for Gongstruct Mirror3DDiagram", fieldName)
+	}
+	return
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := mirrorcore3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", mirrorcore3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct MirrorCore3DShape", fieldName)
+	}
+	return
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := mirrorpetals3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", mirrorpetals3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct MirrorPetals3DShape", fieldName)
 	}
 	return
 }
@@ -4612,10 +5297,16 @@ func (plantabstract *PlantAbstract) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallBool(ident, "IsStool2DDiagramsNodeExpanded", plantabstract.IsStool2DDiagramsNodeExpanded)
 	case "IsStool3DDiagramsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsStool3DDiagramsNodeExpanded", plantabstract.IsStool3DDiagramsNodeExpanded)
+	case "IsClockLegacy3DDiagramsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsClockLegacy3DDiagramsNodeExpanded", plantabstract.IsClockLegacy3DDiagramsNodeExpanded)
 	case "IsClock2DDiagramsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsClock2DDiagramsNodeExpanded", plantabstract.IsClock2DDiagramsNodeExpanded)
 	case "IsClock3DDiagramsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsClock3DDiagramsNodeExpanded", plantabstract.IsClock3DDiagramsNodeExpanded)
+	case "IsMirror3DDiagramsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsMirror3DDiagramsNodeExpanded", plantabstract.IsMirror3DDiagramsNodeExpanded)
+	case "IsTable3DDiagramsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsTable3DDiagramsNodeExpanded", plantabstract.IsTable3DDiagramsNodeExpanded)
 
 	case "TubeVaseAbstract":
 		if plantabstract.TubeVaseAbstract != nil {
@@ -4659,6 +5350,12 @@ func (plantabstract *PlantAbstract) GongMarshallField(stage *Stage, fieldName st
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Stool3DDiagrams", _stool3ddiagram.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "ClockLegacy3DDiagrams":
+		var sb strings.Builder
+		for _, _clocklegacy3ddiagram := range plantabstract.ClockLegacy3DDiagrams {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ClockLegacy3DDiagrams", _clocklegacy3ddiagram.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	case "Clock2DDiagrams":
 		var sb strings.Builder
 		for _, _clock2ddiagram := range plantabstract.Clock2DDiagrams {
@@ -4669,6 +5366,18 @@ func (plantabstract *PlantAbstract) GongMarshallField(stage *Stage, fieldName st
 		var sb strings.Builder
 		for _, _clock3ddiagram := range plantabstract.Clock3DDiagrams {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Clock3DDiagrams", _clock3ddiagram.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "Mirror3DDiagrams":
+		var sb strings.Builder
+		for _, _mirror3ddiagram := range plantabstract.Mirror3DDiagrams {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Mirror3DDiagrams", _mirror3ddiagram.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "Table3DDiagrams":
+		var sb strings.Builder
+		for _, _table3ddiagram := range plantabstract.Table3DDiagrams {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Table3DDiagrams", _table3ddiagram.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	default:
@@ -5992,6 +6701,78 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallField(stage *Stage, fieldName 
 	return
 }
 
+func (table3ddiagram *Table3DDiagram) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := table3ddiagram.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", table3ddiagram.Name)
+	case "IsHiddenTableInner3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTableInner3DShape", table3ddiagram.IsHiddenTableInner3DShape)
+	case "IsHiddenTableExtensions3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTableExtensions3DShape", table3ddiagram.IsHiddenTableExtensions3DShape)
+	case "IsHiddenTableLegs3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTableLegs3DShape", table3ddiagram.IsHiddenTableLegs3DShape)
+	case "IsHiddenTiledFloor3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTiledFloor3DShape", table3ddiagram.IsHiddenTiledFloor3DShape)
+	case "IsChecked":
+		res = __gong__marshallBool(ident, "IsChecked", table3ddiagram.IsChecked)
+	case "ComputedPrefix":
+		res = __gong__marshallString(ident, "ComputedPrefix", table3ddiagram.ComputedPrefix)
+	case "IsExpanded":
+		res = __gong__marshallBool(ident, "IsExpanded", table3ddiagram.IsExpanded)
+
+	case "Rendered3DShape":
+		if table3ddiagram.Rendered3DShape != nil {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", table3ddiagram.Rendered3DShape.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", "nil")
+		}
+	default:
+		log.Panicf("Unknown field %s for Gongstruct Table3DDiagram", fieldName)
+	}
+	return
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := tableextensions3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", tableextensions3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct TableExtensions3DShape", fieldName)
+	}
+	return
+}
+
+func (tableinner3dshape *TableInner3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := tableinner3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", tableinner3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct TableInner3DShape", fieldName)
+	}
+	return
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := tablelegs3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", tablelegs3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct TableLegs3DShape", fieldName)
+	}
+	return
+}
+
 func (tiledfloor3dshape *TiledFloor3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
 	ident := tiledfloor3dshape.GongGetIdentifier(stage)
 	_ = ident
@@ -7043,15 +7824,67 @@ func (clock3ddiagram *Clock3DDiagram) GongMarshallAllFields(stage *Stage) (initR
 	var pointersInitializesStatements strings.Builder
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "Name"))
-		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsHiddenClockTopCurveShape"))
-		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsHiddenTorus3DShape"))
-		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsHiddenSampledPoints3DShape"))
-		pointersInitializesStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "SampledPoints3DShape"))
+		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsHiddenClockOuterDisc3DShape"))
+		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsHiddenClockHoursDisc3DShape"))
+		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsHiddenClockMinutesDisc3DShape"))
 		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
 		pointersInitializesStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
 		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsChecked"))
 		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(clock3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(clockhoursdisc3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenClockTopCurveShape"))
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenTorus3DShape"))
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenSampledPoints3DShape"))
+		pointersInitializesStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "SampledPoints3DShape"))
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+		pointersInitializesStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "IsChecked"))
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+		initializerStatements.WriteString(clocklegacy3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(clockminutesdisc3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(clockouterdisc3dshape.GongMarshallField(stage, "Name"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -7462,6 +8295,46 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongMarshallAllFields(stage 
 	ptrRes = pointersInitializesStatements.String()
 	return
 }
+func (mirror3ddiagram *Mirror3DDiagram) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorCore3DShape"))
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorPetals3DShape"))
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+		pointersInitializesStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsChecked"))
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (mirrorcore3dshape *MirrorCore3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(mirrorcore3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(mirrorpetals3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
 func (originalpoints3dshape *OriginalPoints3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
 
 	var initializerStatements strings.Builder
@@ -7853,10 +8726,16 @@ func (plantabstract *PlantAbstract) GongMarshallAllFields(stage *Stage) (initRes
 		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Stool2DDiagrams"))
 		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsStool3DDiagramsNodeExpanded"))
 		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Stool3DDiagrams"))
+		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsClockLegacy3DDiagramsNodeExpanded"))
+		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "ClockLegacy3DDiagrams"))
 		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsClock2DDiagramsNodeExpanded"))
 		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Clock2DDiagrams"))
 		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsClock3DDiagramsNodeExpanded"))
 		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Clock3DDiagrams"))
+		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsMirror3DDiagramsNodeExpanded"))
+		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Mirror3DDiagrams"))
+		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsTable3DDiagramsNodeExpanded"))
+		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Table3DDiagrams"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -8749,6 +9628,58 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallAllFields(stage *Stage) (initR
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsChecked"))
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (table3ddiagram *Table3DDiagram) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "IsHiddenTableInner3DShape"))
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "IsHiddenTableExtensions3DShape"))
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "IsHiddenTableLegs3DShape"))
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+		pointersInitializesStatements.WriteString(table3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "IsChecked"))
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+		initializerStatements.WriteString(table3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (tableextensions3dshape *TableExtensions3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(tableextensions3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (tableinner3dshape *TableInner3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(tableinner3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (tablelegs3dshape *TableLegs3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(tablelegs3dshape.GongMarshallField(stage, "Name"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

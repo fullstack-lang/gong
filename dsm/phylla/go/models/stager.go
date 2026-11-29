@@ -59,8 +59,29 @@ type Stool3DStageUpdaterInterface interface {
 	GenerateStoolManufacturingPDF(stager *Stager, plant *PlantAbstract) []byte
 }
 
+type ClockLegacy3DStageUpdaterInterface interface {
+	UpdateClockLegacy3DStage(stager *Stager)
+}
+
 type Clock3DStageUpdaterInterface interface {
 	UpdateClock3DStage(stager *Stager)
+	GenerateClockOBJ(stager *Stager, plant *PlantAbstract) string
+	GenerateClockSTL(stager *Stager, plant *PlantAbstract) string
+	GenerateClock2DDXF(stager *Stager, plant *PlantAbstract) string
+}
+
+type Mirror3DStageUpdaterInterface interface {
+	UpdateMirror3DStage(stager *Stager)
+	GenerateMirrorOBJ(stager *Stager, plant *PlantAbstract) string
+	GenerateMirrorSTL(stager *Stager, plant *PlantAbstract) string
+	GenerateMirror2DDXF(stager *Stager, plant *PlantAbstract) string
+}
+
+type Table3DStageUpdaterInterface interface {
+	UpdateTable3DStage(stager *Stager)
+	GenerateTableOBJ(stager *Stager, plant *PlantAbstract) string
+	GenerateTableSTL(stager *Stager, plant *PlantAbstract) string
+	GenerateTable2DDXF(stager *Stager, plant *PlantAbstract) string
 }
 
 type Plant3DStageUpdaterInterface interface {
@@ -77,25 +98,31 @@ type Stager struct {
 	loadStageMultistage *load.Stage
 	threejsStage        *threejs.Stage // "treeStage" is the DSM mandatory name (to be changed)
 	stool3dStage        *threejs.Stage
+	clockLegacy3dStage  *threejs.Stage
 	clock3dStage        *threejs.Stage
+	mirror3dStage       *threejs.Stage
+	table3dStage        *threejs.Stage
 	plant3dStage        *threejs.Stage
 
-	treeStage2D      *tree.Stage
-	treeStage3D      *tree.Stage
-	sliderStage      *form.Stage
-	sliderStoolStage *form.Stage
-	sliderClockStage *form.Stage
-	sliderMusicStage *form.Stage
-	ssgStage         *ssg.Stage // mandatory
-	svgPlantStage    *svg.Stage
-	svgVaseStage     *svg.Stage
-	svgMusicStage    *svg.Stage
-	svgStage         *svg.Stage
-	buttonMusicStage *button.Stage
-	toneStage        *tone.Stage
-	cursorStage      *cursor.Stage
-	cursor           *cursor.Cursor
-	markdownStage    *markdown.Stage
+	treeStage2D            *tree.Stage
+	treeStage3D            *tree.Stage
+	sliderStage            *form.Stage
+	sliderStoolStage       *form.Stage
+	sliderClockLegacyStage *form.Stage
+	sliderClockStage       *form.Stage
+	sliderMirrorStage      *form.Stage
+	sliderTableStage       *form.Stage
+	sliderMusicStage       *form.Stage
+	ssgStage               *ssg.Stage // mandatory
+	svgPlantStage          *svg.Stage
+	svgVaseStage           *svg.Stage
+	svgMusicStage          *svg.Stage
+	svgStage               *svg.Stage
+	buttonMusicStage       *button.Stage
+	toneStage              *tone.Stage
+	cursorStage            *cursor.Stage
+	cursor                 *cursor.Cursor
+	markdownStage          *markdown.Stage
 
 	svgObject *svg.SVG
 
@@ -114,10 +141,13 @@ type Stager struct {
 	// the plant that is currently selected for the form
 	selectedPlant *PlantAbstract
 
-	threeJSUpdater ThreeJSStageUpdaterInterface
-	stool3DUpdater Stool3DStageUpdaterInterface
-	clock3DUpdater Clock3DStageUpdaterInterface
-	plant3DUpdater Plant3DStageUpdaterInterface
+	threeJSUpdater       ThreeJSStageUpdaterInterface
+	stool3DUpdater       Stool3DStageUpdaterInterface
+	clockLegacy3DUpdater ClockLegacy3DStageUpdaterInterface
+	clock3DUpdater       Clock3DStageUpdaterInterface
+	mirror3DUpdater      Mirror3DStageUpdaterInterface
+	table3DUpdater       Table3DStageUpdaterInterface
+	plant3DUpdater       Plant3DStageUpdaterInterface
 
 	// maps
 	m_Plant_Library map[*PlantAbstract]*Library
@@ -151,7 +181,10 @@ func NewStager(
 	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, "multistage")
 	stager.sliderStage = form_stack.NewStack(r, "plantFormStage", "", "", "", true, true).Stage
 	stager.sliderStoolStage = form_stack.NewStack(r, "sliderStoolStage", "", "", "", true, true).Stage
+	stager.sliderClockLegacyStage = form_stack.NewStack(r, "sliderClockLegacyStage", "", "", "", true, true).Stage
 	stager.sliderClockStage = form_stack.NewStack(r, "sliderClockStage", "", "", "", true, true).Stage
+	stager.sliderMirrorStage = form_stack.NewStack(r, "sliderMirrorStage", "", "", "", true, true).Stage
+	stager.sliderTableStage = form_stack.NewStack(r, "sliderTableStage", "", "", "", true, true).Stage
 	stager.sliderMusicStage = form_stack.NewStack(r, "sliderMusicStage", "", "", "", true, true).Stage
 	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
 	stager.ssgStage = ssg_stack.NewLevel1Stack("", "", "", true, true).Stage
@@ -164,7 +197,10 @@ func NewStager(
 	stager.cursorStage = cursor_stack.NewStack(r, "cursorStage", "", "", "", true, true).Stage
 	stager.threejsStage = threejs_stack.NewStack(r, "", "", "", "", true, true).Stage
 	stager.stool3dStage = threejs_stack.NewStack(r, "stool3d", "", "", "", true, true).Stage
+	stager.clockLegacy3dStage = threejs_stack.NewStack(r, "clockLegacy3d", "", "", "", true, true).Stage
 	stager.clock3dStage = threejs_stack.NewStack(r, "clock3d", "", "", "", true, true).Stage
+	stager.mirror3dStage = threejs_stack.NewStack(r, "mirror3d", "", "", "", true, true).Stage
+	stager.table3dStage = threejs_stack.NewStack(r, "table3d", "", "", "", true, true).Stage
 	stager.plant3dStage = threejs_stack.NewStack(r, "plant3d", "", "", "", true, true).Stage
 	stager.markdownStage = markdown_stack.NewStack(r, "", "", "", "", true, true).Stage
 
@@ -188,7 +224,10 @@ func NewStager(
 		stager.updateSelectedViewFromPlant(stager.GetCurrentPlant())
 		stager.ux_slider()
 		stager.ux_slider_stool()
+		stager.ux_slider_clock_legacy()
 		stager.ux_slider_clock()
+		stager.ux_slider_mirror()
+		stager.ux_slider_table()
 		stager.ux_slider_music()
 		stager.ux_button_music()
 		stager.ux_svg_plant_diagram()
@@ -197,7 +236,10 @@ func NewStager(
 		stager.ux_cursor_music()
 		stager.UpdateThreeJSStage()
 		stager.UpdateStool3DStage()
+		stager.UpdateClockLegacy3DStage()
 		stager.UpdateClock3DStage()
+		stager.UpdateMirror3DStage()
+		stager.UpdateTable3DStage()
 		stager.UpdatePlant3DStage()
 	}
 
@@ -382,6 +424,25 @@ func (stager *Stager) GetSliderStoolStage() *form.Stage {
 	return stager.sliderStoolStage
 }
 
+func (stager *Stager) SetClockLegacy3DUpdater(updater ClockLegacy3DStageUpdaterInterface) {
+	stager.clockLegacy3DUpdater = updater
+	stager.UpdateClockLegacy3DStage()
+}
+
+func (stager *Stager) UpdateClockLegacy3DStage() {
+	if stager.clockLegacy3DUpdater != nil {
+		stager.clockLegacy3DUpdater.UpdateClockLegacy3DStage(stager)
+	}
+}
+
+func (stager *Stager) GetClockLegacy3dStage() *threejs.Stage {
+	return stager.clockLegacy3dStage
+}
+
+func (stager *Stager) GetSliderClockLegacyStage() *form.Stage {
+	return stager.sliderClockLegacyStage
+}
+
 func (stager *Stager) SetClock3DUpdater(updater Clock3DStageUpdaterInterface) {
 	stager.clock3DUpdater = updater
 }
@@ -392,12 +453,113 @@ func (stager *Stager) UpdateClock3DStage() {
 	}
 }
 
+func (stager *Stager) GenerateClockOBJ(plant *PlantAbstract) string {
+	if stager.clock3DUpdater != nil {
+		return stager.clock3DUpdater.GenerateClockOBJ(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateClockSTL(plant *PlantAbstract) string {
+	if stager.clock3DUpdater != nil {
+		return stager.clock3DUpdater.GenerateClockSTL(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateClock2DDXF(plant *PlantAbstract) string {
+	if stager.clock3DUpdater != nil {
+		return stager.clock3DUpdater.GenerateClock2DDXF(stager, plant)
+	}
+	return ""
+}
+
 func (stager *Stager) GetClock3dStage() *threejs.Stage {
 	return stager.clock3dStage
 }
 
 func (stager *Stager) GetSliderClockStage() *form.Stage {
 	return stager.sliderClockStage
+}
+
+func (stager *Stager) SetMirror3DUpdater(updater Mirror3DStageUpdaterInterface) {
+	stager.mirror3DUpdater = updater
+	stager.UpdateMirror3DStage()
+}
+
+func (stager *Stager) UpdateMirror3DStage() {
+	if stager.mirror3DUpdater != nil {
+		stager.mirror3DUpdater.UpdateMirror3DStage(stager)
+	}
+}
+
+func (stager *Stager) GenerateMirrorOBJ(plant *PlantAbstract) string {
+	if stager.mirror3DUpdater != nil {
+		return stager.mirror3DUpdater.GenerateMirrorOBJ(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateMirrorSTL(plant *PlantAbstract) string {
+	if stager.mirror3DUpdater != nil {
+		return stager.mirror3DUpdater.GenerateMirrorSTL(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateMirror2DDXF(plant *PlantAbstract) string {
+	if stager.mirror3DUpdater != nil {
+		return stager.mirror3DUpdater.GenerateMirror2DDXF(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GetMirror3dStage() *threejs.Stage {
+	return stager.mirror3dStage
+}
+
+func (stager *Stager) GetSliderMirrorStage() *form.Stage {
+	return stager.sliderMirrorStage
+}
+
+func (stager *Stager) SetTable3DUpdater(updater Table3DStageUpdaterInterface) {
+	stager.table3DUpdater = updater
+	stager.UpdateTable3DStage()
+}
+
+func (stager *Stager) UpdateTable3DStage() {
+	if stager.table3DUpdater != nil {
+		stager.table3DUpdater.UpdateTable3DStage(stager)
+	}
+}
+
+func (stager *Stager) GenerateTableOBJ(plant *PlantAbstract) string {
+	if stager.table3DUpdater != nil {
+		return stager.table3DUpdater.GenerateTableOBJ(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateTableSTL(plant *PlantAbstract) string {
+	if stager.table3DUpdater != nil {
+		return stager.table3DUpdater.GenerateTableSTL(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateTable2DDXF(plant *PlantAbstract) string {
+	if stager.table3DUpdater != nil {
+		return stager.table3DUpdater.GenerateTable2DDXF(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GetTable3dStage() *threejs.Stage {
+	return stager.table3dStage
+}
+
+func (stager *Stager) GetSliderTableStage() *form.Stage {
+	return stager.sliderTableStage
 }
 
 func (stager *Stager) GetMarkdownStage() *markdown.Stage {

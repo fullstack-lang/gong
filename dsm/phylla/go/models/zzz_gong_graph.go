@@ -95,6 +95,26 @@ func (clock3ddiagram *Clock3DDiagram) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ClockHoursDisc3DShapes[clockhoursdisc3dshape]
+	return ok
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ClockLegacy3DDiagrams[clocklegacy3ddiagram]
+	return ok
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ClockMinutesDisc3DShapes[clockminutesdisc3dshape]
+	return ok
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ClockOuterDisc3DShapes[clockouterdisc3dshape]
+	return ok
+}
+
 func (clocktopcurveshape *ClockTopCurveShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.ClockTopCurveShapes[clocktopcurveshape]
 	return ok
@@ -242,6 +262,21 @@ func (midarcvectorshape *MidArcVectorShape) GongIsStaged(stage *Stage) bool {
 
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.MidArcVectorShapeGrids[midarcvectorshapegrid]
+	return ok
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.Mirror3DDiagrams[mirror3ddiagram]
+	return ok
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.MirrorCore3DShapes[mirrorcore3dshape]
+	return ok
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.MirrorPetals3DShapes[mirrorpetals3dshape]
 	return ok
 }
 
@@ -627,6 +662,26 @@ func (stool2ddiagram *Stool2DDiagram) GongIsStaged(stage *Stage) bool {
 
 func (stool3ddiagram *Stool3DDiagram) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.Stool3DDiagrams[stool3ddiagram]
+	return ok
+}
+
+func (table3ddiagram *Table3DDiagram) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.Table3DDiagrams[table3ddiagram]
+	return ok
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.TableExtensions3DShapes[tableextensions3dshape]
+	return ok
+}
+
+func (tableinner3dshape *TableInner3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.TableInner3DShapes[tableinner3dshape]
+	return ok
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.TableLegs3DShapes[tablelegs3dshape]
 	return ok
 }
 
@@ -1023,12 +1078,75 @@ func (clock3ddiagram *Clock3DDiagram) GongStageBranch(stage *Stage) {
 	clock3ddiagram.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
-	if clock3ddiagram.SampledPoints3DShape != nil {
-		stage.StageBranch(clock3ddiagram.SampledPoints3DShape)
-	}
 	if clock3ddiagram.Rendered3DShape != nil {
 		stage.StageBranch(clock3ddiagram.Rendered3DShape)
 	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(clockhoursdisc3dshape) {
+		return
+	}
+
+	clockhoursdisc3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(clocklegacy3ddiagram) {
+		return
+	}
+
+	clocklegacy3ddiagram.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if clocklegacy3ddiagram.SampledPoints3DShape != nil {
+		stage.StageBranch(clocklegacy3ddiagram.SampledPoints3DShape)
+	}
+	if clocklegacy3ddiagram.Rendered3DShape != nil {
+		stage.StageBranch(clocklegacy3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(clockminutesdisc3dshape) {
+		return
+	}
+
+	clockminutesdisc3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(clockouterdisc3dshape) {
+		return
+	}
+
+	clockouterdisc3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
 
@@ -1490,6 +1608,54 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongStageBranch(stage *Stage
 
 }
 
+func (mirror3ddiagram *Mirror3DDiagram) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(mirror3ddiagram) {
+		return
+	}
+
+	mirror3ddiagram.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if mirror3ddiagram.Rendered3DShape != nil {
+		stage.StageBranch(mirror3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(mirrorcore3dshape) {
+		return
+	}
+
+	mirrorcore3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(mirrorpetals3dshape) {
+		return
+	}
+
+	mirrorpetals3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (originalpoints3dshape *OriginalPoints3DShape) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -1889,11 +2055,20 @@ func (plantabstract *PlantAbstract) GongStageBranch(stage *Stage) {
 	for _, _stool3ddiagram := range plantabstract.Stool3DDiagrams {
 		stage.StageBranch(_stool3ddiagram)
 	}
+	for _, _clocklegacy3ddiagram := range plantabstract.ClockLegacy3DDiagrams {
+		stage.StageBranch(_clocklegacy3ddiagram)
+	}
 	for _, _clock2ddiagram := range plantabstract.Clock2DDiagrams {
 		stage.StageBranch(_clock2ddiagram)
 	}
 	for _, _clock3ddiagram := range plantabstract.Clock3DDiagrams {
 		stage.StageBranch(_clock3ddiagram)
+	}
+	for _, _mirror3ddiagram := range plantabstract.Mirror3DDiagrams {
+		stage.StageBranch(_mirror3ddiagram)
+	}
+	for _, _table3ddiagram := range plantabstract.Table3DDiagrams {
+		stage.StageBranch(_table3ddiagram)
 	}
 
 }
@@ -2699,6 +2874,69 @@ func (stool3ddiagram *Stool3DDiagram) GongStageBranch(stage *Stage) {
 
 }
 
+func (table3ddiagram *Table3DDiagram) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(table3ddiagram) {
+		return
+	}
+
+	table3ddiagram.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if table3ddiagram.Rendered3DShape != nil {
+		stage.StageBranch(table3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(tableextensions3dshape) {
+		return
+	}
+
+	tableextensions3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (tableinner3dshape *TableInner3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(tableinner3dshape) {
+		return
+	}
+
+	tableinner3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(tablelegs3dshape) {
+		return
+	}
+
+	tablelegs3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (tiledfloor3dshape *TiledFloor3DShape) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -3266,6 +3504,22 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchClock3DDiagram(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *ClockHoursDisc3DShape:
+		toT := GongCopyBranchClockHoursDisc3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *ClockLegacy3DDiagram:
+		toT := GongCopyBranchClockLegacy3DDiagram(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *ClockMinutesDisc3DShape:
+		toT := GongCopyBranchClockMinutesDisc3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *ClockOuterDisc3DShape:
+		toT := GongCopyBranchClockOuterDisc3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *ClockTopCurveShape:
 		toT := GongCopyBranchClockTopCurveShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -3384,6 +3638,18 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *MidArcVectorShapeGrid:
 		toT := GongCopyBranchMidArcVectorShapeGrid(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *Mirror3DDiagram:
+		toT := GongCopyBranchMirror3DDiagram(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *MirrorCore3DShape:
+		toT := GongCopyBranchMirrorCore3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *MirrorPetals3DShape:
+		toT := GongCopyBranchMirrorPetals3DShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *OriginalPoints3DShape:
@@ -3692,6 +3958,22 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *Stool3DDiagram:
 		toT := GongCopyBranchStool3DDiagram(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *Table3DDiagram:
+		toT := GongCopyBranchTable3DDiagram(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *TableExtensions3DShape:
+		toT := GongCopyBranchTableExtensions3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *TableInner3DShape:
+		toT := GongCopyBranchTableInner3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *TableLegs3DShape:
+		toT := GongCopyBranchTableLegs3DShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *TiledFloor3DShape:
@@ -4055,12 +4337,75 @@ func GongCopyBranchClock3DDiagram(mapOrigCopy map[any]any, clock3ddiagramFrom *C
 	clock3ddiagramFrom.GongCopyBasicFields(clock3ddiagramTo)
 
 	//insertion point for the staging of instances referenced by pointers
-	if clock3ddiagramFrom.SampledPoints3DShape != nil {
-		clock3ddiagramTo.SampledPoints3DShape = GongCopyBranchSampledPoints3DShape(mapOrigCopy, clock3ddiagramFrom.SampledPoints3DShape)
-	}
 	if clock3ddiagramFrom.Rendered3DShape != nil {
 		clock3ddiagramTo.Rendered3DShape = GongCopyBranchRendered3DShape(mapOrigCopy, clock3ddiagramFrom.Rendered3DShape)
 	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchClockHoursDisc3DShape(mapOrigCopy map[any]any, clockhoursdisc3dshapeFrom *ClockHoursDisc3DShape) (clockhoursdisc3dshapeTo *ClockHoursDisc3DShape) {
+	var alreadyCopied bool
+	clockhoursdisc3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, clockhoursdisc3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	clockhoursdisc3dshapeFrom.GongCopyBasicFields(clockhoursdisc3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchClockLegacy3DDiagram(mapOrigCopy map[any]any, clocklegacy3ddiagramFrom *ClockLegacy3DDiagram) (clocklegacy3ddiagramTo *ClockLegacy3DDiagram) {
+	var alreadyCopied bool
+	clocklegacy3ddiagramTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, clocklegacy3ddiagramFrom)
+	if alreadyCopied {
+		return
+	}
+	clocklegacy3ddiagramFrom.GongCopyBasicFields(clocklegacy3ddiagramTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if clocklegacy3ddiagramFrom.SampledPoints3DShape != nil {
+		clocklegacy3ddiagramTo.SampledPoints3DShape = GongCopyBranchSampledPoints3DShape(mapOrigCopy, clocklegacy3ddiagramFrom.SampledPoints3DShape)
+	}
+	if clocklegacy3ddiagramFrom.Rendered3DShape != nil {
+		clocklegacy3ddiagramTo.Rendered3DShape = GongCopyBranchRendered3DShape(mapOrigCopy, clocklegacy3ddiagramFrom.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchClockMinutesDisc3DShape(mapOrigCopy map[any]any, clockminutesdisc3dshapeFrom *ClockMinutesDisc3DShape) (clockminutesdisc3dshapeTo *ClockMinutesDisc3DShape) {
+	var alreadyCopied bool
+	clockminutesdisc3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, clockminutesdisc3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	clockminutesdisc3dshapeFrom.GongCopyBasicFields(clockminutesdisc3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchClockOuterDisc3DShape(mapOrigCopy map[any]any, clockouterdisc3dshapeFrom *ClockOuterDisc3DShape) (clockouterdisc3dshapeTo *ClockOuterDisc3DShape) {
+	var alreadyCopied bool
+	clockouterdisc3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, clockouterdisc3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	clockouterdisc3dshapeFrom.GongCopyBasicFields(clockouterdisc3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
 
@@ -4523,6 +4868,54 @@ func GongCopyBranchMidArcVectorShapeGrid(mapOrigCopy map[any]any, midarcvectorsh
 	return
 }
 
+func GongCopyBranchMirror3DDiagram(mapOrigCopy map[any]any, mirror3ddiagramFrom *Mirror3DDiagram) (mirror3ddiagramTo *Mirror3DDiagram) {
+	var alreadyCopied bool
+	mirror3ddiagramTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, mirror3ddiagramFrom)
+	if alreadyCopied {
+		return
+	}
+	mirror3ddiagramFrom.GongCopyBasicFields(mirror3ddiagramTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if mirror3ddiagramFrom.Rendered3DShape != nil {
+		mirror3ddiagramTo.Rendered3DShape = GongCopyBranchRendered3DShape(mapOrigCopy, mirror3ddiagramFrom.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchMirrorCore3DShape(mapOrigCopy map[any]any, mirrorcore3dshapeFrom *MirrorCore3DShape) (mirrorcore3dshapeTo *MirrorCore3DShape) {
+	var alreadyCopied bool
+	mirrorcore3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, mirrorcore3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	mirrorcore3dshapeFrom.GongCopyBasicFields(mirrorcore3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchMirrorPetals3DShape(mapOrigCopy map[any]any, mirrorpetals3dshapeFrom *MirrorPetals3DShape) (mirrorpetals3dshapeTo *MirrorPetals3DShape) {
+	var alreadyCopied bool
+	mirrorpetals3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, mirrorpetals3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	mirrorpetals3dshapeFrom.GongCopyBasicFields(mirrorpetals3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
 func GongCopyBranchOriginalPoints3DShape(mapOrigCopy map[any]any, originalpoints3dshapeFrom *OriginalPoints3DShape) (originalpoints3dshapeTo *OriginalPoints3DShape) {
 	var alreadyCopied bool
 	originalpoints3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, originalpoints3dshapeFrom)
@@ -4921,11 +5314,20 @@ func GongCopyBranchPlantAbstract(mapOrigCopy map[any]any, plantabstractFrom *Pla
 	for _, _stool3ddiagram := range plantabstractFrom.Stool3DDiagrams {
 		plantabstractTo.Stool3DDiagrams = append(plantabstractTo.Stool3DDiagrams, GongCopyBranchStool3DDiagram(mapOrigCopy, _stool3ddiagram))
 	}
+	for _, _clocklegacy3ddiagram := range plantabstractFrom.ClockLegacy3DDiagrams {
+		plantabstractTo.ClockLegacy3DDiagrams = append(plantabstractTo.ClockLegacy3DDiagrams, GongCopyBranchClockLegacy3DDiagram(mapOrigCopy, _clocklegacy3ddiagram))
+	}
 	for _, _clock2ddiagram := range plantabstractFrom.Clock2DDiagrams {
 		plantabstractTo.Clock2DDiagrams = append(plantabstractTo.Clock2DDiagrams, GongCopyBranchClock2DDiagram(mapOrigCopy, _clock2ddiagram))
 	}
 	for _, _clock3ddiagram := range plantabstractFrom.Clock3DDiagrams {
 		plantabstractTo.Clock3DDiagrams = append(plantabstractTo.Clock3DDiagrams, GongCopyBranchClock3DDiagram(mapOrigCopy, _clock3ddiagram))
+	}
+	for _, _mirror3ddiagram := range plantabstractFrom.Mirror3DDiagrams {
+		plantabstractTo.Mirror3DDiagrams = append(plantabstractTo.Mirror3DDiagrams, GongCopyBranchMirror3DDiagram(mapOrigCopy, _mirror3ddiagram))
+	}
+	for _, _table3ddiagram := range plantabstractFrom.Table3DDiagrams {
+		plantabstractTo.Table3DDiagrams = append(plantabstractTo.Table3DDiagrams, GongCopyBranchTable3DDiagram(mapOrigCopy, _table3ddiagram))
 	}
 
 	return
@@ -5732,6 +6134,69 @@ func GongCopyBranchStool3DDiagram(mapOrigCopy map[any]any, stool3ddiagramFrom *S
 	return
 }
 
+func GongCopyBranchTable3DDiagram(mapOrigCopy map[any]any, table3ddiagramFrom *Table3DDiagram) (table3ddiagramTo *Table3DDiagram) {
+	var alreadyCopied bool
+	table3ddiagramTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, table3ddiagramFrom)
+	if alreadyCopied {
+		return
+	}
+	table3ddiagramFrom.GongCopyBasicFields(table3ddiagramTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if table3ddiagramFrom.Rendered3DShape != nil {
+		table3ddiagramTo.Rendered3DShape = GongCopyBranchRendered3DShape(mapOrigCopy, table3ddiagramFrom.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchTableExtensions3DShape(mapOrigCopy map[any]any, tableextensions3dshapeFrom *TableExtensions3DShape) (tableextensions3dshapeTo *TableExtensions3DShape) {
+	var alreadyCopied bool
+	tableextensions3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, tableextensions3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	tableextensions3dshapeFrom.GongCopyBasicFields(tableextensions3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchTableInner3DShape(mapOrigCopy map[any]any, tableinner3dshapeFrom *TableInner3DShape) (tableinner3dshapeTo *TableInner3DShape) {
+	var alreadyCopied bool
+	tableinner3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, tableinner3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	tableinner3dshapeFrom.GongCopyBasicFields(tableinner3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchTableLegs3DShape(mapOrigCopy map[any]any, tablelegs3dshapeFrom *TableLegs3DShape) (tablelegs3dshapeTo *TableLegs3DShape) {
+	var alreadyCopied bool
+	tablelegs3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, tablelegs3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	tablelegs3dshapeFrom.GongCopyBasicFields(tablelegs3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
 func GongCopyBranchTiledFloor3DShape(mapOrigCopy map[any]any, tiledfloor3dshapeFrom *TiledFloor3DShape) (tiledfloor3dshapeTo *TiledFloor3DShape) {
 	var alreadyCopied bool
 	tiledfloor3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, tiledfloor3dshapeFrom)
@@ -6471,12 +6936,75 @@ func (clock3ddiagram *Clock3DDiagram) GongUnstageBranch(stage *Stage) {
 	clock3ddiagram.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
-	if clock3ddiagram.SampledPoints3DShape != nil {
-		stage.UnstageBranch(clock3ddiagram.SampledPoints3DShape)
-	}
 	if clock3ddiagram.Rendered3DShape != nil {
 		stage.UnstageBranch(clock3ddiagram.Rendered3DShape)
 	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(clockhoursdisc3dshape) {
+		return
+	}
+
+	clockhoursdisc3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(clocklegacy3ddiagram) {
+		return
+	}
+
+	clocklegacy3ddiagram.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if clocklegacy3ddiagram.SampledPoints3DShape != nil {
+		stage.UnstageBranch(clocklegacy3ddiagram.SampledPoints3DShape)
+	}
+	if clocklegacy3ddiagram.Rendered3DShape != nil {
+		stage.UnstageBranch(clocklegacy3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(clockminutesdisc3dshape) {
+		return
+	}
+
+	clockminutesdisc3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(clockouterdisc3dshape) {
+		return
+	}
+
+	clockouterdisc3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
 
@@ -6938,6 +7466,54 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongUnstageBranch(stage *Sta
 
 }
 
+func (mirror3ddiagram *Mirror3DDiagram) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(mirror3ddiagram) {
+		return
+	}
+
+	mirror3ddiagram.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if mirror3ddiagram.Rendered3DShape != nil {
+		stage.UnstageBranch(mirror3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(mirrorcore3dshape) {
+		return
+	}
+
+	mirrorcore3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(mirrorpetals3dshape) {
+		return
+	}
+
+	mirrorpetals3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (originalpoints3dshape *OriginalPoints3DShape) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -7337,11 +7913,20 @@ func (plantabstract *PlantAbstract) GongUnstageBranch(stage *Stage) {
 	for _, _stool3ddiagram := range plantabstract.Stool3DDiagrams {
 		stage.UnstageBranch(_stool3ddiagram)
 	}
+	for _, _clocklegacy3ddiagram := range plantabstract.ClockLegacy3DDiagrams {
+		stage.UnstageBranch(_clocklegacy3ddiagram)
+	}
 	for _, _clock2ddiagram := range plantabstract.Clock2DDiagrams {
 		stage.UnstageBranch(_clock2ddiagram)
 	}
 	for _, _clock3ddiagram := range plantabstract.Clock3DDiagrams {
 		stage.UnstageBranch(_clock3ddiagram)
+	}
+	for _, _mirror3ddiagram := range plantabstract.Mirror3DDiagrams {
+		stage.UnstageBranch(_mirror3ddiagram)
+	}
+	for _, _table3ddiagram := range plantabstract.Table3DDiagrams {
+		stage.UnstageBranch(_table3ddiagram)
 	}
 
 }
@@ -8147,6 +8732,69 @@ func (stool3ddiagram *Stool3DDiagram) GongUnstageBranch(stage *Stage) {
 
 }
 
+func (table3ddiagram *Table3DDiagram) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(table3ddiagram) {
+		return
+	}
+
+	table3ddiagram.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if table3ddiagram.Rendered3DShape != nil {
+		stage.UnstageBranch(table3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(tableextensions3dshape) {
+		return
+	}
+
+	tableextensions3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (tableinner3dshape *TableInner3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(tableinner3dshape) {
+		return
+	}
+
+	tableinner3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(tablelegs3dshape) {
+		return
+	}
+
+	tablelegs3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (tiledfloor3dshape *TiledFloor3DShape) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -8717,8 +9365,29 @@ func (reference *Clock2DDiagram) GongReconstructPointersFromReferences(stage *St
 
 func (reference *Clock3DDiagram) GongReconstructPointersFromReferences(stage *Stage, instance *Clock3DDiagram) {
 	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.Rendered3DShape, stage.Rendered3DShapes_reference, instance.Rendered3DShape)
+	// insertion point for slice of pointers field
+}
+
+func (reference *ClockHoursDisc3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *ClockHoursDisc3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *ClockLegacy3DDiagram) GongReconstructPointersFromReferences(stage *Stage, instance *ClockLegacy3DDiagram) {
+	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.SampledPoints3DShape, stage.SampledPoints3DShapes_reference, instance.SampledPoints3DShape)
 	__gong__reconstructPointer(&reference.Rendered3DShape, stage.Rendered3DShapes_reference, instance.Rendered3DShape)
+	// insertion point for slice of pointers field
+}
+
+func (reference *ClockMinutesDisc3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *ClockMinutesDisc3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *ClockOuterDisc3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *ClockOuterDisc3DShape) {
+	// insertion point for pointers field
 	// insertion point for slice of pointers field
 }
 
@@ -8874,6 +9543,22 @@ func (reference *MidArcVectorShapeGrid) GongReconstructPointersFromReferences(st
 	// insertion point for slice of pointers field
 }
 
+func (reference *Mirror3DDiagram) GongReconstructPointersFromReferences(stage *Stage, instance *Mirror3DDiagram) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.Rendered3DShape, stage.Rendered3DShapes_reference, instance.Rendered3DShape)
+	// insertion point for slice of pointers field
+}
+
+func (reference *MirrorCore3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *MirrorCore3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *MirrorPetals3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *MirrorPetals3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *OriginalPoints3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *OriginalPoints3DShape) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -9006,8 +9691,11 @@ func (reference *PlantAbstract) GongReconstructPointersFromReferences(stage *Sta
 	__gong__reconstructSliceOfPointersFromReferences(&reference.TubeVase3DDiagrams, stage.TubeVase3DDiagrams_reference, instance.TubeVase3DDiagrams)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Stool2DDiagrams, stage.Stool2DDiagrams_reference, instance.Stool2DDiagrams)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Stool3DDiagrams, stage.Stool3DDiagrams_reference, instance.Stool3DDiagrams)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ClockLegacy3DDiagrams, stage.ClockLegacy3DDiagrams_reference, instance.ClockLegacy3DDiagrams)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Clock2DDiagrams, stage.Clock2DDiagrams_reference, instance.Clock2DDiagrams)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Clock3DDiagrams, stage.Clock3DDiagrams_reference, instance.Clock3DDiagrams)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.Mirror3DDiagrams, stage.Mirror3DDiagrams_reference, instance.Mirror3DDiagrams)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.Table3DDiagrams, stage.Table3DDiagrams_reference, instance.Table3DDiagrams)
 }
 
 func (reference *PlantCircumferenceShape) GongReconstructPointersFromReferences(stage *Stage, instance *PlantCircumferenceShape) {
@@ -9277,6 +9965,27 @@ func (reference *Stool3DDiagram) GongReconstructPointersFromReferences(stage *St
 	// insertion point for slice of pointers field
 }
 
+func (reference *Table3DDiagram) GongReconstructPointersFromReferences(stage *Stage, instance *Table3DDiagram) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.Rendered3DShape, stage.Rendered3DShapes_reference, instance.Rendered3DShape)
+	// insertion point for slice of pointers field
+}
+
+func (reference *TableExtensions3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *TableExtensions3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *TableInner3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *TableInner3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *TableLegs3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *TableLegs3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *TiledFloor3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *TiledFloor3DShape) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -9519,8 +10228,29 @@ func (reference *Clock2DDiagram) GongReconstructPointersFromInstances(stage *Sta
 
 func (reference *Clock3DDiagram) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.Rendered3DShape, stage.Rendered3DShapes_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *ClockHoursDisc3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *ClockLegacy3DDiagram) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.SampledPoints3DShape, stage.SampledPoints3DShapes_instance)
 	__gong__reconstructPointerFromInstance(&reference.Rendered3DShape, stage.Rendered3DShapes_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *ClockMinutesDisc3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *ClockOuterDisc3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
 
@@ -9676,6 +10406,22 @@ func (reference *MidArcVectorShapeGrid) GongReconstructPointersFromInstances(sta
 	// insertion point for slice of pointers fields
 }
 
+func (reference *Mirror3DDiagram) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.Rendered3DShape, stage.Rendered3DShapes_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *MirrorCore3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *MirrorPetals3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
 func (reference *OriginalPoints3DShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
@@ -9808,8 +10554,11 @@ func (reference *PlantAbstract) GongReconstructPointersFromInstances(stage *Stag
 	__gong__reconstructSliceOfPointersFromInstances(&reference.TubeVase3DDiagrams, stage.TubeVase3DDiagrams_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Stool2DDiagrams, stage.Stool2DDiagrams_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Stool3DDiagrams, stage.Stool3DDiagrams_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ClockLegacy3DDiagrams, stage.ClockLegacy3DDiagrams_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Clock2DDiagrams, stage.Clock2DDiagrams_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Clock3DDiagrams, stage.Clock3DDiagrams_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.Mirror3DDiagrams, stage.Mirror3DDiagrams_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.Table3DDiagrams, stage.Table3DDiagrams_instance)
 }
 
 func (reference *PlantCircumferenceShape) GongReconstructPointersFromInstances(stage *Stage) {
@@ -10076,6 +10825,27 @@ func (reference *Stool3DDiagram) GongReconstructPointersFromInstances(stage *Sta
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.SampledPoints3DShape, stage.SampledPoints3DShapes_instance)
 	__gong__reconstructPointerFromInstance(&reference.Rendered3DShape, stage.Rendered3DShapes_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *Table3DDiagram) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.Rendered3DShape, stage.Rendered3DShapes_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *TableExtensions3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *TableInner3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *TableLegs3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
 
@@ -10491,17 +11261,14 @@ func (clock3ddiagram *Clock3DDiagram) GongDiff(stage *Stage, clock3ddiagramOther
 	if clock3ddiagram.Name != clock3ddiagramOther.Name {
 		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "Name"))
 	}
-	if clock3ddiagram.IsHiddenClockTopCurveShape != clock3ddiagramOther.IsHiddenClockTopCurveShape {
-		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsHiddenClockTopCurveShape"))
+	if clock3ddiagram.IsHiddenClockOuterDisc3DShape != clock3ddiagramOther.IsHiddenClockOuterDisc3DShape {
+		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsHiddenClockOuterDisc3DShape"))
 	}
-	if clock3ddiagram.IsHiddenTorus3DShape != clock3ddiagramOther.IsHiddenTorus3DShape {
-		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsHiddenTorus3DShape"))
+	if clock3ddiagram.IsHiddenClockHoursDisc3DShape != clock3ddiagramOther.IsHiddenClockHoursDisc3DShape {
+		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsHiddenClockHoursDisc3DShape"))
 	}
-	if clock3ddiagram.IsHiddenSampledPoints3DShape != clock3ddiagramOther.IsHiddenSampledPoints3DShape {
-		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsHiddenSampledPoints3DShape"))
-	}
-	if clock3ddiagram.SampledPoints3DShape != clock3ddiagramOther.SampledPoints3DShape {
-		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "SampledPoints3DShape"))
+	if clock3ddiagram.IsHiddenClockMinutesDisc3DShape != clock3ddiagramOther.IsHiddenClockMinutesDisc3DShape {
+		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsHiddenClockMinutesDisc3DShape"))
 	}
 	if clock3ddiagram.IsHiddenTiledFloor3DShape != clock3ddiagramOther.IsHiddenTiledFloor3DShape {
 		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
@@ -10517,6 +11284,77 @@ func (clock3ddiagram *Clock3DDiagram) GongDiff(stage *Stage, clock3ddiagramOther
 	}
 	if clock3ddiagram.IsExpanded != clock3ddiagramOther.IsExpanded {
 		diffs = append(diffs, clock3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongDiff(stage *Stage, clockhoursdisc3dshapeOther *ClockHoursDisc3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if clockhoursdisc3dshape.Name != clockhoursdisc3dshapeOther.Name {
+		diffs = append(diffs, clockhoursdisc3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongDiff(stage *Stage, clocklegacy3ddiagramOther *ClockLegacy3DDiagram) (diffs []string) {
+	// insertion point for field diffs
+	if clocklegacy3ddiagram.Name != clocklegacy3ddiagramOther.Name {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "Name"))
+	}
+	if clocklegacy3ddiagram.IsHiddenClockTopCurveShape != clocklegacy3ddiagramOther.IsHiddenClockTopCurveShape {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenClockTopCurveShape"))
+	}
+	if clocklegacy3ddiagram.IsHiddenTorus3DShape != clocklegacy3ddiagramOther.IsHiddenTorus3DShape {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenTorus3DShape"))
+	}
+	if clocklegacy3ddiagram.IsHiddenSampledPoints3DShape != clocklegacy3ddiagramOther.IsHiddenSampledPoints3DShape {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenSampledPoints3DShape"))
+	}
+	if clocklegacy3ddiagram.SampledPoints3DShape != clocklegacy3ddiagramOther.SampledPoints3DShape {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "SampledPoints3DShape"))
+	}
+	if clocklegacy3ddiagram.IsHiddenTiledFloor3DShape != clocklegacy3ddiagramOther.IsHiddenTiledFloor3DShape {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+	}
+	if clocklegacy3ddiagram.Rendered3DShape != clocklegacy3ddiagramOther.Rendered3DShape {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+	}
+	if clocklegacy3ddiagram.IsChecked != clocklegacy3ddiagramOther.IsChecked {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "IsChecked"))
+	}
+	if clocklegacy3ddiagram.ComputedPrefix != clocklegacy3ddiagramOther.ComputedPrefix {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+	}
+	if clocklegacy3ddiagram.IsExpanded != clocklegacy3ddiagramOther.IsExpanded {
+		diffs = append(diffs, clocklegacy3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongDiff(stage *Stage, clockminutesdisc3dshapeOther *ClockMinutesDisc3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if clockminutesdisc3dshape.Name != clockminutesdisc3dshapeOther.Name {
+		diffs = append(diffs, clockminutesdisc3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongDiff(stage *Stage, clockouterdisc3dshapeOther *ClockOuterDisc3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if clockouterdisc3dshape.Name != clockouterdisc3dshapeOther.Name {
+		diffs = append(diffs, clockouterdisc3dshape.GongMarshallField(stage, "Name"))
 	}
 
 	return
@@ -11072,6 +11910,60 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongDiff(stage *Stage, midar
 	// insertion point for field diffs
 	if midarcvectorshapegrid.Name != midarcvectorshapegridOther.Name {
 		diffs = append(diffs, midarcvectorshapegrid.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (mirror3ddiagram *Mirror3DDiagram) GongDiff(stage *Stage, mirror3ddiagramOther *Mirror3DDiagram) (diffs []string) {
+	// insertion point for field diffs
+	if mirror3ddiagram.Name != mirror3ddiagramOther.Name {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "Name"))
+	}
+	if mirror3ddiagram.IsHiddenMirrorCore3DShape != mirror3ddiagramOther.IsHiddenMirrorCore3DShape {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorCore3DShape"))
+	}
+	if mirror3ddiagram.IsHiddenMirrorPetals3DShape != mirror3ddiagramOther.IsHiddenMirrorPetals3DShape {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorPetals3DShape"))
+	}
+	if mirror3ddiagram.IsHiddenTiledFloor3DShape != mirror3ddiagramOther.IsHiddenTiledFloor3DShape {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+	}
+	if mirror3ddiagram.Rendered3DShape != mirror3ddiagramOther.Rendered3DShape {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+	}
+	if mirror3ddiagram.IsChecked != mirror3ddiagramOther.IsChecked {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsChecked"))
+	}
+	if mirror3ddiagram.ComputedPrefix != mirror3ddiagramOther.ComputedPrefix {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+	}
+	if mirror3ddiagram.IsExpanded != mirror3ddiagramOther.IsExpanded {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (mirrorcore3dshape *MirrorCore3DShape) GongDiff(stage *Stage, mirrorcore3dshapeOther *MirrorCore3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if mirrorcore3dshape.Name != mirrorcore3dshapeOther.Name {
+		diffs = append(diffs, mirrorcore3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongDiff(stage *Stage, mirrorpetals3dshapeOther *MirrorPetals3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if mirrorpetals3dshape.Name != mirrorpetals3dshapeOther.Name {
+		diffs = append(diffs, mirrorpetals3dshape.GongMarshallField(stage, "Name"))
 	}
 
 	return
@@ -11733,6 +12625,12 @@ func (plantabstract *PlantAbstract) GongDiff(stage *Stage, plantabstractOther *P
 	if ops := __gong__diffSliceOfPointers(stage, plantabstract, "Stool3DDiagrams", plantabstractOther.Stool3DDiagrams, plantabstract.Stool3DDiagrams); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if plantabstract.IsClockLegacy3DDiagramsNodeExpanded != plantabstractOther.IsClockLegacy3DDiagramsNodeExpanded {
+		diffs = append(diffs, plantabstract.GongMarshallField(stage, "IsClockLegacy3DDiagramsNodeExpanded"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, plantabstract, "ClockLegacy3DDiagrams", plantabstractOther.ClockLegacy3DDiagrams, plantabstract.ClockLegacy3DDiagrams); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if plantabstract.IsClock2DDiagramsNodeExpanded != plantabstractOther.IsClock2DDiagramsNodeExpanded {
 		diffs = append(diffs, plantabstract.GongMarshallField(stage, "IsClock2DDiagramsNodeExpanded"))
 	}
@@ -11743,6 +12641,18 @@ func (plantabstract *PlantAbstract) GongDiff(stage *Stage, plantabstractOther *P
 		diffs = append(diffs, plantabstract.GongMarshallField(stage, "IsClock3DDiagramsNodeExpanded"))
 	}
 	if ops := __gong__diffSliceOfPointers(stage, plantabstract, "Clock3DDiagrams", plantabstractOther.Clock3DDiagrams, plantabstract.Clock3DDiagrams); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if plantabstract.IsMirror3DDiagramsNodeExpanded != plantabstractOther.IsMirror3DDiagramsNodeExpanded {
+		diffs = append(diffs, plantabstract.GongMarshallField(stage, "IsMirror3DDiagramsNodeExpanded"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, plantabstract, "Mirror3DDiagrams", plantabstractOther.Mirror3DDiagrams, plantabstract.Mirror3DDiagrams); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if plantabstract.IsTable3DDiagramsNodeExpanded != plantabstractOther.IsTable3DDiagramsNodeExpanded {
+		diffs = append(diffs, plantabstract.GongMarshallField(stage, "IsTable3DDiagramsNodeExpanded"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, plantabstract, "Table3DDiagrams", plantabstractOther.Table3DDiagrams, plantabstract.Table3DDiagrams); ops != "" {
 		diffs = append(diffs, ops)
 	}
 
@@ -13261,6 +14171,74 @@ func (stool3ddiagram *Stool3DDiagram) GongDiff(stage *Stage, stool3ddiagramOther
 
 // GongDiff computes the diff between the instance and another instance of same gong struct type
 // and returns the list of differences as strings
+func (table3ddiagram *Table3DDiagram) GongDiff(stage *Stage, table3ddiagramOther *Table3DDiagram) (diffs []string) {
+	// insertion point for field diffs
+	if table3ddiagram.Name != table3ddiagramOther.Name {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "Name"))
+	}
+	if table3ddiagram.IsHiddenTableInner3DShape != table3ddiagramOther.IsHiddenTableInner3DShape {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "IsHiddenTableInner3DShape"))
+	}
+	if table3ddiagram.IsHiddenTableExtensions3DShape != table3ddiagramOther.IsHiddenTableExtensions3DShape {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "IsHiddenTableExtensions3DShape"))
+	}
+	if table3ddiagram.IsHiddenTableLegs3DShape != table3ddiagramOther.IsHiddenTableLegs3DShape {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "IsHiddenTableLegs3DShape"))
+	}
+	if table3ddiagram.IsHiddenTiledFloor3DShape != table3ddiagramOther.IsHiddenTiledFloor3DShape {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+	}
+	if table3ddiagram.Rendered3DShape != table3ddiagramOther.Rendered3DShape {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+	}
+	if table3ddiagram.IsChecked != table3ddiagramOther.IsChecked {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "IsChecked"))
+	}
+	if table3ddiagram.ComputedPrefix != table3ddiagramOther.ComputedPrefix {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+	}
+	if table3ddiagram.IsExpanded != table3ddiagramOther.IsExpanded {
+		diffs = append(diffs, table3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (tableextensions3dshape *TableExtensions3DShape) GongDiff(stage *Stage, tableextensions3dshapeOther *TableExtensions3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if tableextensions3dshape.Name != tableextensions3dshapeOther.Name {
+		diffs = append(diffs, tableextensions3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (tableinner3dshape *TableInner3DShape) GongDiff(stage *Stage, tableinner3dshapeOther *TableInner3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if tableinner3dshape.Name != tableinner3dshapeOther.Name {
+		diffs = append(diffs, tableinner3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (tablelegs3dshape *TableLegs3DShape) GongDiff(stage *Stage, tablelegs3dshapeOther *TableLegs3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if tablelegs3dshape.Name != tablelegs3dshapeOther.Name {
+		diffs = append(diffs, tablelegs3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
 func (tiledfloor3dshape *TiledFloor3DShape) GongDiff(stage *Stage, tiledfloor3dshapeOther *TiledFloor3DShape) (diffs []string) {
 	// insertion point for field diffs
 	if tiledfloor3dshape.Name != tiledfloor3dshapeOther.Name {
@@ -14345,6 +15323,1750 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *Angle0Shape:
+		if inst != nil {
+			return stage.Angle0Shapes_reference[inst]
+		}
+	case *ArcNormalVectorShape:
+		if inst != nil {
+			return stage.ArcNormalVectorShapes_reference[inst]
+		}
+	case *ArcNormalVectorShapeGrid:
+		if inst != nil {
+			return stage.ArcNormalVectorShapeGrids_reference[inst]
+		}
+	case *AxesShape:
+		if inst != nil {
+			return stage.AxesShapes_reference[inst]
+		}
+	case *BaseVectorShape:
+		if inst != nil {
+			return stage.BaseVectorShapes_reference[inst]
+		}
+	case *BaseVectorShapeGrid:
+		if inst != nil {
+			return stage.BaseVectorShapeGrids_reference[inst]
+		}
+	case *BottomCurvePlane1Shape:
+		if inst != nil {
+			return stage.BottomCurvePlane1Shapes_reference[inst]
+		}
+	case *BottomCurvePlane2Shape:
+		if inst != nil {
+			return stage.BottomCurvePlane2Shapes_reference[inst]
+		}
+	case *CarvedOutBottomCurvePlane1Shape:
+		if inst != nil {
+			return stage.CarvedOutBottomCurvePlane1Shapes_reference[inst]
+		}
+	case *CarvedOutTopCurvePlane1Shape:
+		if inst != nil {
+			return stage.CarvedOutTopCurvePlane1Shapes_reference[inst]
+		}
+	case *CarvedOutVaseTrapezeRingShape:
+		if inst != nil {
+			return stage.CarvedOutVaseTrapezeRingShapes_reference[inst]
+		}
+	case *ChosenP1P2PairShape:
+		if inst != nil {
+			return stage.ChosenP1P2PairShapes_reference[inst]
+		}
+	case *CircleGridShape:
+		if inst != nil {
+			return stage.CircleGridShapes_reference[inst]
+		}
+	case *Circumference3DShape:
+		if inst != nil {
+			return stage.Circumference3DShapes_reference[inst]
+		}
+	case *Clock2DDiagram:
+		if inst != nil {
+			return stage.Clock2DDiagrams_reference[inst]
+		}
+	case *Clock3DDiagram:
+		if inst != nil {
+			return stage.Clock3DDiagrams_reference[inst]
+		}
+	case *ClockHoursDisc3DShape:
+		if inst != nil {
+			return stage.ClockHoursDisc3DShapes_reference[inst]
+		}
+	case *ClockLegacy3DDiagram:
+		if inst != nil {
+			return stage.ClockLegacy3DDiagrams_reference[inst]
+		}
+	case *ClockMinutesDisc3DShape:
+		if inst != nil {
+			return stage.ClockMinutesDisc3DShapes_reference[inst]
+		}
+	case *ClockOuterDisc3DShape:
+		if inst != nil {
+			return stage.ClockOuterDisc3DShapes_reference[inst]
+		}
+	case *ClockTopCurveShape:
+		if inst != nil {
+			return stage.ClockTopCurveShapes_reference[inst]
+		}
+	case *CutLine3DShape:
+		if inst != nil {
+			return stage.CutLine3DShapes_reference[inst]
+		}
+	case *EndArcShape:
+		if inst != nil {
+			return stage.EndArcShapes_reference[inst]
+		}
+	case *EndArcShapeGrid:
+		if inst != nil {
+			return stage.EndArcShapeGrids_reference[inst]
+		}
+	case *EndHalfwayArcShape:
+		if inst != nil {
+			return stage.EndHalfwayArcShapes_reference[inst]
+		}
+	case *EndHalfwayArcShapeGrid:
+		if inst != nil {
+			return stage.EndHalfwayArcShapeGrids_reference[inst]
+		}
+	case *ExplanationTextShape:
+		if inst != nil {
+			return stage.ExplanationTextShapes_reference[inst]
+		}
+	case *Eye3DShape:
+		if inst != nil {
+			return stage.Eye3DShapes_reference[inst]
+		}
+	case *EyeCornersSampledPoints3DShape:
+		if inst != nil {
+			return stage.EyeCornersSampledPoints3DShapes_reference[inst]
+		}
+	case *EyeSampledPoints3DShape:
+		if inst != nil {
+			return stage.EyeSampledPoints3DShapes_reference[inst]
+		}
+	case *EyeSeatBottomCurveShape:
+		if inst != nil {
+			return stage.EyeSeatBottomCurveShapes_reference[inst]
+		}
+	case *EyeStoolBottomCurveShape:
+		if inst != nil {
+			return stage.EyeStoolBottomCurveShapes_reference[inst]
+		}
+	case *EyeVolume3DShape:
+		if inst != nil {
+			return stage.EyeVolume3DShapes_reference[inst]
+		}
+	case *GridPathShape:
+		if inst != nil {
+			return stage.GridPathShapes_reference[inst]
+		}
+	case *GrowthCurve2D:
+		if inst != nil {
+			return stage.GrowthCurve2Ds_reference[inst]
+		}
+	case *GrowthCurve2DRibbon:
+		if inst != nil {
+			return stage.GrowthCurve2DRibbons_reference[inst]
+		}
+	case *GrowthCurve2DRibbonEndShape:
+		if inst != nil {
+			return stage.GrowthCurve2DRibbonEndShapes_reference[inst]
+		}
+	case *GrowthCurve2DRibbonStartShape:
+		if inst != nil {
+			return stage.GrowthCurve2DRibbonStartShapes_reference[inst]
+		}
+	case *GrowthCurveRhombusGridShape:
+		if inst != nil {
+			return stage.GrowthCurveRhombusGridShapes_reference[inst]
+		}
+	case *GrowthCurveRhombusShape:
+		if inst != nil {
+			return stage.GrowthCurveRhombusShapes_reference[inst]
+		}
+	case *GrowthVectorShape:
+		if inst != nil {
+			return stage.GrowthVectorShapes_reference[inst]
+		}
+	case *InitialRhombusGridShape:
+		if inst != nil {
+			return stage.InitialRhombusGridShapes_reference[inst]
+		}
+	case *InitialRhombusShape:
+		if inst != nil {
+			return stage.InitialRhombusShapes_reference[inst]
+		}
+	case *Key3DShape:
+		if inst != nil {
+			return stage.Key3DShapes_reference[inst]
+		}
+	case *KeyHole3DShape:
+		if inst != nil {
+			return stage.KeyHole3DShapes_reference[inst]
+		}
+	case *KeyHoleShape:
+		if inst != nil {
+			return stage.KeyHoleShapes_reference[inst]
+		}
+	case *Leaves3DShape:
+		if inst != nil {
+			return stage.Leaves3DShapes_reference[inst]
+		}
+	case *Library:
+		if inst != nil {
+			return stage.Librarys_reference[inst]
+		}
+	case *MidArcVectorShape:
+		if inst != nil {
+			return stage.MidArcVectorShapes_reference[inst]
+		}
+	case *MidArcVectorShapeGrid:
+		if inst != nil {
+			return stage.MidArcVectorShapeGrids_reference[inst]
+		}
+	case *Mirror3DDiagram:
+		if inst != nil {
+			return stage.Mirror3DDiagrams_reference[inst]
+		}
+	case *MirrorCore3DShape:
+		if inst != nil {
+			return stage.MirrorCore3DShapes_reference[inst]
+		}
+	case *MirrorPetals3DShape:
+		if inst != nil {
+			return stage.MirrorPetals3DShapes_reference[inst]
+		}
+	case *OriginalPoints3DShape:
+		if inst != nil {
+			return stage.OriginalPoints3DShapes_reference[inst]
+		}
+	case *ParastichyMCurves3DShape:
+		if inst != nil {
+			return stage.ParastichyMCurves3DShapes_reference[inst]
+		}
+	case *ParastichyNCurves3DShape:
+		if inst != nil {
+			return stage.ParastichyNCurves3DShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DRibbon:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DRibbons_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DRibbonEndShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DRibbonEndShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DRibbonStartShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DRibbonStartShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectory:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectorys_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1CurveShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1P2:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectoryP1P2s_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1PointShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectoryP1PointShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP2CurveShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP2PointShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectoryP2PointShapes_reference[inst]
+		}
+	case *PartiallyGrowthCurve2DTrajectoryShape:
+		if inst != nil {
+			return stage.PartiallyGrowthCurve2DTrajectoryShapes_reference[inst]
+		}
+	case *PartiallyRotatedSeatBottomCurveShape:
+		if inst != nil {
+			return stage.PartiallyRotatedSeatBottomCurveShapes_reference[inst]
+		}
+	case *PartiallyRotatedSeatTopCurveShape:
+		if inst != nil {
+			return stage.PartiallyRotatedSeatTopCurveShapes_reference[inst]
+		}
+	case *PartiallyRotatedTorusShape:
+		if inst != nil {
+			return stage.PartiallyRotatedTorusShapes_reference[inst]
+		}
+	case *PerpendicularVector:
+		if inst != nil {
+			return stage.PerpendicularVectors_reference[inst]
+		}
+	case *PerpendicularVectorGrid:
+		if inst != nil {
+			return stage.PerpendicularVectorGrids_reference[inst]
+		}
+	case *PerpendicularVectorGridHalfway:
+		if inst != nil {
+			return stage.PerpendicularVectorGridHalfways_reference[inst]
+		}
+	case *PerpendicularVectorHalfway:
+		if inst != nil {
+			return stage.PerpendicularVectorHalfways_reference[inst]
+		}
+	case *Plant2DDiagram:
+		if inst != nil {
+			return stage.Plant2DDiagrams_reference[inst]
+		}
+	case *Plant3DDiagram:
+		if inst != nil {
+			return stage.Plant3DDiagrams_reference[inst]
+		}
+	case *PlantAbstract:
+		if inst != nil {
+			return stage.PlantAbstracts_reference[inst]
+		}
+	case *PlantCircumferenceShape:
+		if inst != nil {
+			return stage.PlantCircumferenceShapes_reference[inst]
+		}
+	case *PointsAndLines3DShape:
+		if inst != nil {
+			return stage.PointsAndLines3DShapes_reference[inst]
+		}
+	case *PxShape:
+		if inst != nil {
+			return stage.PxShapes_reference[inst]
+		}
+	case *Rendered3DShape:
+		if inst != nil {
+			return stage.Rendered3DShapes_reference[inst]
+		}
+	case *RhombusShape:
+		if inst != nil {
+			return stage.RhombusShapes_reference[inst]
+		}
+	case *RhombusStuff:
+		if inst != nil {
+			return stage.RhombusStuffs_reference[inst]
+		}
+	case *RotatedRhombusGridShape:
+		if inst != nil {
+			return stage.RotatedRhombusGridShapes_reference[inst]
+		}
+	case *RotatedRhombusShape:
+		if inst != nil {
+			return stage.RotatedRhombusShapes_reference[inst]
+		}
+	case *RotatedSampledPoints3DShape:
+		if inst != nil {
+			return stage.RotatedSampledPoints3DShapes_reference[inst]
+		}
+	case *RotatedSeatAndLegs3DShape:
+		if inst != nil {
+			return stage.RotatedSeatAndLegs3DShapes_reference[inst]
+		}
+	case *SampledPoints3DShape:
+		if inst != nil {
+			return stage.SampledPoints3DShapes_reference[inst]
+		}
+	case *Seat3DShape:
+		if inst != nil {
+			return stage.Seat3DShapes_reference[inst]
+		}
+	case *SeatAndLegs3DShape:
+		if inst != nil {
+			return stage.SeatAndLegs3DShapes_reference[inst]
+		}
+	case *SeatBottomCurveShape:
+		if inst != nil {
+			return stage.SeatBottomCurveShapes_reference[inst]
+		}
+	case *SeatTopCurveShape:
+		if inst != nil {
+			return stage.SeatTopCurveShapes_reference[inst]
+		}
+	case *ShiftedBottomTopStartArcShape:
+		if inst != nil {
+			return stage.ShiftedBottomTopStartArcShapes_reference[inst]
+		}
+	case *ShiftedBottomTopStartArcShapeGrid:
+		if inst != nil {
+			return stage.ShiftedBottomTopStartArcShapeGrids_reference[inst]
+		}
+	case *ShiftedLeftGrowthCurve2DRibbon:
+		if inst != nil {
+			return stage.ShiftedLeftGrowthCurve2DRibbons_reference[inst]
+		}
+	case *ShiftedLeftGrowthCurve2DRibbonEndShape:
+		if inst != nil {
+			return stage.ShiftedLeftGrowthCurve2DRibbonEndShapes_reference[inst]
+		}
+	case *ShiftedLeftGrowthCurve2DRibbonStartShape:
+		if inst != nil {
+			return stage.ShiftedLeftGrowthCurve2DRibbonStartShapes_reference[inst]
+		}
+	case *ShiftedLeftPartiallyGrowthCurve2DRibbon:
+		if inst != nil {
+			return stage.ShiftedLeftPartiallyGrowthCurve2DRibbons_reference[inst]
+		}
+	case *ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape:
+		if inst != nil {
+			return stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapes_reference[inst]
+		}
+	case *ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape:
+		if inst != nil {
+			return stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapes_reference[inst]
+		}
+	case *ShiftedLeftStackGrowthCurveEndArcShape:
+		if inst != nil {
+			return stage.ShiftedLeftStackGrowthCurveEndArcShapes_reference[inst]
+		}
+	case *ShiftedLeftStackGrowthCurveStartArcShape:
+		if inst != nil {
+			return stage.ShiftedLeftStackGrowthCurveStartArcShapes_reference[inst]
+		}
+	case *ShiftedLeftStackNormalVector:
+		if inst != nil {
+			return stage.ShiftedLeftStackNormalVectors_reference[inst]
+		}
+	case *ShiftedLeftStackOfGrowthCurve:
+		if inst != nil {
+			return stage.ShiftedLeftStackOfGrowthCurves_reference[inst]
+		}
+	case *ShiftedLeftStackOfNormalVector:
+		if inst != nil {
+			return stage.ShiftedLeftStackOfNormalVectors_reference[inst]
+		}
+	case *ShiftedRightGrowthCurve2DRibbon:
+		if inst != nil {
+			return stage.ShiftedRightGrowthCurve2DRibbons_reference[inst]
+		}
+	case *ShiftedRightGrowthCurve2DRibbonEndShape:
+		if inst != nil {
+			return stage.ShiftedRightGrowthCurve2DRibbonEndShapes_reference[inst]
+		}
+	case *ShiftedRightGrowthCurve2DRibbonStartShape:
+		if inst != nil {
+			return stage.ShiftedRightGrowthCurve2DRibbonStartShapes_reference[inst]
+		}
+	case *StackGrowthCurve2DEndHalfwayArcShape:
+		if inst != nil {
+			return stage.StackGrowthCurve2DEndHalfwayArcShapes_reference[inst]
+		}
+	case *StackGrowthCurve2DRibbonEndShape:
+		if inst != nil {
+			return stage.StackGrowthCurve2DRibbonEndShapes_reference[inst]
+		}
+	case *StackGrowthCurve2DRibbonStartShape:
+		if inst != nil {
+			return stage.StackGrowthCurve2DRibbonStartShapes_reference[inst]
+		}
+	case *StackGrowthCurve2DStartHalfwayArcShape:
+		if inst != nil {
+			return stage.StackGrowthCurve2DStartHalfwayArcShapes_reference[inst]
+		}
+	case *StackOfGrowthCurve2D:
+		if inst != nil {
+			return stage.StackOfGrowthCurve2Ds_reference[inst]
+		}
+	case *StackOfGrowthCurve2DByGrowthVector:
+		if inst != nil {
+			return stage.StackOfGrowthCurve2DByGrowthVectors_reference[inst]
+		}
+	case *StackOfGrowthCurve2DRibbon:
+		if inst != nil {
+			return stage.StackOfGrowthCurve2DRibbons_reference[inst]
+		}
+	case *StackOfPartiallyRotatedTorusShape:
+		if inst != nil {
+			return stage.StackOfPartiallyRotatedTorusShapes_reference[inst]
+		}
+	case *StackOfRotatedCarvedOutVaseTrapezeRingsShape:
+		if inst != nil {
+			return stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapes_reference[inst]
+		}
+	case *StackOfRotatedGrowthCurve2D:
+		if inst != nil {
+			return stage.StackOfRotatedGrowthCurve2Ds_reference[inst]
+		}
+	case *StackOfRotatedGrowthCurve2DRibbon:
+		if inst != nil {
+			return stage.StackOfRotatedGrowthCurve2DRibbons_reference[inst]
+		}
+	case *StackRotatedGrowthCurve2DEndArcShape:
+		if inst != nil {
+			return stage.StackRotatedGrowthCurve2DEndArcShapes_reference[inst]
+		}
+	case *StackRotatedGrowthCurve2DRibbonEndShape:
+		if inst != nil {
+			return stage.StackRotatedGrowthCurve2DRibbonEndShapes_reference[inst]
+		}
+	case *StackRotatedGrowthCurve2DRibbonStartShape:
+		if inst != nil {
+			return stage.StackRotatedGrowthCurve2DRibbonStartShapes_reference[inst]
+		}
+	case *StackRotatedGrowthCurve2DStartArcShape:
+		if inst != nil {
+			return stage.StackRotatedGrowthCurve2DStartArcShapes_reference[inst]
+		}
+	case *StartArcShape:
+		if inst != nil {
+			return stage.StartArcShapes_reference[inst]
+		}
+	case *StartArcShapeGrid:
+		if inst != nil {
+			return stage.StartArcShapeGrids_reference[inst]
+		}
+	case *StartHalfwayArcShape:
+		if inst != nil {
+			return stage.StartHalfwayArcShapes_reference[inst]
+		}
+	case *StartHalfwayArcShapeGrid:
+		if inst != nil {
+			return stage.StartHalfwayArcShapeGrids_reference[inst]
+		}
+	case *StemCylinder3DShape:
+		if inst != nil {
+			return stage.StemCylinder3DShapes_reference[inst]
+		}
+	case *Stool2DDiagram:
+		if inst != nil {
+			return stage.Stool2DDiagrams_reference[inst]
+		}
+	case *Stool3DDiagram:
+		if inst != nil {
+			return stage.Stool3DDiagrams_reference[inst]
+		}
+	case *Table3DDiagram:
+		if inst != nil {
+			return stage.Table3DDiagrams_reference[inst]
+		}
+	case *TableExtensions3DShape:
+		if inst != nil {
+			return stage.TableExtensions3DShapes_reference[inst]
+		}
+	case *TableInner3DShape:
+		if inst != nil {
+			return stage.TableInner3DShapes_reference[inst]
+		}
+	case *TableLegs3DShape:
+		if inst != nil {
+			return stage.TableLegs3DShapes_reference[inst]
+		}
+	case *TiledFloor3DShape:
+		if inst != nil {
+			return stage.TiledFloor3DShapes_reference[inst]
+		}
+	case *TopCurvePlane1Shape:
+		if inst != nil {
+			return stage.TopCurvePlane1Shapes_reference[inst]
+		}
+	case *TopCurvePlane2Shape:
+		if inst != nil {
+			return stage.TopCurvePlane2Shapes_reference[inst]
+		}
+	case *TopEndArcShape:
+		if inst != nil {
+			return stage.TopEndArcShapes_reference[inst]
+		}
+	case *TopEndArcShapeGrid:
+		if inst != nil {
+			return stage.TopEndArcShapeGrids_reference[inst]
+		}
+	case *TopEndHalfwayArcShape:
+		if inst != nil {
+			return stage.TopEndHalfwayArcShapes_reference[inst]
+		}
+	case *TopEndHalfwayArcShapeGrid:
+		if inst != nil {
+			return stage.TopEndHalfwayArcShapeGrids_reference[inst]
+		}
+	case *TopGrowthCurve2D:
+		if inst != nil {
+			return stage.TopGrowthCurve2Ds_reference[inst]
+		}
+	case *TopMidArcVectorShape:
+		if inst != nil {
+			return stage.TopMidArcVectorShapes_reference[inst]
+		}
+	case *TopMidArcVectorShapeGrid:
+		if inst != nil {
+			return stage.TopMidArcVectorShapeGrids_reference[inst]
+		}
+	case *TopStackGrowthCurve2DEndHalfwayArcShape:
+		if inst != nil {
+			return stage.TopStackGrowthCurve2DEndHalfwayArcShapes_reference[inst]
+		}
+	case *TopStackGrowthCurve2DStartHalfwayArcShape:
+		if inst != nil {
+			return stage.TopStackGrowthCurve2DStartHalfwayArcShapes_reference[inst]
+		}
+	case *TopStackOfGrowthCurve2D:
+		if inst != nil {
+			return stage.TopStackOfGrowthCurve2Ds_reference[inst]
+		}
+	case *TopStackOfRotatedGrowthCurve2D:
+		if inst != nil {
+			return stage.TopStackOfRotatedGrowthCurve2Ds_reference[inst]
+		}
+	case *TopStackOfRotatedGrowthCurve2DEndArcShape:
+		if inst != nil {
+			return stage.TopStackOfRotatedGrowthCurve2DEndArcShapes_reference[inst]
+		}
+	case *TopStackOfRotatedGrowthCurve2DStartArcShape:
+		if inst != nil {
+			return stage.TopStackOfRotatedGrowthCurve2DStartArcShapes_reference[inst]
+		}
+	case *TopStartArcShape:
+		if inst != nil {
+			return stage.TopStartArcShapes_reference[inst]
+		}
+	case *TopStartArcShapeGrid:
+		if inst != nil {
+			return stage.TopStartArcShapeGrids_reference[inst]
+		}
+	case *TopStartHalfwayArcShape:
+		if inst != nil {
+			return stage.TopStartHalfwayArcShapes_reference[inst]
+		}
+	case *TopStartHalfwayArcShapeGrid:
+		if inst != nil {
+			return stage.TopStartHalfwayArcShapeGrids_reference[inst]
+		}
+	case *Torus3DShape:
+		if inst != nil {
+			return stage.Torus3DShapes_reference[inst]
+		}
+	case *TorusEdge3DShape:
+		if inst != nil {
+			return stage.TorusEdge3DShapes_reference[inst]
+		}
+	case *TorusStackShape:
+		if inst != nil {
+			return stage.TorusStackShapes_reference[inst]
+		}
+	case *TubeVase3DDiagram:
+		if inst != nil {
+			return stage.TubeVase3DDiagrams_reference[inst]
+		}
+	case *TubeVaseAbstract:
+		if inst != nil {
+			return stage.TubeVaseAbstracts_reference[inst]
+		}
+	case *Vase2DDiagram:
+		if inst != nil {
+			return stage.Vase2DDiagrams_reference[inst]
+		}
+	case *VaseTrapezeBasePlateShape:
+		if inst != nil {
+			return stage.VaseTrapezeBasePlateShapes_reference[inst]
+		}
+	case *VaseTrapezeRingShape:
+		if inst != nil {
+			return stage.VaseTrapezeRingShapes_reference[inst]
+		}
+	case *VerticalTorusStackShape:
+		if inst != nil {
+			return stage.VerticalTorusStackShapes_reference[inst]
+		}
+	case *VolumeKey3DShape:
+		if inst != nil {
+			return stage.VolumeKey3DShapes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *Angle0Shape:
+		if ref != nil {
+			if inst, ok := stage.Angle0Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ArcNormalVectorShape:
+		if ref != nil {
+			if inst, ok := stage.ArcNormalVectorShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ArcNormalVectorShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.ArcNormalVectorShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AxesShape:
+		if ref != nil {
+			if inst, ok := stage.AxesShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *BaseVectorShape:
+		if ref != nil {
+			if inst, ok := stage.BaseVectorShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *BaseVectorShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.BaseVectorShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *BottomCurvePlane1Shape:
+		if ref != nil {
+			if inst, ok := stage.BottomCurvePlane1Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *BottomCurvePlane2Shape:
+		if ref != nil {
+			if inst, ok := stage.BottomCurvePlane2Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CarvedOutBottomCurvePlane1Shape:
+		if ref != nil {
+			if inst, ok := stage.CarvedOutBottomCurvePlane1Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CarvedOutTopCurvePlane1Shape:
+		if ref != nil {
+			if inst, ok := stage.CarvedOutTopCurvePlane1Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CarvedOutVaseTrapezeRingShape:
+		if ref != nil {
+			if inst, ok := stage.CarvedOutVaseTrapezeRingShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ChosenP1P2PairShape:
+		if ref != nil {
+			if inst, ok := stage.ChosenP1P2PairShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CircleGridShape:
+		if ref != nil {
+			if inst, ok := stage.CircleGridShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Circumference3DShape:
+		if ref != nil {
+			if inst, ok := stage.Circumference3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Clock2DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Clock2DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Clock3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Clock3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ClockHoursDisc3DShape:
+		if ref != nil {
+			if inst, ok := stage.ClockHoursDisc3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ClockLegacy3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.ClockLegacy3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ClockMinutesDisc3DShape:
+		if ref != nil {
+			if inst, ok := stage.ClockMinutesDisc3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ClockOuterDisc3DShape:
+		if ref != nil {
+			if inst, ok := stage.ClockOuterDisc3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ClockTopCurveShape:
+		if ref != nil {
+			if inst, ok := stage.ClockTopCurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CutLine3DShape:
+		if ref != nil {
+			if inst, ok := stage.CutLine3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EndArcShape:
+		if ref != nil {
+			if inst, ok := stage.EndArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EndArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.EndArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EndHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.EndHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EndHalfwayArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.EndHalfwayArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ExplanationTextShape:
+		if ref != nil {
+			if inst, ok := stage.ExplanationTextShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Eye3DShape:
+		if ref != nil {
+			if inst, ok := stage.Eye3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EyeCornersSampledPoints3DShape:
+		if ref != nil {
+			if inst, ok := stage.EyeCornersSampledPoints3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EyeSampledPoints3DShape:
+		if ref != nil {
+			if inst, ok := stage.EyeSampledPoints3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EyeSeatBottomCurveShape:
+		if ref != nil {
+			if inst, ok := stage.EyeSeatBottomCurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EyeStoolBottomCurveShape:
+		if ref != nil {
+			if inst, ok := stage.EyeStoolBottomCurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EyeVolume3DShape:
+		if ref != nil {
+			if inst, ok := stage.EyeVolume3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GridPathShape:
+		if ref != nil {
+			if inst, ok := stage.GridPathShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GrowthCurve2D:
+		if ref != nil {
+			if inst, ok := stage.GrowthCurve2Ds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GrowthCurve2DRibbon:
+		if ref != nil {
+			if inst, ok := stage.GrowthCurve2DRibbons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GrowthCurve2DRibbonEndShape:
+		if ref != nil {
+			if inst, ok := stage.GrowthCurve2DRibbonEndShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GrowthCurve2DRibbonStartShape:
+		if ref != nil {
+			if inst, ok := stage.GrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GrowthCurveRhombusGridShape:
+		if ref != nil {
+			if inst, ok := stage.GrowthCurveRhombusGridShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GrowthCurveRhombusShape:
+		if ref != nil {
+			if inst, ok := stage.GrowthCurveRhombusShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GrowthVectorShape:
+		if ref != nil {
+			if inst, ok := stage.GrowthVectorShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *InitialRhombusGridShape:
+		if ref != nil {
+			if inst, ok := stage.InitialRhombusGridShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *InitialRhombusShape:
+		if ref != nil {
+			if inst, ok := stage.InitialRhombusShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Key3DShape:
+		if ref != nil {
+			if inst, ok := stage.Key3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *KeyHole3DShape:
+		if ref != nil {
+			if inst, ok := stage.KeyHole3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *KeyHoleShape:
+		if ref != nil {
+			if inst, ok := stage.KeyHoleShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Leaves3DShape:
+		if ref != nil {
+			if inst, ok := stage.Leaves3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Library:
+		if ref != nil {
+			if inst, ok := stage.Librarys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MidArcVectorShape:
+		if ref != nil {
+			if inst, ok := stage.MidArcVectorShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MidArcVectorShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.MidArcVectorShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Mirror3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Mirror3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MirrorCore3DShape:
+		if ref != nil {
+			if inst, ok := stage.MirrorCore3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MirrorPetals3DShape:
+		if ref != nil {
+			if inst, ok := stage.MirrorPetals3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *OriginalPoints3DShape:
+		if ref != nil {
+			if inst, ok := stage.OriginalPoints3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParastichyMCurves3DShape:
+		if ref != nil {
+			if inst, ok := stage.ParastichyMCurves3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParastichyNCurves3DShape:
+		if ref != nil {
+			if inst, ok := stage.ParastichyNCurves3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DRibbon:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DRibbons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DRibbonEndShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DRibbonEndShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DRibbonStartShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectory:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectorys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1CurveShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1P2:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectoryP1P2s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP1PointShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectoryP1PointShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP2CurveShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectoryP2PointShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectoryP2PointShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyGrowthCurve2DTrajectoryShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyGrowthCurve2DTrajectoryShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyRotatedSeatBottomCurveShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyRotatedSeatBottomCurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyRotatedSeatTopCurveShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyRotatedSeatTopCurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartiallyRotatedTorusShape:
+		if ref != nil {
+			if inst, ok := stage.PartiallyRotatedTorusShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PerpendicularVector:
+		if ref != nil {
+			if inst, ok := stage.PerpendicularVectors_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PerpendicularVectorGrid:
+		if ref != nil {
+			if inst, ok := stage.PerpendicularVectorGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PerpendicularVectorGridHalfway:
+		if ref != nil {
+			if inst, ok := stage.PerpendicularVectorGridHalfways_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PerpendicularVectorHalfway:
+		if ref != nil {
+			if inst, ok := stage.PerpendicularVectorHalfways_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Plant2DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Plant2DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Plant3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Plant3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PlantAbstract:
+		if ref != nil {
+			if inst, ok := stage.PlantAbstracts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PlantCircumferenceShape:
+		if ref != nil {
+			if inst, ok := stage.PlantCircumferenceShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PointsAndLines3DShape:
+		if ref != nil {
+			if inst, ok := stage.PointsAndLines3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PxShape:
+		if ref != nil {
+			if inst, ok := stage.PxShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Rendered3DShape:
+		if ref != nil {
+			if inst, ok := stage.Rendered3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RhombusShape:
+		if ref != nil {
+			if inst, ok := stage.RhombusShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RhombusStuff:
+		if ref != nil {
+			if inst, ok := stage.RhombusStuffs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RotatedRhombusGridShape:
+		if ref != nil {
+			if inst, ok := stage.RotatedRhombusGridShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RotatedRhombusShape:
+		if ref != nil {
+			if inst, ok := stage.RotatedRhombusShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RotatedSampledPoints3DShape:
+		if ref != nil {
+			if inst, ok := stage.RotatedSampledPoints3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RotatedSeatAndLegs3DShape:
+		if ref != nil {
+			if inst, ok := stage.RotatedSeatAndLegs3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SampledPoints3DShape:
+		if ref != nil {
+			if inst, ok := stage.SampledPoints3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Seat3DShape:
+		if ref != nil {
+			if inst, ok := stage.Seat3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SeatAndLegs3DShape:
+		if ref != nil {
+			if inst, ok := stage.SeatAndLegs3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SeatBottomCurveShape:
+		if ref != nil {
+			if inst, ok := stage.SeatBottomCurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SeatTopCurveShape:
+		if ref != nil {
+			if inst, ok := stage.SeatTopCurveShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedBottomTopStartArcShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedBottomTopStartArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedBottomTopStartArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.ShiftedBottomTopStartArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftGrowthCurve2DRibbon:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftGrowthCurve2DRibbons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftGrowthCurve2DRibbonEndShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftGrowthCurve2DRibbonEndShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftGrowthCurve2DRibbonStartShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftGrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftPartiallyGrowthCurve2DRibbon:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftPartiallyGrowthCurve2DRibbons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftStackGrowthCurveEndArcShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftStackGrowthCurveEndArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftStackGrowthCurveStartArcShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftStackGrowthCurveStartArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftStackNormalVector:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftStackNormalVectors_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftStackOfGrowthCurve:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftStackOfGrowthCurves_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedLeftStackOfNormalVector:
+		if ref != nil {
+			if inst, ok := stage.ShiftedLeftStackOfNormalVectors_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedRightGrowthCurve2DRibbon:
+		if ref != nil {
+			if inst, ok := stage.ShiftedRightGrowthCurve2DRibbons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedRightGrowthCurve2DRibbonEndShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedRightGrowthCurve2DRibbonEndShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ShiftedRightGrowthCurve2DRibbonStartShape:
+		if ref != nil {
+			if inst, ok := stage.ShiftedRightGrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackGrowthCurve2DEndHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.StackGrowthCurve2DEndHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackGrowthCurve2DRibbonEndShape:
+		if ref != nil {
+			if inst, ok := stage.StackGrowthCurve2DRibbonEndShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackGrowthCurve2DRibbonStartShape:
+		if ref != nil {
+			if inst, ok := stage.StackGrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackGrowthCurve2DStartHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.StackGrowthCurve2DStartHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackOfGrowthCurve2D:
+		if ref != nil {
+			if inst, ok := stage.StackOfGrowthCurve2Ds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackOfGrowthCurve2DByGrowthVector:
+		if ref != nil {
+			if inst, ok := stage.StackOfGrowthCurve2DByGrowthVectors_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackOfGrowthCurve2DRibbon:
+		if ref != nil {
+			if inst, ok := stage.StackOfGrowthCurve2DRibbons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackOfPartiallyRotatedTorusShape:
+		if ref != nil {
+			if inst, ok := stage.StackOfPartiallyRotatedTorusShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackOfRotatedCarvedOutVaseTrapezeRingsShape:
+		if ref != nil {
+			if inst, ok := stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackOfRotatedGrowthCurve2D:
+		if ref != nil {
+			if inst, ok := stage.StackOfRotatedGrowthCurve2Ds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackOfRotatedGrowthCurve2DRibbon:
+		if ref != nil {
+			if inst, ok := stage.StackOfRotatedGrowthCurve2DRibbons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackRotatedGrowthCurve2DEndArcShape:
+		if ref != nil {
+			if inst, ok := stage.StackRotatedGrowthCurve2DEndArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackRotatedGrowthCurve2DRibbonEndShape:
+		if ref != nil {
+			if inst, ok := stage.StackRotatedGrowthCurve2DRibbonEndShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackRotatedGrowthCurve2DRibbonStartShape:
+		if ref != nil {
+			if inst, ok := stage.StackRotatedGrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StackRotatedGrowthCurve2DStartArcShape:
+		if ref != nil {
+			if inst, ok := stage.StackRotatedGrowthCurve2DStartArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StartArcShape:
+		if ref != nil {
+			if inst, ok := stage.StartArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StartArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.StartArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StartHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.StartHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StartHalfwayArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.StartHalfwayArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StemCylinder3DShape:
+		if ref != nil {
+			if inst, ok := stage.StemCylinder3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Stool2DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Stool2DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Stool3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Stool3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Table3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Table3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TableExtensions3DShape:
+		if ref != nil {
+			if inst, ok := stage.TableExtensions3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TableInner3DShape:
+		if ref != nil {
+			if inst, ok := stage.TableInner3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TableLegs3DShape:
+		if ref != nil {
+			if inst, ok := stage.TableLegs3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TiledFloor3DShape:
+		if ref != nil {
+			if inst, ok := stage.TiledFloor3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopCurvePlane1Shape:
+		if ref != nil {
+			if inst, ok := stage.TopCurvePlane1Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopCurvePlane2Shape:
+		if ref != nil {
+			if inst, ok := stage.TopCurvePlane2Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopEndArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopEndArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopEndArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.TopEndArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopEndHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopEndHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopEndHalfwayArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.TopEndHalfwayArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopGrowthCurve2D:
+		if ref != nil {
+			if inst, ok := stage.TopGrowthCurve2Ds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopMidArcVectorShape:
+		if ref != nil {
+			if inst, ok := stage.TopMidArcVectorShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopMidArcVectorShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.TopMidArcVectorShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStackGrowthCurve2DEndHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopStackGrowthCurve2DEndHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStackGrowthCurve2DStartHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopStackGrowthCurve2DStartHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStackOfGrowthCurve2D:
+		if ref != nil {
+			if inst, ok := stage.TopStackOfGrowthCurve2Ds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStackOfRotatedGrowthCurve2D:
+		if ref != nil {
+			if inst, ok := stage.TopStackOfRotatedGrowthCurve2Ds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStackOfRotatedGrowthCurve2DEndArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopStackOfRotatedGrowthCurve2DEndArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStackOfRotatedGrowthCurve2DStartArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopStackOfRotatedGrowthCurve2DStartArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStartArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopStartArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStartArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.TopStartArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStartHalfwayArcShape:
+		if ref != nil {
+			if inst, ok := stage.TopStartHalfwayArcShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TopStartHalfwayArcShapeGrid:
+		if ref != nil {
+			if inst, ok := stage.TopStartHalfwayArcShapeGrids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Torus3DShape:
+		if ref != nil {
+			if inst, ok := stage.Torus3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TorusEdge3DShape:
+		if ref != nil {
+			if inst, ok := stage.TorusEdge3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TorusStackShape:
+		if ref != nil {
+			if inst, ok := stage.TorusStackShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TubeVase3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.TubeVase3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TubeVaseAbstract:
+		if ref != nil {
+			if inst, ok := stage.TubeVaseAbstracts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Vase2DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Vase2DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *VaseTrapezeBasePlateShape:
+		if ref != nil {
+			if inst, ok := stage.VaseTrapezeBasePlateShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *VaseTrapezeRingShape:
+		if ref != nil {
+			if inst, ok := stage.VaseTrapezeRingShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *VerticalTorusStackShape:
+		if ref != nil {
+			if inst, ok := stage.VerticalTorusStackShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *VolumeKey3DShape:
+		if ref != nil {
+			if inst, ok := stage.VolumeKey3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

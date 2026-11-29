@@ -31,8 +31,20 @@ func appendPlantTypeSelect(stager *Stager, formGroup *form.FormGroup, plant *Pla
 						if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_STOOL_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 							plant.CurrentView = VIEW_PLANT_2D
 						}
+					} else if newType == ClockLegacy {
+						if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_CLOCK_LEGACY_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+							plant.CurrentView = VIEW_PLANT_2D
+						}
 					} else if newType == Clock {
 						if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_CLOCK_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+							plant.CurrentView = VIEW_PLANT_2D
+						}
+					} else if newType == Mirror {
+						if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_MIRROR_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+							plant.CurrentView = VIEW_PLANT_2D
+						}
+					} else if newType == Table {
+						if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_TABLE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 							plant.CurrentView = VIEW_PLANT_2D
 						}
 					} else if newType != TubeVase && newType != TrapezeVase {
@@ -276,6 +288,48 @@ func (stager *Stager) ux_slider_stool() {
 	stager.sliderStoolStage.Commit()
 }
 
+func appendPlantLatticeSliders(stage *form.Stage, formGroup *form.FormGroup, plant *PlantAbstract, onUpdate func()) {
+	form.AppendSlider(stage, formGroup, "N", 1, 20, 1, &plant.N, onUpdate)
+	form.AppendSlider(stage, formGroup, "M", 1, 20, 1, &plant.M, onUpdate)
+	form.AppendSlider(stage, formGroup, "Side Length", 5, 600, 5, &plant.RhombusSideLength, onUpdate)
+	form.AppendSlider(stage, formGroup, "Inside Angle", 0, 180, 1, &plant.RhombusInsideAngle, onUpdate)
+	form.AppendSlider(stage, formGroup, "Stack Height", 0, 20, 1, &plant.StackHeight, onUpdate)
+}
+
+func (stager *Stager) ux_slider_clock_legacy() {
+	plant := stager.selectedPlant
+	if plant == nil {
+		plant = stager.GetCurrentPlant()
+	}
+
+	stager.sliderClockLegacyStage.Reset()
+
+	if plant == nil || plant.PlantType != ClockLegacy || plant.ClockLegacyAbstract == nil {
+		stager.sliderClockLegacyStage.Commit()
+		return
+	}
+
+	formGroup := form.NewLiveFormGroup(stager.sliderClockLegacyStage, "Clock Legacy Controls")
+	form.StartAccordion(stager.sliderClockLegacyStage, formGroup, "Plant Lattice & Cylinder", true)
+	appendCommonCylinderSliders(
+		stager.sliderClockLegacyStage,
+		formGroup,
+		stager.OnAfterUpdateSliderElement,
+		plant,
+		&plant.ClockLegacyAbstract.RadialRepetitions,
+		&plant.ClockLegacyAbstract.Transparency,
+		&plant.ClockLegacyAbstract.RelativeTubeDiameter,
+		&plant.ClockLegacyAbstract.RelativeHeight3DTorus,
+		&plant.ClockLegacyAbstract.ClockTorusVerticalScale,
+		&plant.ClockLegacyAbstract.RelativeHeight,
+		&plant.ClockLegacyAbstract.ProjectionAngle,
+		45.0,
+	)
+	form.EndAccordion(stager.sliderClockLegacyStage, formGroup)
+
+	stager.sliderClockLegacyStage.Commit()
+}
+
 func (stager *Stager) ux_slider_clock() {
 	plant := stager.selectedPlant
 	if plant == nil {
@@ -289,25 +343,118 @@ func (stager *Stager) ux_slider_clock() {
 		return
 	}
 
+	ca := plant.ClockAbstract
+	onUpdate := stager.OnAfterUpdateSliderElement
 	formGroup := form.NewLiveFormGroup(stager.sliderClockStage, "Clock Controls")
-	form.StartAccordion(stager.sliderClockStage, formGroup, "Plant Lattice & Cylinder", true)
-	appendCommonCylinderSliders(
-		stager.sliderClockStage,
-		formGroup,
-		stager.OnAfterUpdateSliderElement,
-		plant,
-		&plant.ClockAbstract.RadialRepetitions,
-		&plant.ClockAbstract.Transparency,
-		&plant.ClockAbstract.RelativeTubeDiameter,
-		&plant.ClockAbstract.RelativeHeight3DTorus,
-		&plant.ClockAbstract.ClockTorusVerticalScale,
-		&plant.ClockAbstract.RelativeHeight,
-		&plant.ClockAbstract.ProjectionAngle,
-		45.0,
-	)
+
+	form.StartAccordion(stager.sliderClockStage, formGroup, "Plant Lattice", true)
+	appendPlantLatticeSliders(stager.sliderClockStage, formGroup, plant, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Radial Repetition", 1, 6, 1, &ca.RadialRepetitions, onUpdate)
+	form.AppendCheckBox(stager.sliderClockStage, formGroup, "Reverse Chirality (expo.ghx)", &ca.IsReverseChirality, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Transparency", 0.0, 1.0, 0.05, &ca.Transparency, onUpdate)
+
+	form.StartAccordion(stager.sliderClockStage, formGroup, "Time & Alignment", true)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Hour", 0.0, 12.0, 0.05, &ca.Hour, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Minute", 0.0, 60.0, 0.25, &ca.Minute, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "00h00 Angle (*Pi)", 0.0, 2.0, 0.005, &ca.ZeroHourAngle, onUpdate)
+
+	form.StartAccordion(stager.sliderClockStage, formGroup, "Discs & Indicator Cutouts", true)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Scale", 10.0, 150.0, 0.5, &ca.Scale, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Outer Extra Space", 1.0, 2.5, 0.01, &ca.ExtentExtraSpace, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Hour Hole Pos", 0.2, 1.6, 0.01, &ca.HourHoleRadialPos, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Hour Hole Radius", 0.02, 0.5, 0.005, &ca.HourHoleRadius, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Minute Hole Pos", 0.4, 2.0, 0.01, &ca.MinuteHoleRadialPos, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Minute Hole Radius", 0.02, 0.4, 0.005, &ca.MinuteHoleRadius, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Shaft Radius (mm)", 0.0, 15.0, 0.5, &ca.ShaftRadius, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Plate Thickness (mm)", 0.5, 15.0, 0.5, &ca.PlateThickness, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Layer Spacing (mm)", 0.5, 20.0, 0.25, &ca.LayerSpacing, onUpdate)
+	form.AppendCheckBox(stager.sliderClockStage, formGroup, "Hanging Keyhole", &ca.HasHangingKeyhole, onUpdate)
+	if ca.HasHangingKeyhole {
+		form.AppendSlider(stager.sliderClockStage, formGroup, "Keyhole Tip Y (mm)", 20.0, 150.0, 1.0, &ca.HangingBumpTipY, onUpdate)
+		form.AppendSlider(stager.sliderClockStage, formGroup, "Keyhole Diam (mm)", 8.0, 40.0, 1.0, &ca.HangingBumpDiamMM, onUpdate)
+	}
 	form.EndAccordion(stager.sliderClockStage, formGroup)
 
 	stager.sliderClockStage.Commit()
+}
+
+func (stager *Stager) ux_slider_mirror() {
+	plant := stager.selectedPlant
+	if plant == nil {
+		plant = stager.GetCurrentPlant()
+	}
+
+	stager.sliderMirrorStage.Reset()
+
+	if plant == nil || plant.PlantType != Mirror || plant.MirrorAbstract == nil {
+		stager.sliderMirrorStage.Commit()
+		return
+	}
+
+	ma := plant.MirrorAbstract
+	onUpdate := stager.OnAfterUpdateSliderElement
+	formGroup := form.NewLiveFormGroup(stager.sliderMirrorStage, "Mirror Controls")
+
+	form.StartAccordion(stager.sliderMirrorStage, formGroup, "Plant Lattice", true)
+	appendPlantLatticeSliders(stager.sliderMirrorStage, formGroup, plant, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Radial Repetition", 1, 6, 1, &ma.RadialRepetitions, onUpdate)
+	form.AppendCheckBox(stager.sliderMirrorStage, formGroup, "Reverse Chirality (expo.ghx)", &ma.IsReverseChirality, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Transparency", 0.0, 1.0, 0.05, &ma.Transparency, onUpdate)
+
+	form.StartAccordion(stager.sliderMirrorStage, formGroup, "Mirror Core & Petals", true)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Petal Count", 1, 18, 1, &ma.PetalCount, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Log Scale A", 0.5, 5.0, 0.05, &ma.LogScaleA, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Log Scale B", 0.5, 12.0, 0.1, &ma.LogScaleB, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Tip Fillet Radius", 0.0, 0.5, 0.005, &ma.TipFilletRadius, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Gap Offset", 0.0, 0.2, 0.002, &ma.GapOffset, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Thickness", 0.01, 0.4, 0.005, &ma.Thickness, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Scale", 20.0, 250.0, 1.0, &ma.Scale, onUpdate)
+	form.AppendCheckBox(stager.sliderMirrorStage, formGroup, "Distinct Petal Frame Material", &ma.UseDistinctPetalColor, onUpdate)
+	form.EndAccordion(stager.sliderMirrorStage, formGroup)
+
+	stager.sliderMirrorStage.Commit()
+}
+
+func (stager *Stager) ux_slider_table() {
+	plant := stager.selectedPlant
+	if plant == nil {
+		plant = stager.GetCurrentPlant()
+	}
+
+	stager.sliderTableStage.Reset()
+
+	if plant == nil || plant.PlantType != Table || plant.TableAbstract == nil {
+		stager.sliderTableStage.Commit()
+		return
+	}
+
+	ta := plant.TableAbstract
+	onUpdate := stager.OnAfterUpdateSliderElement
+	formGroup := form.NewLiveFormGroup(stager.sliderTableStage, "Table Controls")
+
+	form.StartAccordion(stager.sliderTableStage, formGroup, "Plant Lattice", true)
+	appendPlantLatticeSliders(stager.sliderTableStage, formGroup, plant, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Radial Repetition", 1, 6, 1, &ta.RadialRepetitions, onUpdate)
+	form.AppendCheckBox(stager.sliderTableStage, formGroup, "Reverse Chirality (expo.ghx)", &ta.IsReverseChirality, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Transparency", 0.0, 1.0, 0.05, &ta.Transparency, onUpdate)
+
+	form.StartAccordion(stager.sliderTableStage, formGroup, "Modular Extensions & Legs", true)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Extension Count", 1, 8, 1, &ta.ExtensionCount, onUpdate)
+	form.AppendCheckBox(stager.sliderTableStage, formGroup, "Stacked Mode", &ta.IsStackedMode, onUpdate)
+	if !ta.IsStackedMode {
+		form.AppendSlider(stager.sliderTableStage, formGroup, "Explosion Separation", 0.0, 1.0, 0.01, &ta.ExplosionOffset, onUpdate)
+	}
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Tip Fillet Radius", 0.0, 0.25, 0.005, &ta.TipFilletRadius, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Gap Offset", 0.0, 0.1, 0.002, &ta.GapOffset, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Tabletop Thickness", 0.02, 0.3, 0.005, &ta.TableThickness, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Legs Height", 0.3, 3.0, 0.02, &ta.LegsHeight, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Leg Radius", 0.02, 0.25, 0.005, &ta.LegRadius, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Inner Leg Inset", 0.05, 0.6, 0.01, &ta.InnerLegInset, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Ext Leg Inset", 0.02, 0.4, 0.005, &ta.ExtLegInset, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Scale", 100.0, 800.0, 5.0, &ta.Scale, onUpdate)
+	form.EndAccordion(stager.sliderTableStage, formGroup)
+
+	stager.sliderTableStage.Commit()
 }
 
 func (stager *Stager) OnAfterUpdateSliderElement() {
@@ -320,7 +467,10 @@ func (stager *Stager) OnAfterUpdateSliderElement() {
 	stager.ux_cursor_music()
 	stager.UpdateThreeJSStage()
 	stager.UpdateStool3DStage()
+	stager.UpdateClockLegacy3DStage()
 	stager.UpdateClock3DStage()
+	stager.UpdateMirror3DStage()
+	stager.UpdateTable3DStage()
 	stager.UpdatePlant3DStage()
 
 	stager.stage.CommitWithSuspendedCallbacks()

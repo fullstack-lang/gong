@@ -130,23 +130,56 @@ func (clockabstract *ClockAbstract) GongDiff(stage *Stage, clockabstractOther *C
 	if clockabstract.RadialRepetitions != clockabstractOther.RadialRepetitions {
 		diffs = append(diffs, clockabstract.GongMarshallField(stage, "RadialRepetitions"))
 	}
+	if clockabstract.IsReverseChirality != clockabstractOther.IsReverseChirality {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "IsReverseChirality"))
+	}
 	if clockabstract.Transparency != clockabstractOther.Transparency {
 		diffs = append(diffs, clockabstract.GongMarshallField(stage, "Transparency"))
 	}
-	if clockabstract.RelativeTubeDiameter != clockabstractOther.RelativeTubeDiameter {
-		diffs = append(diffs, clockabstract.GongMarshallField(stage, "RelativeTubeDiameter"))
+	if clockabstract.Hour != clockabstractOther.Hour {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "Hour"))
 	}
-	if clockabstract.RelativeHeight3DTorus != clockabstractOther.RelativeHeight3DTorus {
-		diffs = append(diffs, clockabstract.GongMarshallField(stage, "RelativeHeight3DTorus"))
+	if clockabstract.Minute != clockabstractOther.Minute {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "Minute"))
 	}
-	if clockabstract.ClockTorusVerticalScale != clockabstractOther.ClockTorusVerticalScale {
-		diffs = append(diffs, clockabstract.GongMarshallField(stage, "ClockTorusVerticalScale"))
+	if clockabstract.ZeroHourAngle != clockabstractOther.ZeroHourAngle {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "ZeroHourAngle"))
 	}
-	if clockabstract.RelativeHeight != clockabstractOther.RelativeHeight {
-		diffs = append(diffs, clockabstract.GongMarshallField(stage, "RelativeHeight"))
+	if clockabstract.Scale != clockabstractOther.Scale {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "Scale"))
 	}
-	if clockabstract.ProjectionAngle != clockabstractOther.ProjectionAngle {
-		diffs = append(diffs, clockabstract.GongMarshallField(stage, "ProjectionAngle"))
+	if clockabstract.ExtentExtraSpace != clockabstractOther.ExtentExtraSpace {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "ExtentExtraSpace"))
+	}
+	if clockabstract.HourHoleRadialPos != clockabstractOther.HourHoleRadialPos {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "HourHoleRadialPos"))
+	}
+	if clockabstract.HourHoleRadius != clockabstractOther.HourHoleRadius {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "HourHoleRadius"))
+	}
+	if clockabstract.MinuteHoleRadialPos != clockabstractOther.MinuteHoleRadialPos {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "MinuteHoleRadialPos"))
+	}
+	if clockabstract.MinuteHoleRadius != clockabstractOther.MinuteHoleRadius {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "MinuteHoleRadius"))
+	}
+	if clockabstract.ShaftRadius != clockabstractOther.ShaftRadius {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "ShaftRadius"))
+	}
+	if clockabstract.PlateThickness != clockabstractOther.PlateThickness {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "PlateThickness"))
+	}
+	if clockabstract.LayerSpacing != clockabstractOther.LayerSpacing {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "LayerSpacing"))
+	}
+	if clockabstract.HasHangingKeyhole != clockabstractOther.HasHangingKeyhole {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "HasHangingKeyhole"))
+	}
+	if clockabstract.HangingBumpTipY != clockabstractOther.HangingBumpTipY {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "HangingBumpTipY"))
+	}
+	if clockabstract.HangingBumpDiamMM != clockabstractOther.HangingBumpDiamMM {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "HangingBumpDiamMM"))
 	}
 
 	return
@@ -296,6 +329,120 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *ClockAbstract:
+		if inst != nil {
+			return stage.ClockAbstracts_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *ClockAbstract:
+		if ref != nil {
+			if inst, ok := stage.ClockAbstracts_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

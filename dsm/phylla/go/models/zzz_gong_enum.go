@@ -266,8 +266,14 @@ func (planttype PlantType) ToString() (res string) {
 		res = "Vase Trapeze"
 	case Stool:
 		res = "Stool"
+	case ClockLegacy:
+		res = "Clock Legacy"
 	case Clock:
 		res = "Clock"
+	case Mirror:
+		res = "Mirror"
+	case Table:
+		res = "Table"
 	case Music:
 		res = "Music"
 	}
@@ -290,8 +296,17 @@ func (planttype *PlantType) FromString(input string) (err error) {
 	case "Stool":
 		*planttype = Stool
 		return
+	case "Clock Legacy":
+		*planttype = ClockLegacy
+		return
 	case "Clock":
 		*planttype = Clock
+		return
+	case "Mirror":
+		*planttype = Mirror
+		return
+	case "Table":
+		*planttype = Table
 		return
 	case "Music":
 		*planttype = Music
@@ -313,8 +328,14 @@ func (planttype *PlantType) FromCodeString(input string) (err error) {
 		*planttype = VaseTrapeze
 	case "Stool":
 		*planttype = Stool
+	case "ClockLegacy":
+		*planttype = ClockLegacy
 	case "Clock":
 		*planttype = Clock
+	case "Mirror":
+		*planttype = Mirror
+	case "Table":
+		*planttype = Table
 	case "Music":
 		*planttype = Music
 	default:
@@ -335,8 +356,14 @@ func (planttype *PlantType) ToCodeString() (res string) {
 		res = "VaseTrapeze"
 	case Stool:
 		res = "Stool"
+	case ClockLegacy:
+		res = "ClockLegacy"
 	case Clock:
 		res = "Clock"
+	case Mirror:
+		res = "Mirror"
+	case Table:
+		res = "Table"
 	case Music:
 		res = "Music"
 	}
@@ -352,7 +379,10 @@ func (planttype PlantType) Codes() (res []string) {
 	res = append(res, "TubeVase")
 	res = append(res, "VaseTrapeze")
 	res = append(res, "Stool")
+	res = append(res, "ClockLegacy")
 	res = append(res, "Clock")
+	res = append(res, "Mirror")
+	res = append(res, "Table")
 	res = append(res, "Music")
 
 	return
@@ -367,7 +397,10 @@ func (planttype PlantType) CodeValues() (res []string) {
 	res = append(res, "Tube Vase")
 	res = append(res, "Vase Trapeze")
 	res = append(res, "Stool")
+	res = append(res, "Clock Legacy")
 	res = append(res, "Clock")
+	res = append(res, "Mirror")
+	res = append(res, "Table")
 	res = append(res, "Music")
 
 	return
@@ -511,8 +544,14 @@ func (viewtype ViewType) ToString() (res string) {
 		res = "Vase Trapeze 3D"
 	case VIEW_STOOL_3D:
 		res = "Stool 3D"
+	case VIEW_CLOCK_LEGACY_3D:
+		res = "Clock Legacy 3D"
 	case VIEW_CLOCK_3D:
 		res = "Clock 3D"
+	case VIEW_MIRROR_3D:
+		res = "Mirror 3D"
+	case VIEW_TABLE_3D:
+		res = "Table 3D"
 	case VIEW_ABOUT_SPIRAL_PLANTS:
 		res = "About Spiral Plants"
 	case VIEW_MUSIC_SCORE:
@@ -552,8 +591,17 @@ func (viewtype *ViewType) FromString(input string) (err error) {
 	case "Stool 3D":
 		*viewtype = VIEW_STOOL_3D
 		return
+	case "Clock Legacy 3D":
+		*viewtype = VIEW_CLOCK_LEGACY_3D
+		return
 	case "Clock 3D":
 		*viewtype = VIEW_CLOCK_3D
+		return
+	case "Mirror 3D":
+		*viewtype = VIEW_MIRROR_3D
+		return
+	case "Table 3D":
+		*viewtype = VIEW_TABLE_3D
 		return
 	case "About Spiral Plants":
 		*viewtype = VIEW_ABOUT_SPIRAL_PLANTS
@@ -588,8 +636,14 @@ func (viewtype *ViewType) FromCodeString(input string) (err error) {
 		*viewtype = VIEW_VASE_TRAPEZE_3D
 	case "VIEW_STOOL_3D":
 		*viewtype = VIEW_STOOL_3D
+	case "VIEW_CLOCK_LEGACY_3D":
+		*viewtype = VIEW_CLOCK_LEGACY_3D
 	case "VIEW_CLOCK_3D":
 		*viewtype = VIEW_CLOCK_3D
+	case "VIEW_MIRROR_3D":
+		*viewtype = VIEW_MIRROR_3D
+	case "VIEW_TABLE_3D":
+		*viewtype = VIEW_TABLE_3D
 	case "VIEW_ABOUT_SPIRAL_PLANTS":
 		*viewtype = VIEW_ABOUT_SPIRAL_PLANTS
 	case "VIEW_MUSIC_SCORE":
@@ -622,8 +676,14 @@ func (viewtype *ViewType) ToCodeString() (res string) {
 		res = "VIEW_VASE_TRAPEZE_3D"
 	case VIEW_STOOL_3D:
 		res = "VIEW_STOOL_3D"
+	case VIEW_CLOCK_LEGACY_3D:
+		res = "VIEW_CLOCK_LEGACY_3D"
 	case VIEW_CLOCK_3D:
 		res = "VIEW_CLOCK_3D"
+	case VIEW_MIRROR_3D:
+		res = "VIEW_MIRROR_3D"
+	case VIEW_TABLE_3D:
+		res = "VIEW_TABLE_3D"
 	case VIEW_ABOUT_SPIRAL_PLANTS:
 		res = "VIEW_ABOUT_SPIRAL_PLANTS"
 	case VIEW_MUSIC_SCORE:
@@ -646,7 +706,10 @@ func (viewtype ViewType) Codes() (res []string) {
 	res = append(res, "VIEW_VASE_TRAPEZE_2D")
 	res = append(res, "VIEW_VASE_TRAPEZE_3D")
 	res = append(res, "VIEW_STOOL_3D")
+	res = append(res, "VIEW_CLOCK_LEGACY_3D")
 	res = append(res, "VIEW_CLOCK_3D")
+	res = append(res, "VIEW_MIRROR_3D")
+	res = append(res, "VIEW_TABLE_3D")
 	res = append(res, "VIEW_ABOUT_SPIRAL_PLANTS")
 	res = append(res, "VIEW_MUSIC_SCORE")
 
@@ -667,7 +730,10 @@ func (viewtype ViewType) CodeValues() (res []string) {
 	res = append(res, "Vase Trapeze 2D")
 	res = append(res, "Vase Trapeze 3D")
 	res = append(res, "Stool 3D")
+	res = append(res, "Clock Legacy 3D")
 	res = append(res, "Clock 3D")
+	res = append(res, "Mirror 3D")
+	res = append(res, "Table 3D")
 	res = append(res, "About Spiral Plants")
 	res = append(res, "Music Score")
 

@@ -11,6 +11,9 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"
 )
 
@@ -666,6 +669,67 @@ func (probe *Probe) ux_tree() {
 	}
 
 	{
+		count := len(probe.stageOfInterest.ClockLegacy3DDiagrams)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("ClockLegacy3DDiagram (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all ClockLegacy3DDiagram instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		topNode.Children = append(topNode.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "ClockLegacy3DDiagram " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of ClockLegacy3DDiagram",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_ClockLegacy3DDiagram_Stage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_ClockLegacy3DDiagram_Stage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.GetInstancesByOrder[*models.ClockLegacy3DDiagram]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	{
 		count := len(probe.stageOfInterest.CutLine3DShapes)
 		nodeGongstruct := &tree_models.Node{
 			Name:            fmt.Sprintf("CutLine3DShape (%d)", count),
@@ -826,6 +890,67 @@ func (probe *Probe) ux_tree() {
 
 		instCount := 0
 		for _, _inst := range probe.stageOfInterest.GetInstancesByOrder[*models.Library]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	{
+		count := len(probe.stageOfInterest.Mirror3DDiagrams)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("Mirror3DDiagram (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all Mirror3DDiagram instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		topNode.Children = append(topNode.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "Mirror3DDiagram " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of Mirror3DDiagram",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_Mirror3DDiagram_Stage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_Mirror3DDiagram_Stage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.GetInstancesByOrder[*models.Mirror3DDiagram]() {
 			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
 				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
 				break
@@ -1581,6 +1706,67 @@ func (probe *Probe) ux_tree() {
 	}
 
 	{
+		count := len(probe.stageOfInterest.Table3DDiagrams)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("Table3DDiagram (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all Table3DDiagram instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		topNode.Children = append(topNode.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "Table3DDiagram " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of Table3DDiagram",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_Table3DDiagram_Stage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_Table3DDiagram_Stage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.GetInstancesByOrder[*models.Table3DDiagram]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	{
 		count := len(probe.stageOfInterest.TopCurvePlane1Shapes)
 		nodeGongstruct := &tree_models.Node{
 			Name:            fmt.Sprintf("TopCurvePlane1Shape (%d)", count),
@@ -2127,6 +2313,219 @@ func (probe *Probe) ux_tree() {
 
 		instCount := 0
 		for _, _inst := range probe.stageOfInterest.MusicStage.GetInstancesByOrder[*music.MusicAbstract]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	// Package node: mirror
+	pkgNode_MirrorStage := &tree_models.Node{
+		Name:       "mirror",
+		IsExpanded: true,
+	}
+	pkgNode_MirrorStage.OnIsExpandedChange = func(isExpanded bool) {
+		pkgNode_MirrorStage.IsExpanded = isExpanded
+	}
+	topNode.Children = append(topNode.Children, pkgNode_MirrorStage)
+
+	{
+		count := len(probe.stageOfInterest.MirrorStage.MirrorAbstracts)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("MirrorAbstract (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all MirrorAbstract instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		pkgNode_MirrorStage.Children = append(pkgNode_MirrorStage.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "MirrorAbstract " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of MirrorAbstract",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_MirrorAbstract_MirrorStage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_MirrorAbstract_MirrorStage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.MirrorStage.GetInstancesByOrder[*mirror.MirrorAbstract]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	// Package node: lowtable
+	pkgNode_LowtableStage := &tree_models.Node{
+		Name:       "lowtable",
+		IsExpanded: true,
+	}
+	pkgNode_LowtableStage.OnIsExpandedChange = func(isExpanded bool) {
+		pkgNode_LowtableStage.IsExpanded = isExpanded
+	}
+	topNode.Children = append(topNode.Children, pkgNode_LowtableStage)
+
+	{
+		count := len(probe.stageOfInterest.LowtableStage.TableAbstracts)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("TableAbstract (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all TableAbstract instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		pkgNode_LowtableStage.Children = append(pkgNode_LowtableStage.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "TableAbstract " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of TableAbstract",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_TableAbstract_LowtableStage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_TableAbstract_LowtableStage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.LowtableStage.GetInstancesByOrder[*lowtable.TableAbstract]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	// Package node: clocklegacy
+	pkgNode_ClocklegacyStage := &tree_models.Node{
+		Name:       "clocklegacy",
+		IsExpanded: true,
+	}
+	pkgNode_ClocklegacyStage.OnIsExpandedChange = func(isExpanded bool) {
+		pkgNode_ClocklegacyStage.IsExpanded = isExpanded
+	}
+	topNode.Children = append(topNode.Children, pkgNode_ClocklegacyStage)
+
+	{
+		count := len(probe.stageOfInterest.ClocklegacyStage.ClockLegacyAbstracts)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("ClockLegacyAbstract (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all ClockLegacyAbstract instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		pkgNode_ClocklegacyStage.Children = append(pkgNode_ClocklegacyStage.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "ClockLegacyAbstract " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of ClockLegacyAbstract",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_ClockLegacyAbstract_ClocklegacyStage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.ClocklegacyStage.GetInstancesByOrder[*clocklegacy.ClockLegacyAbstract]() {
 			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
 				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
 				break

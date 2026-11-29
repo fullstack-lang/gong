@@ -1,0 +1,63 @@
+package lowtable
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
+)
+
+func TestTableGeometryAndExports(t *testing.T) {
+	stagePath := filepath.Join("..", "..", "..", "cmd", "phylla", "data", "stage.go")
+	stage := models.NewStage("test_table")
+	if err := stage.ParseAstFile(stagePath, true); err != nil {
+		t.Fatalf("ParseAstFile failed: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	stager := models.NewStagerForTest(stage)
+	stager.EnforceSemanticForTest()
+
+	var plant *models.PlantAbstract
+	for p := range stage.PlantAbstracts {
+		if p.PlantType == models.Table {
+			plant = p
+			break
+		}
+	}
+	if plant == nil {
+		t.Fatalf("Table plant not found in stage.go")
+	}
+
+	// 1. Default unstacked nested layout
+	data := computeTableData(plant)
+	if data == nil || len(data.extSections) != plant.TableAbstract.ExtensionCount || len(data.innerSection.legPts) != 3 {
+		t.Fatalf("expected %d extension sections and 3 inner legs, got %v", plant.TableAbstract.ExtensionCount, data)
+	}
+
+	obj := GenerateTableOBJ(stager, plant)
+	if !strings.Contains(obj, "o Table_Inner_Top") || !strings.Contains(obj, "o Table_Extension_Tops") || !strings.Contains(obj, "o Table_Cylindrical_Legs") {
+		t.Fatalf("unexpected Table OBJ output (len=%d)", len(obj))
+	}
+
+	stl := GenerateTableSTL(stager, plant)
+	if !strings.Contains(stl, "solid Phylla_Table") || !strings.Contains(stl, "facet normal") {
+		t.Fatalf("unexpected Table STL output (len=%d)", len(stl))
+	}
+
+	dxf := GenerateTable2DDXF(stager, plant)
+	if !strings.Contains(dxf, "TABLE_INNER_TOP") || !strings.Contains(dxf, "TABLE_EXTENSION_TOPS") || !strings.Contains(dxf, "TABLE_LEG_LOCATIONS") {
+		t.Fatalf("unexpected Table 2D DXF output (len=%d)", len(dxf))
+	}
+
+	// 2. Stacked mode + explosion offset
+	plant.TableAbstract.IsStackedMode = true
+	plant.TableAbstract.ExplosionOffset = 0.25
+	stackedData := computeTableData(plant)
+	if stackedData == nil || stackedData.topY <= data.topY {
+		t.Fatalf("expected stacked table topY (%.2f) > unstacked topY (%.2f)", stackedData.topY, data.topY)
+	}
+}

@@ -10,6 +10,9 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"
 )
 
@@ -140,12 +143,12 @@ func FillUpForm(
 		}
 	case *models.Clock3DDiagram:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("IsHiddenClockTopCurveShape", inst.IsHiddenClockTopCurveShape, probe.formStage, formGroup)
-		StageSetAssociationFieldToForm("ClockTopCurveShape", inst.ClockTopCurveShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.ClockTopCurveShape](), probe.formStage)
-		StageSetBasicFieldtoForm("IsHiddenTorus3DShape", inst.IsHiddenTorus3DShape, probe.formStage, formGroup)
-		StageSetAssociationFieldToForm("Torus3DShape", inst.Torus3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Torus3DShape](), probe.formStage)
-		StageSetBasicFieldtoForm("IsHiddenSampledPoints3DShape", inst.IsHiddenSampledPoints3DShape, probe.formStage, formGroup)
-		StageSetAssociationFieldToForm("SampledPoints3DShape", inst.SampledPoints3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.SampledPoints3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenClockOuterDisc3DShape", inst.IsHiddenClockOuterDisc3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("ClockOuterDisc3DShape", inst.ClockOuterDisc3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.ClockOuterDisc3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenClockHoursDisc3DShape", inst.IsHiddenClockHoursDisc3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("ClockHoursDisc3DShape", inst.ClockHoursDisc3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.ClockHoursDisc3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenClockMinutesDisc3DShape", inst.IsHiddenClockMinutesDisc3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("ClockMinutesDisc3DShape", inst.ClockMinutesDisc3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.ClockMinutesDisc3DShape](), probe.formStage)
 		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("TiledFloor3DShape", inst.TiledFloor3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), probe.formStage)
 		StageSetAssociationFieldToForm("Rendered3DShape", inst.Rendered3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), probe.formStage)
@@ -165,6 +168,34 @@ func FillUpForm(
 			}
 			sort.Strings(refNames)
 			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Clock3DDiagrams", refNames, formGroup, probe.formStage)
+		}
+	case *models.ClockLegacy3DDiagram:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenClockTopCurveShape", inst.IsHiddenClockTopCurveShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("ClockTopCurveShape", inst.ClockTopCurveShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.ClockTopCurveShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenTorus3DShape", inst.IsHiddenTorus3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("Torus3DShape", inst.Torus3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Torus3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenSampledPoints3DShape", inst.IsHiddenSampledPoints3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("SampledPoints3DShape", inst.SampledPoints3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.SampledPoints3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("TiledFloor3DShape", inst.TiledFloor3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), probe.formStage)
+		StageSetAssociationFieldToForm("Rendered3DShape", inst.Rendered3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				for _, target := range src.ClockLegacy3DDiagrams {
+					if target == inst {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "ClockLegacy3DDiagrams", refNames, formGroup, probe.formStage)
 		}
 	case *models.CutLine3DShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -214,6 +245,32 @@ func FillUpForm(
 			}
 			sort.Strings(refNames)
 			StageSetAssociationReverseFieldToForm("models.Library", "SubLibraries", refNames, formGroup, probe.formStage)
+		}
+	case *models.Mirror3DDiagram:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenMirrorCore3DShape", inst.IsHiddenMirrorCore3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("MirrorCore3DShape", inst.MirrorCore3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.MirrorCore3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenMirrorPetals3DShape", inst.IsHiddenMirrorPetals3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("MirrorPetals3DShape", inst.MirrorPetals3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.MirrorPetals3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("TiledFloor3DShape", inst.TiledFloor3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), probe.formStage)
+		StageSetAssociationFieldToForm("Rendered3DShape", inst.Rendered3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				for _, target := range src.Mirror3DDiagrams {
+					if target == inst {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Mirror3DDiagrams", refNames, formGroup, probe.formStage)
 		}
 	case *models.OriginalPoints3DShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -342,7 +399,10 @@ func FillUpForm(
 		StageSetEnumStringFieldToForm("PlantType", inst.PlantType, formGroup, probe.formStage)
 		StageSetAssociationFieldToForm("TubeVaseAbstract", inst.TubeVaseAbstract, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TubeVaseAbstract](), probe.formStage)
 		StageSetAssociationFieldToForm("StoolAbstract", inst.StoolAbstract, formGroup, probe.stageOfInterest.StoolStage.GetInstancesSet[*stool.StoolAbstract](), probe.formStage)
+		StageSetAssociationFieldToForm("ClockLegacyAbstract", inst.ClockLegacyAbstract, formGroup, probe.stageOfInterest.ClocklegacyStage.GetInstancesSet[*clocklegacy.ClockLegacyAbstract](), probe.formStage)
 		StageSetAssociationFieldToForm("ClockAbstract", inst.ClockAbstract, formGroup, probe.stageOfInterest.ClockStage.GetInstancesSet[*clock.ClockAbstract](), probe.formStage)
+		StageSetAssociationFieldToForm("MirrorAbstract", inst.MirrorAbstract, formGroup, probe.stageOfInterest.MirrorStage.GetInstancesSet[*mirror.MirrorAbstract](), probe.formStage)
+		StageSetAssociationFieldToForm("TableAbstract", inst.TableAbstract, formGroup, probe.stageOfInterest.LowtableStage.GetInstancesSet[*lowtable.TableAbstract](), probe.formStage)
 		StageSetAssociationFieldToForm("MusicAbstract", inst.MusicAbstract, formGroup, probe.stageOfInterest.MusicStage.GetInstancesSet[*music.MusicAbstract](), probe.formStage)
 		StageSetEnumStringFieldToForm("CurrentView", inst.CurrentView, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
@@ -360,10 +420,16 @@ func FillUpForm(
 		AssociationSliceToForm("Stool2DDiagrams", inst, &inst.Stool2DDiagrams, formGroup, probe)
 		StageSetBasicFieldtoForm("IsStool3DDiagramsNodeExpanded", inst.IsStool3DDiagramsNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("Stool3DDiagrams", inst, &inst.Stool3DDiagrams, formGroup, probe)
+		StageSetBasicFieldtoForm("IsClockLegacy3DDiagramsNodeExpanded", inst.IsClockLegacy3DDiagramsNodeExpanded, probe.formStage, formGroup)
+		AssociationSliceToForm("ClockLegacy3DDiagrams", inst, &inst.ClockLegacy3DDiagrams, formGroup, probe)
 		StageSetBasicFieldtoForm("IsClock2DDiagramsNodeExpanded", inst.IsClock2DDiagramsNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("Clock2DDiagrams", inst, &inst.Clock2DDiagrams, formGroup, probe)
 		StageSetBasicFieldtoForm("IsClock3DDiagramsNodeExpanded", inst.IsClock3DDiagramsNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("Clock3DDiagrams", inst, &inst.Clock3DDiagrams, formGroup, probe)
+		StageSetBasicFieldtoForm("IsMirror3DDiagramsNodeExpanded", inst.IsMirror3DDiagramsNodeExpanded, probe.formStage, formGroup)
+		AssociationSliceToForm("Mirror3DDiagrams", inst, &inst.Mirror3DDiagrams, formGroup, probe)
+		StageSetBasicFieldtoForm("IsTable3DDiagramsNodeExpanded", inst.IsTable3DDiagramsNodeExpanded, probe.formStage, formGroup)
+		AssociationSliceToForm("Table3DDiagrams", inst, &inst.Table3DDiagrams, formGroup, probe)
 		StageSetAssociationFieldToForm("AxesShape", inst.AxesShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.AxesShape](), probe.formStage)
 		StageSetAssociationFieldToForm("RhombusStuff", inst.RhombusStuff, formGroup, probe.stageOfInterest.GetInstancesSet[*models.RhombusStuff](), probe.formStage)
 		StageSetAssociationFieldToForm("GrowthVectorShape", inst.GrowthVectorShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.GrowthVectorShape](), probe.formStage)
@@ -412,6 +478,28 @@ func FillUpForm(
 
 		{
 			var refNames []string
+			for src := range probe.stageOfInterest.ClockLegacy3DDiagrams {
+				if src.Rendered3DShape == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.ClockLegacy3DDiagram", "Rendered3DShape", refNames, formGroup, probe.formStage)
+		}
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.Mirror3DDiagrams {
+				if src.Rendered3DShape == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.Mirror3DDiagram", "Rendered3DShape", refNames, formGroup, probe.formStage)
+		}
+
+		{
+			var refNames []string
 			for src := range probe.stageOfInterest.Plant3DDiagrams {
 				if src.Rendered3DShape == inst {
 					refNames = append(refNames, src.GetName())
@@ -434,6 +522,17 @@ func FillUpForm(
 
 		{
 			var refNames []string
+			for src := range probe.stageOfInterest.Table3DDiagrams {
+				if src.Rendered3DShape == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.Table3DDiagram", "Rendered3DShape", refNames, formGroup, probe.formStage)
+		}
+
+		{
+			var refNames []string
 			for src := range probe.stageOfInterest.TubeVase3DDiagrams {
 				if src.Rendered3DShape == inst {
 					refNames = append(refNames, src.GetName())
@@ -447,13 +546,13 @@ func FillUpForm(
 
 		{
 			var refNames []string
-			for src := range probe.stageOfInterest.Clock3DDiagrams {
+			for src := range probe.stageOfInterest.ClockLegacy3DDiagrams {
 				if src.SampledPoints3DShape == inst {
 					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Clock3DDiagram", "SampledPoints3DShape", refNames, formGroup, probe.formStage)
+			StageSetAssociationReverseFieldToForm("models.ClockLegacy3DDiagram", "SampledPoints3DShape", refNames, formGroup, probe.formStage)
 		}
 
 		{
@@ -580,6 +679,34 @@ func FillUpForm(
 			}
 			sort.Strings(refNames)
 			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Stool3DDiagrams", refNames, formGroup, probe.formStage)
+		}
+	case *models.Table3DDiagram:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenTableInner3DShape", inst.IsHiddenTableInner3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("TableInner3DShape", inst.TableInner3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TableInner3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenTableExtensions3DShape", inst.IsHiddenTableExtensions3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("TableExtensions3DShape", inst.TableExtensions3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TableExtensions3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenTableLegs3DShape", inst.IsHiddenTableLegs3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("TableLegs3DShape", inst.TableLegs3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TableLegs3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("TiledFloor3DShape", inst.TiledFloor3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), probe.formStage)
+		StageSetAssociationFieldToForm("Rendered3DShape", inst.Rendered3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				for _, target := range src.Table3DDiagrams {
+					if target == inst {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Table3DDiagrams", refNames, formGroup, probe.formStage)
 		}
 	case *models.TopCurvePlane1Shape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -909,7 +1036,60 @@ func FillUpForm(
 			sort.Strings(refNames)
 			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "MusicAbstract", refNames, formGroup, probe.formStage)
 		}
-	case *clock.ClockAbstract:
+	case *mirror.MirrorAbstract:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RadialRepetitions", inst.RadialRepetitions, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsReverseChirality", inst.IsReverseChirality, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Transparency", inst.Transparency, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("PetalCount", inst.PetalCount, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LogScaleA", inst.LogScaleA, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LogScaleB", inst.LogScaleB, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FirstCurveScale", inst.FirstCurveScale, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("TipFilletRadius", inst.TipFilletRadius, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("GapOffset", inst.GapOffset, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Thickness", inst.Thickness, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Scale", inst.Scale, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("UseDistinctPetalColor", inst.UseDistinctPetalColor, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.MirrorAbstract == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "MirrorAbstract", refNames, formGroup, probe.formStage)
+		}
+	case *lowtable.TableAbstract:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RadialRepetitions", inst.RadialRepetitions, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsReverseChirality", inst.IsReverseChirality, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Transparency", inst.Transparency, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ExtensionCount", inst.ExtensionCount, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsStackedMode", inst.IsStackedMode, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ExplosionOffset", inst.ExplosionOffset, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FirstCurveScale", inst.FirstCurveScale, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("TipFilletRadius", inst.TipFilletRadius, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("GapOffset", inst.GapOffset, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("TableThickness", inst.TableThickness, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LegsHeight", inst.LegsHeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LegRadius", inst.LegRadius, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("InnerLegInset", inst.InnerLegInset, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ExtLegInset", inst.ExtLegInset, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Scale", inst.Scale, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.TableAbstract == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "TableAbstract", refNames, formGroup, probe.formStage)
+		}
+	case *clocklegacy.ClockLegacyAbstract:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RadialRepetitions", inst.RadialRepetitions, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Transparency", inst.Transparency, probe.formStage, formGroup)
@@ -918,6 +1098,37 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ClockTorusVerticalScale", inst.ClockTorusVerticalScale, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeHeight", inst.RelativeHeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ProjectionAngle", inst.ProjectionAngle, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.ClockLegacyAbstract == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "ClockLegacyAbstract", refNames, formGroup, probe.formStage)
+		}
+	case *clock.ClockAbstract:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RadialRepetitions", inst.RadialRepetitions, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsReverseChirality", inst.IsReverseChirality, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Transparency", inst.Transparency, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Hour", inst.Hour, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Minute", inst.Minute, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ZeroHourAngle", inst.ZeroHourAngle, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Scale", inst.Scale, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ExtentExtraSpace", inst.ExtentExtraSpace, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HourHoleRadialPos", inst.HourHoleRadialPos, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HourHoleRadius", inst.HourHoleRadius, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("MinuteHoleRadialPos", inst.MinuteHoleRadialPos, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("MinuteHoleRadius", inst.MinuteHoleRadius, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ShaftRadius", inst.ShaftRadius, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("PlateThickness", inst.PlateThickness, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LayerSpacing", inst.LayerSpacing, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HasHangingKeyhole", inst.HasHangingKeyhole, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HangingBumpTipY", inst.HangingBumpTipY, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HangingBumpDiamMM", inst.HangingBumpDiamMM, probe.formStage, formGroup)
 
 		{
 			var refNames []string

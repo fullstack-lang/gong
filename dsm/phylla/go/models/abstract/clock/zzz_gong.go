@@ -702,6 +702,38 @@ type GongstructPtr interface {
 
 type PointerToGongstruct = GongstructPtr
 
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *ClockAbstract:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
+
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())
 }
@@ -873,27 +905,71 @@ func (clockabstract *ClockAbstract) GongGetFieldHeaders() (res []GongFieldHeader
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
+			Name:               "IsReverseChirality",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "Transparency",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "RelativeTubeDiameter",
+			Name:               "Hour",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "RelativeHeight3DTorus",
+			Name:               "Minute",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "ClockTorusVerticalScale",
+			Name:               "ZeroHourAngle",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "RelativeHeight",
+			Name:               "Scale",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "ProjectionAngle",
+			Name:               "ExtentExtraSpace",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "HourHoleRadialPos",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "HourHoleRadius",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "MinuteHoleRadialPos",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "MinuteHoleRadius",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "ShaftRadius",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "PlateThickness",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "LayerSpacing",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "HasHangingKeyhole",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "HangingBumpTipY",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "HangingBumpDiamMM",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 	}
@@ -968,29 +1044,73 @@ func (clockabstract *ClockAbstract) GongGetFieldValue(fieldName string, stage *S
 		res.valueString = fmt.Sprintf("%d", clockabstract.RadialRepetitions)
 		res.valueInt = clockabstract.RadialRepetitions
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "IsReverseChirality":
+		res.valueString = fmt.Sprintf("%t", clockabstract.IsReverseChirality)
+		res.valueBool = clockabstract.IsReverseChirality
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "Transparency":
 		res.valueString = fmt.Sprintf("%f", clockabstract.Transparency)
 		res.valueFloat = clockabstract.Transparency
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "RelativeTubeDiameter":
-		res.valueString = fmt.Sprintf("%f", clockabstract.RelativeTubeDiameter)
-		res.valueFloat = clockabstract.RelativeTubeDiameter
+	case "Hour":
+		res.valueString = fmt.Sprintf("%f", clockabstract.Hour)
+		res.valueFloat = clockabstract.Hour
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "RelativeHeight3DTorus":
-		res.valueString = fmt.Sprintf("%f", clockabstract.RelativeHeight3DTorus)
-		res.valueFloat = clockabstract.RelativeHeight3DTorus
+	case "Minute":
+		res.valueString = fmt.Sprintf("%f", clockabstract.Minute)
+		res.valueFloat = clockabstract.Minute
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "ClockTorusVerticalScale":
-		res.valueString = fmt.Sprintf("%f", clockabstract.ClockTorusVerticalScale)
-		res.valueFloat = clockabstract.ClockTorusVerticalScale
+	case "ZeroHourAngle":
+		res.valueString = fmt.Sprintf("%f", clockabstract.ZeroHourAngle)
+		res.valueFloat = clockabstract.ZeroHourAngle
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "RelativeHeight":
-		res.valueString = fmt.Sprintf("%f", clockabstract.RelativeHeight)
-		res.valueFloat = clockabstract.RelativeHeight
+	case "Scale":
+		res.valueString = fmt.Sprintf("%f", clockabstract.Scale)
+		res.valueFloat = clockabstract.Scale
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "ProjectionAngle":
-		res.valueString = fmt.Sprintf("%f", clockabstract.ProjectionAngle)
-		res.valueFloat = clockabstract.ProjectionAngle
+	case "ExtentExtraSpace":
+		res.valueString = fmt.Sprintf("%f", clockabstract.ExtentExtraSpace)
+		res.valueFloat = clockabstract.ExtentExtraSpace
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "HourHoleRadialPos":
+		res.valueString = fmt.Sprintf("%f", clockabstract.HourHoleRadialPos)
+		res.valueFloat = clockabstract.HourHoleRadialPos
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "HourHoleRadius":
+		res.valueString = fmt.Sprintf("%f", clockabstract.HourHoleRadius)
+		res.valueFloat = clockabstract.HourHoleRadius
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "MinuteHoleRadialPos":
+		res.valueString = fmt.Sprintf("%f", clockabstract.MinuteHoleRadialPos)
+		res.valueFloat = clockabstract.MinuteHoleRadialPos
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "MinuteHoleRadius":
+		res.valueString = fmt.Sprintf("%f", clockabstract.MinuteHoleRadius)
+		res.valueFloat = clockabstract.MinuteHoleRadius
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "ShaftRadius":
+		res.valueString = fmt.Sprintf("%f", clockabstract.ShaftRadius)
+		res.valueFloat = clockabstract.ShaftRadius
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "PlateThickness":
+		res.valueString = fmt.Sprintf("%f", clockabstract.PlateThickness)
+		res.valueFloat = clockabstract.PlateThickness
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "LayerSpacing":
+		res.valueString = fmt.Sprintf("%f", clockabstract.LayerSpacing)
+		res.valueFloat = clockabstract.LayerSpacing
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "HasHangingKeyhole":
+		res.valueString = fmt.Sprintf("%t", clockabstract.HasHangingKeyhole)
+		res.valueBool = clockabstract.HasHangingKeyhole
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "HangingBumpTipY":
+		res.valueString = fmt.Sprintf("%f", clockabstract.HangingBumpTipY)
+		res.valueFloat = clockabstract.HangingBumpTipY
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "HangingBumpDiamMM":
+		res.valueString = fmt.Sprintf("%f", clockabstract.HangingBumpDiamMM)
+		res.valueFloat = clockabstract.HangingBumpDiamMM
 		res.GongFieldValueType = GongFieldValueTypeFloat
 	}
 	return

@@ -443,6 +443,110 @@ func (clock3ddiagram *Clock3DDiagram) GongAfterDeleteFromFront(stage *Stage, fro
 	}
 }
 
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterClockHoursDisc3DShapeCreateCallback != nil {
+		stage.OnAfterClockHoursDisc3DShapeCreateCallback.OnAfterCreate(stage, clockhoursdisc3dshape)
+	}
+}
+
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockHoursDisc3DShapeUpdateCallback != nil {
+		var frontClockHoursDisc3DShape *ClockHoursDisc3DShape
+		if front != nil {
+			frontClockHoursDisc3DShape, _ = front.(*ClockHoursDisc3DShape)
+		}
+		stage.OnAfterClockHoursDisc3DShapeUpdateCallback.OnAfterUpdate(stage, clockhoursdisc3dshape, frontClockHoursDisc3DShape)
+	}
+}
+
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockHoursDisc3DShapeDeleteCallback != nil {
+		var frontClockHoursDisc3DShape *ClockHoursDisc3DShape
+		if front != nil {
+			frontClockHoursDisc3DShape, _ = front.(*ClockHoursDisc3DShape)
+		}
+		stage.OnAfterClockHoursDisc3DShapeDeleteCallback.OnAfterDelete(stage, clockhoursdisc3dshape, frontClockHoursDisc3DShape)
+	}
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterClockLegacy3DDiagramCreateCallback != nil {
+		stage.OnAfterClockLegacy3DDiagramCreateCallback.OnAfterCreate(stage, clocklegacy3ddiagram)
+	}
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockLegacy3DDiagramUpdateCallback != nil {
+		var frontClockLegacy3DDiagram *ClockLegacy3DDiagram
+		if front != nil {
+			frontClockLegacy3DDiagram, _ = front.(*ClockLegacy3DDiagram)
+		}
+		stage.OnAfterClockLegacy3DDiagramUpdateCallback.OnAfterUpdate(stage, clocklegacy3ddiagram, frontClockLegacy3DDiagram)
+	}
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockLegacy3DDiagramDeleteCallback != nil {
+		var frontClockLegacy3DDiagram *ClockLegacy3DDiagram
+		if front != nil {
+			frontClockLegacy3DDiagram, _ = front.(*ClockLegacy3DDiagram)
+		}
+		stage.OnAfterClockLegacy3DDiagramDeleteCallback.OnAfterDelete(stage, clocklegacy3ddiagram, frontClockLegacy3DDiagram)
+	}
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterClockMinutesDisc3DShapeCreateCallback != nil {
+		stage.OnAfterClockMinutesDisc3DShapeCreateCallback.OnAfterCreate(stage, clockminutesdisc3dshape)
+	}
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockMinutesDisc3DShapeUpdateCallback != nil {
+		var frontClockMinutesDisc3DShape *ClockMinutesDisc3DShape
+		if front != nil {
+			frontClockMinutesDisc3DShape, _ = front.(*ClockMinutesDisc3DShape)
+		}
+		stage.OnAfterClockMinutesDisc3DShapeUpdateCallback.OnAfterUpdate(stage, clockminutesdisc3dshape, frontClockMinutesDisc3DShape)
+	}
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockMinutesDisc3DShapeDeleteCallback != nil {
+		var frontClockMinutesDisc3DShape *ClockMinutesDisc3DShape
+		if front != nil {
+			frontClockMinutesDisc3DShape, _ = front.(*ClockMinutesDisc3DShape)
+		}
+		stage.OnAfterClockMinutesDisc3DShapeDeleteCallback.OnAfterDelete(stage, clockminutesdisc3dshape, frontClockMinutesDisc3DShape)
+	}
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterClockOuterDisc3DShapeCreateCallback != nil {
+		stage.OnAfterClockOuterDisc3DShapeCreateCallback.OnAfterCreate(stage, clockouterdisc3dshape)
+	}
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockOuterDisc3DShapeUpdateCallback != nil {
+		var frontClockOuterDisc3DShape *ClockOuterDisc3DShape
+		if front != nil {
+			frontClockOuterDisc3DShape, _ = front.(*ClockOuterDisc3DShape)
+		}
+		stage.OnAfterClockOuterDisc3DShapeUpdateCallback.OnAfterUpdate(stage, clockouterdisc3dshape, frontClockOuterDisc3DShape)
+	}
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterClockOuterDisc3DShapeDeleteCallback != nil {
+		var frontClockOuterDisc3DShape *ClockOuterDisc3DShape
+		if front != nil {
+			frontClockOuterDisc3DShape, _ = front.(*ClockOuterDisc3DShape)
+		}
+		stage.OnAfterClockOuterDisc3DShapeDeleteCallback.OnAfterDelete(stage, clockouterdisc3dshape, frontClockOuterDisc3DShape)
+	}
+}
+
 func (clocktopcurveshape *ClockTopCurveShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterClockTopCurveShapeCreateCallback != nil {
 		stage.OnAfterClockTopCurveShapeCreateCallback.OnAfterCreate(stage, clocktopcurveshape)
@@ -1220,6 +1324,84 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongAfterDeleteFromFront(sta
 			frontMidArcVectorShapeGrid, _ = front.(*MidArcVectorShapeGrid)
 		}
 		stage.OnAfterMidArcVectorShapeGridDeleteCallback.OnAfterDelete(stage, midarcvectorshapegrid, frontMidArcVectorShapeGrid)
+	}
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterMirror3DDiagramCreateCallback != nil {
+		stage.OnAfterMirror3DDiagramCreateCallback.OnAfterCreate(stage, mirror3ddiagram)
+	}
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirror3DDiagramUpdateCallback != nil {
+		var frontMirror3DDiagram *Mirror3DDiagram
+		if front != nil {
+			frontMirror3DDiagram, _ = front.(*Mirror3DDiagram)
+		}
+		stage.OnAfterMirror3DDiagramUpdateCallback.OnAfterUpdate(stage, mirror3ddiagram, frontMirror3DDiagram)
+	}
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirror3DDiagramDeleteCallback != nil {
+		var frontMirror3DDiagram *Mirror3DDiagram
+		if front != nil {
+			frontMirror3DDiagram, _ = front.(*Mirror3DDiagram)
+		}
+		stage.OnAfterMirror3DDiagramDeleteCallback.OnAfterDelete(stage, mirror3ddiagram, frontMirror3DDiagram)
+	}
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterMirrorCore3DShapeCreateCallback != nil {
+		stage.OnAfterMirrorCore3DShapeCreateCallback.OnAfterCreate(stage, mirrorcore3dshape)
+	}
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirrorCore3DShapeUpdateCallback != nil {
+		var frontMirrorCore3DShape *MirrorCore3DShape
+		if front != nil {
+			frontMirrorCore3DShape, _ = front.(*MirrorCore3DShape)
+		}
+		stage.OnAfterMirrorCore3DShapeUpdateCallback.OnAfterUpdate(stage, mirrorcore3dshape, frontMirrorCore3DShape)
+	}
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirrorCore3DShapeDeleteCallback != nil {
+		var frontMirrorCore3DShape *MirrorCore3DShape
+		if front != nil {
+			frontMirrorCore3DShape, _ = front.(*MirrorCore3DShape)
+		}
+		stage.OnAfterMirrorCore3DShapeDeleteCallback.OnAfterDelete(stage, mirrorcore3dshape, frontMirrorCore3DShape)
+	}
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterMirrorPetals3DShapeCreateCallback != nil {
+		stage.OnAfterMirrorPetals3DShapeCreateCallback.OnAfterCreate(stage, mirrorpetals3dshape)
+	}
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirrorPetals3DShapeUpdateCallback != nil {
+		var frontMirrorPetals3DShape *MirrorPetals3DShape
+		if front != nil {
+			frontMirrorPetals3DShape, _ = front.(*MirrorPetals3DShape)
+		}
+		stage.OnAfterMirrorPetals3DShapeUpdateCallback.OnAfterUpdate(stage, mirrorpetals3dshape, frontMirrorPetals3DShape)
+	}
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirrorPetals3DShapeDeleteCallback != nil {
+		var frontMirrorPetals3DShape *MirrorPetals3DShape
+		if front != nil {
+			frontMirrorPetals3DShape, _ = front.(*MirrorPetals3DShape)
+		}
+		stage.OnAfterMirrorPetals3DShapeDeleteCallback.OnAfterDelete(stage, mirrorpetals3dshape, frontMirrorPetals3DShape)
 	}
 }
 
@@ -3222,6 +3404,110 @@ func (stool3ddiagram *Stool3DDiagram) GongAfterDeleteFromFront(stage *Stage, fro
 			frontStool3DDiagram, _ = front.(*Stool3DDiagram)
 		}
 		stage.OnAfterStool3DDiagramDeleteCallback.OnAfterDelete(stage, stool3ddiagram, frontStool3DDiagram)
+	}
+}
+
+func (table3ddiagram *Table3DDiagram) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterTable3DDiagramCreateCallback != nil {
+		stage.OnAfterTable3DDiagramCreateCallback.OnAfterCreate(stage, table3ddiagram)
+	}
+}
+
+func (table3ddiagram *Table3DDiagram) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTable3DDiagramUpdateCallback != nil {
+		var frontTable3DDiagram *Table3DDiagram
+		if front != nil {
+			frontTable3DDiagram, _ = front.(*Table3DDiagram)
+		}
+		stage.OnAfterTable3DDiagramUpdateCallback.OnAfterUpdate(stage, table3ddiagram, frontTable3DDiagram)
+	}
+}
+
+func (table3ddiagram *Table3DDiagram) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTable3DDiagramDeleteCallback != nil {
+		var frontTable3DDiagram *Table3DDiagram
+		if front != nil {
+			frontTable3DDiagram, _ = front.(*Table3DDiagram)
+		}
+		stage.OnAfterTable3DDiagramDeleteCallback.OnAfterDelete(stage, table3ddiagram, frontTable3DDiagram)
+	}
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterTableExtensions3DShapeCreateCallback != nil {
+		stage.OnAfterTableExtensions3DShapeCreateCallback.OnAfterCreate(stage, tableextensions3dshape)
+	}
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTableExtensions3DShapeUpdateCallback != nil {
+		var frontTableExtensions3DShape *TableExtensions3DShape
+		if front != nil {
+			frontTableExtensions3DShape, _ = front.(*TableExtensions3DShape)
+		}
+		stage.OnAfterTableExtensions3DShapeUpdateCallback.OnAfterUpdate(stage, tableextensions3dshape, frontTableExtensions3DShape)
+	}
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTableExtensions3DShapeDeleteCallback != nil {
+		var frontTableExtensions3DShape *TableExtensions3DShape
+		if front != nil {
+			frontTableExtensions3DShape, _ = front.(*TableExtensions3DShape)
+		}
+		stage.OnAfterTableExtensions3DShapeDeleteCallback.OnAfterDelete(stage, tableextensions3dshape, frontTableExtensions3DShape)
+	}
+}
+
+func (tableinner3dshape *TableInner3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterTableInner3DShapeCreateCallback != nil {
+		stage.OnAfterTableInner3DShapeCreateCallback.OnAfterCreate(stage, tableinner3dshape)
+	}
+}
+
+func (tableinner3dshape *TableInner3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTableInner3DShapeUpdateCallback != nil {
+		var frontTableInner3DShape *TableInner3DShape
+		if front != nil {
+			frontTableInner3DShape, _ = front.(*TableInner3DShape)
+		}
+		stage.OnAfterTableInner3DShapeUpdateCallback.OnAfterUpdate(stage, tableinner3dshape, frontTableInner3DShape)
+	}
+}
+
+func (tableinner3dshape *TableInner3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTableInner3DShapeDeleteCallback != nil {
+		var frontTableInner3DShape *TableInner3DShape
+		if front != nil {
+			frontTableInner3DShape, _ = front.(*TableInner3DShape)
+		}
+		stage.OnAfterTableInner3DShapeDeleteCallback.OnAfterDelete(stage, tableinner3dshape, frontTableInner3DShape)
+	}
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterTableLegs3DShapeCreateCallback != nil {
+		stage.OnAfterTableLegs3DShapeCreateCallback.OnAfterCreate(stage, tablelegs3dshape)
+	}
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTableLegs3DShapeUpdateCallback != nil {
+		var frontTableLegs3DShape *TableLegs3DShape
+		if front != nil {
+			frontTableLegs3DShape, _ = front.(*TableLegs3DShape)
+		}
+		stage.OnAfterTableLegs3DShapeUpdateCallback.OnAfterUpdate(stage, tablelegs3dshape, frontTableLegs3DShape)
+	}
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterTableLegs3DShapeDeleteCallback != nil {
+		var frontTableLegs3DShape *TableLegs3DShape
+		if front != nil {
+			frontTableLegs3DShape, _ = front.(*TableLegs3DShape)
+		}
+		stage.OnAfterTableLegs3DShapeDeleteCallback.OnAfterDelete(stage, tablelegs3dshape, frontTableLegs3DShape)
 	}
 }
 

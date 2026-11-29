@@ -353,12 +353,23 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clockabstractIdent, __gong__toRawStringLiteral(clockabstract.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clockabstractIdent, clockabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", clockabstractIdent, clockabstract.IsReverseChirality))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clockabstractIdent, clockabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", clockabstractIdent, clockabstract.RelativeTubeDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", clockabstractIdent, clockabstract.RelativeHeight3DTorus))
-			values.WriteString(fmt.Sprintf("\n\t%s.ClockTorusVerticalScale = %f", clockabstractIdent, clockabstract.ClockTorusVerticalScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", clockabstractIdent, clockabstract.RelativeHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", clockabstractIdent, clockabstract.ProjectionAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Hour = %f", clockabstractIdent, clockabstract.Hour))
+			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
+			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadialPos = %f", clockabstractIdent, clockabstract.MinuteHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadius = %f", clockabstractIdent, clockabstract.MinuteHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShaftRadius = %f", clockabstractIdent, clockabstract.ShaftRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.PlateThickness = %f", clockabstractIdent, clockabstract.PlateThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayerSpacing = %f", clockabstractIdent, clockabstract.LayerSpacing))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
 		}
 	}
 
@@ -538,12 +549,23 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clockabstractIdent, __gong__toRawStringLiteral(clockabstract.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clockabstractIdent, clockabstract.RadialRepetitions))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", clockabstractIdent, clockabstract.IsReverseChirality))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clockabstractIdent, clockabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", clockabstractIdent, clockabstract.RelativeTubeDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", clockabstractIdent, clockabstract.RelativeHeight3DTorus))
-			values.WriteString(fmt.Sprintf("\n\t%s.ClockTorusVerticalScale = %f", clockabstractIdent, clockabstract.ClockTorusVerticalScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", clockabstractIdent, clockabstract.RelativeHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", clockabstractIdent, clockabstract.ProjectionAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Hour = %f", clockabstractIdent, clockabstract.Hour))
+			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
+			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
+			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadialPos = %f", clockabstractIdent, clockabstract.MinuteHoleRadialPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadius = %f", clockabstractIdent, clockabstract.MinuteHoleRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShaftRadius = %f", clockabstractIdent, clockabstract.ShaftRadius))
+			values.WriteString(fmt.Sprintf("\n\t%s.PlateThickness = %f", clockabstractIdent, clockabstract.PlateThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayerSpacing = %f", clockabstractIdent, clockabstract.LayerSpacing))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
+			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
 		}
 	}
 
@@ -611,18 +633,40 @@ func (clockabstract *ClockAbstract) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallString(ident, "Name", clockabstract.Name)
 	case "RadialRepetitions":
 		res = __gong__marshallInt(ident, "RadialRepetitions", clockabstract.RadialRepetitions)
+	case "IsReverseChirality":
+		res = __gong__marshallBool(ident, "IsReverseChirality", clockabstract.IsReverseChirality)
 	case "Transparency":
 		res = __gong__marshallFloat(ident, "Transparency", clockabstract.Transparency)
-	case "RelativeTubeDiameter":
-		res = __gong__marshallFloat(ident, "RelativeTubeDiameter", clockabstract.RelativeTubeDiameter)
-	case "RelativeHeight3DTorus":
-		res = __gong__marshallFloat(ident, "RelativeHeight3DTorus", clockabstract.RelativeHeight3DTorus)
-	case "ClockTorusVerticalScale":
-		res = __gong__marshallFloat(ident, "ClockTorusVerticalScale", clockabstract.ClockTorusVerticalScale)
-	case "RelativeHeight":
-		res = __gong__marshallFloat(ident, "RelativeHeight", clockabstract.RelativeHeight)
-	case "ProjectionAngle":
-		res = __gong__marshallFloat(ident, "ProjectionAngle", clockabstract.ProjectionAngle)
+	case "Hour":
+		res = __gong__marshallFloat(ident, "Hour", clockabstract.Hour)
+	case "Minute":
+		res = __gong__marshallFloat(ident, "Minute", clockabstract.Minute)
+	case "ZeroHourAngle":
+		res = __gong__marshallFloat(ident, "ZeroHourAngle", clockabstract.ZeroHourAngle)
+	case "Scale":
+		res = __gong__marshallFloat(ident, "Scale", clockabstract.Scale)
+	case "ExtentExtraSpace":
+		res = __gong__marshallFloat(ident, "ExtentExtraSpace", clockabstract.ExtentExtraSpace)
+	case "HourHoleRadialPos":
+		res = __gong__marshallFloat(ident, "HourHoleRadialPos", clockabstract.HourHoleRadialPos)
+	case "HourHoleRadius":
+		res = __gong__marshallFloat(ident, "HourHoleRadius", clockabstract.HourHoleRadius)
+	case "MinuteHoleRadialPos":
+		res = __gong__marshallFloat(ident, "MinuteHoleRadialPos", clockabstract.MinuteHoleRadialPos)
+	case "MinuteHoleRadius":
+		res = __gong__marshallFloat(ident, "MinuteHoleRadius", clockabstract.MinuteHoleRadius)
+	case "ShaftRadius":
+		res = __gong__marshallFloat(ident, "ShaftRadius", clockabstract.ShaftRadius)
+	case "PlateThickness":
+		res = __gong__marshallFloat(ident, "PlateThickness", clockabstract.PlateThickness)
+	case "LayerSpacing":
+		res = __gong__marshallFloat(ident, "LayerSpacing", clockabstract.LayerSpacing)
+	case "HasHangingKeyhole":
+		res = __gong__marshallBool(ident, "HasHangingKeyhole", clockabstract.HasHangingKeyhole)
+	case "HangingBumpTipY":
+		res = __gong__marshallFloat(ident, "HangingBumpTipY", clockabstract.HangingBumpTipY)
+	case "HangingBumpDiamMM":
+		res = __gong__marshallFloat(ident, "HangingBumpDiamMM", clockabstract.HangingBumpDiamMM)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct ClockAbstract", fieldName)
@@ -638,12 +682,23 @@ func (clockabstract *ClockAbstract) GongMarshallAllFields(stage *Stage) (initRes
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "Name"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "RadialRepetitions"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "IsReverseChirality"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "Transparency"))
-		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "RelativeTubeDiameter"))
-		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "RelativeHeight3DTorus"))
-		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "ClockTorusVerticalScale"))
-		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "RelativeHeight"))
-		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "ProjectionAngle"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "Hour"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "Minute"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "ZeroHourAngle"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "Scale"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "ExtentExtraSpace"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HourHoleRadialPos"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HourHoleRadius"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "MinuteHoleRadialPos"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "MinuteHoleRadius"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "ShaftRadius"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "PlateThickness"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "LayerSpacing"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HasHangingKeyhole"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HangingBumpTipY"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HangingBumpDiamMM"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

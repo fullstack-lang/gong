@@ -3,14 +3,14 @@ package models
 type Clock3DDiagram struct {
 	Name string
 
-	IsHiddenClockTopCurveShape bool
-	ClockTopCurveShape         *ClockTopCurveShape
+	IsHiddenClockOuterDisc3DShape bool
+	ClockOuterDisc3DShape         *ClockOuterDisc3DShape
 
-	IsHiddenTorus3DShape bool
-	Torus3DShape         *Torus3DShape
+	IsHiddenClockHoursDisc3DShape bool
+	ClockHoursDisc3DShape         *ClockHoursDisc3DShape
 
-	IsHiddenSampledPoints3DShape bool
-	SampledPoints3DShape         *SampledPoints3DShape
+	IsHiddenClockMinutesDisc3DShape bool
+	ClockMinutesDisc3DShape         *ClockMinutesDisc3DShape
 
 	IsHiddenTiledFloor3DShape bool
 	TiledFloor3DShape         *TiledFloor3DShape

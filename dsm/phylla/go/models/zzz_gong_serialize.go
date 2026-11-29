@@ -208,6 +208,46 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.ClockHoursDisc3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ClockHoursDisc3DShape", instances, (*ClockHoursDisc3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ClockLegacy3DDiagrams {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ClockLegacy3DDiagram", instances, (*ClockLegacy3DDiagram)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ClockMinutesDisc3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ClockMinutesDisc3DShape", instances, (*ClockMinutesDisc3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ClockOuterDisc3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ClockOuterDisc3DShape", instances, (*ClockOuterDisc3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.ClockTopCurveShapes {
 				instances = append(instances, instance)
 			}
@@ -502,6 +542,36 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 				instances = append(instances, instance)
 			}
 			if err := stage.SerializeCSVZip(zw, "MidArcVectorShapeGrid", instances, (*MidArcVectorShapeGrid)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.Mirror3DDiagrams {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "Mirror3DDiagram", instances, (*Mirror3DDiagram)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.MirrorCore3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "MirrorCore3DShape", instances, (*MirrorCore3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.MirrorPetals3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "MirrorPetals3DShape", instances, (*MirrorPetals3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
 				_ = zw.Close()
 				return nil, err
 			}
@@ -1278,6 +1348,46 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.Table3DDiagrams {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "Table3DDiagram", instances, (*Table3DDiagram)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.TableExtensions3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "TableExtensions3DShape", instances, (*TableExtensions3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.TableInner3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "TableInner3DShape", instances, (*TableInner3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.TableLegs3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "TableLegs3DShape", instances, (*TableLegs3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.TiledFloor3DShapes {
 				instances = append(instances, instance)
 			}
@@ -1701,6 +1811,34 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.ClockHoursDisc3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ClockHoursDisc3DShape", instances, (*ClockHoursDisc3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ClockLegacy3DDiagrams {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ClockLegacy3DDiagram", instances, (*ClockLegacy3DDiagram)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ClockMinutesDisc3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ClockMinutesDisc3DShape", instances, (*ClockMinutesDisc3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ClockOuterDisc3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ClockOuterDisc3DShape", instances, (*ClockOuterDisc3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.ClockTopCurveShapes {
 				instances = append(instances, instance)
 			}
@@ -1908,6 +2046,27 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "MidArcVectorShapeGrid", instances, (*MidArcVectorShapeGrid)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.Mirror3DDiagrams {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "Mirror3DDiagram", instances, (*Mirror3DDiagram)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.MirrorCore3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "MirrorCore3DShape", instances, (*MirrorCore3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.MirrorPetals3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "MirrorPetals3DShape", instances, (*MirrorPetals3DShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF
@@ -2447,6 +2606,34 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "Stool3DDiagram", instances, (*Stool3DDiagram)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.Table3DDiagrams {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "Table3DDiagram", instances, (*Table3DDiagram)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.TableExtensions3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "TableExtensions3DShape", instances, (*TableExtensions3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.TableInner3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "TableInner3DShape", instances, (*TableInner3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.TableLegs3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "TableLegs3DShape", instances, (*TableLegs3DShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

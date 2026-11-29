@@ -195,6 +195,130 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				stager.logAndNotify(fmt.Sprintf("Plant %s Stool: default SeatTopFilletRadius set to 0.5", plant.Name))
 			}
 		}
+
+		if plant.ClockLegacyAbstract != nil {
+			cla := plant.ClockLegacyAbstract
+			if cla.RadialRepetitions < 1 {
+				needCommit = true
+				cla.RadialRepetitions = 1
+			}
+			if cla.RelativeTubeDiameter <= 0.0 {
+				needCommit = true
+				cla.RelativeTubeDiameter = 0.01
+			}
+			if cla.ClockTorusVerticalScale <= 0.0 {
+				needCommit = true
+				cla.ClockTorusVerticalScale = 1.0
+			}
+			if cla.RelativeHeight <= 0.0 {
+				needCommit = true
+				cla.RelativeHeight = 1.0
+			}
+		}
+
+		if plant.ClockAbstract != nil {
+			ca := plant.ClockAbstract
+			if ca.RadialRepetitions < 1 {
+				needCommit = true
+				ca.RadialRepetitions = 1
+			}
+			if ca.Scale <= 0.0 {
+				needCommit = true
+				ca.Scale = 76.96
+			}
+			if ca.ExtentExtraSpace <= 0.0 {
+				needCommit = true
+				ca.ExtentExtraSpace = 1.6788
+			}
+			if ca.PlateThickness <= 0.0 {
+				needCommit = true
+				ca.PlateThickness = 3.0
+			}
+			if ca.LayerSpacing < 0.0 {
+				needCommit = true
+				ca.LayerSpacing = 2.56
+			}
+			if ca.HangingBumpTipY <= 0.0 {
+				needCommit = true
+				ca.HangingBumpTipY = 60.0
+			}
+			if ca.HangingBumpDiamMM <= 0.0 {
+				needCommit = true
+				ca.HangingBumpDiamMM = 22.0
+			}
+		}
+
+		if plant.MirrorAbstract != nil {
+			ma := plant.MirrorAbstract
+			if ma.RadialRepetitions < 1 {
+				needCommit = true
+				ma.RadialRepetitions = 1
+			}
+			if ma.PetalCount < 1 {
+				needCommit = true
+				ma.PetalCount = 9
+			}
+			if ma.LogScaleA <= 0.0 {
+				needCommit = true
+				ma.LogScaleA = 2.0
+			}
+			if ma.LogScaleB <= 0.0 {
+				needCommit = true
+				ma.LogScaleB = 5.0
+			}
+			if ma.FirstCurveScale < 1.0 {
+				needCommit = true
+				ma.FirstCurveScale = 1.006
+			}
+			if ma.Thickness <= 0.0 {
+				needCommit = true
+				ma.Thickness = 0.085
+			}
+			if ma.Scale <= 0.0 {
+				needCommit = true
+				ma.Scale = 102.0
+			}
+		}
+
+		if plant.TableAbstract != nil {
+			ta := plant.TableAbstract
+			if ta.RadialRepetitions < 1 {
+				needCommit = true
+				ta.RadialRepetitions = 1
+			}
+			if ta.ExtensionCount < 1 {
+				needCommit = true
+				ta.ExtensionCount = 4
+			}
+			if ta.FirstCurveScale < 1.0 {
+				needCommit = true
+				ta.FirstCurveScale = 1.002
+			}
+			if ta.TableThickness <= 0.0 {
+				needCommit = true
+				ta.TableThickness = 0.085
+			}
+			if ta.LegsHeight <= 0.0 {
+				needCommit = true
+				ta.LegsHeight = 1.248
+			}
+			if ta.LegRadius <= 0.0 {
+				needCommit = true
+				ta.LegRadius = 0.084
+			}
+			if ta.InnerLegInset <= 0.0 {
+				needCommit = true
+				ta.InnerLegInset = 0.2741
+			}
+			if ta.ExtLegInset <= 0.0 {
+				needCommit = true
+				ta.ExtLegInset = 0.1174
+			}
+			if ta.Scale <= 0.0 {
+				needCommit = true
+				ta.Scale = 422.0
+			}
+		}
 	}
 
 	for _, plant2DDiagram := range stager.stage.GetInstancesSorted[*Plant2DDiagram]() {

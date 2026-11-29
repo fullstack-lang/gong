@@ -107,6 +107,52 @@ func (stager *Stager) enforcePlantHasDiagram() (needCommit bool) {
 			stager.logAndNotify(fmt.Sprintf("Added default TubeVase3DDiagram for plant %s", plant.Name))
 			needCommit = true
 		}
+
+		if plant.PlantType == Stool && len(plant.Stool3DDiagrams) == 0 {
+			stool3DDiagram := new(Stool3DDiagram).Stage(stage)
+			stool3DDiagram.Name = plant.Name + "-Stool3DDiagram"
+			stool3DDiagram.IsExpanded = true
+			plant.Stool3DDiagrams = append(plant.Stool3DDiagrams, stool3DDiagram)
+			stager.logAndNotify(fmt.Sprintf("Added default Stool3DDiagram for plant %s", plant.Name))
+			needCommit = true
+		}
+
+		if plant.PlantType == ClockLegacy && len(plant.ClockLegacy3DDiagrams) == 0 {
+			clockLegacy3DDiagram := new(ClockLegacy3DDiagram).Stage(stage)
+			clockLegacy3DDiagram.Name = plant.Name + "-ClockLegacy3DDiagram"
+			clockLegacy3DDiagram.IsExpanded = true
+			clockLegacy3DDiagram.IsHiddenSampledPoints3DShape = true
+			plant.ClockLegacy3DDiagrams = append(plant.ClockLegacy3DDiagrams, clockLegacy3DDiagram)
+			stager.logAndNotify(fmt.Sprintf("Added default ClockLegacy3DDiagram for plant %s", plant.Name))
+			needCommit = true
+		}
+
+		if plant.PlantType == Clock && len(plant.Clock3DDiagrams) == 0 {
+			clock3DDiagram := new(Clock3DDiagram).Stage(stage)
+			clock3DDiagram.Name = plant.Name + "-Clock3DDiagram"
+			clock3DDiagram.IsExpanded = true
+			plant.Clock3DDiagrams = append(plant.Clock3DDiagrams, clock3DDiagram)
+			stager.logAndNotify(fmt.Sprintf("Added default Clock3DDiagram for plant %s", plant.Name))
+			needCommit = true
+		}
+
+		if plant.PlantType == Mirror && len(plant.Mirror3DDiagrams) == 0 {
+			mirror3DDiagram := new(Mirror3DDiagram).Stage(stage)
+			mirror3DDiagram.Name = plant.Name + "-Mirror3DDiagram"
+			mirror3DDiagram.IsExpanded = true
+			plant.Mirror3DDiagrams = append(plant.Mirror3DDiagrams, mirror3DDiagram)
+			stager.logAndNotify(fmt.Sprintf("Added default Mirror3DDiagram for plant %s", plant.Name))
+			needCommit = true
+		}
+
+		if plant.PlantType == Table && len(plant.Table3DDiagrams) == 0 {
+			table3DDiagram := new(Table3DDiagram).Stage(stage)
+			table3DDiagram.Name = plant.Name + "-Table3DDiagram"
+			table3DDiagram.IsExpanded = true
+			plant.Table3DDiagrams = append(plant.Table3DDiagrams, table3DDiagram)
+			stager.logAndNotify(fmt.Sprintf("Added default Table3DDiagram for plant %s", plant.Name))
+			needCommit = true
+		}
 	}
 
 	return

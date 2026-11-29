@@ -22,6 +22,15 @@ func (stage *Stage) ComputeReverseMaps() {
 	if stage.ClockStage != nil {
 		stage.ClockStage.ComputeReverseMaps()
 	}
+	if stage.ClocklegacyStage != nil {
+		stage.ClocklegacyStage.ComputeReverseMaps()
+	}
+	if stage.LowtableStage != nil {
+		stage.LowtableStage.ComputeReverseMaps()
+	}
+	if stage.MirrorStage != nil {
+		stage.MirrorStage.ComputeReverseMaps()
+	}
 	if stage.MusicStage != nil {
 		stage.MusicStage.ComputeReverseMaps()
 	}
@@ -90,6 +99,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.PlantAbstract_Stool3DDiagrams_reverseMap[_stool3ddiagram] = plantabstract
 		}
 	}
+	stage.PlantAbstract_ClockLegacy3DDiagrams_reverseMap = make(map[*ClockLegacy3DDiagram]*PlantAbstract)
+	for plantabstract := range stage.PlantAbstracts {
+		_ = plantabstract
+		for _, _clocklegacy3ddiagram := range plantabstract.ClockLegacy3DDiagrams {
+			stage.PlantAbstract_ClockLegacy3DDiagrams_reverseMap[_clocklegacy3ddiagram] = plantabstract
+		}
+	}
 	stage.PlantAbstract_Clock2DDiagrams_reverseMap = make(map[*Clock2DDiagram]*PlantAbstract)
 	for plantabstract := range stage.PlantAbstracts {
 		_ = plantabstract
@@ -102,6 +118,20 @@ func (stage *Stage) ComputeReverseMaps() {
 		_ = plantabstract
 		for _, _clock3ddiagram := range plantabstract.Clock3DDiagrams {
 			stage.PlantAbstract_Clock3DDiagrams_reverseMap[_clock3ddiagram] = plantabstract
+		}
+	}
+	stage.PlantAbstract_Mirror3DDiagrams_reverseMap = make(map[*Mirror3DDiagram]*PlantAbstract)
+	for plantabstract := range stage.PlantAbstracts {
+		_ = plantabstract
+		for _, _mirror3ddiagram := range plantabstract.Mirror3DDiagrams {
+			stage.PlantAbstract_Mirror3DDiagrams_reverseMap[_mirror3ddiagram] = plantabstract
+		}
+	}
+	stage.PlantAbstract_Table3DDiagrams_reverseMap = make(map[*Table3DDiagram]*PlantAbstract)
+	for plantabstract := range stage.PlantAbstracts {
+		_ = plantabstract
+		for _, _table3ddiagram := range plantabstract.Table3DDiagrams {
+			stage.PlantAbstract_Table3DDiagrams_reverseMap[_table3ddiagram] = plantabstract
 		}
 	}
 
@@ -141,6 +171,14 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 	res = __gong__appendInstances(res, stage.Clock2DDiagrams)
 
 	res = __gong__appendInstances(res, stage.Clock3DDiagrams)
+
+	res = __gong__appendInstances(res, stage.ClockHoursDisc3DShapes)
+
+	res = __gong__appendInstances(res, stage.ClockLegacy3DDiagrams)
+
+	res = __gong__appendInstances(res, stage.ClockMinutesDisc3DShapes)
+
+	res = __gong__appendInstances(res, stage.ClockOuterDisc3DShapes)
 
 	res = __gong__appendInstances(res, stage.ClockTopCurveShapes)
 
@@ -201,6 +239,12 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 	res = __gong__appendInstances(res, stage.MidArcVectorShapes)
 
 	res = __gong__appendInstances(res, stage.MidArcVectorShapeGrids)
+
+	res = __gong__appendInstances(res, stage.Mirror3DDiagrams)
+
+	res = __gong__appendInstances(res, stage.MirrorCore3DShapes)
+
+	res = __gong__appendInstances(res, stage.MirrorPetals3DShapes)
 
 	res = __gong__appendInstances(res, stage.OriginalPoints3DShapes)
 
@@ -355,6 +399,14 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 	res = __gong__appendInstances(res, stage.Stool2DDiagrams)
 
 	res = __gong__appendInstances(res, stage.Stool3DDiagrams)
+
+	res = __gong__appendInstances(res, stage.Table3DDiagrams)
+
+	res = __gong__appendInstances(res, stage.TableExtensions3DShapes)
+
+	res = __gong__appendInstances(res, stage.TableInner3DShapes)
+
+	res = __gong__appendInstances(res, stage.TableLegs3DShapes)
 
 	res = __gong__appendInstances(res, stage.TiledFloor3DShapes)
 
@@ -513,6 +565,30 @@ func (clock2ddiagram *Clock2DDiagram) GongCopy() GongstructIF {
 func (clock3ddiagram *Clock3DDiagram) GongCopy() GongstructIF {
 	newInstance := new(Clock3DDiagram)
 	clock3ddiagram.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongCopy() GongstructIF {
+	newInstance := new(ClockHoursDisc3DShape)
+	clockhoursdisc3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongCopy() GongstructIF {
+	newInstance := new(ClockLegacy3DDiagram)
+	clocklegacy3ddiagram.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongCopy() GongstructIF {
+	newInstance := new(ClockMinutesDisc3DShape)
+	clockminutesdisc3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongCopy() GongstructIF {
+	newInstance := new(ClockOuterDisc3DShape)
+	clockouterdisc3dshape.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -693,6 +769,24 @@ func (midarcvectorshape *MidArcVectorShape) GongCopy() GongstructIF {
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongCopy() GongstructIF {
 	newInstance := new(MidArcVectorShapeGrid)
 	midarcvectorshapegrid.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongCopy() GongstructIF {
+	newInstance := new(Mirror3DDiagram)
+	mirror3ddiagram.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongCopy() GongstructIF {
+	newInstance := new(MirrorCore3DShape)
+	mirrorcore3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongCopy() GongstructIF {
+	newInstance := new(MirrorPetals3DShape)
+	mirrorpetals3dshape.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -1158,6 +1252,30 @@ func (stool3ddiagram *Stool3DDiagram) GongCopy() GongstructIF {
 	return newInstance
 }
 
+func (table3ddiagram *Table3DDiagram) GongCopy() GongstructIF {
+	newInstance := new(Table3DDiagram)
+	table3ddiagram.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongCopy() GongstructIF {
+	newInstance := new(TableExtensions3DShape)
+	tableextensions3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (tableinner3dshape *TableInner3DShape) GongCopy() GongstructIF {
+	newInstance := new(TableInner3DShape)
+	tableinner3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongCopy() GongstructIF {
+	newInstance := new(TableLegs3DShape)
+	tablelegs3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
 func (tiledfloor3dshape *TiledFloor3DShape) GongCopy() GongstructIF {
 	newInstance := new(TiledFloor3DShape)
 	tiledfloor3dshape.GongCopyBasicFields(newInstance)
@@ -1403,6 +1521,22 @@ func (clock3ddiagram *Clock3DDiagram) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, clock3ddiagram)
 }
 
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, clockhoursdisc3dshape)
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, clocklegacy3ddiagram)
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, clockminutesdisc3dshape)
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, clockouterdisc3dshape)
+}
+
 func (clocktopcurveshape *ClockTopCurveShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, clocktopcurveshape)
 }
@@ -1521,6 +1655,18 @@ func (midarcvectorshape *MidArcVectorShape) GongGetUUID(stage *Stage) string {
 
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, midarcvectorshapegrid)
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, mirror3ddiagram)
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, mirrorcore3dshape)
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, mirrorpetals3dshape)
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongGetUUID(stage *Stage) string {
@@ -1829,6 +1975,22 @@ func (stool2ddiagram *Stool2DDiagram) GongGetUUID(stage *Stage) string {
 
 func (stool3ddiagram *Stool3DDiagram) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, stool3ddiagram)
+}
+
+func (table3ddiagram *Table3DDiagram) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, table3ddiagram)
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, tableextensions3dshape)
+}
+
+func (tableinner3dshape *TableInner3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, tableinner3dshape)
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, tablelegs3dshape)
 }
 
 func (tiledfloor3dshape *TiledFloor3DShape) GongGetUUID(stage *Stage) string {
@@ -2206,6 +2368,23 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 	)
 	computeCommitsForType(
 		stage,
+		stage.ClockLegacy3DDiagrams,
+		stage.ClockLegacy3DDiagram_stagedOrder,
+		stage.ClockLegacy3DDiagrams_reference,
+		&stage.ClockLegacy3DDiagrams_referenceOrder,
+		stage.ClockLegacy3DDiagrams_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
 		stage.CutLine3DShapes,
 		stage.CutLine3DShape_stagedOrder,
 		stage.CutLine3DShapes_reference,
@@ -2245,6 +2424,23 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 		stage.Librarys_reference,
 		&stage.Librarys_referenceOrder,
 		stage.Librarys_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.Mirror3DDiagrams,
+		stage.Mirror3DDiagram_stagedOrder,
+		stage.Mirror3DDiagrams_reference,
+		&stage.Mirror3DDiagrams_referenceOrder,
+		stage.Mirror3DDiagrams_instance,
 		&newInstancesSlice,
 		&fieldsEditSlice,
 		&deletedInstancesSlice,
@@ -2461,6 +2657,23 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 	)
 	computeCommitsForType(
 		stage,
+		stage.Table3DDiagrams,
+		stage.Table3DDiagram_stagedOrder,
+		stage.Table3DDiagrams_reference,
+		&stage.Table3DDiagrams_referenceOrder,
+		stage.Table3DDiagrams_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
 		stage.TopCurvePlane1Shapes,
 		stage.TopCurvePlane1Shape_stagedOrder,
 		stage.TopCurvePlane1Shapes_reference,
@@ -2615,6 +2828,15 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	if stage.ClockStage != nil {
 		stage.ClockStage.ComputeReferenceAndOrders()
 	}
+	if stage.ClocklegacyStage != nil {
+		stage.ClocklegacyStage.ComputeReferenceAndOrders()
+	}
+	if stage.LowtableStage != nil {
+		stage.LowtableStage.ComputeReferenceAndOrders()
+	}
+	if stage.MirrorStage != nil {
+		stage.MirrorStage.ComputeReferenceAndOrders()
+	}
 	if stage.MusicStage != nil {
 		stage.MusicStage.ComputeReferenceAndOrders()
 	}
@@ -2653,6 +2875,14 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass1(stage, stage.Clock2DDiagrams, &stage.Clock2DDiagrams_reference, &stage.Clock2DDiagrams_referenceOrder, &stage.Clock2DDiagrams_instance)
 
 	__gong__computeReferencePass1(stage, stage.Clock3DDiagrams, &stage.Clock3DDiagrams_reference, &stage.Clock3DDiagrams_referenceOrder, &stage.Clock3DDiagrams_instance)
+
+	__gong__computeReferencePass1(stage, stage.ClockHoursDisc3DShapes, &stage.ClockHoursDisc3DShapes_reference, &stage.ClockHoursDisc3DShapes_referenceOrder, &stage.ClockHoursDisc3DShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.ClockLegacy3DDiagrams, &stage.ClockLegacy3DDiagrams_reference, &stage.ClockLegacy3DDiagrams_referenceOrder, &stage.ClockLegacy3DDiagrams_instance)
+
+	__gong__computeReferencePass1(stage, stage.ClockMinutesDisc3DShapes, &stage.ClockMinutesDisc3DShapes_reference, &stage.ClockMinutesDisc3DShapes_referenceOrder, &stage.ClockMinutesDisc3DShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.ClockOuterDisc3DShapes, &stage.ClockOuterDisc3DShapes_reference, &stage.ClockOuterDisc3DShapes_referenceOrder, &stage.ClockOuterDisc3DShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.ClockTopCurveShapes, &stage.ClockTopCurveShapes_reference, &stage.ClockTopCurveShapes_referenceOrder, &stage.ClockTopCurveShapes_instance)
 
@@ -2713,6 +2943,12 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass1(stage, stage.MidArcVectorShapes, &stage.MidArcVectorShapes_reference, &stage.MidArcVectorShapes_referenceOrder, &stage.MidArcVectorShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.MidArcVectorShapeGrids, &stage.MidArcVectorShapeGrids_reference, &stage.MidArcVectorShapeGrids_referenceOrder, &stage.MidArcVectorShapeGrids_instance)
+
+	__gong__computeReferencePass1(stage, stage.Mirror3DDiagrams, &stage.Mirror3DDiagrams_reference, &stage.Mirror3DDiagrams_referenceOrder, &stage.Mirror3DDiagrams_instance)
+
+	__gong__computeReferencePass1(stage, stage.MirrorCore3DShapes, &stage.MirrorCore3DShapes_reference, &stage.MirrorCore3DShapes_referenceOrder, &stage.MirrorCore3DShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.MirrorPetals3DShapes, &stage.MirrorPetals3DShapes_reference, &stage.MirrorPetals3DShapes_referenceOrder, &stage.MirrorPetals3DShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.OriginalPoints3DShapes, &stage.OriginalPoints3DShapes_reference, &stage.OriginalPoints3DShapes_referenceOrder, &stage.OriginalPoints3DShapes_instance)
 
@@ -2868,6 +3104,14 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.Stool3DDiagrams, &stage.Stool3DDiagrams_reference, &stage.Stool3DDiagrams_referenceOrder, &stage.Stool3DDiagrams_instance)
 
+	__gong__computeReferencePass1(stage, stage.Table3DDiagrams, &stage.Table3DDiagrams_reference, &stage.Table3DDiagrams_referenceOrder, &stage.Table3DDiagrams_instance)
+
+	__gong__computeReferencePass1(stage, stage.TableExtensions3DShapes, &stage.TableExtensions3DShapes_reference, &stage.TableExtensions3DShapes_referenceOrder, &stage.TableExtensions3DShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.TableInner3DShapes, &stage.TableInner3DShapes_reference, &stage.TableInner3DShapes_referenceOrder, &stage.TableInner3DShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.TableLegs3DShapes, &stage.TableLegs3DShapes_reference, &stage.TableLegs3DShapes_referenceOrder, &stage.TableLegs3DShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.TiledFloor3DShapes, &stage.TiledFloor3DShapes_reference, &stage.TiledFloor3DShapes_referenceOrder, &stage.TiledFloor3DShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.TopCurvePlane1Shapes, &stage.TopCurvePlane1Shapes_reference, &stage.TopCurvePlane1Shapes_referenceOrder, &stage.TopCurvePlane1Shapes_instance)
@@ -2961,6 +3205,14 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass2(stage.Clock3DDiagrams, stage.Clock3DDiagrams_reference, stage)
 
+	__gong__computeReferencePass2(stage.ClockHoursDisc3DShapes, stage.ClockHoursDisc3DShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.ClockLegacy3DDiagrams, stage.ClockLegacy3DDiagrams_reference, stage)
+
+	__gong__computeReferencePass2(stage.ClockMinutesDisc3DShapes, stage.ClockMinutesDisc3DShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.ClockOuterDisc3DShapes, stage.ClockOuterDisc3DShapes_reference, stage)
+
 	__gong__computeReferencePass2(stage.ClockTopCurveShapes, stage.ClockTopCurveShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.CutLine3DShapes, stage.CutLine3DShapes_reference, stage)
@@ -3020,6 +3272,12 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.MidArcVectorShapes, stage.MidArcVectorShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.MidArcVectorShapeGrids, stage.MidArcVectorShapeGrids_reference, stage)
+
+	__gong__computeReferencePass2(stage.Mirror3DDiagrams, stage.Mirror3DDiagrams_reference, stage)
+
+	__gong__computeReferencePass2(stage.MirrorCore3DShapes, stage.MirrorCore3DShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.MirrorPetals3DShapes, stage.MirrorPetals3DShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.OriginalPoints3DShapes, stage.OriginalPoints3DShapes_reference, stage)
 
@@ -3175,6 +3433,14 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass2(stage.Stool3DDiagrams, stage.Stool3DDiagrams_reference, stage)
 
+	__gong__computeReferencePass2(stage.Table3DDiagrams, stage.Table3DDiagrams_reference, stage)
+
+	__gong__computeReferencePass2(stage.TableExtensions3DShapes, stage.TableExtensions3DShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.TableInner3DShapes, stage.TableInner3DShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.TableLegs3DShapes, stage.TableLegs3DShapes_reference, stage)
+
 	__gong__computeReferencePass2(stage.TiledFloor3DShapes, stage.TiledFloor3DShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.TopCurvePlane1Shapes, stage.TopCurvePlane1Shapes_reference, stage)
@@ -3309,6 +3575,22 @@ func (clock3ddiagram *Clock3DDiagram) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.Clock3DDiagram_stagedOrder, stage.Clock3DDiagrams_referenceOrder, clock3ddiagram, "Clock3DDiagram")
 }
 
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ClockHoursDisc3DShape_stagedOrder, stage.ClockHoursDisc3DShapes_referenceOrder, clockhoursdisc3dshape, "ClockHoursDisc3DShape")
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ClockLegacy3DDiagram_stagedOrder, stage.ClockLegacy3DDiagrams_referenceOrder, clocklegacy3ddiagram, "ClockLegacy3DDiagram")
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ClockMinutesDisc3DShape_stagedOrder, stage.ClockMinutesDisc3DShapes_referenceOrder, clockminutesdisc3dshape, "ClockMinutesDisc3DShape")
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ClockOuterDisc3DShape_stagedOrder, stage.ClockOuterDisc3DShapes_referenceOrder, clockouterdisc3dshape, "ClockOuterDisc3DShape")
+}
+
 func (clocktopcurveshape *ClockTopCurveShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.ClockTopCurveShape_stagedOrder, stage.ClockTopCurveShapes_referenceOrder, clocktopcurveshape, "ClockTopCurveShape")
 }
@@ -3427,6 +3709,18 @@ func (midarcvectorshape *MidArcVectorShape) GongGetOrder(stage *Stage) uint {
 
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.MidArcVectorShapeGrid_stagedOrder, stage.MidArcVectorShapeGrids_referenceOrder, midarcvectorshapegrid, "MidArcVectorShapeGrid")
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.Mirror3DDiagram_stagedOrder, stage.Mirror3DDiagrams_referenceOrder, mirror3ddiagram, "Mirror3DDiagram")
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.MirrorCore3DShape_stagedOrder, stage.MirrorCore3DShapes_referenceOrder, mirrorcore3dshape, "MirrorCore3DShape")
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.MirrorPetals3DShape_stagedOrder, stage.MirrorPetals3DShapes_referenceOrder, mirrorpetals3dshape, "MirrorPetals3DShape")
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongGetOrder(stage *Stage) uint {
@@ -3737,6 +4031,22 @@ func (stool3ddiagram *Stool3DDiagram) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.Stool3DDiagram_stagedOrder, stage.Stool3DDiagrams_referenceOrder, stool3ddiagram, "Stool3DDiagram")
 }
 
+func (table3ddiagram *Table3DDiagram) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.Table3DDiagram_stagedOrder, stage.Table3DDiagrams_referenceOrder, table3ddiagram, "Table3DDiagram")
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.TableExtensions3DShape_stagedOrder, stage.TableExtensions3DShapes_referenceOrder, tableextensions3dshape, "TableExtensions3DShape")
+}
+
+func (tableinner3dshape *TableInner3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.TableInner3DShape_stagedOrder, stage.TableInner3DShapes_referenceOrder, tableinner3dshape, "TableInner3DShape")
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.TableLegs3DShape_stagedOrder, stage.TableLegs3DShapes_referenceOrder, tablelegs3dshape, "TableLegs3DShape")
+}
+
 func (tiledfloor3dshape *TiledFloor3DShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.TiledFloor3DShape_stagedOrder, stage.TiledFloor3DShapes_referenceOrder, tiledfloor3dshape, "TiledFloor3DShape")
 }
@@ -4004,6 +4314,42 @@ func (clock3ddiagram *Clock3DDiagram) GongGetIdentifier(stage *Stage) string {
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (clock3ddiagram *Clock3DDiagram) GongGetReferenceIdentifier(stage *Stage) string {
 	return clock3ddiagram.GongGetIdentifier(stage)
+}
+
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(clockhoursdisc3dshape, clockhoursdisc3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return clockhoursdisc3dshape.GongGetIdentifier(stage)
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(clocklegacy3ddiagram, clocklegacy3ddiagram.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongGetReferenceIdentifier(stage *Stage) string {
+	return clocklegacy3ddiagram.GongGetIdentifier(stage)
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(clockminutesdisc3dshape, clockminutesdisc3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return clockminutesdisc3dshape.GongGetIdentifier(stage)
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(clockouterdisc3dshape, clockouterdisc3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return clockouterdisc3dshape.GongGetIdentifier(stage)
 }
 
 func (clocktopcurveshape *ClockTopCurveShape) GongGetIdentifier(stage *Stage) string {
@@ -4274,6 +4620,33 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongGetIdentifier(stage *Sta
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongGetReferenceIdentifier(stage *Stage) string {
 	return midarcvectorshapegrid.GongGetIdentifier(stage)
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(mirror3ddiagram, mirror3ddiagram.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (mirror3ddiagram *Mirror3DDiagram) GongGetReferenceIdentifier(stage *Stage) string {
+	return mirror3ddiagram.GongGetIdentifier(stage)
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(mirrorcore3dshape, mirrorcore3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (mirrorcore3dshape *MirrorCore3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return mirrorcore3dshape.GongGetIdentifier(stage)
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(mirrorpetals3dshape, mirrorpetals3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return mirrorpetals3dshape.GongGetIdentifier(stage)
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongGetIdentifier(stage *Stage) string {
@@ -4969,6 +5342,42 @@ func (stool3ddiagram *Stool3DDiagram) GongGetReferenceIdentifier(stage *Stage) s
 	return stool3ddiagram.GongGetIdentifier(stage)
 }
 
+func (table3ddiagram *Table3DDiagram) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(table3ddiagram, table3ddiagram.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (table3ddiagram *Table3DDiagram) GongGetReferenceIdentifier(stage *Stage) string {
+	return table3ddiagram.GongGetIdentifier(stage)
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(tableextensions3dshape, tableextensions3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (tableextensions3dshape *TableExtensions3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return tableextensions3dshape.GongGetIdentifier(stage)
+}
+
+func (tableinner3dshape *TableInner3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(tableinner3dshape, tableinner3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (tableinner3dshape *TableInner3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return tableinner3dshape.GongGetIdentifier(stage)
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(tablelegs3dshape, tablelegs3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (tablelegs3dshape *TableLegs3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return tablelegs3dshape.GongGetIdentifier(stage)
+}
+
 func (tiledfloor3dshape *TiledFloor3DShape) GongGetIdentifier(stage *Stage) string {
 	return __gong__formatIdentifier(tiledfloor3dshape, tiledfloor3dshape.GongGetOrder(stage))
 }
@@ -5306,6 +5715,22 @@ func (clock3ddiagram *Clock3DDiagram) GongMarshallIdentifier(stage *Stage) strin
 	return __gong__marshallIdentifier(clock3ddiagram.GongGetIdentifier(stage), "Clock3DDiagram", clock3ddiagram.Name)
 }
 
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(clockhoursdisc3dshape.GongGetIdentifier(stage), "ClockHoursDisc3DShape", clockhoursdisc3dshape.Name)
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(clocklegacy3ddiagram.GongGetIdentifier(stage), "ClockLegacy3DDiagram", clocklegacy3ddiagram.Name)
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(clockminutesdisc3dshape.GongGetIdentifier(stage), "ClockMinutesDisc3DShape", clockminutesdisc3dshape.Name)
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(clockouterdisc3dshape.GongGetIdentifier(stage), "ClockOuterDisc3DShape", clockouterdisc3dshape.Name)
+}
+
 func (clocktopcurveshape *ClockTopCurveShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(clocktopcurveshape.GongGetIdentifier(stage), "ClockTopCurveShape", clocktopcurveshape.Name)
 }
@@ -5424,6 +5849,18 @@ func (midarcvectorshape *MidArcVectorShape) GongMarshallIdentifier(stage *Stage)
 
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(midarcvectorshapegrid.GongGetIdentifier(stage), "MidArcVectorShapeGrid", midarcvectorshapegrid.Name)
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(mirror3ddiagram.GongGetIdentifier(stage), "Mirror3DDiagram", mirror3ddiagram.Name)
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(mirrorcore3dshape.GongGetIdentifier(stage), "MirrorCore3DShape", mirrorcore3dshape.Name)
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(mirrorpetals3dshape.GongGetIdentifier(stage), "MirrorPetals3DShape", mirrorpetals3dshape.Name)
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongMarshallIdentifier(stage *Stage) string {
@@ -5734,6 +6171,22 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallIdentifier(stage *Stage) strin
 	return __gong__marshallIdentifier(stool3ddiagram.GongGetIdentifier(stage), "Stool3DDiagram", stool3ddiagram.Name)
 }
 
+func (table3ddiagram *Table3DDiagram) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(table3ddiagram.GongGetIdentifier(stage), "Table3DDiagram", table3ddiagram.Name)
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(tableextensions3dshape.GongGetIdentifier(stage), "TableExtensions3DShape", tableextensions3dshape.Name)
+}
+
+func (tableinner3dshape *TableInner3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(tableinner3dshape.GongGetIdentifier(stage), "TableInner3DShape", tableinner3dshape.Name)
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(tablelegs3dshape.GongGetIdentifier(stage), "TableLegs3DShape", tablelegs3dshape.Name)
+}
+
 func (tiledfloor3dshape *TiledFloor3DShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(tiledfloor3dshape.GongGetIdentifier(stage), "TiledFloor3DShape", tiledfloor3dshape.Name)
 }
@@ -5919,6 +6372,22 @@ func (clock3ddiagram *Clock3DDiagram) GongMarshallUnstaging(stage *Stage) string
 	return __gong__marshallUnstaging(clock3ddiagram.GongGetReferenceIdentifier(stage))
 }
 
+func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(clockhoursdisc3dshape.GongGetReferenceIdentifier(stage))
+}
+
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(clocklegacy3ddiagram.GongGetReferenceIdentifier(stage))
+}
+
+func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(clockminutesdisc3dshape.GongGetReferenceIdentifier(stage))
+}
+
+func (clockouterdisc3dshape *ClockOuterDisc3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(clockouterdisc3dshape.GongGetReferenceIdentifier(stage))
+}
+
 func (clocktopcurveshape *ClockTopCurveShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(clocktopcurveshape.GongGetReferenceIdentifier(stage))
 }
@@ -6037,6 +6506,18 @@ func (midarcvectorshape *MidArcVectorShape) GongMarshallUnstaging(stage *Stage) 
 
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(midarcvectorshapegrid.GongGetReferenceIdentifier(stage))
+}
+
+func (mirror3ddiagram *Mirror3DDiagram) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(mirror3ddiagram.GongGetReferenceIdentifier(stage))
+}
+
+func (mirrorcore3dshape *MirrorCore3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(mirrorcore3dshape.GongGetReferenceIdentifier(stage))
+}
+
+func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(mirrorpetals3dshape.GongGetReferenceIdentifier(stage))
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongMarshallUnstaging(stage *Stage) string {
@@ -6345,6 +6826,22 @@ func (stool2ddiagram *Stool2DDiagram) GongMarshallUnstaging(stage *Stage) string
 
 func (stool3ddiagram *Stool3DDiagram) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(stool3ddiagram.GongGetReferenceIdentifier(stage))
+}
+
+func (table3ddiagram *Table3DDiagram) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(table3ddiagram.GongGetReferenceIdentifier(stage))
+}
+
+func (tableextensions3dshape *TableExtensions3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(tableextensions3dshape.GongGetReferenceIdentifier(stage))
+}
+
+func (tableinner3dshape *TableInner3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(tableinner3dshape.GongGetReferenceIdentifier(stage))
+}
+
+func (tablelegs3dshape *TableLegs3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(tablelegs3dshape.GongGetReferenceIdentifier(stage))
 }
 
 func (tiledfloor3dshape *TiledFloor3DShape) GongMarshallUnstaging(stage *Stage) string {

@@ -1213,6 +1213,46 @@ type KeyHoleShape struct {
 	Width, Height float64
 }
 
+// gong:omit
+type ClockOuterDisc3DShape struct {
+	Name string
+}
+
+// gong:omit
+type ClockHoursDisc3DShape struct {
+	Name string
+}
+
+// gong:omit
+type ClockMinutesDisc3DShape struct {
+	Name string
+}
+
+// gong:omit
+type MirrorCore3DShape struct {
+	Name string
+}
+
+// gong:omit
+type MirrorPetals3DShape struct {
+	Name string
+}
+
+// gong:omit
+type TableInner3DShape struct {
+	Name string
+}
+
+// gong:omit
+type TableExtensions3DShape struct {
+	Name string
+}
+
+// gong:omit
+type TableLegs3DShape struct {
+	Name string
+}
+
 
 
 

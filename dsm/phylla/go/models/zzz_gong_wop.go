@@ -227,6 +227,49 @@ type Clock3DDiagram_WOP struct {
 
 	Name string
 
+	IsHiddenClockOuterDisc3DShape bool
+
+	IsHiddenClockHoursDisc3DShape bool
+
+	IsHiddenClockMinutesDisc3DShape bool
+
+	IsHiddenTiledFloor3DShape bool
+
+	IsChecked bool
+
+	ComputedPrefix string
+
+	IsExpanded bool
+}
+
+func (from *Clock3DDiagram) GongCopyBasicFields(to *Clock3DDiagram) {
+	// insertion point
+	to.Name = from.Name
+	to.IsHiddenClockOuterDisc3DShape = from.IsHiddenClockOuterDisc3DShape
+	to.IsHiddenClockHoursDisc3DShape = from.IsHiddenClockHoursDisc3DShape
+	to.IsHiddenClockMinutesDisc3DShape = from.IsHiddenClockMinutesDisc3DShape
+	to.IsHiddenTiledFloor3DShape = from.IsHiddenTiledFloor3DShape
+	to.IsChecked = from.IsChecked
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
+}
+
+type ClockHoursDisc3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *ClockHoursDisc3DShape) GongCopyBasicFields(to *ClockHoursDisc3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type ClockLegacy3DDiagram_WOP struct {
+	// insertion point
+
+	Name string
+
 	IsHiddenClockTopCurveShape bool
 
 	IsHiddenTorus3DShape bool
@@ -242,7 +285,7 @@ type Clock3DDiagram_WOP struct {
 	IsExpanded bool
 }
 
-func (from *Clock3DDiagram) GongCopyBasicFields(to *Clock3DDiagram) {
+func (from *ClockLegacy3DDiagram) GongCopyBasicFields(to *ClockLegacy3DDiagram) {
 	// insertion point
 	to.Name = from.Name
 	to.IsHiddenClockTopCurveShape = from.IsHiddenClockTopCurveShape
@@ -252,6 +295,28 @@ func (from *Clock3DDiagram) GongCopyBasicFields(to *Clock3DDiagram) {
 	to.IsChecked = from.IsChecked
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
+}
+
+type ClockMinutesDisc3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *ClockMinutesDisc3DShape) GongCopyBasicFields(to *ClockMinutesDisc3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type ClockOuterDisc3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *ClockOuterDisc3DShape) GongCopyBasicFields(to *ClockOuterDisc3DShape) {
+	// insertion point
+	*to = *from
 }
 
 type ClockTopCurveShape_WOP struct {
@@ -733,6 +798,57 @@ type MidArcVectorShapeGrid_WOP struct {
 func (from *MidArcVectorShapeGrid) GongCopyBasicFields(to *MidArcVectorShapeGrid) {
 	// insertion point
 	to.Name = from.Name
+}
+
+type Mirror3DDiagram_WOP struct {
+	// insertion point
+
+	Name string
+
+	IsHiddenMirrorCore3DShape bool
+
+	IsHiddenMirrorPetals3DShape bool
+
+	IsHiddenTiledFloor3DShape bool
+
+	IsChecked bool
+
+	ComputedPrefix string
+
+	IsExpanded bool
+}
+
+func (from *Mirror3DDiagram) GongCopyBasicFields(to *Mirror3DDiagram) {
+	// insertion point
+	to.Name = from.Name
+	to.IsHiddenMirrorCore3DShape = from.IsHiddenMirrorCore3DShape
+	to.IsHiddenMirrorPetals3DShape = from.IsHiddenMirrorPetals3DShape
+	to.IsHiddenTiledFloor3DShape = from.IsHiddenTiledFloor3DShape
+	to.IsChecked = from.IsChecked
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
+}
+
+type MirrorCore3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *MirrorCore3DShape) GongCopyBasicFields(to *MirrorCore3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type MirrorPetals3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *MirrorPetals3DShape) GongCopyBasicFields(to *MirrorPetals3DShape) {
+	// insertion point
+	*to = *from
 }
 
 type OriginalPoints3DShape_WOP struct {
@@ -1239,9 +1355,15 @@ type PlantAbstract_WOP struct {
 
 	IsStool3DDiagramsNodeExpanded bool
 
+	IsClockLegacy3DDiagramsNodeExpanded bool
+
 	IsClock2DDiagramsNodeExpanded bool
 
 	IsClock3DDiagramsNodeExpanded bool
+
+	IsMirror3DDiagramsNodeExpanded bool
+
+	IsTable3DDiagramsNodeExpanded bool
 }
 
 func (from *PlantAbstract) GongCopyBasicFields(to *PlantAbstract) {
@@ -1263,8 +1385,11 @@ func (from *PlantAbstract) GongCopyBasicFields(to *PlantAbstract) {
 	to.IsTubeVase3DDiagramsNodeExpanded = from.IsTubeVase3DDiagramsNodeExpanded
 	to.IsStool2DDiagramsNodeExpanded = from.IsStool2DDiagramsNodeExpanded
 	to.IsStool3DDiagramsNodeExpanded = from.IsStool3DDiagramsNodeExpanded
+	to.IsClockLegacy3DDiagramsNodeExpanded = from.IsClockLegacy3DDiagramsNodeExpanded
 	to.IsClock2DDiagramsNodeExpanded = from.IsClock2DDiagramsNodeExpanded
 	to.IsClock3DDiagramsNodeExpanded = from.IsClock3DDiagramsNodeExpanded
+	to.IsMirror3DDiagramsNodeExpanded = from.IsMirror3DDiagramsNodeExpanded
+	to.IsTable3DDiagramsNodeExpanded = from.IsTable3DDiagramsNodeExpanded
 }
 
 type PlantCircumferenceShape_WOP struct {
@@ -2483,6 +2608,71 @@ func (from *Stool3DDiagram) GongCopyBasicFields(to *Stool3DDiagram) {
 	to.IsChecked = from.IsChecked
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
+}
+
+type Table3DDiagram_WOP struct {
+	// insertion point
+
+	Name string
+
+	IsHiddenTableInner3DShape bool
+
+	IsHiddenTableExtensions3DShape bool
+
+	IsHiddenTableLegs3DShape bool
+
+	IsHiddenTiledFloor3DShape bool
+
+	IsChecked bool
+
+	ComputedPrefix string
+
+	IsExpanded bool
+}
+
+func (from *Table3DDiagram) GongCopyBasicFields(to *Table3DDiagram) {
+	// insertion point
+	to.Name = from.Name
+	to.IsHiddenTableInner3DShape = from.IsHiddenTableInner3DShape
+	to.IsHiddenTableExtensions3DShape = from.IsHiddenTableExtensions3DShape
+	to.IsHiddenTableLegs3DShape = from.IsHiddenTableLegs3DShape
+	to.IsHiddenTiledFloor3DShape = from.IsHiddenTiledFloor3DShape
+	to.IsChecked = from.IsChecked
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
+}
+
+type TableExtensions3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *TableExtensions3DShape) GongCopyBasicFields(to *TableExtensions3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type TableInner3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *TableInner3DShape) GongCopyBasicFields(to *TableInner3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type TableLegs3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *TableLegs3DShape) GongCopyBasicFields(to *TableLegs3DShape) {
+	// insertion point
+	*to = *from
 }
 
 type TiledFloor3DShape_WOP struct {

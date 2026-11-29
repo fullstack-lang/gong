@@ -17,6 +17,9 @@ import (
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"
 )
 
@@ -136,6 +139,21 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			identifierMap[instance.GongGetIdentifier(stage.ClockStage)] = instance
 		}
 	}
+	if stage.ClocklegacyStage != nil {
+		for _, instance := range stage.ClocklegacyStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.ClocklegacyStage)] = instance
+		}
+	}
+	if stage.LowtableStage != nil {
+		for _, instance := range stage.LowtableStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.LowtableStage)] = instance
+		}
+	}
+	if stage.MirrorStage != nil {
+		for _, instance := range stage.MirrorStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.MirrorStage)] = instance
+		}
+	}
 	if stage.MusicStage != nil {
 		for _, instance := range stage.MusicStage.GetInstances() {
 			identifierMap[instance.GongGetIdentifier(stage.MusicStage)] = instance
@@ -162,6 +180,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		switch p {
 		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock":
 			aliasToCanonical[alias] = "clock"
+		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy":
+			aliasToCanonical[alias] = "clocklegacy"
+		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable":
+			aliasToCanonical[alias] = "lowtable"
+		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror":
+			aliasToCanonical[alias] = "mirror"
 		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music":
 			aliasToCanonical[alias] = "music"
 		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool":
@@ -219,6 +243,21 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 				case "ClockAbstract":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(clock.ClockAbstract), stage.ClockStage, ident.Name, instanceName, preserveOrder)
 				}
+			case "clocklegacy":
+				switch typeName {
+				case "ClockLegacyAbstract":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(clocklegacy.ClockLegacyAbstract), stage.ClocklegacyStage, ident.Name, instanceName, preserveOrder)
+				}
+			case "lowtable":
+				switch typeName {
+				case "TableAbstract":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(lowtable.TableAbstract), stage.LowtableStage, ident.Name, instanceName, preserveOrder)
+				}
+			case "mirror":
+				switch typeName {
+				case "MirrorAbstract":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(mirror.MirrorAbstract), stage.MirrorStage, ident.Name, instanceName, preserveOrder)
+				}
 			case "music":
 				switch typeName {
 				case "MusicAbstract":
@@ -249,12 +288,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Clock2DDiagram), stage, ident.Name, instanceName, preserveOrder)
 				case "Clock3DDiagram":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Clock3DDiagram), stage, ident.Name, instanceName, preserveOrder)
+				case "ClockLegacy3DDiagram":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(ClockLegacy3DDiagram), stage, ident.Name, instanceName, preserveOrder)
 				case "CutLine3DShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(CutLine3DShape), stage, ident.Name, instanceName, preserveOrder)
 				case "Leaves3DShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Leaves3DShape), stage, ident.Name, instanceName, preserveOrder)
 				case "Library":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Library), stage, ident.Name, instanceName, preserveOrder)
+				case "Mirror3DDiagram":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(Mirror3DDiagram), stage, ident.Name, instanceName, preserveOrder)
 				case "OriginalPoints3DShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(OriginalPoints3DShape), stage, ident.Name, instanceName, preserveOrder)
 				case "ParastichyMCurves3DShape":
@@ -279,6 +322,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Stool2DDiagram), stage, ident.Name, instanceName, preserveOrder)
 				case "Stool3DDiagram":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Stool3DDiagram), stage, ident.Name, instanceName, preserveOrder)
+				case "Table3DDiagram":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(Table3DDiagram), stage, ident.Name, instanceName, preserveOrder)
 				case "TopCurvePlane1Shape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(TopCurvePlane1Shape), stage, ident.Name, instanceName, preserveOrder)
 				case "TopCurvePlane2Shape":
@@ -313,6 +358,47 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "RadialRepetitions":
 						inst.RadialRepetitions = GongExtractInt(rhs)
+					case "IsReverseChirality":
+						inst.IsReverseChirality = GongExtractBool(rhs)
+					case "Transparency":
+						inst.Transparency = GongExtractFloat(rhs)
+					case "Hour":
+						inst.Hour = GongExtractFloat(rhs)
+					case "Minute":
+						inst.Minute = GongExtractFloat(rhs)
+					case "ZeroHourAngle":
+						inst.ZeroHourAngle = GongExtractFloat(rhs)
+					case "Scale":
+						inst.Scale = GongExtractFloat(rhs)
+					case "ExtentExtraSpace":
+						inst.ExtentExtraSpace = GongExtractFloat(rhs)
+					case "HourHoleRadialPos":
+						inst.HourHoleRadialPos = GongExtractFloat(rhs)
+					case "HourHoleRadius":
+						inst.HourHoleRadius = GongExtractFloat(rhs)
+					case "MinuteHoleRadialPos":
+						inst.MinuteHoleRadialPos = GongExtractFloat(rhs)
+					case "MinuteHoleRadius":
+						inst.MinuteHoleRadius = GongExtractFloat(rhs)
+					case "ShaftRadius":
+						inst.ShaftRadius = GongExtractFloat(rhs)
+					case "PlateThickness":
+						inst.PlateThickness = GongExtractFloat(rhs)
+					case "LayerSpacing":
+						inst.LayerSpacing = GongExtractFloat(rhs)
+					case "HasHangingKeyhole":
+						inst.HasHangingKeyhole = GongExtractBool(rhs)
+					case "HangingBumpTipY":
+						inst.HangingBumpTipY = GongExtractFloat(rhs)
+					case "HangingBumpDiamMM":
+						inst.HangingBumpDiamMM = GongExtractFloat(rhs)
+					}
+				case *clocklegacy.ClockLegacyAbstract:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "RadialRepetitions":
+						inst.RadialRepetitions = GongExtractInt(rhs)
 					case "Transparency":
 						inst.Transparency = GongExtractFloat(rhs)
 					case "RelativeTubeDiameter":
@@ -325,6 +411,70 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.RelativeHeight = GongExtractFloat(rhs)
 					case "ProjectionAngle":
 						inst.ProjectionAngle = GongExtractFloat(rhs)
+					}
+				case *lowtable.TableAbstract:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "RadialRepetitions":
+						inst.RadialRepetitions = GongExtractInt(rhs)
+					case "IsReverseChirality":
+						inst.IsReverseChirality = GongExtractBool(rhs)
+					case "Transparency":
+						inst.Transparency = GongExtractFloat(rhs)
+					case "ExtensionCount":
+						inst.ExtensionCount = GongExtractInt(rhs)
+					case "IsStackedMode":
+						inst.IsStackedMode = GongExtractBool(rhs)
+					case "ExplosionOffset":
+						inst.ExplosionOffset = GongExtractFloat(rhs)
+					case "FirstCurveScale":
+						inst.FirstCurveScale = GongExtractFloat(rhs)
+					case "TipFilletRadius":
+						inst.TipFilletRadius = GongExtractFloat(rhs)
+					case "GapOffset":
+						inst.GapOffset = GongExtractFloat(rhs)
+					case "TableThickness":
+						inst.TableThickness = GongExtractFloat(rhs)
+					case "LegsHeight":
+						inst.LegsHeight = GongExtractFloat(rhs)
+					case "LegRadius":
+						inst.LegRadius = GongExtractFloat(rhs)
+					case "InnerLegInset":
+						inst.InnerLegInset = GongExtractFloat(rhs)
+					case "ExtLegInset":
+						inst.ExtLegInset = GongExtractFloat(rhs)
+					case "Scale":
+						inst.Scale = GongExtractFloat(rhs)
+					}
+				case *mirror.MirrorAbstract:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "RadialRepetitions":
+						inst.RadialRepetitions = GongExtractInt(rhs)
+					case "IsReverseChirality":
+						inst.IsReverseChirality = GongExtractBool(rhs)
+					case "Transparency":
+						inst.Transparency = GongExtractFloat(rhs)
+					case "PetalCount":
+						inst.PetalCount = GongExtractInt(rhs)
+					case "LogScaleA":
+						inst.LogScaleA = GongExtractFloat(rhs)
+					case "LogScaleB":
+						inst.LogScaleB = GongExtractFloat(rhs)
+					case "FirstCurveScale":
+						inst.FirstCurveScale = GongExtractFloat(rhs)
+					case "TipFilletRadius":
+						inst.TipFilletRadius = GongExtractFloat(rhs)
+					case "GapOffset":
+						inst.GapOffset = GongExtractFloat(rhs)
+					case "Thickness":
+						inst.Thickness = GongExtractFloat(rhs)
+					case "Scale":
+						inst.Scale = GongExtractFloat(rhs)
+					case "UseDistinctPetalColor":
+						inst.UseDistinctPetalColor = GongExtractBool(rhs)
 					}
 				case *music.MusicAbstract:
 					switch fieldName {
@@ -472,6 +622,27 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					switch fieldName {
 					case "Name":
 						inst.Name = GongExtractString(rhs)
+					case "IsHiddenClockOuterDisc3DShape":
+						inst.IsHiddenClockOuterDisc3DShape = GongExtractBool(rhs)
+					case "IsHiddenClockHoursDisc3DShape":
+						inst.IsHiddenClockHoursDisc3DShape = GongExtractBool(rhs)
+					case "IsHiddenClockMinutesDisc3DShape":
+						inst.IsHiddenClockMinutesDisc3DShape = GongExtractBool(rhs)
+					case "IsHiddenTiledFloor3DShape":
+						inst.IsHiddenTiledFloor3DShape = GongExtractBool(rhs)
+					case "Rendered3DShape":
+						__gong__assignPointer(&inst.Rendered3DShape, rhs, identifierMap)
+					case "IsChecked":
+						inst.IsChecked = GongExtractBool(rhs)
+					case "ComputedPrefix":
+						inst.ComputedPrefix = GongExtractString(rhs)
+					case "IsExpanded":
+						inst.IsExpanded = GongExtractBool(rhs)
+					}
+				case *ClockLegacy3DDiagram:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
 					case "IsHiddenClockTopCurveShape":
 						inst.IsHiddenClockTopCurveShape = GongExtractBool(rhs)
 					case "IsHiddenTorus3DShape":
@@ -519,6 +690,25 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "IsRootLibrary":
 						inst.IsRootLibrary = GongExtractBool(rhs)
+					}
+				case *Mirror3DDiagram:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "IsHiddenMirrorCore3DShape":
+						inst.IsHiddenMirrorCore3DShape = GongExtractBool(rhs)
+					case "IsHiddenMirrorPetals3DShape":
+						inst.IsHiddenMirrorPetals3DShape = GongExtractBool(rhs)
+					case "IsHiddenTiledFloor3DShape":
+						inst.IsHiddenTiledFloor3DShape = GongExtractBool(rhs)
+					case "Rendered3DShape":
+						__gong__assignPointer(&inst.Rendered3DShape, rhs, identifierMap)
+					case "IsChecked":
+						inst.IsChecked = GongExtractBool(rhs)
+					case "ComputedPrefix":
+						inst.ComputedPrefix = GongExtractString(rhs)
+					case "IsExpanded":
+						inst.IsExpanded = GongExtractBool(rhs)
 					}
 				case *OriginalPoints3DShape:
 					switch fieldName {
@@ -655,8 +845,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignPointer(&inst.TubeVaseAbstract, rhs, identifierMap)
 					case "StoolAbstract":
 						__gong__assignPointer(&inst.StoolAbstract, rhs, identifierMap)
+					case "ClockLegacyAbstract":
+						__gong__assignPointer(&inst.ClockLegacyAbstract, rhs, identifierMap)
 					case "ClockAbstract":
 						__gong__assignPointer(&inst.ClockAbstract, rhs, identifierMap)
+					case "MirrorAbstract":
+						__gong__assignPointer(&inst.MirrorAbstract, rhs, identifierMap)
+					case "TableAbstract":
+						__gong__assignPointer(&inst.TableAbstract, rhs, identifierMap)
 					case "MusicAbstract":
 						__gong__assignPointer(&inst.MusicAbstract, rhs, identifierMap)
 					case "CurrentView":
@@ -691,6 +887,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsStool3DDiagramsNodeExpanded = GongExtractBool(rhs)
 					case "Stool3DDiagrams":
 						__gong__assignSliceOfPointers(&inst.Stool3DDiagrams, rhs, identifierMap)
+					case "IsClockLegacy3DDiagramsNodeExpanded":
+						inst.IsClockLegacy3DDiagramsNodeExpanded = GongExtractBool(rhs)
+					case "ClockLegacy3DDiagrams":
+						__gong__assignSliceOfPointers(&inst.ClockLegacy3DDiagrams, rhs, identifierMap)
 					case "IsClock2DDiagramsNodeExpanded":
 						inst.IsClock2DDiagramsNodeExpanded = GongExtractBool(rhs)
 					case "Clock2DDiagrams":
@@ -699,6 +899,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsClock3DDiagramsNodeExpanded = GongExtractBool(rhs)
 					case "Clock3DDiagrams":
 						__gong__assignSliceOfPointers(&inst.Clock3DDiagrams, rhs, identifierMap)
+					case "IsMirror3DDiagramsNodeExpanded":
+						inst.IsMirror3DDiagramsNodeExpanded = GongExtractBool(rhs)
+					case "Mirror3DDiagrams":
+						__gong__assignSliceOfPointers(&inst.Mirror3DDiagrams, rhs, identifierMap)
+					case "IsTable3DDiagramsNodeExpanded":
+						inst.IsTable3DDiagramsNodeExpanded = GongExtractBool(rhs)
+					case "Table3DDiagrams":
+						__gong__assignSliceOfPointers(&inst.Table3DDiagrams, rhs, identifierMap)
 					}
 				case *Rendered3DShape:
 					switch fieldName {
@@ -791,6 +999,27 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsHiddenSeatAndLegs3DShape = GongExtractBool(rhs)
 					case "IsHiddenRotatedSeatAndLegs3DShape":
 						inst.IsHiddenRotatedSeatAndLegs3DShape = GongExtractBool(rhs)
+					case "IsHiddenTiledFloor3DShape":
+						inst.IsHiddenTiledFloor3DShape = GongExtractBool(rhs)
+					case "Rendered3DShape":
+						__gong__assignPointer(&inst.Rendered3DShape, rhs, identifierMap)
+					case "IsChecked":
+						inst.IsChecked = GongExtractBool(rhs)
+					case "ComputedPrefix":
+						inst.ComputedPrefix = GongExtractString(rhs)
+					case "IsExpanded":
+						inst.IsExpanded = GongExtractBool(rhs)
+					}
+				case *Table3DDiagram:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "IsHiddenTableInner3DShape":
+						inst.IsHiddenTableInner3DShape = GongExtractBool(rhs)
+					case "IsHiddenTableExtensions3DShape":
+						inst.IsHiddenTableExtensions3DShape = GongExtractBool(rhs)
+					case "IsHiddenTableLegs3DShape":
+						inst.IsHiddenTableLegs3DShape = GongExtractBool(rhs)
 					case "IsHiddenTiledFloor3DShape":
 						inst.IsHiddenTiledFloor3DShape = GongExtractBool(rhs)
 					case "Rendered3DShape":
@@ -1107,6 +1336,15 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 								if inst, ok := instance.(clock.GongstructIF); ok && stage.ClockStage != nil {
 									inst.UnstageVoid(stage.ClockStage)
 								}
+								if inst, ok := instance.(clocklegacy.GongstructIF); ok && stage.ClocklegacyStage != nil {
+									inst.UnstageVoid(stage.ClocklegacyStage)
+								}
+								if inst, ok := instance.(lowtable.GongstructIF); ok && stage.LowtableStage != nil {
+									inst.UnstageVoid(stage.LowtableStage)
+								}
+								if inst, ok := instance.(mirror.GongstructIF); ok && stage.MirrorStage != nil {
+									inst.UnstageVoid(stage.MirrorStage)
+								}
 								if inst, ok := instance.(music.GongstructIF); ok && stage.MusicStage != nil {
 									inst.UnstageVoid(stage.MusicStage)
 								}
@@ -1252,6 +1490,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	valueExpr ast.Expr,
 	identifierMap map[string]GongstructIF) {
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
 }
 
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
@@ -1603,6 +1857,64 @@ func (u *Clock3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 	// insertion point per field
 	case "Name":
 		instance.Name = GongExtractString(valueExpr)
+	case "IsHiddenClockOuterDisc3DShape":
+		instance.IsHiddenClockOuterDisc3DShape = GongExtractBool(valueExpr)
+	case "ClockOuterDisc3DShape":
+		GongUnmarshallPointer(&instance.ClockOuterDisc3DShape, valueExpr, identifierMap)
+	case "IsHiddenClockHoursDisc3DShape":
+		instance.IsHiddenClockHoursDisc3DShape = GongExtractBool(valueExpr)
+	case "ClockHoursDisc3DShape":
+		GongUnmarshallPointer(&instance.ClockHoursDisc3DShape, valueExpr, identifierMap)
+	case "IsHiddenClockMinutesDisc3DShape":
+		instance.IsHiddenClockMinutesDisc3DShape = GongExtractBool(valueExpr)
+	case "ClockMinutesDisc3DShape":
+		GongUnmarshallPointer(&instance.ClockMinutesDisc3DShape, valueExpr, identifierMap)
+	case "IsHiddenTiledFloor3DShape":
+		instance.IsHiddenTiledFloor3DShape = GongExtractBool(valueExpr)
+	case "TiledFloor3DShape":
+		GongUnmarshallPointer(&instance.TiledFloor3DShape, valueExpr, identifierMap)
+	case "Rendered3DShape":
+		GongUnmarshallPointer(&instance.Rendered3DShape, valueExpr, identifierMap)
+	case "IsChecked":
+		instance.IsChecked = GongExtractBool(valueExpr)
+	case "ComputedPrefix":
+		instance.ComputedPrefix = GongExtractString(valueExpr)
+	case "IsExpanded":
+		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type ClockHoursDisc3DShapeUnmarshaller struct{}
+
+func (u *ClockHoursDisc3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ClockHoursDisc3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ClockHoursDisc3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ClockHoursDisc3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type ClockLegacy3DDiagramUnmarshaller struct{}
+
+func (u *ClockLegacy3DDiagramUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ClockLegacy3DDiagram), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ClockLegacy3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ClockLegacy3DDiagram)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
 	case "IsHiddenClockTopCurveShape":
 		instance.IsHiddenClockTopCurveShape = GongExtractBool(valueExpr)
 	case "ClockTopCurveShape":
@@ -1627,6 +1939,40 @@ func (u *Clock3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
 		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type ClockMinutesDisc3DShapeUnmarshaller struct{}
+
+func (u *ClockMinutesDisc3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ClockMinutesDisc3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ClockMinutesDisc3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ClockMinutesDisc3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type ClockOuterDisc3DShapeUnmarshaller struct{}
+
+func (u *ClockOuterDisc3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ClockOuterDisc3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ClockOuterDisc3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ClockOuterDisc3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
 	}
 	return nil
 }
@@ -2305,6 +2651,77 @@ func (u *MidArcVectorShapeGridUnmarshaller) UnmarshallField(stage *Stage, i Gong
 		instance.Name = GongExtractString(valueExpr)
 	case "MidArcVectorShapes":
 		GongUnmarshallSliceOfPointers(&instance.MidArcVectorShapes, valueExpr, identifierMap)
+	}
+	return nil
+}
+
+type Mirror3DDiagramUnmarshaller struct{}
+
+func (u *Mirror3DDiagramUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(Mirror3DDiagram), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *Mirror3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*Mirror3DDiagram)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "IsHiddenMirrorCore3DShape":
+		instance.IsHiddenMirrorCore3DShape = GongExtractBool(valueExpr)
+	case "MirrorCore3DShape":
+		GongUnmarshallPointer(&instance.MirrorCore3DShape, valueExpr, identifierMap)
+	case "IsHiddenMirrorPetals3DShape":
+		instance.IsHiddenMirrorPetals3DShape = GongExtractBool(valueExpr)
+	case "MirrorPetals3DShape":
+		GongUnmarshallPointer(&instance.MirrorPetals3DShape, valueExpr, identifierMap)
+	case "IsHiddenTiledFloor3DShape":
+		instance.IsHiddenTiledFloor3DShape = GongExtractBool(valueExpr)
+	case "TiledFloor3DShape":
+		GongUnmarshallPointer(&instance.TiledFloor3DShape, valueExpr, identifierMap)
+	case "Rendered3DShape":
+		GongUnmarshallPointer(&instance.Rendered3DShape, valueExpr, identifierMap)
+	case "IsChecked":
+		instance.IsChecked = GongExtractBool(valueExpr)
+	case "ComputedPrefix":
+		instance.ComputedPrefix = GongExtractString(valueExpr)
+	case "IsExpanded":
+		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type MirrorCore3DShapeUnmarshaller struct{}
+
+func (u *MirrorCore3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(MirrorCore3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *MirrorCore3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*MirrorCore3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type MirrorPetals3DShapeUnmarshaller struct{}
+
+func (u *MirrorPetals3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(MirrorPetals3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *MirrorPetals3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*MirrorPetals3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
 	}
 	return nil
 }
@@ -2999,6 +3416,10 @@ func (u *PlantAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.IsStool3DDiagramsNodeExpanded = GongExtractBool(valueExpr)
 	case "Stool3DDiagrams":
 		GongUnmarshallSliceOfPointers(&instance.Stool3DDiagrams, valueExpr, identifierMap)
+	case "IsClockLegacy3DDiagramsNodeExpanded":
+		instance.IsClockLegacy3DDiagramsNodeExpanded = GongExtractBool(valueExpr)
+	case "ClockLegacy3DDiagrams":
+		GongUnmarshallSliceOfPointers(&instance.ClockLegacy3DDiagrams, valueExpr, identifierMap)
 	case "IsClock2DDiagramsNodeExpanded":
 		instance.IsClock2DDiagramsNodeExpanded = GongExtractBool(valueExpr)
 	case "Clock2DDiagrams":
@@ -3007,6 +3428,14 @@ func (u *PlantAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.IsClock3DDiagramsNodeExpanded = GongExtractBool(valueExpr)
 	case "Clock3DDiagrams":
 		GongUnmarshallSliceOfPointers(&instance.Clock3DDiagrams, valueExpr, identifierMap)
+	case "IsMirror3DDiagramsNodeExpanded":
+		instance.IsMirror3DDiagramsNodeExpanded = GongExtractBool(valueExpr)
+	case "Mirror3DDiagrams":
+		GongUnmarshallSliceOfPointers(&instance.Mirror3DDiagrams, valueExpr, identifierMap)
+	case "IsTable3DDiagramsNodeExpanded":
+		instance.IsTable3DDiagramsNodeExpanded = GongExtractBool(valueExpr)
+	case "Table3DDiagrams":
+		GongUnmarshallSliceOfPointers(&instance.Table3DDiagrams, valueExpr, identifierMap)
 	case "AxesShape":
 		GongUnmarshallPointer(&instance.AxesShape, valueExpr, identifierMap)
 	case "RhombusStuff":
@@ -4644,6 +5073,98 @@ func (u *Stool3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
 		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type Table3DDiagramUnmarshaller struct{}
+
+func (u *Table3DDiagramUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(Table3DDiagram), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *Table3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*Table3DDiagram)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "IsHiddenTableInner3DShape":
+		instance.IsHiddenTableInner3DShape = GongExtractBool(valueExpr)
+	case "TableInner3DShape":
+		GongUnmarshallPointer(&instance.TableInner3DShape, valueExpr, identifierMap)
+	case "IsHiddenTableExtensions3DShape":
+		instance.IsHiddenTableExtensions3DShape = GongExtractBool(valueExpr)
+	case "TableExtensions3DShape":
+		GongUnmarshallPointer(&instance.TableExtensions3DShape, valueExpr, identifierMap)
+	case "IsHiddenTableLegs3DShape":
+		instance.IsHiddenTableLegs3DShape = GongExtractBool(valueExpr)
+	case "TableLegs3DShape":
+		GongUnmarshallPointer(&instance.TableLegs3DShape, valueExpr, identifierMap)
+	case "IsHiddenTiledFloor3DShape":
+		instance.IsHiddenTiledFloor3DShape = GongExtractBool(valueExpr)
+	case "TiledFloor3DShape":
+		GongUnmarshallPointer(&instance.TiledFloor3DShape, valueExpr, identifierMap)
+	case "Rendered3DShape":
+		GongUnmarshallPointer(&instance.Rendered3DShape, valueExpr, identifierMap)
+	case "IsChecked":
+		instance.IsChecked = GongExtractBool(valueExpr)
+	case "ComputedPrefix":
+		instance.ComputedPrefix = GongExtractString(valueExpr)
+	case "IsExpanded":
+		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type TableExtensions3DShapeUnmarshaller struct{}
+
+func (u *TableExtensions3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(TableExtensions3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *TableExtensions3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*TableExtensions3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type TableInner3DShapeUnmarshaller struct{}
+
+func (u *TableInner3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(TableInner3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *TableInner3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*TableInner3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type TableLegs3DShapeUnmarshaller struct{}
+
+func (u *TableLegs3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(TableLegs3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *TableLegs3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*TableLegs3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
 	}
 	return nil
 }

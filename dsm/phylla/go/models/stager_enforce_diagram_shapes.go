@@ -68,11 +68,34 @@ func (stager *Stager) enforceDiagramShapes() bool {
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
 	}
 
-	for diagram := range *stage.GetInstancesSet[*Clock3DDiagram]() {
+	for diagram := range *stage.GetInstancesSet[*ClockLegacy3DDiagram]() {
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Rendered3DShape, "Rendered3DShape", func() *Rendered3DShape { return new(Rendered3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.ClockTopCurveShape, "ClockTopCurveShape", func() *ClockTopCurveShape { return new(ClockTopCurveShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Torus3DShape, "Torus3DShape", func() *Torus3DShape { return new(Torus3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.SampledPoints3DShape, "SampledPoints3DShape", func() *SampledPoints3DShape { return new(SampledPoints3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
+	}
+
+	for diagram := range *stage.GetInstancesSet[*Clock3DDiagram]() {
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Rendered3DShape, "Rendered3DShape", func() *Rendered3DShape { return new(Rendered3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.ClockOuterDisc3DShape, "ClockOuterDisc3DShape", func() *ClockOuterDisc3DShape { return new(ClockOuterDisc3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.ClockHoursDisc3DShape, "ClockHoursDisc3DShape", func() *ClockHoursDisc3DShape { return new(ClockHoursDisc3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.ClockMinutesDisc3DShape, "ClockMinutesDisc3DShape", func() *ClockMinutesDisc3DShape { return new(ClockMinutesDisc3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
+	}
+
+	for diagram := range *stage.GetInstancesSet[*Mirror3DDiagram]() {
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Rendered3DShape, "Rendered3DShape", func() *Rendered3DShape { return new(Rendered3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.MirrorCore3DShape, "MirrorCore3DShape", func() *MirrorCore3DShape { return new(MirrorCore3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.MirrorPetals3DShape, "MirrorPetals3DShape", func() *MirrorPetals3DShape { return new(MirrorPetals3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
+	}
+
+	for diagram := range *stage.GetInstancesSet[*Table3DDiagram]() {
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Rendered3DShape, "Rendered3DShape", func() *Rendered3DShape { return new(Rendered3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TableInner3DShape, "TableInner3DShape", func() *TableInner3DShape { return new(TableInner3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TableExtensions3DShape, "TableExtensions3DShape", func() *TableExtensions3DShape { return new(TableExtensions3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TableLegs3DShape, "TableLegs3DShape", func() *TableLegs3DShape { return new(TableLegs3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
 	}
 

@@ -150,6 +150,9 @@ func NewProbe(
 		{Alias: "ref_models", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models\""},
 		{Alias: "ref_stool", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool\""},
 		{Alias: "ref_music", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music\""},
+		{Alias: "ref_mirror", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror\""},
+		{Alias: "ref_lowtable", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable\""},
+		{Alias: "ref_clocklegacy", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy\""},
 		{Alias: "ref_clock", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock\""},
 	}
 
@@ -247,6 +250,24 @@ func (probe *Probe) ComputeInstancesNb() map[string]int {
 		for k, v := range probe.stageOfInterest.MusicStage.Map_GongStructName_InstancesNb {
 			res[k] = v
 			res["music."+k] = v
+		}
+	}
+	if probe.stageOfInterest.MirrorStage != nil {
+		for k, v := range probe.stageOfInterest.MirrorStage.Map_GongStructName_InstancesNb {
+			res[k] = v
+			res["mirror."+k] = v
+		}
+	}
+	if probe.stageOfInterest.LowtableStage != nil {
+		for k, v := range probe.stageOfInterest.LowtableStage.Map_GongStructName_InstancesNb {
+			res[k] = v
+			res["lowtable."+k] = v
+		}
+	}
+	if probe.stageOfInterest.ClocklegacyStage != nil {
+		for k, v := range probe.stageOfInterest.ClocklegacyStage.Map_GongStructName_InstancesNb {
+			res[k] = v
+			res["clocklegacy."+k] = v
 		}
 	}
 	if probe.stageOfInterest.ClockStage != nil {

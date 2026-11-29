@@ -7,6 +7,9 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"
 )
 
@@ -262,6 +265,33 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 			},
 		}
 		FillUpForm(inst, formGroup, probe)
+	case *models.ClockLegacy3DDiagram:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "ClockLegacy3DDiagram",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_ClockLegacy3DDiagram_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+				}
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ClockLegacy3DDiagram_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
 	case *models.CutLine3DShape:
 		formGroup := (&form.FormGroup{
 			Name:      formName,
@@ -334,6 +364,33 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Library_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.Mirror3DDiagram:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "Mirror3DDiagram",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_Mirror3DDiagram_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+				}
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_Mirror3DDiagram_Stage(probe)
 				probe.ux_tree()
 				if probe.docStager != nil {
 					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
@@ -667,6 +724,33 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 			},
 		}
 		FillUpForm(inst, formGroup, probe)
+	case *models.Table3DDiagram:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "Table3DDiagram",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_Table3DDiagram_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+				}
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_Table3DDiagram_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
 	case *models.TopCurvePlane1Shape:
 		formGroup := (&form.FormGroup{
 			Name:      formName,
@@ -901,6 +985,87 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				}
 				probe.stageOfInterest.MusicStage.Commit()
 				updateStageSetTable_MusicAbstract_MusicStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *mirror.MirrorAbstract:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "MirrorAbstract",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.MirrorStage.Lock()
+				defer probe.stageOfInterest.MirrorStage.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_MirrorAbstract_MirrorStage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest.MirrorStage)
+				}
+				probe.stageOfInterest.MirrorStage.Commit()
+				updateStageSetTable_MirrorAbstract_MirrorStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *lowtable.TableAbstract:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "TableAbstract",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.LowtableStage.Lock()
+				defer probe.stageOfInterest.LowtableStage.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_TableAbstract_LowtableStage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest.LowtableStage)
+				}
+				probe.stageOfInterest.LowtableStage.Commit()
+				updateStageSetTable_TableAbstract_LowtableStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *clocklegacy.ClockLegacyAbstract:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "ClockLegacyAbstract",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.ClocklegacyStage.Lock()
+				defer probe.stageOfInterest.ClocklegacyStage.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_ClockLegacyAbstract_ClocklegacyStage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest.ClocklegacyStage)
+				}
+				probe.stageOfInterest.ClocklegacyStage.Commit()
+				updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe)
 				probe.ux_tree()
 				if probe.docStager != nil {
 					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())

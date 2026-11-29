@@ -3,25 +3,32 @@ package clock
 type ClockAbstract struct {
 	Name string
 
-	// RadialRepetitions impacts the conversion from 2D ribbons to 3D torus.
-	// The 3D torus is construed by 2Pi/RadialRepetitions each time it ranges over the GrowthCurve2DRibbon
-	// If ThreeDModule is 1, the 3D torus wraps 360 degrees while ranging over the GrowthCurve2DRibbon
-	RadialRepetitions int
+	RadialRepetitions  int
+	IsReverseChirality bool
+	Transparency       float64
 
-	// Transparency of the clock (between 0.0 for opaque and 1.0 for transparent)
-	Transparency float64
+	// Time & alignment (from expo.ghx #55 clock)
+	Hour          float64
+	Minute        float64
+	ZeroHourAngle float64
 
-	// RelativeTubeDiameter of the 3D tube (default is 0.01)
-	RelativeTubeDiameter float64
+	// Scale & outer back-plate extra space
+	Scale            float64
+	ExtentExtraSpace float64
 
-	RelativeHeight3DTorus float64
+	// Circular indicator holes & center shaft hole
+	HourHoleRadialPos   float64
+	HourHoleRadius      float64
+	MinuteHoleRadialPos float64
+	MinuteHoleRadius    float64
+	ShaftRadius         float64
 
-	// scale applied to 3D Torus sample points
-	ClockTorusVerticalScale float64
+	// 3D extrusion thickness and inter-layer spacing (in mm)
+	PlateThickness float64
+	LayerSpacing   float64
 
-	// height to the top of the clock (standard is 45 cm)
-	RelativeHeight float64
-
-	// angle used to go from the 3D curve on the cylinder to the 2D curve for the clock top
-	ProjectionAngle float64
+	// Optional hanging keyhole on back outer disc
+	HasHangingKeyhole bool
+	HangingBumpTipY   float64
+	HangingBumpDiamMM float64
 }

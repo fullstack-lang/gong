@@ -35,8 +35,17 @@ func (stager *Stager) onToggleVisibility(isHidden *bool, btn *tree.Button) func(
 			if plant.CurrentView == VIEW_STOOL_3D {
 				stager.UpdateStool3DStage()
 			}
+			if plant.CurrentView == VIEW_CLOCK_LEGACY_3D {
+				stager.UpdateClockLegacy3DStage()
+			}
 			if plant.CurrentView == VIEW_CLOCK_3D {
 				stager.UpdateClock3DStage()
+			}
+			if plant.CurrentView == VIEW_MIRROR_3D {
+				stager.UpdateMirror3DStage()
+			}
+			if plant.CurrentView == VIEW_TABLE_3D {
+				stager.UpdateTable3DStage()
 			}
 			if plant.CurrentView == VIEW_PLANT_3D {
 				stager.UpdatePlant3DStage()
@@ -654,6 +663,60 @@ func (stager *Stager) treeClock2DDiagram(plant *PlantAbstract, diagram *Clock2DD
 	}
 }
 
+func (stager *Stager) treeClockLegacy3DDiagram(plant *PlantAbstract, diagram *ClockLegacy3DDiagram, parentNodes *[]*tree.Node, is3DView bool) {
+	node := &tree.Node{
+		Name: diagram.Name, IsExpanded: diagram.IsExpanded, IsNodeClickable: true,
+		HasCheckboxButton: true, IsChecked: diagram.IsChecked, IsInEditMode: diagram.isInRenameMode,
+		HasToolTip: true, ToolTipPosition: tree.Right, ToolTipText: "Check to select the diagram",
+	}
+	*parentNodes = append(*parentNodes, node)
+	addRenameButton(diagram, node, stager)
+
+	suppressBtn := &tree.Button{
+		Name:            "Suppress",
+		Icon:            string(buttons.BUTTON_delete),
+		ToolTipText:     "Suppress this diagram",
+		HasToolTip:      true,
+		ToolTipPosition: tree.Right,
+	}
+	suppressBtn.OnClick = func() {
+		for i, d := range plant.ClockLegacy3DDiagrams {
+			if d == diagram {
+				plant.ClockLegacy3DDiagrams = append(plant.ClockLegacy3DDiagrams[:i], plant.ClockLegacy3DDiagrams[i+1:]...)
+				break
+			}
+		}
+		diagram.Unstage(stager.stage)
+		stager.stage.Commit()
+	}
+	node.Buttons = append(node.Buttons, suppressBtn)
+	node.OnIsCheckedChanged = func(isChecked bool) {
+		if isChecked {
+			stager.handleDiagramCheck(diagram, plant, VIEW_CLOCK_LEGACY_3D)
+			diagram.IsChecked = true
+			stager.stage.Commit()
+		} else {
+			diagram.IsChecked = false
+			stager.stage.Commit()
+		}
+	}
+	node.OnIsExpandedChange = stager.onIsExpandedChangeBool(&diagram.IsExpanded)
+	node.OnNameChange = stager.onNameChange(diagram)
+	node.OnClick = func(frontNode *tree.Node) {
+		stager.probeForm.FillUpFormFromGongstruct(diagram, GetPointerToGongstructName[*ClockLegacy3DDiagram]())
+		stager.handleDiagramCheck(diagram, plant, VIEW_CLOCK_LEGACY_3D)
+		diagram.IsChecked = true
+		stager.stage.Commit()
+	}
+
+	if is3DView {
+		appendDiagramNode(stager, node, "3D Torus", diagram.Torus3DShape, &diagram.IsHiddenTorus3DShape)
+		appendDiagramNode(stager, node, "3D Sampled Points", diagram.SampledPoints3DShape, &diagram.IsHiddenSampledPoints3DShape)
+		appendDiagramNode(stager, node, "Clock Top Curve", diagram.ClockTopCurveShape, &diagram.IsHiddenClockTopCurveShape)
+		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
+	}
+}
+
 func (stager *Stager) treeClock3DDiagram(plant *PlantAbstract, diagram *Clock3DDiagram, parentNodes *[]*tree.Node, is3DView bool) {
 	node := &tree.Node{
 		Name: diagram.Name, IsExpanded: diagram.IsExpanded, IsNodeClickable: true,
@@ -701,9 +764,116 @@ func (stager *Stager) treeClock3DDiagram(plant *PlantAbstract, diagram *Clock3DD
 	}
 
 	if is3DView {
-		appendDiagramNode(stager, node, "3D Torus", diagram.Torus3DShape, &diagram.IsHiddenTorus3DShape)
-		appendDiagramNode(stager, node, "3D Sampled Points", diagram.SampledPoints3DShape, &diagram.IsHiddenSampledPoints3DShape)
-		appendDiagramNode(stager, node, "Clock Top Curve", diagram.ClockTopCurveShape, &diagram.IsHiddenClockTopCurveShape)
+		appendDiagramNode(stager, node, "Outer Back Disc", diagram.ClockOuterDisc3DShape, &diagram.IsHiddenClockOuterDisc3DShape)
+		appendDiagramNode(stager, node, "Hours Middle Disc", diagram.ClockHoursDisc3DShape, &diagram.IsHiddenClockHoursDisc3DShape)
+		appendDiagramNode(stager, node, "Minutes Front Disc", diagram.ClockMinutesDisc3DShape, &diagram.IsHiddenClockMinutesDisc3DShape)
+		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
+	}
+}
+
+func (stager *Stager) treeMirror3DDiagram(plant *PlantAbstract, diagram *Mirror3DDiagram, parentNodes *[]*tree.Node, is3DView bool) {
+	node := &tree.Node{
+		Name: diagram.Name, IsExpanded: diagram.IsExpanded, IsNodeClickable: true,
+		HasCheckboxButton: true, IsChecked: diagram.IsChecked, IsInEditMode: diagram.isInRenameMode,
+		HasToolTip: true, ToolTipPosition: tree.Right, ToolTipText: "Check to select the diagram",
+	}
+	*parentNodes = append(*parentNodes, node)
+	addRenameButton(diagram, node, stager)
+
+	suppressBtn := &tree.Button{
+		Name:            "Suppress",
+		Icon:            string(buttons.BUTTON_delete),
+		ToolTipText:     "Suppress this diagram",
+		HasToolTip:      true,
+		ToolTipPosition: tree.Right,
+	}
+	suppressBtn.OnClick = func() {
+		for i, d := range plant.Mirror3DDiagrams {
+			if d == diagram {
+				plant.Mirror3DDiagrams = append(plant.Mirror3DDiagrams[:i], plant.Mirror3DDiagrams[i+1:]...)
+				break
+			}
+		}
+		diagram.Unstage(stager.stage)
+		stager.stage.Commit()
+	}
+	node.Buttons = append(node.Buttons, suppressBtn)
+	node.OnIsCheckedChanged = func(isChecked bool) {
+		if isChecked {
+			stager.handleDiagramCheck(diagram, plant, VIEW_MIRROR_3D)
+			diagram.IsChecked = true
+			stager.stage.Commit()
+		} else {
+			diagram.IsChecked = false
+			stager.stage.Commit()
+		}
+	}
+	node.OnIsExpandedChange = stager.onIsExpandedChangeBool(&diagram.IsExpanded)
+	node.OnNameChange = stager.onNameChange(diagram)
+	node.OnClick = func(frontNode *tree.Node) {
+		stager.probeForm.FillUpFormFromGongstruct(diagram, GetPointerToGongstructName[*Mirror3DDiagram]())
+		stager.handleDiagramCheck(diagram, plant, VIEW_MIRROR_3D)
+		diagram.IsChecked = true
+		stager.stage.Commit()
+	}
+
+	if is3DView {
+		appendDiagramNode(stager, node, "Central Mirror Core", diagram.MirrorCore3DShape, &diagram.IsHiddenMirrorCore3DShape)
+		appendDiagramNode(stager, node, "Surrounding Crescent Petals", diagram.MirrorPetals3DShape, &diagram.IsHiddenMirrorPetals3DShape)
+		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
+	}
+}
+
+func (stager *Stager) treeTable3DDiagram(plant *PlantAbstract, diagram *Table3DDiagram, parentNodes *[]*tree.Node, is3DView bool) {
+	node := &tree.Node{
+		Name: diagram.Name, IsExpanded: diagram.IsExpanded, IsNodeClickable: true,
+		HasCheckboxButton: true, IsChecked: diagram.IsChecked, IsInEditMode: diagram.isInRenameMode,
+		HasToolTip: true, ToolTipPosition: tree.Right, ToolTipText: "Check to select the diagram",
+	}
+	*parentNodes = append(*parentNodes, node)
+	addRenameButton(diagram, node, stager)
+
+	suppressBtn := &tree.Button{
+		Name:            "Suppress",
+		Icon:            string(buttons.BUTTON_delete),
+		ToolTipText:     "Suppress this diagram",
+		HasToolTip:      true,
+		ToolTipPosition: tree.Right,
+	}
+	suppressBtn.OnClick = func() {
+		for i, d := range plant.Table3DDiagrams {
+			if d == diagram {
+				plant.Table3DDiagrams = append(plant.Table3DDiagrams[:i], plant.Table3DDiagrams[i+1:]...)
+				break
+			}
+		}
+		diagram.Unstage(stager.stage)
+		stager.stage.Commit()
+	}
+	node.Buttons = append(node.Buttons, suppressBtn)
+	node.OnIsCheckedChanged = func(isChecked bool) {
+		if isChecked {
+			stager.handleDiagramCheck(diagram, plant, VIEW_TABLE_3D)
+			diagram.IsChecked = true
+			stager.stage.Commit()
+		} else {
+			diagram.IsChecked = false
+			stager.stage.Commit()
+		}
+	}
+	node.OnIsExpandedChange = stager.onIsExpandedChangeBool(&diagram.IsExpanded)
+	node.OnNameChange = stager.onNameChange(diagram)
+	node.OnClick = func(frontNode *tree.Node) {
+		stager.probeForm.FillUpFormFromGongstruct(diagram, GetPointerToGongstructName[*Table3DDiagram]())
+		stager.handleDiagramCheck(diagram, plant, VIEW_TABLE_3D)
+		diagram.IsChecked = true
+		stager.stage.Commit()
+	}
+
+	if is3DView {
+		appendDiagramNode(stager, node, "Central Inner Tabletop", diagram.TableInner3DShape, &diagram.IsHiddenTableInner3DShape)
+		appendDiagramNode(stager, node, "Crescent Extension Tabletops", diagram.TableExtensions3DShape, &diagram.IsHiddenTableExtensions3DShape)
+		appendDiagramNode(stager, node, "Cylindrical Table Legs", diagram.TableLegs3DShape, &diagram.IsHiddenTableLegs3DShape)
 		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
 	}
 }

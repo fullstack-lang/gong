@@ -37,6 +37,39 @@ func (stage *Stage) CleanPointer[T GongstructPtr](element *T) (modified bool) {
 	return
 }
 
+// CleanInterface is the Stage method that sets the interface field to nil if the referenced element is nil, typed-nil, or not staged.
+func (stage *Stage) CleanInterface[T any](element *T) (modified bool) {
+	if any(*element) == nil {
+		return false
+	}
+	inst, ok := GongUnwrapInterface(*element)
+	if !ok || !stage.IsStaged(inst) {
+		var zero T
+		*element = zero
+		return true
+	}
+	return false
+}
+
+// CleanInterfaceSlice is the Stage method that removes nil, typed-nil, and unstaged elements from a slice of interfaces.
+func (stage *Stage) CleanInterfaceSlice[T any](slice *[]T) (modified bool) {
+	if *slice == nil {
+		return false
+	}
+
+	var cleanedSlice []T
+	for _, element := range *slice {
+		if inst, ok := GongUnwrapInterface(element); ok && stage.IsStaged(inst) {
+			cleanedSlice = append(cleanedSlice, element)
+		}
+	}
+	modified = len(cleanedSlice) != len(*slice)
+	if modified {
+		*slice = cleanedSlice
+	}
+	return
+}
+
 type GongCleaner interface {
 	GongClean(stage *Stage) (modified bool)
 }
@@ -62,11 +95,23 @@ func (basevectorshapegrid *BaseVectorShapeGrid) GongClean(stage *Stage) (modifie
 func (clock3ddiagram *Clock3DDiagram) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	// insertion point per field
-	modified = stage.CleanPointer(&clock3ddiagram.ClockTopCurveShape) || modified
-	modified = stage.CleanPointer(&clock3ddiagram.Torus3DShape) || modified
-	modified = stage.CleanPointer(&clock3ddiagram.SampledPoints3DShape) || modified
+	modified = stage.CleanPointer(&clock3ddiagram.ClockOuterDisc3DShape) || modified
+	modified = stage.CleanPointer(&clock3ddiagram.ClockHoursDisc3DShape) || modified
+	modified = stage.CleanPointer(&clock3ddiagram.ClockMinutesDisc3DShape) || modified
 	modified = stage.CleanPointer(&clock3ddiagram.TiledFloor3DShape) || modified
 	modified = stage.CleanPointer(&clock3ddiagram.Rendered3DShape) || modified
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by ClockLegacy3DDiagram
+func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	// insertion point per field
+	modified = stage.CleanPointer(&clocklegacy3ddiagram.ClockTopCurveShape) || modified
+	modified = stage.CleanPointer(&clocklegacy3ddiagram.Torus3DShape) || modified
+	modified = stage.CleanPointer(&clocklegacy3ddiagram.SampledPoints3DShape) || modified
+	modified = stage.CleanPointer(&clocklegacy3ddiagram.TiledFloor3DShape) || modified
+	modified = stage.CleanPointer(&clocklegacy3ddiagram.Rendered3DShape) || modified
 	return
 }
 
@@ -134,6 +179,17 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) GongClean(stage *Stage) (mod
 	// insertion point per field
 	modified = stage.CleanSlice(&midarcvectorshapegrid.MidArcVectorShapes) || modified
 	// insertion point per field
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by Mirror3DDiagram
+func (mirror3ddiagram *Mirror3DDiagram) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	// insertion point per field
+	modified = stage.CleanPointer(&mirror3ddiagram.MirrorCore3DShape) || modified
+	modified = stage.CleanPointer(&mirror3ddiagram.MirrorPetals3DShape) || modified
+	modified = stage.CleanPointer(&mirror3ddiagram.TiledFloor3DShape) || modified
+	modified = stage.CleanPointer(&mirror3ddiagram.Rendered3DShape) || modified
 	return
 }
 
@@ -206,8 +262,11 @@ func (plantabstract *PlantAbstract) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&plantabstract.TubeVase3DDiagrams) || modified
 	modified = stage.CleanSlice(&plantabstract.Stool2DDiagrams) || modified
 	modified = stage.CleanSlice(&plantabstract.Stool3DDiagrams) || modified
+	modified = stage.CleanSlice(&plantabstract.ClockLegacy3DDiagrams) || modified
 	modified = stage.CleanSlice(&plantabstract.Clock2DDiagrams) || modified
 	modified = stage.CleanSlice(&plantabstract.Clock3DDiagrams) || modified
+	modified = stage.CleanSlice(&plantabstract.Mirror3DDiagrams) || modified
+	modified = stage.CleanSlice(&plantabstract.Table3DDiagrams) || modified
 	// insertion point per field
 	modified = stage.CleanPointer(&plantabstract.TubeVaseAbstract) || modified
 	modified = stage.CleanPointer(&plantabstract.AxesShape) || modified
@@ -379,6 +438,18 @@ func (stool3ddiagram *Stool3DDiagram) GongClean(stage *Stage) (modified bool) {
 	return
 }
 
+// Clean garbage collect unstaged instances that are referenced by Table3DDiagram
+func (table3ddiagram *Table3DDiagram) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	// insertion point per field
+	modified = stage.CleanPointer(&table3ddiagram.TableInner3DShape) || modified
+	modified = stage.CleanPointer(&table3ddiagram.TableExtensions3DShape) || modified
+	modified = stage.CleanPointer(&table3ddiagram.TableLegs3DShape) || modified
+	modified = stage.CleanPointer(&table3ddiagram.TiledFloor3DShape) || modified
+	modified = stage.CleanPointer(&table3ddiagram.Rendered3DShape) || modified
+	return
+}
+
 // Clean garbage collect unstaged instances that are referenced by TopEndArcShapeGrid
 func (topendarcshapegrid *TopEndArcShapeGrid) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
@@ -514,6 +585,15 @@ func (tubevaseabstract *TubeVaseAbstract) GongClean(stage *Stage) (modified bool
 func (stage *Stage) Clean() (modified bool) {
 	if stage.ClockStage != nil {
 		modified = stage.ClockStage.Clean() || modified
+	}
+	if stage.ClocklegacyStage != nil {
+		modified = stage.ClocklegacyStage.Clean() || modified
+	}
+	if stage.LowtableStage != nil {
+		modified = stage.LowtableStage.Clean() || modified
+	}
+	if stage.MirrorStage != nil {
+		modified = stage.MirrorStage.Clean() || modified
 	}
 	if stage.MusicStage != nil {
 		modified = stage.MusicStage.Clean() || modified

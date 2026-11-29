@@ -10,6 +10,9 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/level1stack"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	threejs_clock "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/clock"
+	threejs_clocklegacy "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/clocklegacy"
+	threejs_lowtable "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/lowtable"
+	threejs_mirror "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/mirror"
 	threejs_plant "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/plant"
 	threejs_stool "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/stool"
 	threejs_vase "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/vase"
@@ -30,7 +33,7 @@ func executeServer() {
 	stack.Probe.Refresh()
 
 	// initiates the UX loop
-	models.NewStager(
+	stager := models.NewStager(
 		stack.R,
 		stack.Stage,
 		stack.Probe,
@@ -40,6 +43,9 @@ func executeServer() {
 		threejs_clock.NewClock3DStageUpdater(),
 		threejs_plant.NewPlant3DStageUpdater(),
 	)
+	stager.SetClockLegacy3DUpdater(threejs_clocklegacy.NewClockLegacy3DStageUpdater())
+	stager.SetMirror3DUpdater(threejs_mirror.NewMirror3DStageUpdater())
+	stager.SetTable3DUpdater(threejs_lowtable.NewTable3DStageUpdater())
 
 	log.Println("Server ready serve on localhost:" + strconv.Itoa(port))
 	err := stack.Run(":" + strconv.Itoa(port))

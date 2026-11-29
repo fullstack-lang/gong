@@ -14,6 +14,9 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"
 )
 
@@ -60,12 +63,16 @@ func (probe *Probe) ux_table() {
 		updateStageSetTable_Clock2DDiagram_Stage(probe)
 	case "models.Clock3DDiagram", "Clock3DDiagram":
 		updateStageSetTable_Clock3DDiagram_Stage(probe)
+	case "models.ClockLegacy3DDiagram", "ClockLegacy3DDiagram":
+		updateStageSetTable_ClockLegacy3DDiagram_Stage(probe)
 	case "models.CutLine3DShape", "CutLine3DShape":
 		updateStageSetTable_CutLine3DShape_Stage(probe)
 	case "models.Leaves3DShape", "Leaves3DShape":
 		updateStageSetTable_Leaves3DShape_Stage(probe)
 	case "models.Library", "Library":
 		updateStageSetTable_Library_Stage(probe)
+	case "models.Mirror3DDiagram", "Mirror3DDiagram":
+		updateStageSetTable_Mirror3DDiagram_Stage(probe)
 	case "models.OriginalPoints3DShape", "OriginalPoints3DShape":
 		updateStageSetTable_OriginalPoints3DShape_Stage(probe)
 	case "models.ParastichyMCurves3DShape", "ParastichyMCurves3DShape":
@@ -90,6 +97,8 @@ func (probe *Probe) ux_table() {
 		updateStageSetTable_Stool2DDiagram_Stage(probe)
 	case "models.Stool3DDiagram", "Stool3DDiagram":
 		updateStageSetTable_Stool3DDiagram_Stage(probe)
+	case "models.Table3DDiagram", "Table3DDiagram":
+		updateStageSetTable_Table3DDiagram_Stage(probe)
 	case "models.TopCurvePlane1Shape", "TopCurvePlane1Shape":
 		updateStageSetTable_TopCurvePlane1Shape_Stage(probe)
 	case "models.TopCurvePlane2Shape", "TopCurvePlane2Shape":
@@ -108,6 +117,12 @@ func (probe *Probe) ux_table() {
 		updateStageSetTable_StoolAbstract_StoolStage(probe)
 	case "music.MusicAbstract":
 		updateStageSetTable_MusicAbstract_MusicStage(probe)
+	case "mirror.MirrorAbstract":
+		updateStageSetTable_MirrorAbstract_MirrorStage(probe)
+	case "lowtable.TableAbstract":
+		updateStageSetTable_TableAbstract_LowtableStage(probe)
+	case "clocklegacy.ClockLegacyAbstract":
+		updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe)
 	case "clock.ClockAbstract":
 		updateStageSetTable_ClockAbstract_ClockStage(probe)
 	}
@@ -1035,32 +1050,32 @@ func updateStageSetTable_Clock3DDiagram_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "IsHiddenClockTopCurveShape"
+		col.Name = "IsHiddenClockOuterDisc3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "ClockTopCurveShape"
+		col.Name = "ClockOuterDisc3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "IsHiddenTorus3DShape"
+		col.Name = "IsHiddenClockHoursDisc3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "Torus3DShape"
+		col.Name = "ClockHoursDisc3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "IsHiddenSampledPoints3DShape"
+		col.Name = "IsHiddenClockMinutesDisc3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "SampledPoints3DShape"
+		col.Name = "ClockMinutesDisc3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
@@ -1129,6 +1144,257 @@ func updateStageSetTable_Clock3DDiagram_Stage(probe *Probe) {
 				probe.stageOfInterest.Clean()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Clock3DDiagram_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenClockOuterDisc3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenClockOuterDisc3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ClockOuterDisc3DShape"}
+			val := ""
+			if structInstance.ClockOuterDisc3DShape != nil {
+				val = structInstance.ClockOuterDisc3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenClockHoursDisc3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenClockHoursDisc3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ClockHoursDisc3DShape"}
+			val := ""
+			if structInstance.ClockHoursDisc3DShape != nil {
+				val = structInstance.ClockHoursDisc3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenClockMinutesDisc3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenClockMinutesDisc3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ClockMinutesDisc3DShape"}
+			val := ""
+			if structInstance.ClockMinutesDisc3DShape != nil {
+				val = structInstance.ClockMinutesDisc3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
+			val := ""
+			if structInstance.TiledFloor3DShape != nil {
+				val = structInstance.TiledFloor3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Rendered3DShape"}
+			val := ""
+			if structInstance.Rendered3DShape != nil {
+				val = structInstance.Rendered3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsChecked"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsChecked}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ComputedPrefix"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.ComputedPrefix)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> Clock3DDiagrams"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				for _, target := range src.Clock3DDiagrams {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		table.Rows = append(table.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(table)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_ClockLegacy3DDiagram_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	table := new(table_models.Table)
+	table.Name = "models.ClockLegacy3DDiagram"
+	table.HasColumnSorting = true
+	table.HasFiltering = true
+	table.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenClockTopCurveShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ClockTopCurveShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTorus3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Torus3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenSampledPoints3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "SampledPoints3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTiledFloor3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TiledFloor3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Rendered3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsChecked"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ComputedPrefix"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsExpanded"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> ClockLegacy3DDiagrams"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ClockLegacy3DDiagram]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ClockLegacy3DDiagram_Stage(probe)
 				probe.ux_tree()
 				if probe.docStager != nil {
 					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
@@ -1240,10 +1506,10 @@ func updateStageSetTable_Clock3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> Clock3DDiagrams"}
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> ClockLegacy3DDiagrams"}
 			var refNames []string
 			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Clock3DDiagrams {
+				for _, target := range src.ClockLegacy3DDiagrams {
 					if target == structInstance {
 						refNames = append(refNames, src.GetName())
 						break
@@ -1624,6 +1890,231 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 			var refNames []string
 			for src := range probe.stageOfInterest.Librarys {
 				for _, target := range src.SubLibraries {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		table.Rows = append(table.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(table)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_Mirror3DDiagram_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	table := new(table_models.Table)
+	table.Name = "models.Mirror3DDiagram"
+	table.HasColumnSorting = true
+	table.HasFiltering = true
+	table.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenMirrorCore3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "MirrorCore3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenMirrorPetals3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "MirrorPetals3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTiledFloor3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TiledFloor3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Rendered3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsChecked"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ComputedPrefix"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsExpanded"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> Mirror3DDiagrams"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Mirror3DDiagram]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_Mirror3DDiagram_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenMirrorCore3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenMirrorCore3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "MirrorCore3DShape"}
+			val := ""
+			if structInstance.MirrorCore3DShape != nil {
+				val = structInstance.MirrorCore3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenMirrorPetals3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenMirrorPetals3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "MirrorPetals3DShape"}
+			val := ""
+			if structInstance.MirrorPetals3DShape != nil {
+				val = structInstance.MirrorPetals3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
+			val := ""
+			if structInstance.TiledFloor3DShape != nil {
+				val = structInstance.TiledFloor3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Rendered3DShape"}
+			val := ""
+			if structInstance.Rendered3DShape != nil {
+				val = structInstance.Rendered3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsChecked"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsChecked}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ComputedPrefix"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.ComputedPrefix)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> Mirror3DDiagrams"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				for _, target := range src.Mirror3DDiagrams {
 					if target == structInstance {
 						refNames = append(refNames, src.GetName())
 						break
@@ -2730,7 +3221,22 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "ClockLegacyAbstract"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ClockAbstract"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "MirrorAbstract"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TableAbstract"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
@@ -2820,6 +3326,16 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsClockLegacy3DDiagramsNodeExpanded"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ClockLegacy3DDiagrams"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "IsClock2DDiagramsNodeExpanded"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
@@ -2836,6 +3352,26 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Clock3DDiagrams"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsMirror3DDiagramsNodeExpanded"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Mirror3DDiagrams"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsTable3DDiagramsNodeExpanded"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Table3DDiagrams"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
@@ -3004,10 +3540,40 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "ClockLegacyAbstract"}
+			val := ""
+			if structInstance.ClockLegacyAbstract != nil {
+				val = structInstance.ClockLegacyAbstract.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "ClockAbstract"}
 			val := ""
 			if structInstance.ClockAbstract != nil {
 				val = structInstance.ClockAbstract.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "MirrorAbstract"}
+			val := ""
+			if structInstance.MirrorAbstract != nil {
+				val = structInstance.MirrorAbstract.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TableAbstract"}
+			val := ""
+			if structInstance.TableAbstract != nil {
+				val = structInstance.TableAbstract.GetName()
 			}
 			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
@@ -3156,6 +3722,24 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsClockLegacy3DDiagramsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsClockLegacy3DDiagramsNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ClockLegacy3DDiagrams"}
+			var names []string
+			for _, elem := range structInstance.ClockLegacy3DDiagrams {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "IsClock2DDiagramsNodeExpanded"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsClock2DDiagramsNodeExpanded}
 			row.Cells = append(row.Cells, cell)
@@ -3183,6 +3767,42 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 			cell := &table_models.Cell{Name: "Clock3DDiagrams"}
 			var names []string
 			for _, elem := range structInstance.Clock3DDiagrams {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsMirror3DDiagramsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsMirror3DDiagramsNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Mirror3DDiagrams"}
+			var names []string
+			for _, elem := range structInstance.Mirror3DDiagrams {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsTable3DDiagramsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsTable3DDiagramsNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Table3DDiagrams"}
+			var names []string
+			for _, elem := range structInstance.Table3DDiagrams {
 				if elem != nil {
 					names = append(names, elem.GetName())
 				}
@@ -3388,12 +4008,27 @@ func updateStageSetTable_Rendered3DShape_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.ClockLegacy3DDiagram) -> Rendered3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.Mirror3DDiagram) -> Rendered3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> Rendered3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Stool3DDiagram) -> Rendered3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.Table3DDiagram) -> Rendered3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
@@ -3506,6 +4141,32 @@ func updateStageSetTable_Rendered3DShape_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "(models.ClockLegacy3DDiagram) -> Rendered3DShape"}
+			var refNames []string
+			for src := range probe.stageOfInterest.ClockLegacy3DDiagrams {
+				if src.Rendered3DShape == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.Mirror3DDiagram) -> Rendered3DShape"}
+			var refNames []string
+			for src := range probe.stageOfInterest.Mirror3DDiagrams {
+				if src.Rendered3DShape == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "(models.Plant3DDiagram) -> Rendered3DShape"}
 			var refNames []string
 			for src := range probe.stageOfInterest.Plant3DDiagrams {
@@ -3522,6 +4183,19 @@ func updateStageSetTable_Rendered3DShape_Stage(probe *Probe) {
 			cell := &table_models.Cell{Name: "(models.Stool3DDiagram) -> Rendered3DShape"}
 			var refNames []string
 			for src := range probe.stageOfInterest.Stool3DDiagrams {
+				if src.Rendered3DShape == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.Table3DDiagram) -> Rendered3DShape"}
+			var refNames []string
+			for src := range probe.stageOfInterest.Table3DDiagrams {
 				if src.Rendered3DShape == structInstance {
 					refNames = append(refNames, src.GetName())
 				}
@@ -3575,7 +4249,7 @@ func updateStageSetTable_SampledPoints3DShape_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "(models.Clock3DDiagram) -> SampledPoints3DShape"
+		col.Name = "(models.ClockLegacy3DDiagram) -> SampledPoints3DShape"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
@@ -3638,9 +4312,9 @@ func updateStageSetTable_SampledPoints3DShape_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "(models.Clock3DDiagram) -> SampledPoints3DShape"}
+			cell := &table_models.Cell{Name: "(models.ClockLegacy3DDiagram) -> SampledPoints3DShape"}
 			var refNames []string
-			for src := range probe.stageOfInterest.Clock3DDiagrams {
+			for src := range probe.stageOfInterest.ClockLegacy3DDiagrams {
 				if src.SampledPoints3DShape == structInstance {
 					refNames = append(refNames, src.GetName())
 				}
@@ -4637,6 +5311,257 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 			var refNames []string
 			for src := range probe.stageOfInterest.PlantAbstracts {
 				for _, target := range src.Stool3DDiagrams {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		table.Rows = append(table.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(table)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_Table3DDiagram_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	table := new(table_models.Table)
+	table.Name = "models.Table3DDiagram"
+	table.HasColumnSorting = true
+	table.HasFiltering = true
+	table.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTableInner3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TableInner3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTableExtensions3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TableExtensions3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTableLegs3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TableLegs3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTiledFloor3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TiledFloor3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Rendered3DShape"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsChecked"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ComputedPrefix"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsExpanded"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> Table3DDiagrams"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Table3DDiagram]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_Table3DDiagram_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenTableInner3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTableInner3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TableInner3DShape"}
+			val := ""
+			if structInstance.TableInner3DShape != nil {
+				val = structInstance.TableInner3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenTableExtensions3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTableExtensions3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TableExtensions3DShape"}
+			val := ""
+			if structInstance.TableExtensions3DShape != nil {
+				val = structInstance.TableExtensions3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenTableLegs3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTableLegs3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TableLegs3DShape"}
+			val := ""
+			if structInstance.TableLegs3DShape != nil {
+				val = structInstance.TableLegs3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
+			val := ""
+			if structInstance.TiledFloor3DShape != nil {
+				val = structInstance.TiledFloor3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Rendered3DShape"}
+			val := ""
+			if structInstance.Rendered3DShape != nil {
+				val = structInstance.Rendered3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsChecked"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsChecked}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ComputedPrefix"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.ComputedPrefix)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> Table3DDiagrams"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				for _, target := range src.Table3DDiagrams {
 					if target == structInstance {
 						refNames = append(refNames, src.GetName())
 						break
@@ -7980,11 +8905,500 @@ func updateStageSetTable_MusicAbstract_MusicStage(probe *Probe) {
 	probe.tableStage.Commit()
 }
 
-func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
+func updateStageSetTable_MirrorAbstract_MirrorStage(probe *Probe) {
 	probe.tableStage.Reset()
 
 	table := new(table_models.Table)
-	table.Name = "clock.ClockAbstract"
+	table.Name = "mirror.MirrorAbstract"
+	table.HasColumnSorting = true
+	table.HasFiltering = true
+	table.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RadialRepetitions"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsReverseChirality"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Transparency"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "PetalCount"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "LogScaleA"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "LogScaleB"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FirstCurveScale"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TipFilletRadius"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "GapOffset"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Thickness"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Scale"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "UseDistinctPetalColor"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> MirrorAbstract"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.MirrorStage.GetInstancesByOrder[*mirror.MirrorAbstract]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.MirrorStage.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest.MirrorStage)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_MirrorAbstract_MirrorStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RadialRepetitions"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.RadialRepetitions)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsReverseChirality"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsReverseChirality}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Transparency"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Transparency)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "PetalCount"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.PetalCount)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LogScaleA"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LogScaleA)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LogScaleB"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LogScaleB)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FirstCurveScale"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FirstCurveScale)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TipFilletRadius"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.TipFilletRadius)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "GapOffset"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.GapOffset)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Thickness"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Thickness)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Scale"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Scale)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "UseDistinctPetalColor"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.UseDistinctPetalColor}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> MirrorAbstract"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.MirrorAbstract == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		table.Rows = append(table.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(table)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_TableAbstract_LowtableStage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	table := new(table_models.Table)
+	table.Name = "lowtable.TableAbstract"
+	table.HasColumnSorting = true
+	table.HasFiltering = true
+	table.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RadialRepetitions"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsReverseChirality"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Transparency"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ExtensionCount"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsStackedMode"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ExplosionOffset"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FirstCurveScale"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TipFilletRadius"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "GapOffset"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TableThickness"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "LegsHeight"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "LegRadius"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "InnerLegInset"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ExtLegInset"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Scale"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> TableAbstract"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.LowtableStage.GetInstancesByOrder[*lowtable.TableAbstract]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.LowtableStage.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest.LowtableStage)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_TableAbstract_LowtableStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RadialRepetitions"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.RadialRepetitions)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsReverseChirality"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsReverseChirality}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Transparency"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Transparency)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ExtensionCount"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.ExtensionCount)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsStackedMode"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsStackedMode}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ExplosionOffset"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ExplosionOffset)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FirstCurveScale"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FirstCurveScale)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TipFilletRadius"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.TipFilletRadius)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "GapOffset"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.GapOffset)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TableThickness"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.TableThickness)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LegsHeight"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LegsHeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LegRadius"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LegRadius)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "InnerLegInset"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.InnerLegInset)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ExtLegInset"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ExtLegInset)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Scale"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Scale)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> TableAbstract"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.TableAbstract == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		table.Rows = append(table.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(table)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	table := new(table_models.Table)
+	table.Name = "clocklegacy.ClockLegacyAbstract"
 	table.HasColumnSorting = true
 	table.HasFiltering = true
 	table.HasPaginator = true
@@ -8035,6 +9449,234 @@ func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ProjectionAngle"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> ClockLegacyAbstract"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.ClocklegacyStage.GetInstancesByOrder[*clocklegacy.ClockLegacyAbstract]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.ClocklegacyStage.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest.ClocklegacyStage)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RadialRepetitions"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.RadialRepetitions)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Transparency"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Transparency)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RelativeTubeDiameter"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeTubeDiameter)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RelativeHeight3DTorus"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeHeight3DTorus)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ClockTorusVerticalScale"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ClockTorusVerticalScale)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RelativeHeight"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeHeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ProjectionAngle"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ProjectionAngle)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> ClockLegacyAbstract"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.ClockLegacyAbstract == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		table.Rows = append(table.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(table)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	table := new(table_models.Table)
+	table.Name = "clock.ClockAbstract"
+	table.HasColumnSorting = true
+	table.HasFiltering = true
+	table.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RadialRepetitions"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsReverseChirality"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Transparency"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Hour"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Minute"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ZeroHourAngle"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Scale"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ExtentExtraSpace"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "HourHoleRadialPos"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "HourHoleRadius"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "MinuteHoleRadialPos"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "MinuteHoleRadius"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ShaftRadius"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "PlateThickness"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "LayerSpacing"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "HasHangingKeyhole"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "HangingBumpTipY"
+		table.DisplayedColumns = append(table.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "HangingBumpDiamMM"
 		table.DisplayedColumns = append(table.DisplayedColumns, col)
 	}
 	{
@@ -8098,38 +9740,104 @@ func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsReverseChirality"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsReverseChirality}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "Transparency"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Transparency)}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "RelativeTubeDiameter"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeTubeDiameter)}
+			cell := &table_models.Cell{Name: "Hour"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Hour)}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "RelativeHeight3DTorus"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeHeight3DTorus)}
+			cell := &table_models.Cell{Name: "Minute"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Minute)}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "ClockTorusVerticalScale"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ClockTorusVerticalScale)}
+			cell := &table_models.Cell{Name: "ZeroHourAngle"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ZeroHourAngle)}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "RelativeHeight"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeHeight)}
+			cell := &table_models.Cell{Name: "Scale"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Scale)}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "ProjectionAngle"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ProjectionAngle)}
+			cell := &table_models.Cell{Name: "ExtentExtraSpace"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ExtentExtraSpace)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HourHoleRadialPos"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.HourHoleRadialPos)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HourHoleRadius"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.HourHoleRadius)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "MinuteHoleRadialPos"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.MinuteHoleRadialPos)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "MinuteHoleRadius"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.MinuteHoleRadius)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ShaftRadius"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ShaftRadius)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "PlateThickness"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.PlateThickness)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LayerSpacing"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LayerSpacing)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HasHangingKeyhole"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.HasHangingKeyhole}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HangingBumpTipY"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.HangingBumpTipY)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HangingBumpDiamMM"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.HangingBumpDiamMM)}
 			row.Cells = append(row.Cells, cell)
 		}
 

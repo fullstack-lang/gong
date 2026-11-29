@@ -214,18 +214,40 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "RadialRepetitions":
 						inst.RadialRepetitions = GongExtractInt(rhs)
+					case "IsReverseChirality":
+						inst.IsReverseChirality = GongExtractBool(rhs)
 					case "Transparency":
 						inst.Transparency = GongExtractFloat(rhs)
-					case "RelativeTubeDiameter":
-						inst.RelativeTubeDiameter = GongExtractFloat(rhs)
-					case "RelativeHeight3DTorus":
-						inst.RelativeHeight3DTorus = GongExtractFloat(rhs)
-					case "ClockTorusVerticalScale":
-						inst.ClockTorusVerticalScale = GongExtractFloat(rhs)
-					case "RelativeHeight":
-						inst.RelativeHeight = GongExtractFloat(rhs)
-					case "ProjectionAngle":
-						inst.ProjectionAngle = GongExtractFloat(rhs)
+					case "Hour":
+						inst.Hour = GongExtractFloat(rhs)
+					case "Minute":
+						inst.Minute = GongExtractFloat(rhs)
+					case "ZeroHourAngle":
+						inst.ZeroHourAngle = GongExtractFloat(rhs)
+					case "Scale":
+						inst.Scale = GongExtractFloat(rhs)
+					case "ExtentExtraSpace":
+						inst.ExtentExtraSpace = GongExtractFloat(rhs)
+					case "HourHoleRadialPos":
+						inst.HourHoleRadialPos = GongExtractFloat(rhs)
+					case "HourHoleRadius":
+						inst.HourHoleRadius = GongExtractFloat(rhs)
+					case "MinuteHoleRadialPos":
+						inst.MinuteHoleRadialPos = GongExtractFloat(rhs)
+					case "MinuteHoleRadius":
+						inst.MinuteHoleRadius = GongExtractFloat(rhs)
+					case "ShaftRadius":
+						inst.ShaftRadius = GongExtractFloat(rhs)
+					case "PlateThickness":
+						inst.PlateThickness = GongExtractFloat(rhs)
+					case "LayerSpacing":
+						inst.LayerSpacing = GongExtractFloat(rhs)
+					case "HasHangingKeyhole":
+						inst.HasHangingKeyhole = GongExtractBool(rhs)
+					case "HangingBumpTipY":
+						inst.HangingBumpTipY = GongExtractFloat(rhs)
+					case "HangingBumpDiamMM":
+						inst.HangingBumpDiamMM = GongExtractFloat(rhs)
 					}
 							}
 						}
@@ -379,6 +401,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
 }
 
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
+}
+
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
 func GongUnmarshallEnum[T interface{ FromCodeString(string) error }](
 	ptr T,
@@ -421,18 +459,40 @@ func (u *ClockAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.Name = GongExtractString(valueExpr)
 	case "RadialRepetitions":
 		instance.RadialRepetitions = GongExtractInt(valueExpr)
+	case "IsReverseChirality":
+		instance.IsReverseChirality = GongExtractBool(valueExpr)
 	case "Transparency":
 		instance.Transparency = GongExtractFloat(valueExpr)
-	case "RelativeTubeDiameter":
-		instance.RelativeTubeDiameter = GongExtractFloat(valueExpr)
-	case "RelativeHeight3DTorus":
-		instance.RelativeHeight3DTorus = GongExtractFloat(valueExpr)
-	case "ClockTorusVerticalScale":
-		instance.ClockTorusVerticalScale = GongExtractFloat(valueExpr)
-	case "RelativeHeight":
-		instance.RelativeHeight = GongExtractFloat(valueExpr)
-	case "ProjectionAngle":
-		instance.ProjectionAngle = GongExtractFloat(valueExpr)
+	case "Hour":
+		instance.Hour = GongExtractFloat(valueExpr)
+	case "Minute":
+		instance.Minute = GongExtractFloat(valueExpr)
+	case "ZeroHourAngle":
+		instance.ZeroHourAngle = GongExtractFloat(valueExpr)
+	case "Scale":
+		instance.Scale = GongExtractFloat(valueExpr)
+	case "ExtentExtraSpace":
+		instance.ExtentExtraSpace = GongExtractFloat(valueExpr)
+	case "HourHoleRadialPos":
+		instance.HourHoleRadialPos = GongExtractFloat(valueExpr)
+	case "HourHoleRadius":
+		instance.HourHoleRadius = GongExtractFloat(valueExpr)
+	case "MinuteHoleRadialPos":
+		instance.MinuteHoleRadialPos = GongExtractFloat(valueExpr)
+	case "MinuteHoleRadius":
+		instance.MinuteHoleRadius = GongExtractFloat(valueExpr)
+	case "ShaftRadius":
+		instance.ShaftRadius = GongExtractFloat(valueExpr)
+	case "PlateThickness":
+		instance.PlateThickness = GongExtractFloat(valueExpr)
+	case "LayerSpacing":
+		instance.LayerSpacing = GongExtractFloat(valueExpr)
+	case "HasHangingKeyhole":
+		instance.HasHangingKeyhole = GongExtractBool(valueExpr)
+	case "HangingBumpTipY":
+		instance.HangingBumpTipY = GongExtractFloat(valueExpr)
+	case "HangingBumpDiamMM":
+		instance.HangingBumpDiamMM = GongExtractFloat(valueExpr)
 	}
 	return nil
 }

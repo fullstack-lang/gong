@@ -126,6 +126,37 @@ func (inst *Clock3DDiagram) GongGetReverseFieldOwnerName(stage *Stage, reverseFi
 	return
 }
 
+func (inst *ClockHoursDisc3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *ClockLegacy3DDiagram) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "PlantAbstract":
+		switch reverseField.Fieldname {
+		case "ClockLegacy3DDiagrams":
+			if _plantabstract, ok := stage.PlantAbstract_ClockLegacy3DDiagrams_reverseMap[inst]; ok {
+				res = _plantabstract.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *ClockMinutesDisc3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *ClockOuterDisc3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
 func (inst *ClockTopCurveShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 	res = ""
 	return
@@ -360,6 +391,32 @@ func (inst *MidArcVectorShape) GongGetReverseFieldOwnerName(stage *Stage, revers
 }
 
 func (inst *MidArcVectorShapeGrid) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *Mirror3DDiagram) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "PlantAbstract":
+		switch reverseField.Fieldname {
+		case "Mirror3DDiagrams":
+			if _plantabstract, ok := stage.PlantAbstract_Mirror3DDiagrams_reverseMap[inst]; ok {
+				res = _plantabstract.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *MirrorCore3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *MirrorPetals3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 	res = ""
 	return
 }
@@ -1142,6 +1199,37 @@ func (inst *Stool3DDiagram) GongGetReverseFieldOwnerName(stage *Stage, reverseFi
 			}
 		}
 	}
+	return
+}
+
+func (inst *Table3DDiagram) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "PlantAbstract":
+		switch reverseField.Fieldname {
+		case "Table3DDiagrams":
+			if _plantabstract, ok := stage.PlantAbstract_Table3DDiagrams_reverseMap[inst]; ok {
+				res = _plantabstract.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *TableExtensions3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *TableInner3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *TableLegs3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
 	return
 }
 

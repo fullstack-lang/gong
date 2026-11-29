@@ -27,9 +27,24 @@ func TestStageSetUnmarshallStageFile(t *testing.T) {
 		t.Errorf("expected PlantAbstracts in Stage, got 0")
 	}
 
+	clockLegacyCount := len(stage.ClocklegacyStage.ClockLegacyAbstracts)
+	if clockLegacyCount == 0 {
+		t.Errorf("expected ClockLegacyAbstracts in ClocklegacyStage, got 0")
+	}
+
 	clockCount := len(stage.ClockStage.ClockAbstracts)
 	if clockCount == 0 {
 		t.Errorf("expected ClockAbstracts in ClockStage, got 0")
+	}
+
+	mirrorCount := len(stage.MirrorStage.MirrorAbstracts)
+	if mirrorCount == 0 {
+		t.Errorf("expected MirrorAbstracts in MirrorStage, got 0")
+	}
+
+	tableCount := len(stage.LowtableStage.TableAbstracts)
+	if tableCount == 0 {
+		t.Errorf("expected TableAbstracts in LowtableStage, got 0")
 	}
 
 	musicCount := len(stage.MusicStage.MusicAbstracts)
@@ -42,8 +57,8 @@ func TestStageSetUnmarshallStageFile(t *testing.T) {
 		t.Errorf("expected StoolAbstracts in StoolStage, got 0")
 	}
 
-	t.Logf("Successfully unmarshalled Stage: %d plants, %d clocks, %d musics, %d stools",
-		plantCount, clockCount, musicCount, stoolCount)
+	t.Logf("Successfully unmarshalled Stage: %d plants, %d clockLegacies, %d clocks, %d mirrors, %d tables, %d musics, %d stools",
+		plantCount, clockLegacyCount, clockCount, mirrorCount, tableCount, musicCount, stoolCount)
 
 	// Verify VaseTrapezeBasePlateShape and BasePlateHeight
 	basePlateCount := len(stage.VaseTrapezeBasePlateShapes)
@@ -84,6 +99,23 @@ func TestStageSetUnmarshallStageFile(t *testing.T) {
 	stage2.ComputeReverseMaps()
 	stage2.ComputeInstancesNb()
 	stage2.ComputeReferenceAndOrders()
+
+	if len(stage2.ClocklegacyStage.ClockLegacyAbstracts) == 0 {
+		t.Errorf("roundtrip lost ClockLegacyAbstracts")
+	}
+	if len(stage2.ClockStage.ClockAbstracts) == 0 {
+		t.Errorf("roundtrip lost ClockAbstracts")
+	}
+	if len(stage2.MirrorStage.MirrorAbstracts) == 0 {
+		t.Errorf("roundtrip lost MirrorAbstracts")
+	}
+	if len(stage2.LowtableStage.TableAbstracts) == 0 {
+		t.Errorf("roundtrip lost TableAbstracts")
+	}
+	if len(stage2.ClockLegacy3DDiagrams) == 0 || len(stage2.Clock3DDiagrams) == 0 || len(stage2.Mirror3DDiagrams) == 0 || len(stage2.Table3DDiagrams) == 0 {
+		t.Errorf("roundtrip lost one or more 3D diagrams: legacy=%d clock=%d mirror=%d table=%d",
+			len(stage2.ClockLegacy3DDiagrams), len(stage2.Clock3DDiagrams), len(stage2.Mirror3DDiagrams), len(stage2.Table3DDiagrams))
+	}
 
 	carvedRingCount := len(stage2.CarvedOutVaseTrapezeRingShapes)
 	if carvedRingCount == 0 {

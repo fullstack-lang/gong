@@ -29,12 +29,16 @@ func FillUpFormFromGongstructName(
 		StageSetNewInstance_Clock2DDiagram_Stage(probe)
 	case "Clock3DDiagram", "models.Clock3DDiagram":
 		StageSetNewInstance_Clock3DDiagram_Stage(probe)
+	case "ClockLegacy3DDiagram", "models.ClockLegacy3DDiagram":
+		StageSetNewInstance_ClockLegacy3DDiagram_Stage(probe)
 	case "CutLine3DShape", "models.CutLine3DShape":
 		StageSetNewInstance_CutLine3DShape_Stage(probe)
 	case "Leaves3DShape", "models.Leaves3DShape":
 		StageSetNewInstance_Leaves3DShape_Stage(probe)
 	case "Library", "models.Library":
 		StageSetNewInstance_Library_Stage(probe)
+	case "Mirror3DDiagram", "models.Mirror3DDiagram":
+		StageSetNewInstance_Mirror3DDiagram_Stage(probe)
 	case "OriginalPoints3DShape", "models.OriginalPoints3DShape":
 		StageSetNewInstance_OriginalPoints3DShape_Stage(probe)
 	case "ParastichyMCurves3DShape", "models.ParastichyMCurves3DShape":
@@ -59,6 +63,8 @@ func FillUpFormFromGongstructName(
 		StageSetNewInstance_Stool2DDiagram_Stage(probe)
 	case "Stool3DDiagram", "models.Stool3DDiagram":
 		StageSetNewInstance_Stool3DDiagram_Stage(probe)
+	case "Table3DDiagram", "models.Table3DDiagram":
+		StageSetNewInstance_Table3DDiagram_Stage(probe)
 	case "TopCurvePlane1Shape", "models.TopCurvePlane1Shape":
 		StageSetNewInstance_TopCurvePlane1Shape_Stage(probe)
 	case "TopCurvePlane2Shape", "models.TopCurvePlane2Shape":
@@ -77,6 +83,12 @@ func FillUpFormFromGongstructName(
 		StageSetNewInstance_StoolAbstract_StoolStage(probe)
 	case "music.MusicAbstract":
 		StageSetNewInstance_MusicAbstract_MusicStage(probe)
+	case "mirror.MirrorAbstract":
+		StageSetNewInstance_MirrorAbstract_MirrorStage(probe)
+	case "lowtable.TableAbstract":
+		StageSetNewInstance_TableAbstract_LowtableStage(probe)
+	case "clocklegacy.ClockLegacyAbstract":
+		StageSetNewInstance_ClockLegacyAbstract_ClocklegacyStage(probe)
 	case "clock.ClockAbstract":
 		StageSetNewInstance_ClockAbstract_ClockStage(probe)
 	}

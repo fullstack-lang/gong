@@ -63,9 +63,21 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_STOOL_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 				plant.CurrentView = VIEW_STOOL_3D
 			}
+		} else if plant.PlantType == ClockLegacy {
+			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_CLOCK_LEGACY_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+				plant.CurrentView = VIEW_CLOCK_LEGACY_3D
+			}
 		} else if plant.PlantType == Clock {
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_CLOCK_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 				plant.CurrentView = VIEW_CLOCK_3D
+			}
+		} else if plant.PlantType == Mirror {
+			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_MIRROR_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+				plant.CurrentView = VIEW_MIRROR_3D
+			}
+		} else if plant.PlantType == Table {
+			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_TABLE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+				plant.CurrentView = VIEW_TABLE_3D
 			}
 		} else if plant.PlantType == TubeVase {
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
@@ -106,10 +118,19 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				for _, d := range otherPlant.Stool3DDiagrams {
 					d.IsChecked = false
 				}
+				for _, d := range otherPlant.ClockLegacy3DDiagrams {
+					d.IsChecked = false
+				}
 				for _, d := range otherPlant.Clock2DDiagrams {
 					d.IsChecked = false
 				}
 				for _, d := range otherPlant.Clock3DDiagrams {
+					d.IsChecked = false
+				}
+				for _, d := range otherPlant.Mirror3DDiagrams {
+					d.IsChecked = false
+				}
+				for _, d := range otherPlant.Table3DDiagrams {
 					d.IsChecked = false
 				}
 				if otherPlant.MusicAbstract != nil {
@@ -181,6 +202,18 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				plant.Stool3DDiagrams[0].IsChecked = true
 				plant.Stool3DDiagrams[0].IsExpanded = true
 			}
+		case VIEW_CLOCK_LEGACY_3D:
+			for _, d := range plant.ClockLegacy3DDiagrams {
+				if d.IsChecked {
+					hasCheckedDiagramForView = true
+					break
+				}
+			}
+			if !hasCheckedDiagramForView && len(plant.ClockLegacy3DDiagrams) > 0 {
+				uncheckAllDiagrams(stager)
+				plant.ClockLegacy3DDiagrams[0].IsChecked = true
+				plant.ClockLegacy3DDiagrams[0].IsExpanded = true
+			}
 		case VIEW_CLOCK_3D:
 			for _, d := range plant.Clock3DDiagrams {
 				if d.IsChecked {
@@ -192,6 +225,30 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				uncheckAllDiagrams(stager)
 				plant.Clock3DDiagrams[0].IsChecked = true
 				plant.Clock3DDiagrams[0].IsExpanded = true
+			}
+		case VIEW_MIRROR_3D:
+			for _, d := range plant.Mirror3DDiagrams {
+				if d.IsChecked {
+					hasCheckedDiagramForView = true
+					break
+				}
+			}
+			if !hasCheckedDiagramForView && len(plant.Mirror3DDiagrams) > 0 {
+				uncheckAllDiagrams(stager)
+				plant.Mirror3DDiagrams[0].IsChecked = true
+				plant.Mirror3DDiagrams[0].IsExpanded = true
+			}
+		case VIEW_TABLE_3D:
+			for _, d := range plant.Table3DDiagrams {
+				if d.IsChecked {
+					hasCheckedDiagramForView = true
+					break
+				}
+			}
+			if !hasCheckedDiagramForView && len(plant.Table3DDiagrams) > 0 {
+				uncheckAllDiagrams(stager)
+				plant.Table3DDiagrams[0].IsChecked = true
+				plant.Table3DDiagrams[0].IsExpanded = true
 			}
 		case VIEW_MUSIC_SCORE:
 			if plant.MusicAbstract != nil {
@@ -512,6 +569,41 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			},
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, blenderTerraceBtn)
+	} else if plant.PlantType == Clock || plant.PlantType == Mirror || plant.PlantType == Table {
+		addDownloadTextBtn := func(label, icon, tooltip, suffix string, genFn func() string) {
+			btn := &tree.Button{
+				Name:            label,
+				Icon:            icon,
+				ToolTipText:     tooltip,
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.loadStage.Reset()
+					fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+					content := genFn()
+					fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(content))
+					fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + suffix
+					stager.loadStage.Commit()
+					time.Sleep(1 * time.Second)
+					stager.load()
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, btn)
+		}
+		switch plant.PlantType {
+		case Clock:
+			addDownloadTextBtn("export Clock OBJ", string(buttons.BUTTON_blender), "export Clock OBJ (Wavefront for Blender)", "-clock.obj", func() string { return stager.GenerateClockOBJ(plant) })
+			addDownloadTextBtn("export Clock STL", string(buttons.BUTTON_download), "export Clock STL", "-clock.stl", func() string { return stager.GenerateClockSTL(plant) })
+			addDownloadTextBtn("export Clock 2D DXF", string(buttons.BUTTON_layers), "export Clock 2D laser/CNC contours (.dxf)", "-clock-2d.dxf", func() string { return stager.GenerateClock2DDXF(plant) })
+		case Mirror:
+			addDownloadTextBtn("export Mirror OBJ", string(buttons.BUTTON_blender), "export Mirror OBJ (Wavefront for Blender)", "-mirror.obj", func() string { return stager.GenerateMirrorOBJ(plant) })
+			addDownloadTextBtn("export Mirror STL", string(buttons.BUTTON_download), "export Mirror STL", "-mirror.stl", func() string { return stager.GenerateMirrorSTL(plant) })
+			addDownloadTextBtn("export Mirror 2D DXF", string(buttons.BUTTON_layers), "export Mirror 2D laser/CNC contours (.dxf)", "-mirror-2d.dxf", func() string { return stager.GenerateMirror2DDXF(plant) })
+		case Table:
+			addDownloadTextBtn("export Table OBJ", string(buttons.BUTTON_blender), "export Table OBJ (Wavefront for Blender)", "-table.obj", func() string { return stager.GenerateTableOBJ(plant) })
+			addDownloadTextBtn("export Table STL", string(buttons.BUTTON_download), "export Table STL", "-table.stl", func() string { return stager.GenerateTableSTL(plant) })
+			addDownloadTextBtn("export Table 2D DXF", string(buttons.BUTTON_layers), "export Table 2D CNC tabletop contours (.dxf)", "-table-2d.dxf", func() string { return stager.GenerateTable2DDXF(plant) })
+		}
 	} else {
 		downloadBtn := &tree.Button{
 			Name:            "Download STL",
@@ -639,6 +731,25 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				stager.treeStool3DDiagram(plant, diag, &plantNode.Children, true)
 			}
 		}
+	case VIEW_CLOCK_LEGACY_3D:
+		if plant.PlantType == ClockLegacy {
+			confClockLegacy3D := ItemButtonConfiguration[ClockLegacy3DDiagram, *ClockLegacy3DDiagram, PlantAbstract, *PlantAbstract]{
+				parentNode:                         plantNode,
+				sliceForNewAddedItem:               &plant.ClockLegacy3DDiagrams,
+				isParentNodeExpandedByAddOperation: true,
+				parentNodeExpansionType:            parentNodeExpansionTypeByBooleanValue,
+				parentNodeExpansionBooleanValue:    &plant.IsExpanded,
+				IsButtonInMenu:                     true,
+			}
+			cb := addCreateItemButton(stager, confClockLegacy3D)
+			if cb != nil && cb.button != nil {
+				cb.button.Name = "Add Clock Legacy 3D Diagram"
+				cb.button.ToolTipText = "Add a Clock Legacy 3D Diagram"
+			}
+			for _, diag := range plant.ClockLegacy3DDiagrams {
+				stager.treeClockLegacy3DDiagram(plant, diag, &plantNode.Children, true)
+			}
+		}
 	case VIEW_CLOCK_3D:
 		if plant.PlantType == Clock {
 			confClock3D := ItemButtonConfiguration[Clock3DDiagram, *Clock3DDiagram, PlantAbstract, *PlantAbstract]{
@@ -656,6 +767,44 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			}
 			for _, diag := range plant.Clock3DDiagrams {
 				stager.treeClock3DDiagram(plant, diag, &plantNode.Children, true)
+			}
+		}
+	case VIEW_MIRROR_3D:
+		if plant.PlantType == Mirror {
+			confMirror3D := ItemButtonConfiguration[Mirror3DDiagram, *Mirror3DDiagram, PlantAbstract, *PlantAbstract]{
+				parentNode:                         plantNode,
+				sliceForNewAddedItem:               &plant.Mirror3DDiagrams,
+				isParentNodeExpandedByAddOperation: true,
+				parentNodeExpansionType:            parentNodeExpansionTypeByBooleanValue,
+				parentNodeExpansionBooleanValue:    &plant.IsExpanded,
+				IsButtonInMenu:                     true,
+			}
+			cb := addCreateItemButton(stager, confMirror3D)
+			if cb != nil && cb.button != nil {
+				cb.button.Name = "Add Mirror 3D Diagram"
+				cb.button.ToolTipText = "Add a Mirror 3D Diagram"
+			}
+			for _, diag := range plant.Mirror3DDiagrams {
+				stager.treeMirror3DDiagram(plant, diag, &plantNode.Children, true)
+			}
+		}
+	case VIEW_TABLE_3D:
+		if plant.PlantType == Table {
+			confTable3D := ItemButtonConfiguration[Table3DDiagram, *Table3DDiagram, PlantAbstract, *PlantAbstract]{
+				parentNode:                         plantNode,
+				sliceForNewAddedItem:               &plant.Table3DDiagrams,
+				isParentNodeExpandedByAddOperation: true,
+				parentNodeExpansionType:            parentNodeExpansionTypeByBooleanValue,
+				parentNodeExpansionBooleanValue:    &plant.IsExpanded,
+				IsButtonInMenu:                     true,
+			}
+			cb := addCreateItemButton(stager, confTable3D)
+			if cb != nil && cb.button != nil {
+				cb.button.Name = "Add Table 3D Diagram"
+				cb.button.ToolTipText = "Add a Table 3D Diagram"
+			}
+			for _, diag := range plant.Table3DDiagrams {
+				stager.treeTable3DDiagram(plant, diag, &plantNode.Children, true)
 			}
 		}
 	case VIEW_MUSIC_SCORE:
@@ -773,10 +922,19 @@ func uncheckAllDiagrams(stager *Stager) {
 	for d := range *stager.stage.GetInstancesSet[*Stool3DDiagram]() {
 		d.IsChecked = false
 	}
+	for d := range *stager.stage.GetInstancesSet[*ClockLegacy3DDiagram]() {
+		d.IsChecked = false
+	}
 	for d := range *stager.stage.GetInstancesSet[*Clock2DDiagram]() {
 		d.IsChecked = false
 	}
 	for d := range *stager.stage.GetInstancesSet[*Clock3DDiagram]() {
+		d.IsChecked = false
+	}
+	for d := range *stager.stage.GetInstancesSet[*Mirror3DDiagram]() {
+		d.IsChecked = false
+	}
+	for d := range *stager.stage.GetInstancesSet[*Table3DDiagram]() {
 		d.IsChecked = false
 	}
 	if stager.stage != nil && stager.stage.MusicStage != nil {
