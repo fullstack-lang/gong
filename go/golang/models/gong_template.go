@@ -474,6 +474,14 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 {{SubStageCommitStatements}}	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -515,6 +523,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 {{SubStageCheckoutStatements}}	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -552,7 +568,15 @@ func (stage *Stage) RestoreXL(dirPath string) {
 }
 
 // insertion point for cumulative sub template with model space calls{{` + string(rune(ModelGongStructInsertionStageFunctions)) + `}}
-func (stage *Stage) Reset() { // insertion point for array reset{{` + string(rune(ModelGongStructInsertionArrayReset)) + `}}
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset{{` + string(rune(ModelGongStructInsertionArrayReset)) + `}}
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 {{SubStageResetStatements}}	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}

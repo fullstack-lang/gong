@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode"
 
 	"golang.org/x/mod/modfile"
 )
@@ -22,7 +23,10 @@ func FindGoMod(startDir string) (goModDir string, modPath string) {
 	if err != nil {
 		return "", ""
 	}
-	for range 15 {
+	if fi, statErr := os.Stat(curr); statErr == nil && !fi.IsDir() {
+		curr = filepath.Dir(curr)
+	}
+	for {
 		goModFile := filepath.Join(curr, "go.mod")
 		if buf, err := os.ReadFile(goModFile); err == nil {
 			if mf, err := modfile.Parse(goModFile, buf, nil); err == nil && mf.Module != nil {
@@ -39,28 +43,33 @@ func FindGoMod(startDir string) (goModDir string, modPath string) {
 	return "", ""
 }
 
-// tolerantImporter wraps a standard types.Importer, attempts to resolve internal
-// workspace packages from source if the underlying importer fails, and returns a dummy package
-// if the import fails, preventing missing external dependencies from crashing type analysis.
+// tolerantImporter wraps a standard types.Importer, resolves sibling and external module
+// packages from source (via ModuleResolver) if the underlying importer fails, injects
+// synthetic Gong stubs for Gong model packages, and falls back to an empty package so
+// unresolved third-party dependencies never crash type analysis.
 type tolerantImporter struct {
-	underlying types.Importer
-	packages   map[string]*types.Package
-	fset       *token.FileSet
-	goModDir   string
-	modPath    string
+	underlying     types.Importer
+	packages       map[string]*types.Package
+	fset           *token.FileSet
+	resolver       *ModuleResolver
+	defaultFromDir string
 }
 
-func newTolerantImporter(underlying types.Importer, fset *token.FileSet, goModDir string, modPath string) *tolerantImporter {
+func newTolerantImporter(underlying types.Importer, fset *token.FileSet, sampleDir string) *tolerantImporter {
 	return &tolerantImporter{
-		underlying: underlying,
-		packages:   make(map[string]*types.Package),
-		fset:       fset,
-		goModDir:   goModDir,
-		modPath:    modPath,
+		underlying:     underlying,
+		packages:       make(map[string]*types.Package),
+		fset:           fset,
+		resolver:       NewModuleResolver(sampleDir),
+		defaultFromDir: sampleDir,
 	}
 }
 
 func (ti *tolerantImporter) Import(path string) (*types.Package, error) {
+	return ti.ImportFrom(path, ti.defaultFromDir, 0)
+}
+
+func (ti *tolerantImporter) ImportFrom(path, dir string, _ types.ImportMode) (*types.Package, error) {
 	if pkg, ok := ti.packages[path]; ok {
 		return pkg, nil
 	}
@@ -74,13 +83,14 @@ func (ti *tolerantImporter) Import(path string) (*types.Package, error) {
 		}
 	}
 
-	// 2. Try loading internal module package from source
-	if ti.goModDir != "" && ti.modPath != "" && strings.HasPrefix(path, ti.modPath) {
-		rel := strings.TrimPrefix(path, ti.modPath)
-		rel = strings.TrimPrefix(rel, "/")
-		pkgDir := filepath.Join(ti.goModDir, filepath.FromSlash(rel))
+	fromDir := dir
+	if fromDir == "" {
+		fromDir = ti.defaultFromDir
+	}
 
-		if fi, err := os.Stat(pkgDir); err == nil && fi.IsDir() {
+	// 2. Try loading same-module, sibling, replaced, workspace, or GOMODCACHE package from source
+	if ti.resolver != nil {
+		if pkgDir, _, ok := ti.resolver.ResolvePackageDir(path, fromDir); ok {
 			entries, err := os.ReadDir(pkgDir)
 			if err == nil {
 				var astFiles []*ast.File
@@ -89,7 +99,6 @@ func (ti *tolerantImporter) Import(path string) (*types.Package, error) {
 					if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
 						continue
 					}
-					// Skip generated gong files and documentation files
 					if slices.Contains(GeneratedModelFiles, name) || strings.HasPrefix(name, "zzz_gong") || name == "docs.go" {
 						continue
 					}
@@ -101,14 +110,23 @@ func (ti *tolerantImporter) Import(path string) (*types.Package, error) {
 				}
 
 				if len(astFiles) > 0 {
+					pkgGoName := astFiles[0].Name.Name
+					// If pkgDir is a Gong model package, inject synthetic Stage/GongStruct/GongEnum stubs
+					// since zzz_gong*.go were skipped above.
+					if isLikelyGongDir(pkgDir) {
+						if stubFile := buildSyntheticGongStubsFromAST(ti.fset, pkgDir, pkgGoName, astFiles, nil); stubFile != nil {
+							astFiles = append(astFiles, stubFile)
+						}
+					}
+
 					subConf := types.Config{
 						IgnoreFuncBodies:         true,
 						DisableUnusedImportCheck: true,
-						Importer:                 ti, // recursive for transitive imports
+						Importer:                 ti,
 						Error:                    func(err error) {},
 					}
-					// Pre-cache package to prevent infinite recursion on import cycles
-					dummy := types.NewPackage(path, astFiles[0].Name.Name)
+					// Pre-cache dummy package to prevent infinite recursion on import cycles
+					dummy := types.NewPackage(path, pkgGoName)
 					ti.packages[path] = dummy
 
 					subPkg, _ := subConf.Check(path, ti.fset, astFiles, nil)
@@ -126,6 +144,184 @@ func (ti *tolerantImporter) Import(path string) (*types.Package, error) {
 	pkg.MarkComplete()
 	ti.packages[path] = pkg
 	return pkg, nil
+}
+
+func isLikelyGongDir(dir string) bool {
+	if _, err := os.Stat(filepath.Join(dir, "zzz_gong.go")); err == nil {
+		return true
+	}
+	if _, err := os.Stat(filepath.Join(dir, "docs.go")); err == nil {
+		return true
+	}
+	return false
+}
+
+func buildSyntheticGongStubsFromAST(
+	fset *token.FileSet,
+	dir string,
+	pkgName string,
+	userAstFiles []*ast.File,
+	knownGongStructs map[string]*GongStruct,
+) *ast.File {
+	if pkgName == "" {
+		pkgName = "models"
+	}
+
+	existingTypes := make(map[string]bool)
+	existingMethods := make(map[string]map[string]bool)
+	mapStructWithName := make(map[string]any)
+	var candidateStructs []string
+	type enumCandidate struct {
+		name string
+		kind string // "string" or "int"
+	}
+	var candidateEnums []enumCandidate
+
+	for _, f := range userAstFiles {
+		for _, decl := range f.Decls {
+			switch d := decl.(type) {
+			case *ast.GenDecl:
+				if d.Tok != token.TYPE {
+					continue
+				}
+				for _, spec := range d.Specs {
+					ts, ok := spec.(*ast.TypeSpec)
+					if !ok || ts.Name == nil {
+						continue
+					}
+					tName := ts.Name.Name
+					existingTypes[tName] = true
+					if !unicode.IsUpper(rune(tName[0])) {
+						continue
+					}
+					switch ut := ts.Type.(type) {
+					case *ast.StructType:
+						if IsNamedStructWithoutEmbedded(ut, nil) {
+							mapStructWithName[tName] = true
+						}
+					case *ast.Ident:
+						if ut.Name == "string" || ut.Name == "int" {
+							candidateEnums = append(candidateEnums, enumCandidate{name: tName, kind: ut.Name})
+						}
+					}
+				}
+			case *ast.FuncDecl:
+				if d.Recv == nil || len(d.Recv.List) == 0 || d.Name == nil {
+					continue
+				}
+				recvExpr := d.Recv.List[0].Type
+				if star, ok := recvExpr.(*ast.StarExpr); ok {
+					recvExpr = star.X
+				}
+				if ident, ok := recvExpr.(*ast.Ident); ok {
+					if existingMethods[ident.Name] == nil {
+						existingMethods[ident.Name] = make(map[string]bool)
+					}
+					existingMethods[ident.Name][d.Name.Name] = true
+				}
+			}
+		}
+	}
+
+	if knownGongStructs != nil {
+		for _, gs := range knownGongStructs {
+			candidateStructs = append(candidateStructs, gs.Name)
+		}
+	} else {
+		for _, f := range userAstFiles {
+			for _, decl := range f.Decls {
+				genDecl, ok := decl.(*ast.GenDecl)
+				if !ok || genDecl.Tok != token.TYPE {
+					continue
+				}
+				for _, spec := range genDecl.Specs {
+					ts, ok := spec.(*ast.TypeSpec)
+					if !ok || ts.Name == nil || !unicode.IsUpper(rune(ts.Name.Name[0])) {
+						continue
+					}
+					if st, ok := ts.Type.(*ast.StructType); ok {
+						if IsNamedStructWithoutEmbedded(st, mapStructWithName) {
+							candidateStructs = append(candidateStructs, ts.Name.Name)
+						}
+					}
+				}
+			}
+		}
+	}
+	slices.Sort(candidateStructs)
+	candidateStructs = slices.Compact(candidateStructs)
+
+	var stubBuf strings.Builder
+	stubBuf.WriteString("package " + pkgName + "\n\n")
+	if !existingTypes["Stage"] {
+		stubBuf.WriteString("type Stage struct{}\n")
+	}
+	if !existingTypes["StageStruct"] {
+		stubBuf.WriteString("type StageStruct = Stage\n")
+	}
+	if !existingTypes["GongstructIF"] {
+		stubBuf.WriteString("type GongstructIF any\n")
+	}
+	stubBuf.WriteString("\n")
+
+	for _, sName := range candidateStructs {
+		declared := existingMethods[sName]
+		if !declared["Stage"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) Stage(...*Stage) *%s { return nil }\n", sName, sName))
+		}
+		if !declared["Unstage"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) Unstage(...*Stage) *%s { return nil }\n", sName, sName))
+		}
+		if !declared["StageVoid"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) StageVoid(*Stage) {}\n", sName))
+		}
+		if !declared["UnstageVoid"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) UnstageVoid(*Stage) {}\n", sName))
+		}
+		if !declared["GetName"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) GetName() string { return \"\" }\n", sName))
+		}
+		if !declared["SetName"] {
+			stubBuf.WriteString(fmt.Sprintf("func (*%s) SetName(string) {}\n", sName))
+		}
+	}
+
+	if knownGongStructs == nil {
+		for _, ec := range candidateEnums {
+			declared := existingMethods[ec.name]
+			if !declared["ToCodeString"] {
+				stubBuf.WriteString(fmt.Sprintf("func (%s) ToCodeString() string { return \"\" }\n", ec.name))
+			}
+			if !declared["FromCodeString"] {
+				stubBuf.WriteString(fmt.Sprintf("func (*%s) FromCodeString(string) error { return nil }\n", ec.name))
+			}
+			if !declared["Codes"] {
+				stubBuf.WriteString(fmt.Sprintf("func (%s) Codes() []string { return nil }\n", ec.name))
+			}
+			if ec.kind == "string" {
+				if !declared["CodeValues"] {
+					stubBuf.WriteString(fmt.Sprintf("func (%s) CodeValues() []string { return nil }\n", ec.name))
+				}
+				if !declared["ToString"] {
+					stubBuf.WriteString(fmt.Sprintf("func (%s) ToString() string { return \"\" }\n", ec.name))
+				}
+			} else {
+				if !declared["CodeValues"] {
+					stubBuf.WriteString(fmt.Sprintf("func (%s) CodeValues() []int { return nil }\n", ec.name))
+				}
+			}
+		}
+	}
+
+	stubPath := "synthetic_gong_stubs.go"
+	if dir != "" {
+		stubPath = filepath.Join(dir, "synthetic_gong_stubs.go")
+	}
+	stubFile, err := parser.ParseFile(fset, stubPath, stubBuf.String(), 0)
+	if err != nil {
+		return nil
+	}
+	return stubFile
 }
 
 // RunTypeAnalysis performs resilient type checking on the parsed AST files.
@@ -183,62 +379,18 @@ func RunTypeAnalysis(modelPkg *ModelPkg, astPackage *ast.Package) {
 		userAstFiles = append(userAstFiles, file)
 	}
 
-	// Synthesize in-memory stubs for Stage, StageStruct, GongstructIF, and .Stage() methods
-	var stubBuf strings.Builder
+	var sampleDir string
+	for filePath := range astPackage.Files {
+		sampleDir = filepath.Dir(filePath)
+		break
+	}
+
 	pkgName := astPackage.Name
 	if pkgName == "" {
 		pkgName = "models"
 	}
-	stubBuf.WriteString("package " + pkgName + "\n\n")
-	stubBuf.WriteString("type Stage struct{}\n")
-	stubBuf.WriteString("type StageStruct = Stage\n")
-	stubBuf.WriteString("type GongstructIF any\n\n")
 
-	// Record methods already declared by user code so synthetic stubs never collide
-	existingMethods := make(map[string]map[string]bool)
-	for _, f := range userAstFiles {
-		for _, decl := range f.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Recv == nil || len(fn.Recv.List) == 0 || fn.Name == nil {
-				continue
-			}
-			recvExpr := fn.Recv.List[0].Type
-			if star, ok := recvExpr.(*ast.StarExpr); ok {
-				recvExpr = star.X
-			}
-			if ident, ok := recvExpr.(*ast.Ident); ok {
-				if existingMethods[ident.Name] == nil {
-					existingMethods[ident.Name] = make(map[string]bool)
-				}
-				existingMethods[ident.Name][fn.Name.Name] = true
-			}
-		}
-	}
-
-	for _, gongStruct := range modelPkg.GongStructs {
-		declared := existingMethods[gongStruct.Name]
-		if !declared["Stage"] {
-			stubBuf.WriteString(fmt.Sprintf("func (*%s) Stage(...*Stage) *%s { return nil }\n", gongStruct.Name, gongStruct.Name))
-		}
-		if !declared["Unstage"] {
-			stubBuf.WriteString(fmt.Sprintf("func (*%s) Unstage(...*Stage) *%s { return nil }\n", gongStruct.Name, gongStruct.Name))
-		}
-		if !declared["StageVoid"] {
-			stubBuf.WriteString(fmt.Sprintf("func (*%s) StageVoid(*Stage) {}\n", gongStruct.Name))
-		}
-		if !declared["UnstageVoid"] {
-			stubBuf.WriteString(fmt.Sprintf("func (*%s) UnstageVoid(*Stage) {}\n", gongStruct.Name))
-		}
-		if !declared["GetName"] {
-			stubBuf.WriteString(fmt.Sprintf("func (*%s) GetName() string { return \"\" }\n", gongStruct.Name))
-		}
-		if !declared["SetName"] {
-			stubBuf.WriteString(fmt.Sprintf("func (*%s) SetName(string) {}\n", gongStruct.Name))
-		}
-	}
-
-	stubFile, err := parser.ParseFile(modelPkg.Fset, "synthetic_gong_stubs.go", stubBuf.String(), 0)
-	if err == nil {
+	if stubFile := buildSyntheticGongStubsFromAST(modelPkg.Fset, sampleDir, pkgName, userAstFiles, modelPkg.GongStructs); stubFile != nil {
 		userAstFiles = append(userAstFiles, stubFile)
 	}
 
@@ -250,17 +402,10 @@ func RunTypeAnalysis(modelPkg *ModelPkg, astPackage *ast.Package) {
 		Scopes:     make(map[ast.Node]*types.Scope),
 	}
 
-	var sampleDir string
-	for filePath := range astPackage.Files {
-		sampleDir = filepath.Dir(filePath)
-		break
-	}
-	goModDir, modPath := FindGoMod(sampleDir)
-
 	conf := types.Config{
 		IgnoreFuncBodies:         true,
 		DisableUnusedImportCheck: true,
-		Importer:                 newTolerantImporter(importer.Default(), modelPkg.Fset, goModDir, modPath),
+		Importer:                 newTolerantImporter(importer.Default(), modelPkg.Fset, sampleDir),
 		Error: func(err error) {
 			modelPkg.TypeErrors = append(modelPkg.TypeErrors, err)
 		},

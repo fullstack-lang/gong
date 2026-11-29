@@ -135,23 +135,28 @@ var generateCmd = &cobra.Command{
 			}
 		}
 
-		// discover and generate model dependencies (direct or indirect) in topological order
-		depPkgPaths, errDeps := gong_models.DiscoverModelDependencies(pkgPath)
+		// discover and generate model dependencies (direct or indirect) in topological order.
+		// Only internal subpackages strictly under pkgPath have their zzz_gong*.go files regenerated here;
+		// sibling DSMs and external Go module DSMs manage their own standalone code generation.
+		discoveredDeps, errDeps := gong_models.DiscoverModelDependenciesWithInfo(pkgPath)
 		if errDeps != nil {
 			log.Fatalf("Error discovering model dependencies: %v", errDeps)
 		}
-		for _, depPkgPath := range depPkgPaths {
+		for _, dep := range discoveredDeps {
+			if !dep.IsSubpackage {
+				continue
+			}
 			depStage := gong_models.NewStage("")
-			depModelPkg, errLoad := gong_models.LoadSource(depStage, depPkgPath)
+			depModelPkg, errLoad := gong_models.LoadSource(depStage, dep.Dir)
 			if errLoad != nil {
-				log.Fatalf("Failed loading dependent package %s: %v", depPkgPath, errLoad)
+				log.Fatalf("Failed loading dependent package %s: %v", dep.Dir, errLoad)
 			}
 			if len(depModelPkg.GongStructs) == 0 && len(depModelPkg.GongEnums) == 0 {
 				continue
 			}
-			// log.Printf("Generating dependent model package in %s", depPkgPath)
-			golang.RemoveGeneratedSubModelPackageGongFiles(depPkgPath)
-			golang.GeneratesGoModelPackageCode(depModelPkg, depPkgPath, skipSerialize)
+			// log.Printf("Generating dependent model package in %s", dep.Dir)
+			golang.RemoveGeneratedSubModelPackageGongFiles(dep.Dir)
+			golang.GeneratesGoModelPackageCode(depModelPkg, dep.Dir, skipSerialize)
 		}
 
 		// remove gong generated files
@@ -159,7 +164,10 @@ var generateCmd = &cobra.Command{
 
 		// initiate model package
 		modelStage := gong_models.NewStage("")
-		modelPkg, _ := gong_models.LoadSource(modelStage, pkgPath)
+		modelPkg, errLoadRoot := gong_models.LoadSource(modelStage, pkgPath)
+		if errLoadRoot != nil {
+			log.Fatalf("Failed loading model package %s: %v", pkgPath, errLoadRoot)
+		}
 
 		// check wether the package name follows gong naming convention
 		if strings.ContainsAny(modelPkg.Name, "-") && stackHeight == 4 {

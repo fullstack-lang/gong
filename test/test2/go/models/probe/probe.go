@@ -239,19 +239,25 @@ func (probe *Probe) ComputeInstancesNb() map[string]int {
 	}
 	if probe.stageOfInterest.XStage != nil {
 		for k, v := range probe.stageOfInterest.XStage.Map_GongStructName_InstancesNb {
-			res[k] = v
+			if _, exists := res[k]; !exists {
+				res[k] = v
+			}
 			res["x."+k] = v
 		}
 	}
 	if probe.stageOfInterest.YStage != nil {
 		for k, v := range probe.stageOfInterest.YStage.Map_GongStructName_InstancesNb {
-			res[k] = v
+			if _, exists := res[k]; !exists {
+				res[k] = v
+			}
 			res["y."+k] = v
 		}
 	}
 	if probe.stageOfInterest.ModelStage != nil {
 		for k, v := range probe.stageOfInterest.ModelStage.Map_GongStructName_InstancesNb {
-			res[k] = v
+			if _, exists := res[k]; !exists {
+				res[k] = v
+			}
 			res["model."+k] = v
 		}
 	}

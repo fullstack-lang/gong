@@ -40,6 +40,10 @@ type GongStruct struct {
 	// ImplementedInterfaces contains the names of interfaces implemented by this GongStruct
 	// swagger:ignore
 	ImplementedInterfaces []string `gorm:"-"`
+
+	// IgnoredFieldNames contains exported field names annotated with gong:ignore or swagger:ignore
+	// swagger:ignore
+	IgnoredFieldNames []string `gorm:"-"`
 }
 
 // HasNameField indicates wether the gong struct has a field with Name "Name"

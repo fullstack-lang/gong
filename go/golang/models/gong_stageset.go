@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"go/token"
 	"go/types"
-	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -83,14 +83,51 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 	if len(pkgPathToField) > 0 {
 		p2f = pkgPathToField[0]
 	}
+	return ExtractStructFieldsWithPkgs(mPkg, structName, p2f, nil)
+}
+
+func ExtractStructFieldsWithPkgs(
+	mPkg *models.ModelPkg,
+	structName string,
+	p2f map[string]*models.StageSetField,
+	p2m map[string]*models.ModelPkg,
+) []StageSetStructField {
+	ignoredByName := make(map[string]bool)
+	metaAnyByName := make(map[string]bool)
 	gifByName := make(map[string]*models.GongInterfaceField)
 	if gs, ok := mPkg.GongStructs[mPkg.PkgPath+"."+structName]; ok {
+		for _, ig := range gs.IgnoredFieldNames {
+			ignoredByName[ig] = true
+		}
 		for _, field := range gs.Fields {
-			if gif, ok := field.(*models.GongInterfaceField); ok {
-				gifByName[gif.Name] = gif
+			switch f := field.(type) {
+			case *models.GongInterfaceField:
+				gifByName[f.Name] = f
+			case *models.GongBasicField:
+				if f.GetBasicKind() == types.UntypedNil {
+					metaAnyByName[f.Name] = true
+				}
 			}
 		}
 	}
+
+	isValidTargetGongStruct := func(targetPkgPath string, targetName string) bool {
+		if targetPkgPath == mPkg.PkgPath {
+			targetGS, ok := mPkg.GongStructs[mPkg.PkgPath+"."+targetName]
+			return ok && targetGS.HasNameField() && !targetGS.IsOmittedForMarshalling
+		}
+		if p2f == nil || p2f[targetPkgPath] == nil {
+			return false
+		}
+		if p2m != nil {
+			if targetMPkg := p2m[targetPkgPath]; targetMPkg != nil {
+				targetGS, ok := targetMPkg.GongStructs[targetMPkg.PkgPath+"."+targetName]
+				return ok && targetGS.HasNameField() && !targetGS.IsOmittedForMarshalling
+			}
+		}
+		return true
+	}
+
 	var result []StageSetStructField
 	if mPkg.TypesPkg != nil {
 		if obj := mPkg.TypesPkg.Scope().Lookup(structName); obj != nil {
@@ -112,7 +149,7 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 								}
 								continue
 							}
-							if !fld.Exported() {
+							if !fld.Exported() || ignoredByName[fld.Name()] {
 								continue
 							}
 							// check GongInterfaceField (scalar or slice) from parsed GongStruct metadata (honors //gong:ignore & //gong:legacy)
@@ -132,14 +169,8 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 								if targetNamed, ok := ptr.Elem().(*types.Named); ok {
 									if targetPkg := targetNamed.Obj().Pkg(); targetPkg != nil {
 										targetName := targetNamed.Obj().Name()
-										if targetPkg.Path() == mPkg.PkgPath {
-											if _, ok := mPkg.GongStructs[mPkg.PkgPath+"."+targetName]; !ok {
-												continue
-											}
-										} else {
-											if p2f == nil || p2f[targetPkg.Path()] == nil {
-												continue
-											}
+										if !isValidTargetGongStruct(targetPkg.Path(), targetName) {
+											continue
 										}
 										result = append(result, StageSetStructField{
 											Name:              fld.Name(),
@@ -157,14 +188,8 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 									if targetNamed, ok := ptr.Elem().(*types.Named); ok {
 										if targetPkg := targetNamed.Obj().Pkg(); targetPkg != nil {
 											targetName := targetNamed.Obj().Name()
-											if targetPkg.Path() == mPkg.PkgPath {
-												if _, ok := mPkg.GongStructs[mPkg.PkgPath+"."+targetName]; !ok {
-													continue
-												}
-											} else {
-												if p2f == nil || p2f[targetPkg.Path()] == nil {
-													continue
-												}
+											if !isValidTargetGongStruct(targetPkg.Path(), targetName) {
+												continue
 											}
 											result = append(result, StageSetStructField{
 												Name:              fld.Name(),
@@ -177,16 +202,21 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 									}
 								}
 							}
-							// check empty interface (any)
+							// check empty interface (any) — only when annotated with //gong:meta
 							if iface, ok := fld.Type().Underlying().(*types.Interface); ok && iface.Empty() {
-								result = append(result, StageSetStructField{
-									Name:  fld.Name(),
-									IsAny: true,
-								})
+								if metaAnyByName[fld.Name()] {
+									result = append(result, StageSetStructField{
+										Name:  fld.Name(),
+										IsAny: true,
+									})
+								}
 								continue
 							}
 							// check basic type
 							if basic, ok := fld.Type().(*types.Basic); ok {
+								if basic.Kind() == types.Invalid {
+									continue
+								}
 								result = append(result, StageSetStructField{
 									Name:      fld.Name(),
 									BasicKind: basic.Kind(),
@@ -209,7 +239,7 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 									})
 									continue
 								}
-								if basic, ok := namedType.Underlying().(*types.Basic); ok {
+								if basic, ok := namedType.Underlying().(*types.Basic); ok && basic.Kind() != types.Invalid {
 									qual := namedType.Obj().Name()
 									enumPkgAlias := mPkg.PkgGoName
 									if enumPkgAlias == "" {
@@ -218,20 +248,36 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 									pkgPath := mPkg.PkgPath
 									if namedType.Obj().Pkg() != nil {
 										pkgPath = namedType.Obj().Pkg().Path()
-										if p2f != nil && p2f[pkgPath] != nil {
-											enumPkgAlias = p2f[pkgPath].ImportAlias
+										if p2f != nil {
+											ssf := p2f[pkgPath]
+											if ssf == nil {
+												continue
+											}
+											enumPkgAlias = ssf.ImportAlias
+											if !ssf.IsLocal {
+												qual = enumPkgAlias + "." + qual
+											}
 										} else {
 											enumPkgAlias = namedType.Obj().Pkg().Name()
-										}
-										if pkgPath != mPkg.PkgPath {
-											qual = enumPkgAlias + "." + qual
+											if pkgPath != mPkg.PkgPath {
+												qual = enumPkgAlias + "." + qual
+											}
 										}
 									} else if p2f != nil && p2f[mPkg.PkgPath] != nil {
-										enumPkgAlias = p2f[mPkg.PkgPath].ImportAlias
+										ssf := p2f[mPkg.PkgPath]
+										enumPkgAlias = ssf.ImportAlias
+										if !ssf.IsLocal {
+											qual = enumPkgAlias + "." + qual
+										}
 									}
 									_, isGongEnum := mPkg.GongEnums[pkgPath+"."+namedType.Obj().Name()]
 									if !isGongEnum {
 										_, isGongEnum = mPkg.GongEnums[mPkg.PkgPath+"."+namedType.Obj().Name()]
+									}
+									if !isGongEnum && p2m != nil {
+										if targetMPkg := p2m[pkgPath]; targetMPkg != nil {
+											_, isGongEnum = targetMPkg.GongEnums[targetMPkg.PkgPath+"."+namedType.Obj().Name()]
+										}
 									}
 									if !isGongEnum {
 										if types.NewMethodSet(types.NewPointer(namedType)).Lookup(nil, "FromCodeString") != nil {
@@ -264,10 +310,15 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 			if enumPkgAlias == "" {
 				enumPkgAlias = "models"
 			}
+			isNonLocal := false
 			if p2f != nil && p2f[mPkg.PkgPath] != nil {
 				enumPkgAlias = p2f[mPkg.PkgPath].ImportAlias
+				isNonLocal = !p2f[mPkg.PkgPath].IsLocal
 			}
 			for _, field := range gs.Fields {
+				if slices.Contains(gs.IgnoredFieldNames, field.GetName()) {
+					continue
+				}
 				switch f := field.(type) {
 				case *models.GongBasicField:
 					if f.GetBasicKind() == types.UntypedNil {
@@ -281,12 +332,16 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 							IsDuration: true,
 						})
 					} else if f.GongEnum != nil {
+						qual := f.GongEnum.Name
+						if isNonLocal {
+							qual = enumPkgAlias + "." + qual
+						}
 						result = append(result, StageSetStructField{
 							Name:         f.Name,
 							IsEnum:       true,
 							IsGongEnum:   true,
 							BasicKind:    f.GetBasicKind(),
-							EnumTypeQual: f.GongEnum.Name,
+							EnumTypeQual: qual,
 							EnumPkgAlias: enumPkgAlias,
 						})
 					} else {
@@ -301,7 +356,7 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 						IsTime: true,
 					})
 				case *models.PointerToGongStructField:
-					if f.GongStruct != nil {
+					if f.GongStruct != nil && !f.GongStruct.IsOmittedForMarshalling {
 						result = append(result, StageSetStructField{
 							Name:              f.Name,
 							IsPointer:         true,
@@ -310,7 +365,7 @@ func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToFiel
 						})
 					}
 				case *models.SliceOfPointerToGongStructField:
-					if f.GongStruct != nil {
+					if f.GongStruct != nil && !f.GongStruct.IsOmittedForMarshalling {
 						result = append(result, StageSetStructField{
 							Name:              f.Name,
 							IsSliceOfPointer:  true,
@@ -389,25 +444,31 @@ func ResolveSubStages(
 		}
 	}
 
-	goModDir, modPath := models.FindGoMod(pkgPath)
-	depPkgPaths, _ := models.DiscoverModelDependencies(pkgPath)
+	resolver := models.NewModuleResolver(pkgPath)
+	_, modPath := resolver.RootGoMod()
+	discoveredDeps, _ := models.DiscoverModelDependenciesWithInfo(pkgPath)
+
+	depOrderByImportPath := make(map[string]int, len(discoveredDeps))
+	for idx, d := range discoveredDeps {
+		depOrderByImportPath[d.ImportPath] = idx
+	}
 
 	fieldToModelPkg := make(map[*models.StageSetField]*models.ModelPkg)
 	pkgPathToField := make(map[string]*models.StageSetField)
+	pkgPathToModelPkg := make(map[string]*models.ModelPkg)
 
 	for _, f := range stageSet.Fields {
 		pkgPathToField[f.PackagePath] = f
 		if f.IsLocal {
 			fieldToModelPkg[f] = modelPkg
+			pkgPathToModelPkg[f.PackagePath] = modelPkg
 		} else {
-			if goModDir != "" && modPath != "" && strings.HasPrefix(f.PackagePath, modPath) {
-				rel := strings.TrimPrefix(f.PackagePath, modPath)
-				rel = strings.TrimPrefix(rel, "/")
-				depDir := filepath.Join(goModDir, filepath.FromSlash(rel))
+			if depDir, _, ok := resolver.ResolvePackageDir(f.PackagePath, pkgPath); ok {
 				depStage := models.NewStage("")
-				depPkg, err := models.LoadSource(depStage, depDir)
+				depPkg, err := models.LoadDependencyModelPkg(depStage, depDir, f.PackagePath)
 				if err == nil {
 					fieldToModelPkg[f] = depPkg
+					pkgPathToModelPkg[f.PackagePath] = depPkg
 				}
 			}
 		}
@@ -421,22 +482,19 @@ func ResolveSubStages(
 		if fi.IsLocal != fj.IsLocal {
 			return !fi.IsLocal
 		}
-		idxI, idxJ := -1, -1
-		for idx, p := range depPkgPaths {
-			_, fullPath := models.ComputePkgPathFromGoModFile(p)
-			if fullPath == fi.PackagePath {
-				idxI = idx
-			}
-			if fullPath == fj.PackagePath {
-				idxJ = idx
-			}
+		idxI, okI := depOrderByImportPath[fi.PackagePath]
+		if !okI {
+			idxI = -1
+		}
+		idxJ, okJ := depOrderByImportPath[fj.PackagePath]
+		if !okJ {
+			idxJ = -1
 		}
 		return idxI < idxJ
 	})
 
 	var externalImports strings.Builder
 	var subStageFields strings.Builder
-	var newSubStageStatements strings.Builder
 	for _, f := range stageSet.Fields {
 		if !f.IsLocal {
 			if f.ImportAlias != f.PackageName {
@@ -445,7 +503,25 @@ func ResolveSubStages(
 				externalImports.WriteString(fmt.Sprintf("\n\t\"%s\"", f.PackagePath))
 			}
 			subStageFields.WriteString(fmt.Sprintf("\t%s *%s.Stage\n", f.Name, f.ImportAlias))
+		}
+	}
+
+	// Instantiate sub-stages in topological order (leaves first) and wire shared upstream
+	// DAG sub-stages so diamond/multi-layer DSM graphs share a single Stage instance per DSM.
+	var newSubStageStatements strings.Builder
+	for _, f := range orderedFields {
+		if !f.IsLocal {
 			newSubStageStatements.WriteString(fmt.Sprintf("\tsubPath_%s := \"%s\"\n\tif name != \"\" {\n\t\tsubPath_%s = name + \"_%s\"\n\t}\n\tstage.%s = %s.NewStage(subPath_%s)\n", f.Name, f.ImportAlias, f.Name, f.ImportAlias, f.Name, f.ImportAlias, f.Name))
+			if depMPkg := fieldToModelPkg[f]; depMPkg != nil && depMPkg.StageSet != nil {
+				for _, subF := range depMPkg.StageSet.Fields {
+					if subF.IsLocal {
+						continue
+					}
+					if sharedRootField := pkgPathToField[subF.PackagePath]; sharedRootField != nil && !sharedRootField.IsLocal {
+						newSubStageStatements.WriteString(fmt.Sprintf("\tstage.%s.%s = stage.%s\n", f.Name, subF.Name, sharedRootField.Name))
+					}
+				}
+			}
 		}
 	}
 
@@ -458,13 +534,40 @@ func ResolveSubStages(
 	var computeReferenceAndOrdersStatements strings.Builder
 	for _, f := range orderedFields {
 		if !f.IsLocal {
-			commitStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.Commit()\n\t}\n", f.Name, f.Name))
-			checkoutStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.Checkout()\n\t}\n", f.Name, f.Name))
-			resetStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.Reset()\n\t}\n", f.Name, f.Name))
-			cleanStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tmodified = stage.%s.Clean() || modified\n\t}\n", f.Name, f.Name))
+			commitStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCommitOnce(map[any]bool) }); ok {\n\t\t\tcs.GongCommitOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Commit()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
+			checkoutStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCheckoutOnce(map[any]bool) }); ok {\n\t\t\tcs.GongCheckoutOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Checkout()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
+			resetStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongResetOnce(map[any]bool) }); ok {\n\t\t\tcs.GongResetOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Reset()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
+			cleanStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCleanOnce(map[any]bool) bool }); ok {\n\t\t\tmodified = cs.GongCleanOnce(visited) || modified\n\t\t} else {\n\t\t\tmodified = stage.%s.Clean() || modified\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
 			computeReverseMapsStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.ComputeReverseMaps()\n\t}\n", f.Name, f.Name))
 			computeInstancesNbStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.ComputeInstancesNb()\n\t}\n", f.Name, f.Name))
 			computeReferenceAndOrdersStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.ComputeReferenceAndOrders()\n\t}\n", f.Name, f.Name))
+		}
+	}
+
+	// Clean cross-stage pointer & slice-of-pointer references on local structs
+	var localStructNames []string
+	for sName, gs := range modelPkg.GongStructs {
+		if gs.ModelPkg != nil && gs.ModelPkg.PkgPath == modelPkg.PkgPath && gs.HasNameField() {
+			localStructNames = append(localStructNames, sName[len(modelPkg.PkgPath)+1:])
+		}
+	}
+	sort.Strings(localStructNames)
+	for _, sName := range localStructNames {
+		flds := ExtractStructFieldsWithPkgs(modelPkg, sName, pkgPathToField, pkgPathToModelPkg)
+		var crossCleans strings.Builder
+		for _, fld := range flds {
+			if fld.IsPointer {
+				if targetSSF := pkgPathToField[fld.TargetPackagePath]; targetSSF != nil && !targetSSF.IsLocal {
+					crossCleans.WriteString(fmt.Sprintf("\t\tif stage.%s != nil {\n\t\t\tmodified = stage.%s.CleanPointer(&inst.%s) || modified\n\t\t}\n", targetSSF.Name, targetSSF.Name, fld.Name))
+				}
+			} else if fld.IsSliceOfPointer {
+				if targetSSF := pkgPathToField[fld.TargetPackagePath]; targetSSF != nil && !targetSSF.IsLocal {
+					crossCleans.WriteString(fmt.Sprintf("\t\tif stage.%s != nil {\n\t\t\tmodified = stage.%s.CleanSlice(&inst.%s) || modified\n\t\t}\n", targetSSF.Name, targetSSF.Name, fld.Name))
+				}
+			}
+		}
+		if crossCleans.Len() > 0 {
+			cleanStatements.WriteString(fmt.Sprintf("\tfor inst := range stage.%ss {\n%s\t}\n", sName, crossCleans.String()))
 		}
 	}
 
@@ -582,7 +685,7 @@ func ResolveSubStages(
 				sVar := strings.ToLower(sName)
 				sPlural := sName + "s"
 
-				fields := ExtractStructFields(mPkg, sName, pkgPathToField)
+				fields := ExtractStructFieldsWithPkgs(mPkg, sName, pkgPathToField, pkgPathToModelPkg)
 
 				marshallBody.WriteString(fmt.Sprintf("\tif %s != nil {\n", stageExpr))
 				marshallBody.WriteString(fmt.Sprintf("\t\tfor _, %s := range __gong__sortStageSetInstances(%s.%s, %s.%s_stagedOrder) {\n", sVar, stageExpr, sPlural, stageExpr, sName))
@@ -812,7 +915,14 @@ func ResolveSubStages(
 		if len(structNames) > 0 {
 			prepopulateIdentifierMap.WriteString(fmt.Sprintf("\tif %s != nil {\n", stageExpr))
 			prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\tfor _, instance := range %s.GetInstances() {\n", stageExpr))
-			prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\t\tidentifierMap[instance.GongGetIdentifier(%s)] = instance\n", stageExpr))
+			if f.ImportAlias != f.PackageName && f.PackageName != "" {
+				prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\t\tidentifierMap[strings.Replace(instance.GongGetIdentifier(%s), \"__%s__\", \"__%s__\", 1)] = instance\n", stageExpr, f.PackageName, f.ImportAlias))
+			} else {
+				prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\t\tidentifierMap[instance.GongGetIdentifier(%s)] = instance\n", stageExpr))
+			}
+			if f.IsLocal && dirMainPkgAlias != f.ImportAlias && f.PackageName != "" {
+				prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\t\tidentifierMap[strings.Replace(instance.GongGetIdentifier(%s), \"__%s__\", \"__%s__\", 1)] = instance\n", stageExpr, f.PackageName, dirMainPkgAlias))
+			}
 			prepopulateIdentifierMap.WriteString("\t\t}\n")
 			prepopulateIdentifierMap.WriteString("\t}\n")
 
@@ -844,7 +954,7 @@ func ResolveSubStages(
 			if !f.IsLocal {
 				typeQual = f.ImportAlias + "." + sName
 			}
-			fields := ExtractStructFields(mPkg, sName, pkgPathToField)
+			fields := ExtractStructFieldsWithPkgs(mPkg, sName, pkgPathToField, pkgPathToModelPkg)
 
 			assignCases.WriteString(fmt.Sprintf("\t\t\t\tcase *%s:\n", typeQual))
 			assignCases.WriteString("\t\t\t\t\tswitch fieldName {\n")

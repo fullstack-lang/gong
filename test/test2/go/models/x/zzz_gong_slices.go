@@ -19,6 +19,12 @@ var (
 // ComputeReverseMaps computes the reverse map, for all intances, for all slice to pointers field
 // Its complexity is in O(n)O(p) where p is the number of pointers
 func (stage *Stage) ComputeReverseMaps() {
+	if stage.ModelsStage != nil {
+		stage.ModelsStage.ComputeReverseMaps()
+	}
+	if stage.YStage != nil {
+		stage.YStage.ComputeReverseMaps()
+	}
 	// insertion point per named struct
 	// end of insertion point per named struct
 }
@@ -193,6 +199,12 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 
 // ComputeReferenceAndOrders will creates a deep copy of each of the staged elements
 func (stage *Stage) ComputeReferenceAndOrders() {
+	if stage.ModelsStage != nil {
+		stage.ModelsStage.ComputeReferenceAndOrders()
+	}
+	if stage.YStage != nil {
+		stage.YStage.ComputeReferenceAndOrders()
+	}
 	// insertion point per named struct
 	__gong__computeReferencePass1(stage, stage.Xs, &stage.Xs_reference, &stage.Xs_referenceOrder, &stage.Xs_instance)
 

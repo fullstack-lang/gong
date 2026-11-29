@@ -335,6 +335,54 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 	_ = lastStageVal
 	_ = lastStagePtr
 
+	if stage.ModelsStage != nil {
+		for _, submodel := range __gong__sortStageSetInstances(stage.ModelsStage.SubModels, stage.ModelsStage.SubModel_stagedOrder) {
+			if lastStageDecl != "ModelsStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "ModelsStage"
+			}
+			submodelIdent := submodel.GongGetIdentifier(stage.ModelsStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.SubModel{Name: %s}).Stage(stage.ModelsStage)", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+			if lastStageVal != "ModelsStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "ModelsStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+		}
+	}
+	if stage.YStage != nil {
+		for _, y := range __gong__sortStageSetInstances(stage.YStage.Ys, stage.YStage.Y_stagedOrder) {
+			if lastStageDecl != "YStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "YStage"
+			}
+			yIdent := y.GongGetIdentifier(stage.YStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&y.Y{Name: %s}).Stage(stage.YStage)", yIdent, __gong__toRawStringLiteral(y.Name)))
+			if lastStageVal != "YStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "YStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", yIdent, __gong__toRawStringLiteral(y.Name)))
+			if y.SubModel != nil {
+				if lastStagePtr != "YStage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "YStage"
+				}
+				targetIdent := y.SubModel.GongGetIdentifier(stage.ModelsStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubModel = %s", yIdent, targetIdent))
+			}
+		}
+	}
 	if stage != nil {
 		for _, x := range __gong__sortStageSetInstances(stage.Xs, stage.X_stagedOrder) {
 			if lastStageDecl != "Stage" {
@@ -352,6 +400,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xIdent, __gong__toRawStringLiteral(x.Name)))
+			if x.Y != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := x.Y.GongGetIdentifier(stage.YStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Y = %s", xIdent, targetIdent))
+			}
 		}
 	}
 
@@ -388,7 +446,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fullstack-lang/gong/test/test2/go/models/x"%s
+	"github.com/fullstack-lang/gong/test/test2/go/models/x"
+	"github.com/fullstack-lang/gong/test/test2/go/models/y"
+	"github.com/fullstack-lang/gong/test/test2/go/models/x/models"%s
 )
 
 var (
@@ -396,6 +456,8 @@ var (
 	_ = slices.Index[[]int, int]
 
 	_ *x.Stage
+	_ *y.Stage
+	_ *models.Stage
 )%s
 
 // function will stage objects across all coordinated stages
@@ -513,6 +575,54 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	_ = lastStageVal
 	_ = lastStagePtr
 
+	if stage.ModelsStage != nil {
+		for _, submodel := range __gong__sortStageSetInstances(stage.ModelsStage.SubModels, stage.ModelsStage.SubModel_stagedOrder) {
+			if lastStageDecl != "ModelsStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "ModelsStage"
+			}
+			submodelIdent := submodel.GongGetIdentifier(stage.ModelsStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.SubModel{Name: %s}).Stage(stage.ModelsStage)", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+			if lastStageVal != "ModelsStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "ModelsStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+		}
+	}
+	if stage.YStage != nil {
+		for _, y := range __gong__sortStageSetInstances(stage.YStage.Ys, stage.YStage.Y_stagedOrder) {
+			if lastStageDecl != "YStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "YStage"
+			}
+			yIdent := y.GongGetIdentifier(stage.YStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&y.Y{Name: %s}).Stage(stage.YStage)", yIdent, __gong__toRawStringLiteral(y.Name)))
+			if lastStageVal != "YStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "YStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", yIdent, __gong__toRawStringLiteral(y.Name)))
+			if y.SubModel != nil {
+				if lastStagePtr != "YStage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "YStage"
+				}
+				targetIdent := y.SubModel.GongGetIdentifier(stage.ModelsStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubModel = %s", yIdent, targetIdent))
+			}
+		}
+	}
 	if stage != nil {
 		for _, x := range __gong__sortStageSetInstances(stage.Xs, stage.X_stagedOrder) {
 			if lastStageDecl != "Stage" {
@@ -530,6 +640,16 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xIdent, __gong__toRawStringLiteral(x.Name)))
+			if x.Y != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := x.Y.GongGetIdentifier(stage.YStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Y = %s", xIdent, targetIdent))
+			}
 		}
 	}
 
@@ -558,7 +678,9 @@ import (
 	"slices"
 	"time"
 
-	test2 "github.com/fullstack-lang/gong/test/test2/go/models/x"%s
+	test2 "github.com/fullstack-lang/gong/test/test2/go/models/x"
+	"github.com/fullstack-lang/gong/test/test2/go/models/y"
+	"github.com/fullstack-lang/gong/test/test2/go/models/x/models"%s
 )
 
 var (
@@ -566,6 +688,8 @@ var (
 	_ = slices.Index[[]int, int]
 
 	_ *test2.Stage
+	_ *y.Stage
+	_ *models.Stage
 )%s
 
 // StageTest2 stages objects into stage

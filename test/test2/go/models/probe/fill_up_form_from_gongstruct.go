@@ -34,6 +34,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_A_Stage(probe)
@@ -61,6 +62,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_B_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_B_Stage(probe)
@@ -88,6 +90,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_X_XStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XStage.Commit()
 				updateStageSetTable_X_XStage(probe)
@@ -115,6 +118,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Y_YStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.YStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.YStage.Commit()
 				updateStageSetTable_Y_YStage(probe)
@@ -142,6 +146,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_SubModel_ModelStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.ModelStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.ModelStage.Commit()
 				updateStageSetTable_SubModel_ModelStage(probe)

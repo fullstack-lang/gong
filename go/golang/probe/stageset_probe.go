@@ -47,24 +47,29 @@ func CodeGeneratorStageSetProbe(
 		pkgPathRoot = strings.ReplaceAll(pkgPathRoot, "/models", "")
 	}
 
-	goModDir, modPath := models.FindGoMod(pkgPath)
+	resolver := models.NewModuleResolver(pkgPath)
 
 	fieldToModelPkg := make(map[*models.StageSetField]*models.ModelPkg)
+	fieldToDir := make(map[*models.StageSetField]string)
 	pkgPathToField := make(map[string]*models.StageSetField)
+	pkgPathToModelPkg := make(map[string]*models.ModelPkg)
 
 	for _, f := range stageSet.Fields {
 		pkgPathToField[f.PackagePath] = f
 		if f.IsLocal {
 			fieldToModelPkg[f] = modelPkg
+			pkgPathToModelPkg[f.PackagePath] = modelPkg
+			if abs, err := filepath.Abs(pkgPath); err == nil {
+				fieldToDir[f] = abs
+			}
 		} else {
-			if goModDir != "" && modPath != "" && strings.HasPrefix(f.PackagePath, modPath) {
-				rel := strings.TrimPrefix(f.PackagePath, modPath)
-				rel = strings.TrimPrefix(rel, "/")
-				depDir := filepath.Join(goModDir, filepath.FromSlash(rel))
+			if depDir, _, ok := resolver.ResolvePackageDir(f.PackagePath, pkgPath); ok {
+				fieldToDir[f] = depDir
 				depStage := models.NewStage("")
-				depPkg, err := models.LoadSource(depStage, depDir)
+				depPkg, err := models.LoadDependencyModelPkg(depStage, depDir, f.PackagePath)
 				if err == nil {
 					fieldToModelPkg[f] = depPkg
+					pkgPathToModelPkg[f.PackagePath] = depPkg
 				}
 			}
 		}
@@ -91,7 +96,7 @@ func CodeGeneratorStageSetProbe(
 			} else {
 				typeQual = "models." + sName
 			}
-			flds := golang_models.ExtractStructFields(mPkg, sName, pkgPathToField)
+			flds := golang_models.ExtractStructFieldsWithPkgs(mPkg, sName, pkgPathToField, pkgPathToModelPkg)
 			allStructs = append(allStructs, structInfo{
 				pkgField:   f,
 				pkgName:    f.PackageName,
@@ -108,7 +113,7 @@ func CodeGeneratorStageSetProbe(
 	generateStageSetFormHelpers(pkgPath)
 
 	// Generate probe/probe.go
-	generateStageSetProbeMain(pkgPath, pkgPathRoot, modelPkg, stageSet)
+	generateStageSetProbeMain(pkgPath, pkgPathRoot, modelPkg, stageSet, fieldToDir)
 
 	// Generate probe/probe_ux_tree.go
 	generateStageSetProbeUxTree(pkgPath, pkgPathRoot, modelPkg, stageSet, fieldToModelPkg)
@@ -129,11 +134,15 @@ package probe
 
 import (
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"time"
 
+	gongtable_fullstack "github.com/fullstack-lang/gong/lib/table/go/fullstack"
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
+	table "github.com/fullstack-lang/gong/lib/table/go/models"
+	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
 
 // StageSetBasicFieldtoForm appends a basic field to the form
@@ -354,6 +363,201 @@ func StageSetFormDivSelectFieldToField[T interface {
 	}
 }
 
+// StageSetAssociationSliceToForm appends selection and drag-drop sorting buttons for a slice-of-pointers field
+// (supporting both intra-stage and cross-stage associations).
+func StageSetAssociationSliceToForm[T interface {
+	GetName() string
+	comparable
+}](
+	fieldName string,
+	field *[]T,
+	getCandidates func() []T,
+	targetTypeLabel string,
+	formGroup *form.FormGroup,
+	probe *Probe,
+) {
+	formDiv := (&form.FormDiv{
+		Name: fieldName,
+	}).Stage(probe.formStage)
+	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
+
+	candidates := getCandidates()
+	rowIDs := make([]uint, 0, len(*field))
+	for _, elem := range *field {
+		for idx, cand := range candidates {
+			if cand == elem {
+				rowIDs = append(rowIDs, uint(idx))
+				break
+			}
+		}
+	}
+
+	storage, err := gongprobe.EncodeIntSliceToString(rowIDs)
+	if err != nil {
+		log.Panic("Unable to encode association")
+	}
+
+	formEditAssocButton := (&form.FormEditAssocButton{
+		Name:                fieldName,
+		Label:               fieldName,
+		AssociationStorage:  storage,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit list of instances of " + targetTypeLabel + " associated to this field",
+	}).Stage(probe.formStage)
+	formDiv.FormEditAssocButton = formEditAssocButton
+	formEditAssocButton.OnAssocEditon = &stageSetOnAssocEdition[T]{
+		getCandidates: getCandidates,
+		typeLabel:     targetTypeLabel,
+		probe:         probe,
+	}
+
+	formSortAssocButton := (&form.FormSortAssocButton{
+		Name:                fieldName,
+		Label:               fieldName,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit order within the list of instances of " + targetTypeLabel + " associated to this field",
+		FormEditAssocButton: formEditAssocButton,
+	}).Stage(probe.formStage)
+	formDiv.FormSortAssocButton = formSortAssocButton
+	formSortAssocButton.OnSortEdition = &stageSetOnSortingEdition[T]{
+		getCandidates: getCandidates,
+		typeLabel:     targetTypeLabel,
+		probe:         probe,
+	}
+}
+
+type stageSetOnAssocEdition[T interface {
+	GetName() string
+	comparable
+}] struct {
+	getCandidates func() []T
+	typeLabel     string
+	probe         *Probe
+}
+
+func (e *stageSetOnAssocEdition[T]) OnButtonPressed() {
+	tableStackName := e.probe.formStage.GetName() + string(table.StackNamePostFixForTableForAssociation)
+	tableStageForSelection, _ := gongtable_fullstack.NewStackInstance(e.probe.r, tableStackName)
+	tableStageForSelection.Reset()
+
+	candidates := e.getCandidates()
+	instancesTable := new(table.Table).Stage(tableStageForSelection)
+	instancesTable.Name = string(table.TableSelectExtraName)
+	instancesTable.HasColumnSorting = true
+	instancesTable.HasFiltering = true
+	instancesTable.HasPaginator = false
+	instancesTable.HasCheckableRows = true
+	instancesTable.HasSaveButton = true
+
+	for _, colName := range []string{"ID", "Type", "Name"} {
+		col := new(table.DisplayedColumn).Stage(tableStageForSelection)
+		col.Name = colName
+		instancesTable.DisplayedColumns = append(instancesTable.DisplayedColumns, col)
+	}
+
+	for idx, cand := range candidates {
+		row := new(table.Row).Stage(tableStageForSelection)
+		row.Name = cand.GetName()
+		instancesTable.Rows = append(instancesTable.Rows, row)
+
+		cellID := (&table.Cell{Name: "ID"}).Stage(tableStageForSelection)
+		cellID.CellInt = (&table.CellInt{Name: "ID", Value: idx}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellID)
+
+		cellType := (&table.Cell{Name: "Type"}).Stage(tableStageForSelection)
+		cellType.CellString = (&table.CellString{Name: e.typeLabel, Value: e.typeLabel}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellType)
+
+		cellName := (&table.Cell{Name: "Name"}).Stage(tableStageForSelection)
+		cellName.CellString = (&table.CellString{Name: cand.GetName(), Value: cand.GetName()}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellName)
+	}
+
+	tableStageForSelection.Commit()
+}
+
+type stageSetOnSortingEdition[T interface {
+	GetName() string
+	comparable
+}] struct {
+	getCandidates func() []T
+	typeLabel     string
+	probe         *Probe
+}
+
+func (e *stageSetOnSortingEdition[T]) OnButtonPressed() {
+	tableStackName := e.probe.formStage.GetName() + string(table.StackNamePostFixForTableForAssociationSorting)
+	tableStageForSelection, _ := gongtable_fullstack.NewStackInstance(e.probe.r, tableStackName)
+	tableStageForSelection.Reset()
+
+	selectedInstancesTable := new(table.Table).Stage(tableStageForSelection)
+	selectedInstancesTable.Name = string(table.TableSortExtraName)
+	selectedInstancesTable.HasColumnSorting = false
+	selectedInstancesTable.HasFiltering = false
+	selectedInstancesTable.HasPaginator = false
+	selectedInstancesTable.HasCheckableRows = false
+	selectedInstancesTable.HasSaveButton = true
+	selectedInstancesTable.SaveButtonLabel = "Close form"
+	selectedInstancesTable.CanDragDropRows = true
+
+	for _, colName := range []string{"ID", "Type", "Name"} {
+		col := new(table.DisplayedColumn).Stage(tableStageForSelection)
+		col.Name = colName
+		selectedInstancesTable.DisplayedColumns = append(selectedInstancesTable.DisplayedColumns, col)
+	}
+
+	candidates := e.getCandidates()
+	for idx, cand := range candidates {
+		row := new(table.Row).Stage(tableStageForSelection)
+		row.Name = cand.GetName()
+		selectedInstancesTable.Rows = append(selectedInstancesTable.Rows, row)
+
+		cellID := (&table.Cell{Name: "ID"}).Stage(tableStageForSelection)
+		cellID.CellInt = (&table.CellInt{Name: "ID", Value: idx}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellID)
+
+		cellType := (&table.Cell{Name: "Type"}).Stage(tableStageForSelection)
+		cellType.CellString = (&table.CellString{Name: e.typeLabel, Value: e.typeLabel}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellType)
+
+		cellName := (&table.Cell{Name: "Name"}).Stage(tableStageForSelection)
+		cellName.CellString = (&table.CellString{Name: cand.GetName(), Value: cand.GetName()}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellName)
+	}
+
+	tableStageForSelection.Commit()
+}
+
+// StageSetFormDivSliceOfPointersToField updates a slice-of-pointers field from AssociationStorage
+func StageSetFormDivSliceOfPointersToField[T comparable](
+	owner any,
+	fieldName string,
+	sliceField *[]T,
+	getCandidates func() []T,
+	formDiv *form.FormDiv,
+	probe *Probe,
+) {
+	if formDiv.FormEditAssocButton == nil {
+		return
+	}
+	candidates := getCandidates()
+	rowIDs, err := gongprobe.DecodeStringToIntSlice(formDiv.FormEditAssocButton.AssociationStorage)
+	if err != nil {
+		log.Panic("not a good storage", formDiv.FormEditAssocButton.AssociationStorage)
+	}
+	res := make([]T, 0, len(rowIDs))
+	for _, rowID := range rowIDs {
+		idx := int(rowID)
+		if idx >= 0 && idx < len(candidates) {
+			res = append(res, candidates[idx])
+		}
+	}
+	*sliceField = res
+	probe.UpdateSliceOfPointersCallback(owner, fieldName, sliceField)
+}
+
 // StageSetAssociationReverseFieldToForm shows reverse references pointing to this instance
 func StageSetAssociationReverseFieldToForm(
 	ownerStructName string,
@@ -493,18 +697,46 @@ func generateStageSetProbeMain(
 	pkgPathRoot string,
 	modelPkg *models.ModelPkg,
 	stageSet *models.StageSetModel,
+	fieldToDir map[*models.StageSetField]string,
 ) {
 	splitImportPath := "github.com/fullstack-lang/gong/lib/split"
 	splitPkg := "split"
 	prepareStageSetSuffix := ""
 
+	rootAbs, _ := filepath.Abs(pkgPath)
+
 	var metaPkgImports strings.Builder
+	var extraEmbedImports strings.Builder
+	var extraEmbedArgs strings.Builder
+	seenEmbedParent := make(map[string]string)
+
 	for _, f := range stageSet.Fields {
 		alias := "ref_models"
 		pkgP := pkgPathRoot + "/models"
 		if !f.IsLocal {
 			alias = "ref_" + f.ImportAlias
 			pkgP = f.PackagePath
+
+			depDir := fieldToDir[f]
+			isSubpkg := false
+			if depDir != "" && rootAbs != "" {
+				if rel, errRel := filepath.Rel(rootAbs, depDir); errRel == nil && rel != "." && !strings.HasPrefix(rel, "..") && !filepath.IsAbs(rel) {
+					isSubpkg = true
+				}
+			}
+			if !isSubpkg && depDir != "" && strings.HasSuffix(f.PackagePath, "/models") {
+				embedGoFile := filepath.Join(depDir, "../embed.go")
+				if buf, err := os.ReadFile(embedGoFile); err == nil && strings.Contains(string(buf), "GoModelsDir") {
+					parentImport := strings.TrimSuffix(f.PackagePath, "/models")
+					embedAlias, alreadyImported := seenEmbedParent[parentImport]
+					if !alreadyImported {
+						embedAlias = "embed_" + f.ImportAlias
+						seenEmbedParent[parentImport] = embedAlias
+						extraEmbedImports.WriteString(fmt.Sprintf("\n\t%s %q", embedAlias, parentImport))
+					}
+					extraEmbedArgs.WriteString(fmt.Sprintf(",\n\t\tprepare.EmbeddedModelPackage{PkgPath: %q, GoModelsDir: %s.GoModelsDir}", f.PackagePath, embedAlias))
+				}
+			}
 		}
 		metaPkgImports.WriteString(fmt.Sprintf("\t\t{Alias: %q, Path: %q},\n", alias, `"`+pkgP+`"`))
 	}
@@ -523,7 +755,9 @@ func generateStageSetProbeMain(
 		} else {
 			computeInstancesNbCode.WriteString(fmt.Sprintf(`	if %s != nil {
 		for k, v := range %s.Map_GongStructName_InstancesNb {
-			res[k] = v
+			if _, exists := res[k]; !exists {
+				res[k] = v
+			}
 			res["%s."+k] = v
 		}
 	}
@@ -559,7 +793,7 @@ import (
 	table "github.com/fullstack-lang/gong/lib/table/go/models"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 
-	"{{PkgPathRoot}}/models"
+	"{{PkgPathRoot}}/models"{{ExtraEmbedImports}}
 )
 
 type Notification = gongprobe.Notification
@@ -690,7 +924,7 @@ func NewProbe(
 		goModelsDir,
 		goDiagramsDir,
 		probe.diagramEditor,
-		probe.ComputeInstancesNb(),
+		probe.ComputeInstancesNb(){{ExtraEmbedArgs}},
 	)
 
 	probe.dataEditor = gongprobe.CreateDataEditorLayout{{PrepareStageSetSuffix}}(
@@ -900,6 +1134,8 @@ func (probe *Probe) initLoadStage() {
 	code = strings.ReplaceAll(code, "{{SplitPkg}}", splitPkg)
 	code = strings.ReplaceAll(code, "{{SplitImportPath}}", splitImportPath)
 	code = strings.ReplaceAll(code, "{{PkgPathRoot}}", pkgPathRoot)
+	code = strings.ReplaceAll(code, "{{ExtraEmbedImports}}", extraEmbedImports.String())
+	code = strings.ReplaceAll(code, "{{ExtraEmbedArgs}}", extraEmbedArgs.String())
 	code = strings.ReplaceAll(code, "{{MetaPackageImports}}", metaPkgImports.String())
 	code = strings.ReplaceAll(code, "{{PrepareStageSetSuffix}}", prepareStageSetSuffix)
 	code = strings.ReplaceAll(code, "{{ComputeInstancesNbCode}}", computeInstancesNbCode.String())
@@ -1255,11 +1491,11 @@ func generateStageSetProbeUxTable(
 
 		var columnDefs strings.Builder
 		for _, fld := range si.fields {
-			columnDefs.WriteString(fmt.Sprintf("\t{\n\t\tcol := new(table_models.DisplayedColumn)\n\t\tcol.Name = \"%s\"\n\t\ttable.DisplayedColumns = append(table.DisplayedColumns, col)\n\t}\n", fld.Name))
+			columnDefs.WriteString(fmt.Sprintf("\t{\n\t\tcol := new(table_models.DisplayedColumn)\n\t\tcol.Name = \"%s\"\n\t\ttbl.DisplayedColumns = append(tbl.DisplayedColumns, col)\n\t}\n", fld.Name))
 		}
 		for _, rev := range reversePointers {
 			colName := fmt.Sprintf("(%s) -> %s", rev.sourceStruct.typeQual, rev.fieldName)
-			columnDefs.WriteString(fmt.Sprintf("\t{\n\t\tcol := new(table_models.DisplayedColumn)\n\t\tcol.Name = \"%s\"\n\t\ttable.DisplayedColumns = append(table.DisplayedColumns, col)\n\t}\n", colName))
+			columnDefs.WriteString(fmt.Sprintf("\t{\n\t\tcol := new(table_models.DisplayedColumn)\n\t\tcol.Name = \"%s\"\n\t\ttbl.DisplayedColumns = append(tbl.DisplayedColumns, col)\n\t}\n", colName))
 		}
 
 		var cellAssignments strings.Builder
@@ -1407,19 +1643,19 @@ func generateStageSetProbeUxTable(
 func updateStageSetTable_%s_%s(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "%s"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "%s"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 %s
 	instances := %s.GetInstancesByOrder[*%s]()
@@ -1464,10 +1700,10 @@ func updateStageSetTable_%s_%s(probe *Probe) {
 		row.Cells = append(row.Cells, cellDel)
 
 %s
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 `, si.structName, si.pkgField.Name, si.typeQual, columnDefs.String(), siAccessor, si.typeQual, siAccessor, siAccessor, si.structName, si.pkgField.Name, cellAssignments.String()))
@@ -1520,13 +1756,13 @@ func (probe *Probe) ux_table() {
 func (probe *Probe) UpdateAndCommitNotificationTable() {
 	probe.notificationTableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = TableName
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
-	table.HasCheckableRows = false
-	table.HasSaveButton = false
+	tbl := new(table_models.Table)
+	tbl.Name = TableName
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+	tbl.HasCheckableRows = false
+	tbl.HasSaveButton = false
 
 	notificationsResetButton := &table_models.Button{
 		Name:            "NotificationsResetButton",
@@ -1538,7 +1774,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.ResetNotifications()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsResetButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsResetButton)
 
 	notificationsDownloadCSVButton := &table_models.Button{
 		Name:            "NotificationsDownloadCSVButton",
@@ -1550,15 +1786,15 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.DownloadNotificationsCSV()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsDownloadCSVButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsDownloadCSVButton)
 
 	column := new(table_models.DisplayedColumn)
 	column.Name = "Date"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	column = new(table_models.DisplayedColumn)
 	column.Name = "Message"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	sort.Slice(probe.notification, func(i, j int) bool {
 		return probe.notification[i].Date.After(probe.notification[j].Date)
@@ -1566,7 +1802,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 
 	for _, notification := range probe.notification {
 		row := new(table_models.Row)
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 
 		{
 			cell := new(table_models.Cell)
@@ -1585,7 +1821,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 		}
 	}
 
-	probe.notificationTableStage.StageBranch(table)
+	probe.notificationTableStage.StageBranch(tbl)
 	probe.notificationTableStage.Commit()
 }
 %s
@@ -1643,27 +1879,13 @@ func generateStageSetFillUpForm(
 					if si.pkgField.IsLocal && targetSSF.IsLocal {
 						cases.WriteString(fmt.Sprintf("\t\tAssociationSliceToForm(\"%s\", inst, &inst.%s, formGroup, probe)\n", fld.Name, fld.Name))
 					} else {
-						cases.WriteString(fmt.Sprintf(`
-		{
-			// Slice of pointers: %s
-			div := (&form.FormDiv{Name: "%s"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.%s {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "%s",
-				Label: "%s",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-`, fld.Name, fld.Name, fld.Name, fld.Name, fld.Name))
+						targetTypeQual := fld.TargetStructName
+						if !targetSSF.IsLocal {
+							targetTypeQual = targetSSF.ImportAlias + "." + fld.TargetStructName
+						} else {
+							targetTypeQual = "models." + fld.TargetStructName
+						}
+						cases.WriteString(fmt.Sprintf("\t\tStageSetAssociationSliceToForm(\"%s\", &inst.%s, func() []*%s { return %s.GetInstancesByOrder[*%s]() }, \"%s\", formGroup, probe)\n", fld.Name, fld.Name, targetTypeQual, stageAccessor(targetSSF), targetTypeQual, targetTypeQual))
 					}
 				}
 			} else if fld.IsInterface {
@@ -1855,6 +2077,7 @@ func generateStageSetFormCallback(
 				saveStageSet_%s_%s(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(%s)
+					probe.stageOfInterest.Clean()
 				}
 				%s.Commit()
 				updateStageSetTable_%s_%s(probe)
@@ -1894,8 +2117,18 @@ func generateStageSetFormCallback(
 				}
 			} else if fld.IsSliceOfPointer {
 				targetSSF := pkgPathToField[fld.TargetPackagePath]
-				if targetSSF != nil && si.pkgField.IsLocal && targetSSF.IsLocal {
-					fieldSaves.WriteString(fmt.Sprintf("\t\tcase \"%s\":\n\t\t\tFormDivSliceOfPointersToField(inst, \"%s\", &inst.%s, formDiv, probe)\n", fld.Name, fld.Name, fld.Name))
+				if targetSSF != nil {
+					if si.pkgField.IsLocal && targetSSF.IsLocal {
+						fieldSaves.WriteString(fmt.Sprintf("\t\tcase \"%s\":\n\t\t\tFormDivSliceOfPointersToField(inst, \"%s\", &inst.%s, formDiv, probe)\n", fld.Name, fld.Name, fld.Name))
+					} else {
+						targetTypeQual := fld.TargetStructName
+						if !targetSSF.IsLocal {
+							targetTypeQual = targetSSF.ImportAlias + "." + fld.TargetStructName
+						} else {
+							targetTypeQual = "models." + fld.TargetStructName
+						}
+						fieldSaves.WriteString(fmt.Sprintf("\t\tcase \"%s\":\n\t\t\tStageSetFormDivSliceOfPointersToField(inst, \"%s\", &inst.%s, func() []*%s { return %s.GetInstancesByOrder[*%s]() }, formDiv, probe)\n", fld.Name, fld.Name, fld.Name, targetTypeQual, stageAccessor(targetSSF), targetTypeQual))
+					}
 				}
 			} else if fld.IsInterface {
 				if si.pkgField.IsLocal {

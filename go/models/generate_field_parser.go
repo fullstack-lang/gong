@@ -24,6 +24,15 @@ func GenerateFieldParser(
 
 		dirs := extractFieldDirectives(field.Comment, field.Doc)
 		if dirs.isIgnoredField {
+			for _, fieldNameIdent := range field.Names {
+				if ast.IsExported(fieldNameIdent.Name) {
+					name := fieldNameIdent.Name
+					if prefix != "" {
+						name = prefix + "." + name
+					}
+					owningGongstruct.IgnoredFieldNames = append(owningGongstruct.IgnoredFieldNames, name)
+				}
+			}
 			continue
 		}
 		isTextArea := dirs.isTextArea

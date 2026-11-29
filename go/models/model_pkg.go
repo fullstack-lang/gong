@@ -168,7 +168,9 @@ func LoadSource(stage *Stage, pkgPath string) (modelPkg *ModelPkg, err error) {
 	Walk(pkgPath, modelPkg)
 
 	if modelPkg.StageSet == nil {
-		_ = modelPkg.SynthesizeStageSetFromDependencies(pkgPath)
+		if err := modelPkg.SynthesizeStageSetFromDependencies(pkgPath); err != nil {
+			return nil, err
+		}
 	}
 
 	modelPkg.SerializeToStage()
@@ -247,12 +249,34 @@ func (modelPkg *ModelPkg) Implements(structName string, interfaceName string) bo
 	}
 
 	var iface *types.Interface
-	if strings.Contains(interfaceName, ".") {
-		parts := strings.Split(interfaceName, ".")
-		pkgName := parts[0]
-		targetIface := parts[1]
+	if lastDot := strings.LastIndex(interfaceName, "."); lastDot != -1 {
+		pkgQualifier := interfaceName[:lastDot]
+		targetIface := interfaceName[lastDot+1:]
+
+		aliasImportedPaths := make(map[string]bool)
+		if modelPkg.TypesInfo != nil {
+			for _, defObj := range modelPkg.TypesInfo.Defs {
+				if pkgNameObj, ok := defObj.(*types.PkgName); ok && pkgNameObj.Name() == pkgQualifier && pkgNameObj.Imported() != nil {
+					aliasImportedPaths[pkgNameObj.Imported().Path()] = true
+				}
+			}
+		}
+		if modelPkg.StageSet != nil {
+			for _, f := range modelPkg.StageSet.Fields {
+				if f.ImportAlias == pkgQualifier && f.PackagePath != "" {
+					aliasImportedPaths[f.PackagePath] = true
+				}
+			}
+		}
+
 		for _, imp := range modelPkg.TypesPkg.Imports() {
-			if imp.Name() == pkgName || imp.Path() == pkgName || filepath.Base(imp.Path()) == pkgName {
+			logical := InferLogicalModelName("", imp.Path())
+			if imp.Name() == pkgQualifier ||
+				imp.Path() == pkgQualifier ||
+				filepath.Base(imp.Path()) == pkgQualifier ||
+				logical == pkgQualifier ||
+				sanitizeImportAliasIdent(logical) == pkgQualifier ||
+				aliasImportedPaths[imp.Path()] {
 				if obj := imp.Scope().Lookup(targetIface); obj != nil {
 					if it, ok := obj.Type().Underlying().(*types.Interface); ok {
 						iface = it

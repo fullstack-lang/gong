@@ -535,21 +535,24 @@ func NewStage(name string) (stage *Stage) {
 	}
 	stage.StageCore.SetName(name)
 	stage.StageCore.SetNavigationMode(GongNavigationModeNormal)
-	subPath_XStage := "x"
-	if name != "" {
-		subPath_XStage = name + "_x"
-	}
-	stage.XStage = x.NewStage(subPath_XStage)
-	subPath_YStage := "y"
-	if name != "" {
-		subPath_YStage = name + "_y"
-	}
-	stage.YStage = y.NewStage(subPath_YStage)
 	subPath_ModelStage := "model"
 	if name != "" {
 		subPath_ModelStage = name + "_model"
 	}
 	stage.ModelStage = model.NewStage(subPath_ModelStage)
+	subPath_YStage := "y"
+	if name != "" {
+		subPath_YStage = name + "_y"
+	}
+	stage.YStage = y.NewStage(subPath_YStage)
+	stage.YStage.Test2Stage = stage.ModelStage
+	subPath_XStage := "x"
+	if name != "" {
+		subPath_XStage = name + "_x"
+	}
+	stage.XStage = x.NewStage(subPath_XStage)
+	stage.XStage.YStage = stage.YStage
+	stage.XStage.ModelsStage = stage.ModelStage
 
 	return
 }
@@ -589,14 +592,34 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.ModelStage != nil {
-		stage.ModelStage.Commit()
+		if cs, ok := any(stage.ModelStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.ModelStage.Commit()
+		}
 	}
 	if stage.YStage != nil {
-		stage.YStage.Commit()
+		if cs, ok := any(stage.YStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.YStage.Commit()
+		}
 	}
 	if stage.XStage != nil {
-		stage.XStage.Commit()
+		if cs, ok := any(stage.XStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.XStage.Commit()
+		}
 	}
 	stage.ComputeReverseMaps()
 
@@ -650,14 +673,34 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.ModelStage != nil {
-		stage.ModelStage.Checkout()
+		if cs, ok := any(stage.ModelStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.ModelStage.Checkout()
+		}
 	}
 	if stage.YStage != nil {
-		stage.YStage.Checkout()
+		if cs, ok := any(stage.YStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.YStage.Checkout()
+		}
 	}
 	if stage.XStage != nil {
-		stage.XStage.Checkout()
+		if cs, ok := any(stage.XStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.XStage.Checkout()
+		}
 	}
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
@@ -776,19 +819,39 @@ func (b *B) SetName(name string) {
 	b.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.As, &stage.As_mapString, &stage.A_stagedOrder, &stage.AOrder)
 
 	__gong__resetStageType(&stage.Bs, &stage.Bs_mapString, &stage.B_stagedOrder, &stage.BOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.ModelStage != nil {
-		stage.ModelStage.Reset()
+		if cs, ok := any(stage.ModelStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.ModelStage.Reset()
+		}
 	}
 	if stage.YStage != nil {
-		stage.YStage.Reset()
+		if cs, ok := any(stage.YStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.YStage.Reset()
+		}
 	}
 	if stage.XStage != nil {
-		stage.XStage.Reset()
+		if cs, ok := any(stage.XStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.XStage.Reset()
+		}
 	}
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
@@ -850,6 +913,43 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *A:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *B:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

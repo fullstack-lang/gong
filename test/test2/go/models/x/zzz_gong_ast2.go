@@ -15,6 +15,8 @@ import (
 	"time"
 
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
+	"github.com/fullstack-lang/gong/test/test2/go/models/y"
+	"github.com/fullstack-lang/gong/test/test2/go/models/x/models"
 )
 
 var (
@@ -128,9 +130,20 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 
 	identifierMap := make(map[string]any)
 
+	if stage.ModelsStage != nil {
+		for _, instance := range stage.ModelsStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.ModelsStage)] = instance
+		}
+	}
+	if stage.YStage != nil {
+		for _, instance := range stage.YStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.YStage)] = instance
+		}
+	}
 	if stage != nil {
 		for _, instance := range stage.GetInstances() {
 			identifierMap[instance.GongGetIdentifier(stage)] = instance
+			identifierMap[strings.Replace(instance.GongGetIdentifier(stage), "__x__", "__test2__", 1)] = instance
 		}
 	}
 
@@ -142,6 +155,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			alias = imp.Name.Name
 		}
 		switch p {
+		case "github.com/fullstack-lang/gong/test/test2/go/models/x/models":
+			aliasToCanonical[alias] = "models"
+		case "github.com/fullstack-lang/gong/test/test2/go/models/y":
+			aliasToCanonical[alias] = "y"
 		case "github.com/fullstack-lang/gong/test/test2/go/models/x":
 			aliasToCanonical[alias] = "x"
 		}
@@ -190,6 +207,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					}
 
 					switch pkgAlias {
+			case "models":
+				switch typeName {
+				case "SubModel":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(models.SubModel), stage.ModelsStage, ident.Name, instanceName, preserveOrder)
+				}
+			case "y":
+				switch typeName {
+				case "Y":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(y.Y), stage.YStage, ident.Name, instanceName, preserveOrder)
+				}
 			case "x":
 				switch typeName {
 				case "X":
@@ -208,10 +235,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 							fieldName := selExpr.Sel.Name
 							rhs := node.Rhs[0]
 							switch inst := instance.(type) {
+				case *models.SubModel:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					}
+				case *y.Y:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "SubModel":
+						__gong__assignPointer(&inst.SubModel, rhs, identifierMap)
+					}
 				case *X:
 					switch fieldName {
 					case "Name":
 						inst.Name = GongExtractString(rhs)
+					case "Y":
+						__gong__assignPointer(&inst.Y, rhs, identifierMap)
 					}
 							}
 						}
@@ -224,6 +265,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					if sel.Sel.Name == "Unstage" {
 						if ident, ok := sel.X.(*ast.Ident); ok {
 							if instance, ok := identifierMap[ident.Name]; ok {
+								if inst, ok := instance.(models.GongstructIF); ok && stage.ModelsStage != nil {
+									inst.UnstageVoid(stage.ModelsStage)
+								}
+								if inst, ok := instance.(y.GongstructIF); ok && stage.YStage != nil {
+									inst.UnstageVoid(stage.YStage)
+								}
 								if inst, ok := instance.(GongstructIF); ok {
 									inst.UnstageVoid(stage)
 								}
@@ -363,6 +410,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	valueExpr ast.Expr,
 	identifierMap map[string]GongstructIF) {
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
 }
 
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)

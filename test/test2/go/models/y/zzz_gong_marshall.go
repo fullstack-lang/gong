@@ -335,6 +335,25 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 	_ = lastStageVal
 	_ = lastStagePtr
 
+	if stage.Test2Stage != nil {
+		for _, submodel := range __gong__sortStageSetInstances(stage.Test2Stage.SubModels, stage.Test2Stage.SubModel_stagedOrder) {
+			if lastStageDecl != "Test2Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Test2Stage"
+			}
+			submodelIdent := strings.Replace(submodel.GongGetIdentifier(stage.Test2Stage), "__models__", "__test2__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2.SubModel{Name: %s}).Stage(stage.Test2Stage)", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+			if lastStageVal != "Test2Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Test2Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+		}
+	}
 	if stage != nil {
 		for _, y := range __gong__sortStageSetInstances(stage.Ys, stage.Y_stagedOrder) {
 			if lastStageDecl != "Stage" {
@@ -352,6 +371,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", yIdent, __gong__toRawStringLiteral(y.Name)))
+			if y.SubModel != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(y.SubModel.GongGetIdentifier(stage.Test2Stage), "__models__", "__test2__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubModel = %s", yIdent, targetIdent))
+			}
 		}
 	}
 
@@ -388,7 +417,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fullstack-lang/gong/test/test2/go/models/y"%s
+	"github.com/fullstack-lang/gong/test/test2/go/models/y"
+	test2 "github.com/fullstack-lang/gong/test/test2/go/models/x/models"%s
 )
 
 var (
@@ -396,6 +426,7 @@ var (
 	_ = slices.Index[[]int, int]
 
 	_ *y.Stage
+	_ *test2.Stage
 )%s
 
 // function will stage objects across all coordinated stages
@@ -423,7 +454,7 @@ func _(stage *y.Stage) {
 }
 
 // MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_test2.go exposing StageTest2
+// containing stage_test2_models.go exposing StageTest2
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
@@ -449,7 +480,7 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 		return err
 	}
 
-	stageFilePath := filepath.Join(dirPath, "stage_test2.go")
+	stageFilePath := filepath.Join(dirPath, "stage_test2_models.go")
 	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
 		return err
 	}
@@ -462,11 +493,11 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
 func (stage *Stage) GetDirStageFileName() string {
-	return "stage_test2.go"
+	return "stage_test2_models.go"
 }
 
 // MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_test2.go and optionally go.mod), suitable for both native and WASM bridges.
+// (stage_test2_models.go and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
@@ -491,7 +522,7 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 	if err != nil {
 		return nil, err
 	}
-	files["stage_test2.go"] = []byte(code)
+	files["stage_test2_models.go"] = []byte(code)
 
 	return files, nil
 }
@@ -513,6 +544,25 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	_ = lastStageVal
 	_ = lastStagePtr
 
+	if stage.Test2Stage != nil {
+		for _, submodel := range __gong__sortStageSetInstances(stage.Test2Stage.SubModels, stage.Test2Stage.SubModel_stagedOrder) {
+			if lastStageDecl != "Test2Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Test2Stage"
+			}
+			submodelIdent := strings.Replace(submodel.GongGetIdentifier(stage.Test2Stage), "__models__", "__test2__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2.SubModel{Name: %s}).Stage(stage.Test2Stage)", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+			if lastStageVal != "Test2Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Test2Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
+		}
+	}
 	if stage != nil {
 		for _, y := range __gong__sortStageSetInstances(stage.Ys, stage.Y_stagedOrder) {
 			if lastStageDecl != "Stage" {
@@ -521,8 +571,8 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				}
 				lastStageDecl = "Stage"
 			}
-			yIdent := strings.Replace(y.GongGetIdentifier(stage), "__y__", "__test2__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2.Y{Name: %s}).Stage(stage)", yIdent, __gong__toRawStringLiteral(y.Name)))
+			yIdent := strings.Replace(y.GongGetIdentifier(stage), "__y__", "__test2_models__", 1)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2_models.Y{Name: %s}).Stage(stage)", yIdent, __gong__toRawStringLiteral(y.Name)))
 			if lastStageVal != "Stage" {
 				if values.Len() > 0 {
 					values.WriteString("\n")
@@ -530,6 +580,16 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", yIdent, __gong__toRawStringLiteral(y.Name)))
+			if y.SubModel != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(y.SubModel.GongGetIdentifier(stage.Test2Stage), "__models__", "__test2__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubModel = %s", yIdent, targetIdent))
+			}
 		}
 	}
 
@@ -558,18 +618,20 @@ import (
 	"slices"
 	"time"
 
-	test2 "github.com/fullstack-lang/gong/test/test2/go/models/y"%s
+	test2_models "github.com/fullstack-lang/gong/test/test2/go/models/y"
+	test2 "github.com/fullstack-lang/gong/test/test2/go/models/x/models"%s
 )
 
 var (
 	_ time.Time
 	_ = slices.Index[[]int, int]
 
+	_ *test2_models.Stage
 	_ *test2.Stage
 )%s
 
 // StageTest2 stages objects into stage
-func StageTest2(stage *test2.Stage) {
+func StageTest2(stage *test2_models.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 1: Declarations (in topological order: leaves first)
