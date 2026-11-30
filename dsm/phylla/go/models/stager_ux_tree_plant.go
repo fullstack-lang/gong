@@ -569,6 +569,28 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			},
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, blenderTerraceBtn)
+
+		blenderCrystalVaseBtn := &tree.Button{
+			Name:            "export Crystal Vase Blender (.py)",
+			Icon:            string(buttons.BUTTON_blender),
+			ToolTipText:     "export Blender Python script (.py) for Vase Trapeze (25 cm East-of-France crystal base + multi-colored crystal rings) on a table with flowers",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.loadStage.Reset()
+				fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+
+				pyContent := GenerateVaseTrapezeCrystalTableBlenderPy(plant)
+
+				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(pyContent))
+				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-crystal-vase-blender.py"
+				stager.loadStage.Commit()
+
+				time.Sleep(1 * time.Second)
+				stager.load()
+			},
+		}
+		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, blenderCrystalVaseBtn)
 	} else if plant.PlantType == Clock || plant.PlantType == Mirror || plant.PlantType == Table {
 		addDownloadTextBtn := func(label, icon, tooltip, suffix string, genFn func() string) {
 			btn := &tree.Button{

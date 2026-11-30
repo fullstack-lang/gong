@@ -30,13 +30,13 @@ func TestGenerateVaseTrapezeTerraceBlenderPyFromStage(t *testing.T) {
 
 	var targetPlant *PlantAbstract
 	for plant := range stage.PlantAbstracts {
-		if plant.PlantType == VaseTrapeze {
+		if plant.Name == "Flower Pot" && plant.PlantType == VaseTrapeze {
 			targetPlant = plant
 			break
 		}
 	}
 	if targetPlant == nil {
-		t.Fatalf("expected at least one VaseTrapeze PlantAbstract in stage.go")
+		t.Fatalf("expected Flower Pot VaseTrapeze PlantAbstract in stage.go")
 	}
 
 	pyScript := GenerateVaseTrapezeTerraceBlenderPy(targetPlant)

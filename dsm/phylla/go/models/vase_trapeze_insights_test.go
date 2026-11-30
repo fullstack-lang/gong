@@ -51,17 +51,23 @@ func TestVaseTrapezePotWeightAndThicknessInsights(t *testing.T) {
 	stage.ComputeInstancesNb()
 	stage.ComputeReferenceAndOrders()
 
-	var plant *PlantAbstract
+	var plant, vaseTrapezePlant *PlantAbstract
 	for p := range stage.PlantAbstracts {
-		if p.Name == "Vase Trapeze" {
+		if p.Name == "Flower Pot" {
 			p.IsSelected = true
 			plant = p
 		} else {
+			if p.Name == "Vase Trapeze" {
+				vaseTrapezePlant = p
+			}
 			p.IsSelected = false
 		}
 	}
 	if plant == nil || plant.TubeVaseAbstract == nil {
-		t.Fatalf("Vase Trapeze not found in stage.go")
+		t.Fatalf("Flower Pot not found in stage.go")
+	}
+	if vaseTrapezePlant == nil || vaseTrapezePlant.TubeVaseAbstract == nil || vaseTrapezePlant.TubeVaseAbstract.RadialRepetitions != 3 {
+		t.Fatalf("expected restored Vase Trapeze (RadialRepetitions=3) alongside Flower Pot in stage.go")
 	}
 	vase := plant.TubeVaseAbstract
 

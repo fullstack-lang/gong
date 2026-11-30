@@ -1801,7 +1801,7 @@ func TestVaseTrapezeFillLineDrainageAndFootRim(t *testing.T) {
 
 	var targetPlant *models.PlantAbstract
 	for plant := range stage.PlantAbstracts {
-		if plant.Name == "Vase Trapeze" {
+		if plant.Name == "Flower Pot" {
 			plant.IsSelected = true
 			targetPlant = plant
 		} else {
@@ -1809,17 +1809,17 @@ func TestVaseTrapezeFillLineDrainageAndFootRim(t *testing.T) {
 		}
 	}
 	if targetPlant == nil || targetPlant.TubeVaseAbstract == nil {
-		t.Fatalf("Vase Trapeze not found")
+		t.Fatalf("Flower Pot not found")
 	}
 	vase := targetPlant.TubeVaseAbstract
 
-	// Verify stage.go has the planter details enabled by default
+	// Verify stage.go has the planter details enabled by default on Flower Pot
 	if !vase.HasFillLevelLine || !vase.HasDrainageHole || !vase.HasFootRim {
-		t.Fatalf("expected stage.go Vase Trapeze to enable fill line, drainage hole, and foot rim by default")
+		t.Fatalf("expected stage.go Flower Pot to enable fill line, drainage hole, and foot rim by default")
 	}
 
 	for d := range stage.TubeVase3DDiagrams {
-		if d.Name == "Vase Trapeze-TubeVase3DDiagram" {
+		if d.Name == "Flower Pot-TubeVase3DDiagram" {
 			d.IsChecked = true
 			d.IsHiddenTiledFloor3DShape = true
 			d.IsHiddenVaseTrapezeRingShape = false
@@ -1860,7 +1860,7 @@ func TestVaseTrapezeFillLineDrainageAndFootRim(t *testing.T) {
 			vase.DrainageHoleRadius, vase.FootRimHeight, vase.FootRimWidth)
 	}
 
-	basePlateOff := baseOff["Vase Trapeze Vase Trapeze Base Plate Mesh"]
+	basePlateOff := baseOff["Flower Pot Vase Trapeze Base Plate Mesh"]
 	stlBaseOff := models.GenerateVaseTrapezeBaseAndFirstRingSTL(targetPlant)
 
 	// 2. Enable all three features on HasRingBottom rings; verify Base Plate stays 100% sealed & unchanged
@@ -1875,7 +1875,7 @@ func TestVaseTrapezeFillLineDrainageAndFootRim(t *testing.T) {
 	vase.RelativeRotatedTorusSeparation = 0.0
 
 	sceneOn := buildScene()
-	basePlateOn := sceneOn["Vase Trapeze Vase Trapeze Base Plate Mesh"]
+	basePlateOn := sceneOn["Flower Pot Vase Trapeze Base Plate Mesh"]
 	if len(basePlateOn.BufferGeometry.Faces) != len(basePlateOff.BufferGeometry.Faces) ||
 		len(basePlateOn.BufferGeometry.Vertices) != len(basePlateOff.BufferGeometry.Vertices) {
 		t.Errorf("expected sealed Base Plate mesh to stay unchanged when upper-ring planter details are enabled")
@@ -1895,13 +1895,13 @@ func TestVaseTrapezeFillLineDrainageAndFootRim(t *testing.T) {
 		t.Fatalf("expected active fill level line params")
 	}
 
-	ringMesh := sceneOn["Vase Trapeze Vase Trapeze Ring Mesh"]
+	ringMesh := sceneOn["Flower Pot Vase Trapeze Ring Mesh"]
 	if ringMesh == nil || ringMesh.BufferGeometry == nil {
-		t.Fatalf("expected Vase Trapeze Ring Mesh")
+		t.Fatalf("expected Flower Pot Vase Trapeze Ring Mesh")
 	}
 
 	// Verify groove is positioned at yFillExpected and below stacked Ring h1 bottom by ~5mm clearance
-	ringH1 := sceneOn["Vase Trapeze Stack Of Rotated Carved Out Vase Trapeze Rings h1 Mesh"]
+	ringH1 := sceneOn["Flower Pot Stack Of Rotated Carved Out Vase Trapeze Rings h1 Mesh"]
 	minYH1 := math.MaxFloat64
 	for _, v := range ringH1.BufferGeometry.Vertices {
 		if v.Y < minYH1 {
@@ -2055,7 +2055,7 @@ func TestVaseTrapezeFillLineDrainageAndFootRim(t *testing.T) {
 	vase.RelativeRotatedTorusSeparation = 0.35
 	sceneSep := buildScene()
 	sepFillLo := 0
-	for _, f := range sceneSep["Vase Trapeze Vase Trapeze Ring Mesh"].BufferGeometry.Faces {
+	for _, f := range sceneSep["Flower Pot Vase Trapeze Ring Mesh"].BufferGeometry.Faces {
 		if strings.Contains(f.Name, "Fill Line Lower Groove Face") {
 			sepFillLo++
 		}
@@ -2068,7 +2068,7 @@ func TestVaseTrapezeFillLineDrainageAndFootRim(t *testing.T) {
 	vase.RotationRatio = 0.0
 	scenePreview := buildScene()
 	previewFillLo := 0
-	for _, f := range scenePreview["Vase Trapeze Vase Trapeze Ring Mesh"].BufferGeometry.Faces {
+	for _, f := range scenePreview["Flower Pot Vase Trapeze Ring Mesh"].BufferGeometry.Faces {
 		if strings.Contains(f.Name, "Fill Line Lower Groove Face") {
 			previewFillLo++
 		}
