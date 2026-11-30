@@ -2299,63 +2299,218 @@ func _(stage *aixmdatatypes.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_route.go exposing StageRoute
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("aixmdatatypes", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_aixmdatatypes.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_aixmdatatypes.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_route.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
 }
 
-// GetDirStageFileName returns the canonical stage file name for directory persistence.
-func (stage *Stage) GetDirStageFileName() string {
-	return "stage_route.go"
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_aixmdatatypes.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_route.go and optionally go.mod), suitable for both native and WASM bridges.
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_aixmdatatypes.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
+}
+
+// GetDirStageFileName returns the canonical stage file name for directory persistence.
+func (stage *Stage) GetDirStageFileName() string {
+	return "stage_aixmdatatypes.go"
+}
+
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_aixmdatatypes.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_aixmdatatypes.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -2364,47 +2519,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_route.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
-// suitable for directory-based module persistence (exposing StageRoute).
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
+// suitable for directory-based module persistence (exposing StageAixmdatatypes).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_aixmdatatypes.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
 	if stage != nil {
 		for _, codeatcreportingtype := range __gong__sortStageSetInstances(stage.CodeATCReportingTypes, stage.CodeATCReportingType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeatcreportingtype) {
+				continue
 			}
-			codeatcreportingtypeIdent := strings.Replace(codeatcreportingtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeATCReportingType{Name: %s}).Stage(stage)", codeatcreportingtypeIdent, __gong__toRawStringLiteral(codeatcreportingtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeatcreportingtypeIdent := codeatcreportingtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeatcreportingtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeatcreportingtype)
+				stage.RecordKnownExport(expIdent, "CodeATCReportingType", codeatcreportingtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeATCReportingType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeatcreportingtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeATCReportingType{Name: %s}).Stage(stage)", codeatcreportingtypeIdent, __gong__toRawStringLiteral(codeatcreportingtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeatcreportingtypeIdent, __gong__toRawStringLiteral(codeatcreportingtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeatcreportingtypeIdent, __gong__toRawStringLiteral(codeatcreportingtype.NilReason)))
@@ -2413,19 +2579,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaerialrefuellingpointtype := range __gong__sortStageSetInstances(stage.CodeAerialRefuellingPointTypes, stage.CodeAerialRefuellingPointType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaerialrefuellingpointtype) {
+				continue
 			}
-			codeaerialrefuellingpointtypeIdent := strings.Replace(codeaerialrefuellingpointtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAerialRefuellingPointType{Name: %s}).Stage(stage)", codeaerialrefuellingpointtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingpointtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaerialrefuellingpointtypeIdent := codeaerialrefuellingpointtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaerialrefuellingpointtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaerialrefuellingpointtype)
+				stage.RecordKnownExport(expIdent, "CodeAerialRefuellingPointType", codeaerialrefuellingpointtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAerialRefuellingPointType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaerialrefuellingpointtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAerialRefuellingPointType{Name: %s}).Stage(stage)", codeaerialrefuellingpointtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingpointtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaerialrefuellingpointtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingpointtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaerialrefuellingpointtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingpointtype.NilReason)))
@@ -2434,19 +2601,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaerialrefuellingprefixtype := range __gong__sortStageSetInstances(stage.CodeAerialRefuellingPrefixTypes, stage.CodeAerialRefuellingPrefixType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaerialrefuellingprefixtype) {
+				continue
 			}
-			codeaerialrefuellingprefixtypeIdent := strings.Replace(codeaerialrefuellingprefixtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAerialRefuellingPrefixType{Name: %s}).Stage(stage)", codeaerialrefuellingprefixtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingprefixtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaerialrefuellingprefixtypeIdent := codeaerialrefuellingprefixtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaerialrefuellingprefixtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaerialrefuellingprefixtype)
+				stage.RecordKnownExport(expIdent, "CodeAerialRefuellingPrefixType", codeaerialrefuellingprefixtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAerialRefuellingPrefixType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaerialrefuellingprefixtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAerialRefuellingPrefixType{Name: %s}).Stage(stage)", codeaerialrefuellingprefixtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingprefixtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaerialrefuellingprefixtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingprefixtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaerialrefuellingprefixtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingprefixtype.NilReason)))
@@ -2455,19 +2623,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaerialrefuellingtype := range __gong__sortStageSetInstances(stage.CodeAerialRefuellingTypes, stage.CodeAerialRefuellingType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaerialrefuellingtype) {
+				continue
 			}
-			codeaerialrefuellingtypeIdent := strings.Replace(codeaerialrefuellingtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAerialRefuellingType{Name: %s}).Stage(stage)", codeaerialrefuellingtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaerialrefuellingtypeIdent := codeaerialrefuellingtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaerialrefuellingtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaerialrefuellingtype)
+				stage.RecordKnownExport(expIdent, "CodeAerialRefuellingType", codeaerialrefuellingtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAerialRefuellingType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaerialrefuellingtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAerialRefuellingType{Name: %s}).Stage(stage)", codeaerialrefuellingtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaerialrefuellingtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaerialrefuellingtypeIdent, __gong__toRawStringLiteral(codeaerialrefuellingtype.NilReason)))
@@ -2476,19 +2645,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaircraftcategorytype := range __gong__sortStageSetInstances(stage.CodeAircraftCategoryTypes, stage.CodeAircraftCategoryType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaircraftcategorytype) {
+				continue
 			}
-			codeaircraftcategorytypeIdent := strings.Replace(codeaircraftcategorytype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAircraftCategoryType{Name: %s}).Stage(stage)", codeaircraftcategorytypeIdent, __gong__toRawStringLiteral(codeaircraftcategorytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaircraftcategorytypeIdent := codeaircraftcategorytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaircraftcategorytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaircraftcategorytype)
+				stage.RecordKnownExport(expIdent, "CodeAircraftCategoryType", codeaircraftcategorytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAircraftCategoryType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaircraftcategorytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAircraftCategoryType{Name: %s}).Stage(stage)", codeaircraftcategorytypeIdent, __gong__toRawStringLiteral(codeaircraftcategorytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaircraftcategorytypeIdent, __gong__toRawStringLiteral(codeaircraftcategorytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaircraftcategorytypeIdent, __gong__toRawStringLiteral(codeaircraftcategorytype.NilReason)))
@@ -2497,19 +2667,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaircraftenginenumbertype := range __gong__sortStageSetInstances(stage.CodeAircraftEngineNumberTypes, stage.CodeAircraftEngineNumberType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaircraftenginenumbertype) {
+				continue
 			}
-			codeaircraftenginenumbertypeIdent := strings.Replace(codeaircraftenginenumbertype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAircraftEngineNumberType{Name: %s}).Stage(stage)", codeaircraftenginenumbertypeIdent, __gong__toRawStringLiteral(codeaircraftenginenumbertype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaircraftenginenumbertypeIdent := codeaircraftenginenumbertype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaircraftenginenumbertype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaircraftenginenumbertype)
+				stage.RecordKnownExport(expIdent, "CodeAircraftEngineNumberType", codeaircraftenginenumbertype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAircraftEngineNumberType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaircraftenginenumbertypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAircraftEngineNumberType{Name: %s}).Stage(stage)", codeaircraftenginenumbertypeIdent, __gong__toRawStringLiteral(codeaircraftenginenumbertype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaircraftenginenumbertypeIdent, __gong__toRawStringLiteral(codeaircraftenginenumbertype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaircraftenginenumbertypeIdent, __gong__toRawStringLiteral(codeaircraftenginenumbertype.NilReason)))
@@ -2518,19 +2689,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaircraftenginetype := range __gong__sortStageSetInstances(stage.CodeAircraftEngineTypes, stage.CodeAircraftEngineType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaircraftenginetype) {
+				continue
 			}
-			codeaircraftenginetypeIdent := strings.Replace(codeaircraftenginetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAircraftEngineType{Name: %s}).Stage(stage)", codeaircraftenginetypeIdent, __gong__toRawStringLiteral(codeaircraftenginetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaircraftenginetypeIdent := codeaircraftenginetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaircraftenginetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaircraftenginetype)
+				stage.RecordKnownExport(expIdent, "CodeAircraftEngineType", codeaircraftenginetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAircraftEngineType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaircraftenginetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAircraftEngineType{Name: %s}).Stage(stage)", codeaircraftenginetypeIdent, __gong__toRawStringLiteral(codeaircraftenginetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaircraftenginetypeIdent, __gong__toRawStringLiteral(codeaircraftenginetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaircraftenginetypeIdent, __gong__toRawStringLiteral(codeaircraftenginetype.NilReason)))
@@ -2539,19 +2711,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaircrafticaotype := range __gong__sortStageSetInstances(stage.CodeAircraftICAOTypes, stage.CodeAircraftICAOType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaircrafticaotype) {
+				continue
 			}
-			codeaircrafticaotypeIdent := strings.Replace(codeaircrafticaotype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAircraftICAOType{Name: %s}).Stage(stage)", codeaircrafticaotypeIdent, __gong__toRawStringLiteral(codeaircrafticaotype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaircrafticaotypeIdent := codeaircrafticaotype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaircrafticaotype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaircrafticaotype)
+				stage.RecordKnownExport(expIdent, "CodeAircraftICAOType", codeaircrafticaotype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAircraftICAOType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaircrafticaotypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAircraftICAOType{Name: %s}).Stage(stage)", codeaircrafticaotypeIdent, __gong__toRawStringLiteral(codeaircrafticaotype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaircrafticaotypeIdent, __gong__toRawStringLiteral(codeaircrafticaotype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaircrafticaotypeIdent, __gong__toRawStringLiteral(codeaircrafticaotype.NilReason)))
@@ -2560,19 +2733,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaircrafttype := range __gong__sortStageSetInstances(stage.CodeAircraftTypes, stage.CodeAircraftType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaircrafttype) {
+				continue
 			}
-			codeaircrafttypeIdent := strings.Replace(codeaircrafttype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAircraftType{Name: %s}).Stage(stage)", codeaircrafttypeIdent, __gong__toRawStringLiteral(codeaircrafttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaircrafttypeIdent := codeaircrafttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaircrafttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaircrafttype)
+				stage.RecordKnownExport(expIdent, "CodeAircraftType", codeaircrafttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAircraftType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaircrafttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAircraftType{Name: %s}).Stage(stage)", codeaircrafttypeIdent, __gong__toRawStringLiteral(codeaircrafttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaircrafttypeIdent, __gong__toRawStringLiteral(codeaircrafttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaircrafttypeIdent, __gong__toRawStringLiteral(codeaircrafttype.NilReason)))
@@ -2581,19 +2755,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeaircraftwingspanclasstype := range __gong__sortStageSetInstances(stage.CodeAircraftWingspanClassTypes, stage.CodeAircraftWingspanClassType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeaircraftwingspanclasstype) {
+				continue
 			}
-			codeaircraftwingspanclasstypeIdent := strings.Replace(codeaircraftwingspanclasstype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAircraftWingspanClassType{Name: %s}).Stage(stage)", codeaircraftwingspanclasstypeIdent, __gong__toRawStringLiteral(codeaircraftwingspanclasstype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeaircraftwingspanclasstypeIdent := codeaircraftwingspanclasstype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeaircraftwingspanclasstype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeaircraftwingspanclasstype)
+				stage.RecordKnownExport(expIdent, "CodeAircraftWingspanClassType", codeaircraftwingspanclasstype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAircraftWingspanClassType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeaircraftwingspanclasstypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAircraftWingspanClassType{Name: %s}).Stage(stage)", codeaircraftwingspanclasstypeIdent, __gong__toRawStringLiteral(codeaircraftwingspanclasstype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeaircraftwingspanclasstypeIdent, __gong__toRawStringLiteral(codeaircraftwingspanclasstype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeaircraftwingspanclasstypeIdent, __gong__toRawStringLiteral(codeaircraftwingspanclasstype.NilReason)))
@@ -2602,19 +2777,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codealtitudeadjustmenttype := range __gong__sortStageSetInstances(stage.CodeAltitudeAdjustmentTypes, stage.CodeAltitudeAdjustmentType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codealtitudeadjustmenttype) {
+				continue
 			}
-			codealtitudeadjustmenttypeIdent := strings.Replace(codealtitudeadjustmenttype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAltitudeAdjustmentType{Name: %s}).Stage(stage)", codealtitudeadjustmenttypeIdent, __gong__toRawStringLiteral(codealtitudeadjustmenttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codealtitudeadjustmenttypeIdent := codealtitudeadjustmenttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codealtitudeadjustmenttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codealtitudeadjustmenttype)
+				stage.RecordKnownExport(expIdent, "CodeAltitudeAdjustmentType", codealtitudeadjustmenttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAltitudeAdjustmentType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codealtitudeadjustmenttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAltitudeAdjustmentType{Name: %s}).Stage(stage)", codealtitudeadjustmenttypeIdent, __gong__toRawStringLiteral(codealtitudeadjustmenttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codealtitudeadjustmenttypeIdent, __gong__toRawStringLiteral(codealtitudeadjustmenttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codealtitudeadjustmenttypeIdent, __gong__toRawStringLiteral(codealtitudeadjustmenttype.NilReason)))
@@ -2623,19 +2799,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codealtitudeusetype := range __gong__sortStageSetInstances(stage.CodeAltitudeUseTypes, stage.CodeAltitudeUseType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codealtitudeusetype) {
+				continue
 			}
-			codealtitudeusetypeIdent := strings.Replace(codealtitudeusetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAltitudeUseType{Name: %s}).Stage(stage)", codealtitudeusetypeIdent, __gong__toRawStringLiteral(codealtitudeusetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codealtitudeusetypeIdent := codealtitudeusetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codealtitudeusetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codealtitudeusetype)
+				stage.RecordKnownExport(expIdent, "CodeAltitudeUseType", codealtitudeusetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAltitudeUseType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codealtitudeusetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAltitudeUseType{Name: %s}).Stage(stage)", codealtitudeusetypeIdent, __gong__toRawStringLiteral(codealtitudeusetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codealtitudeusetypeIdent, __gong__toRawStringLiteral(codealtitudeusetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codealtitudeusetypeIdent, __gong__toRawStringLiteral(codealtitudeusetype.NilReason)))
@@ -2644,19 +2821,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeauthoritytype := range __gong__sortStageSetInstances(stage.CodeAuthorityTypes, stage.CodeAuthorityType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeauthoritytype) {
+				continue
 			}
-			codeauthoritytypeIdent := strings.Replace(codeauthoritytype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeAuthorityType{Name: %s}).Stage(stage)", codeauthoritytypeIdent, __gong__toRawStringLiteral(codeauthoritytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeauthoritytypeIdent := codeauthoritytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeauthoritytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeauthoritytype)
+				stage.RecordKnownExport(expIdent, "CodeAuthorityType", codeauthoritytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeAuthorityType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeauthoritytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeAuthorityType{Name: %s}).Stage(stage)", codeauthoritytypeIdent, __gong__toRawStringLiteral(codeauthoritytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeauthoritytypeIdent, __gong__toRawStringLiteral(codeauthoritytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeauthoritytypeIdent, __gong__toRawStringLiteral(codeauthoritytype.NilReason)))
@@ -2665,19 +2843,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codecardinaldirectiontype := range __gong__sortStageSetInstances(stage.CodeCardinalDirectionTypes, stage.CodeCardinalDirectionType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codecardinaldirectiontype) {
+				continue
 			}
-			codecardinaldirectiontypeIdent := strings.Replace(codecardinaldirectiontype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeCardinalDirectionType{Name: %s}).Stage(stage)", codecardinaldirectiontypeIdent, __gong__toRawStringLiteral(codecardinaldirectiontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codecardinaldirectiontypeIdent := codecardinaldirectiontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codecardinaldirectiontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codecardinaldirectiontype)
+				stage.RecordKnownExport(expIdent, "CodeCardinalDirectionType", codecardinaldirectiontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeCardinalDirectionType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codecardinaldirectiontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeCardinalDirectionType{Name: %s}).Stage(stage)", codecardinaldirectiontypeIdent, __gong__toRawStringLiteral(codecardinaldirectiontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codecardinaldirectiontypeIdent, __gong__toRawStringLiteral(codecardinaldirectiontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codecardinaldirectiontypeIdent, __gong__toRawStringLiteral(codecardinaldirectiontype.NilReason)))
@@ -2686,19 +2865,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codecommunicationmodetype := range __gong__sortStageSetInstances(stage.CodeCommunicationModeTypes, stage.CodeCommunicationModeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codecommunicationmodetype) {
+				continue
 			}
-			codecommunicationmodetypeIdent := strings.Replace(codecommunicationmodetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeCommunicationModeType{Name: %s}).Stage(stage)", codecommunicationmodetypeIdent, __gong__toRawStringLiteral(codecommunicationmodetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codecommunicationmodetypeIdent := codecommunicationmodetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codecommunicationmodetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codecommunicationmodetype)
+				stage.RecordKnownExport(expIdent, "CodeCommunicationModeType", codecommunicationmodetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeCommunicationModeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codecommunicationmodetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeCommunicationModeType{Name: %s}).Stage(stage)", codecommunicationmodetypeIdent, __gong__toRawStringLiteral(codecommunicationmodetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codecommunicationmodetypeIdent, __gong__toRawStringLiteral(codecommunicationmodetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codecommunicationmodetypeIdent, __gong__toRawStringLiteral(codecommunicationmodetype.NilReason)))
@@ -2707,19 +2887,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codecomparisontype := range __gong__sortStageSetInstances(stage.CodeComparisonTypes, stage.CodeComparisonType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codecomparisontype) {
+				continue
 			}
-			codecomparisontypeIdent := strings.Replace(codecomparisontype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeComparisonType{Name: %s}).Stage(stage)", codecomparisontypeIdent, __gong__toRawStringLiteral(codecomparisontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codecomparisontypeIdent := codecomparisontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codecomparisontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codecomparisontype)
+				stage.RecordKnownExport(expIdent, "CodeComparisonType", codecomparisontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeComparisonType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codecomparisontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeComparisonType{Name: %s}).Stage(stage)", codecomparisontypeIdent, __gong__toRawStringLiteral(codecomparisontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codecomparisontypeIdent, __gong__toRawStringLiteral(codecomparisontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codecomparisontypeIdent, __gong__toRawStringLiteral(codecomparisontype.NilReason)))
@@ -2728,19 +2909,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codecoursetype := range __gong__sortStageSetInstances(stage.CodeCourseTypes, stage.CodeCourseType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codecoursetype) {
+				continue
 			}
-			codecoursetypeIdent := strings.Replace(codecoursetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeCourseType{Name: %s}).Stage(stage)", codecoursetypeIdent, __gong__toRawStringLiteral(codecoursetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codecoursetypeIdent := codecoursetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codecoursetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codecoursetype)
+				stage.RecordKnownExport(expIdent, "CodeCourseType", codecoursetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeCourseType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codecoursetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeCourseType{Name: %s}).Stage(stage)", codecoursetypeIdent, __gong__toRawStringLiteral(codecoursetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codecoursetypeIdent, __gong__toRawStringLiteral(codecoursetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codecoursetypeIdent, __gong__toRawStringLiteral(codecoursetype.NilReason)))
@@ -2749,19 +2931,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codedaytype := range __gong__sortStageSetInstances(stage.CodeDayTypes, stage.CodeDayType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codedaytype) {
+				continue
 			}
-			codedaytypeIdent := strings.Replace(codedaytype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeDayType{Name: %s}).Stage(stage)", codedaytypeIdent, __gong__toRawStringLiteral(codedaytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codedaytypeIdent := codedaytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codedaytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codedaytype)
+				stage.RecordKnownExport(expIdent, "CodeDayType", codedaytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeDayType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codedaytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeDayType{Name: %s}).Stage(stage)", codedaytypeIdent, __gong__toRawStringLiteral(codedaytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codedaytypeIdent, __gong__toRawStringLiteral(codedaytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codedaytypeIdent, __gong__toRawStringLiteral(codedaytype.NilReason)))
@@ -2770,19 +2953,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codedirectionturntype := range __gong__sortStageSetInstances(stage.CodeDirectionTurnTypes, stage.CodeDirectionTurnType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codedirectionturntype) {
+				continue
 			}
-			codedirectionturntypeIdent := strings.Replace(codedirectionturntype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeDirectionTurnType{Name: %s}).Stage(stage)", codedirectionturntypeIdent, __gong__toRawStringLiteral(codedirectionturntype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codedirectionturntypeIdent := codedirectionturntype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codedirectionturntype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codedirectionturntype)
+				stage.RecordKnownExport(expIdent, "CodeDirectionTurnType", codedirectionturntype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeDirectionTurnType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codedirectionturntypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeDirectionTurnType{Name: %s}).Stage(stage)", codedirectionturntypeIdent, __gong__toRawStringLiteral(codedirectionturntype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codedirectionturntypeIdent, __gong__toRawStringLiteral(codedirectionturntype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codedirectionturntypeIdent, __gong__toRawStringLiteral(codedirectionturntype.NilReason)))
@@ -2791,19 +2975,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codedirectiontype := range __gong__sortStageSetInstances(stage.CodeDirectionTypes, stage.CodeDirectionType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codedirectiontype) {
+				continue
 			}
-			codedirectiontypeIdent := strings.Replace(codedirectiontype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeDirectionType{Name: %s}).Stage(stage)", codedirectiontypeIdent, __gong__toRawStringLiteral(codedirectiontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codedirectiontypeIdent := codedirectiontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codedirectiontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codedirectiontype)
+				stage.RecordKnownExport(expIdent, "CodeDirectionType", codedirectiontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeDirectionType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codedirectiontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeDirectionType{Name: %s}).Stage(stage)", codedirectiontypeIdent, __gong__toRawStringLiteral(codedirectiontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codedirectiontypeIdent, __gong__toRawStringLiteral(codedirectiontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codedirectiontypeIdent, __gong__toRawStringLiteral(codedirectiontype.NilReason)))
@@ -2812,19 +2997,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeequipmentanticollisiontype := range __gong__sortStageSetInstances(stage.CodeEquipmentAntiCollisionTypes, stage.CodeEquipmentAntiCollisionType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeequipmentanticollisiontype) {
+				continue
 			}
-			codeequipmentanticollisiontypeIdent := strings.Replace(codeequipmentanticollisiontype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeEquipmentAntiCollisionType{Name: %s}).Stage(stage)", codeequipmentanticollisiontypeIdent, __gong__toRawStringLiteral(codeequipmentanticollisiontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeequipmentanticollisiontypeIdent := codeequipmentanticollisiontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeequipmentanticollisiontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeequipmentanticollisiontype)
+				stage.RecordKnownExport(expIdent, "CodeEquipmentAntiCollisionType", codeequipmentanticollisiontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeEquipmentAntiCollisionType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeequipmentanticollisiontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeEquipmentAntiCollisionType{Name: %s}).Stage(stage)", codeequipmentanticollisiontypeIdent, __gong__toRawStringLiteral(codeequipmentanticollisiontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeequipmentanticollisiontypeIdent, __gong__toRawStringLiteral(codeequipmentanticollisiontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeequipmentanticollisiontypeIdent, __gong__toRawStringLiteral(codeequipmentanticollisiontype.NilReason)))
@@ -2833,19 +3019,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflightorigintype := range __gong__sortStageSetInstances(stage.CodeFlightOriginTypes, stage.CodeFlightOriginType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflightorigintype) {
+				continue
 			}
-			codeflightorigintypeIdent := strings.Replace(codeflightorigintype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlightOriginType{Name: %s}).Stage(stage)", codeflightorigintypeIdent, __gong__toRawStringLiteral(codeflightorigintype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflightorigintypeIdent := codeflightorigintype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflightorigintype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflightorigintype)
+				stage.RecordKnownExport(expIdent, "CodeFlightOriginType", codeflightorigintype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlightOriginType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflightorigintypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlightOriginType{Name: %s}).Stage(stage)", codeflightorigintypeIdent, __gong__toRawStringLiteral(codeflightorigintype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflightorigintypeIdent, __gong__toRawStringLiteral(codeflightorigintype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflightorigintypeIdent, __gong__toRawStringLiteral(codeflightorigintype.NilReason)))
@@ -2854,19 +3041,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflightpurposetype := range __gong__sortStageSetInstances(stage.CodeFlightPurposeTypes, stage.CodeFlightPurposeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflightpurposetype) {
+				continue
 			}
-			codeflightpurposetypeIdent := strings.Replace(codeflightpurposetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlightPurposeType{Name: %s}).Stage(stage)", codeflightpurposetypeIdent, __gong__toRawStringLiteral(codeflightpurposetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflightpurposetypeIdent := codeflightpurposetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflightpurposetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflightpurposetype)
+				stage.RecordKnownExport(expIdent, "CodeFlightPurposeType", codeflightpurposetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlightPurposeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflightpurposetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlightPurposeType{Name: %s}).Stage(stage)", codeflightpurposetypeIdent, __gong__toRawStringLiteral(codeflightpurposetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflightpurposetypeIdent, __gong__toRawStringLiteral(codeflightpurposetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflightpurposetypeIdent, __gong__toRawStringLiteral(codeflightpurposetype.NilReason)))
@@ -2875,19 +3063,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflightrestrictiondesignatortype := range __gong__sortStageSetInstances(stage.CodeFlightRestrictionDesignatorTypes, stage.CodeFlightRestrictionDesignatorType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflightrestrictiondesignatortype) {
+				continue
 			}
-			codeflightrestrictiondesignatortypeIdent := strings.Replace(codeflightrestrictiondesignatortype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlightRestrictionDesignatorType{Name: %s}).Stage(stage)", codeflightrestrictiondesignatortypeIdent, __gong__toRawStringLiteral(codeflightrestrictiondesignatortype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflightrestrictiondesignatortypeIdent := codeflightrestrictiondesignatortype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflightrestrictiondesignatortype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflightrestrictiondesignatortype)
+				stage.RecordKnownExport(expIdent, "CodeFlightRestrictionDesignatorType", codeflightrestrictiondesignatortype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlightRestrictionDesignatorType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflightrestrictiondesignatortypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlightRestrictionDesignatorType{Name: %s}).Stage(stage)", codeflightrestrictiondesignatortypeIdent, __gong__toRawStringLiteral(codeflightrestrictiondesignatortype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflightrestrictiondesignatortypeIdent, __gong__toRawStringLiteral(codeflightrestrictiondesignatortype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflightrestrictiondesignatortypeIdent, __gong__toRawStringLiteral(codeflightrestrictiondesignatortype.NilReason)))
@@ -2896,19 +3085,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflightrestrictiontype := range __gong__sortStageSetInstances(stage.CodeFlightRestrictionTypes, stage.CodeFlightRestrictionType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflightrestrictiontype) {
+				continue
 			}
-			codeflightrestrictiontypeIdent := strings.Replace(codeflightrestrictiontype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlightRestrictionType{Name: %s}).Stage(stage)", codeflightrestrictiontypeIdent, __gong__toRawStringLiteral(codeflightrestrictiontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflightrestrictiontypeIdent := codeflightrestrictiontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflightrestrictiontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflightrestrictiontype)
+				stage.RecordKnownExport(expIdent, "CodeFlightRestrictionType", codeflightrestrictiontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlightRestrictionType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflightrestrictiontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlightRestrictionType{Name: %s}).Stage(stage)", codeflightrestrictiontypeIdent, __gong__toRawStringLiteral(codeflightrestrictiontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflightrestrictiontypeIdent, __gong__toRawStringLiteral(codeflightrestrictiontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflightrestrictiontypeIdent, __gong__toRawStringLiteral(codeflightrestrictiontype.NilReason)))
@@ -2917,19 +3107,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflightruletype := range __gong__sortStageSetInstances(stage.CodeFlightRuleTypes, stage.CodeFlightRuleType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflightruletype) {
+				continue
 			}
-			codeflightruletypeIdent := strings.Replace(codeflightruletype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlightRuleType{Name: %s}).Stage(stage)", codeflightruletypeIdent, __gong__toRawStringLiteral(codeflightruletype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflightruletypeIdent := codeflightruletype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflightruletype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflightruletype)
+				stage.RecordKnownExport(expIdent, "CodeFlightRuleType", codeflightruletype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlightRuleType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflightruletypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlightRuleType{Name: %s}).Stage(stage)", codeflightruletypeIdent, __gong__toRawStringLiteral(codeflightruletype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflightruletypeIdent, __gong__toRawStringLiteral(codeflightruletype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflightruletypeIdent, __gong__toRawStringLiteral(codeflightruletype.NilReason)))
@@ -2938,19 +3129,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflightstatustype := range __gong__sortStageSetInstances(stage.CodeFlightStatusTypes, stage.CodeFlightStatusType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflightstatustype) {
+				continue
 			}
-			codeflightstatustypeIdent := strings.Replace(codeflightstatustype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlightStatusType{Name: %s}).Stage(stage)", codeflightstatustypeIdent, __gong__toRawStringLiteral(codeflightstatustype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflightstatustypeIdent := codeflightstatustype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflightstatustype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflightstatustype)
+				stage.RecordKnownExport(expIdent, "CodeFlightStatusType", codeflightstatustype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlightStatusType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflightstatustypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlightStatusType{Name: %s}).Stage(stage)", codeflightstatustypeIdent, __gong__toRawStringLiteral(codeflightstatustype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflightstatustypeIdent, __gong__toRawStringLiteral(codeflightstatustype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflightstatustypeIdent, __gong__toRawStringLiteral(codeflightstatustype.NilReason)))
@@ -2959,19 +3151,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflighttype := range __gong__sortStageSetInstances(stage.CodeFlightTypes, stage.CodeFlightType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflighttype) {
+				continue
 			}
-			codeflighttypeIdent := strings.Replace(codeflighttype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlightType{Name: %s}).Stage(stage)", codeflighttypeIdent, __gong__toRawStringLiteral(codeflighttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflighttypeIdent := codeflighttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflighttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflighttype)
+				stage.RecordKnownExport(expIdent, "CodeFlightType", codeflighttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlightType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflighttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlightType{Name: %s}).Stage(stage)", codeflighttypeIdent, __gong__toRawStringLiteral(codeflighttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflighttypeIdent, __gong__toRawStringLiteral(codeflighttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflighttypeIdent, __gong__toRawStringLiteral(codeflighttype.NilReason)))
@@ -2980,19 +3173,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeflowconditionoperationtype := range __gong__sortStageSetInstances(stage.CodeFlowConditionOperationTypes, stage.CodeFlowConditionOperationType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeflowconditionoperationtype) {
+				continue
 			}
-			codeflowconditionoperationtypeIdent := strings.Replace(codeflowconditionoperationtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFlowConditionOperationType{Name: %s}).Stage(stage)", codeflowconditionoperationtypeIdent, __gong__toRawStringLiteral(codeflowconditionoperationtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeflowconditionoperationtypeIdent := codeflowconditionoperationtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeflowconditionoperationtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeflowconditionoperationtype)
+				stage.RecordKnownExport(expIdent, "CodeFlowConditionOperationType", codeflowconditionoperationtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFlowConditionOperationType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeflowconditionoperationtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFlowConditionOperationType{Name: %s}).Stage(stage)", codeflowconditionoperationtypeIdent, __gong__toRawStringLiteral(codeflowconditionoperationtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeflowconditionoperationtypeIdent, __gong__toRawStringLiteral(codeflowconditionoperationtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeflowconditionoperationtypeIdent, __gong__toRawStringLiteral(codeflowconditionoperationtype.NilReason)))
@@ -3001,19 +3195,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codefreeflighttype := range __gong__sortStageSetInstances(stage.CodeFreeFlightTypes, stage.CodeFreeFlightType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codefreeflighttype) {
+				continue
 			}
-			codefreeflighttypeIdent := strings.Replace(codefreeflighttype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeFreeFlightType{Name: %s}).Stage(stage)", codefreeflighttypeIdent, __gong__toRawStringLiteral(codefreeflighttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codefreeflighttypeIdent := codefreeflighttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codefreeflighttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codefreeflighttype)
+				stage.RecordKnownExport(expIdent, "CodeFreeFlightType", codefreeflighttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeFreeFlightType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codefreeflighttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeFreeFlightType{Name: %s}).Stage(stage)", codefreeflighttypeIdent, __gong__toRawStringLiteral(codefreeflighttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codefreeflighttypeIdent, __gong__toRawStringLiteral(codefreeflighttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codefreeflighttypeIdent, __gong__toRawStringLiteral(codefreeflighttype.NilReason)))
@@ -3022,19 +3217,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeleveltype := range __gong__sortStageSetInstances(stage.CodeLevelTypes, stage.CodeLevelType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeleveltype) {
+				continue
 			}
-			codeleveltypeIdent := strings.Replace(codeleveltype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeLevelType{Name: %s}).Stage(stage)", codeleveltypeIdent, __gong__toRawStringLiteral(codeleveltype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeleveltypeIdent := codeleveltype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeleveltype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeleveltype)
+				stage.RecordKnownExport(expIdent, "CodeLevelType", codeleveltype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeLevelType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeleveltypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeLevelType{Name: %s}).Stage(stage)", codeleveltypeIdent, __gong__toRawStringLiteral(codeleveltype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeleveltypeIdent, __gong__toRawStringLiteral(codeleveltype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeleveltypeIdent, __gong__toRawStringLiteral(codeleveltype.NilReason)))
@@ -3043,19 +3239,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codelocationqualifiertype := range __gong__sortStageSetInstances(stage.CodeLocationQualifierTypes, stage.CodeLocationQualifierType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codelocationqualifiertype) {
+				continue
 			}
-			codelocationqualifiertypeIdent := strings.Replace(codelocationqualifiertype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeLocationQualifierType{Name: %s}).Stage(stage)", codelocationqualifiertypeIdent, __gong__toRawStringLiteral(codelocationqualifiertype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codelocationqualifiertypeIdent := codelocationqualifiertype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codelocationqualifiertype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codelocationqualifiertype)
+				stage.RecordKnownExport(expIdent, "CodeLocationQualifierType", codelocationqualifiertype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeLocationQualifierType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codelocationqualifiertypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeLocationQualifierType{Name: %s}).Stage(stage)", codelocationqualifiertypeIdent, __gong__toRawStringLiteral(codelocationqualifiertype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codelocationqualifiertypeIdent, __gong__toRawStringLiteral(codelocationqualifiertype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codelocationqualifiertypeIdent, __gong__toRawStringLiteral(codelocationqualifiertype.NilReason)))
@@ -3064,19 +3261,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codemeteoconditionstype := range __gong__sortStageSetInstances(stage.CodeMeteoConditionsTypes, stage.CodeMeteoConditionsType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codemeteoconditionstype) {
+				continue
 			}
-			codemeteoconditionstypeIdent := strings.Replace(codemeteoconditionstype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeMeteoConditionsType{Name: %s}).Stage(stage)", codemeteoconditionstypeIdent, __gong__toRawStringLiteral(codemeteoconditionstype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codemeteoconditionstypeIdent := codemeteoconditionstype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codemeteoconditionstype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codemeteoconditionstype)
+				stage.RecordKnownExport(expIdent, "CodeMeteoConditionsType", codemeteoconditionstype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeMeteoConditionsType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codemeteoconditionstypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeMeteoConditionsType{Name: %s}).Stage(stage)", codemeteoconditionstypeIdent, __gong__toRawStringLiteral(codemeteoconditionstype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codemeteoconditionstypeIdent, __gong__toRawStringLiteral(codemeteoconditionstype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codemeteoconditionstypeIdent, __gong__toRawStringLiteral(codemeteoconditionstype.NilReason)))
@@ -3085,19 +3283,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codemilitaryroutepointtype := range __gong__sortStageSetInstances(stage.CodeMilitaryRoutePointTypes, stage.CodeMilitaryRoutePointType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codemilitaryroutepointtype) {
+				continue
 			}
-			codemilitaryroutepointtypeIdent := strings.Replace(codemilitaryroutepointtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeMilitaryRoutePointType{Name: %s}).Stage(stage)", codemilitaryroutepointtypeIdent, __gong__toRawStringLiteral(codemilitaryroutepointtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codemilitaryroutepointtypeIdent := codemilitaryroutepointtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codemilitaryroutepointtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codemilitaryroutepointtype)
+				stage.RecordKnownExport(expIdent, "CodeMilitaryRoutePointType", codemilitaryroutepointtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeMilitaryRoutePointType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codemilitaryroutepointtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeMilitaryRoutePointType{Name: %s}).Stage(stage)", codemilitaryroutepointtypeIdent, __gong__toRawStringLiteral(codemilitaryroutepointtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codemilitaryroutepointtypeIdent, __gong__toRawStringLiteral(codemilitaryroutepointtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codemilitaryroutepointtypeIdent, __gong__toRawStringLiteral(codemilitaryroutepointtype.NilReason)))
@@ -3106,19 +3305,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codemilitarystatustype := range __gong__sortStageSetInstances(stage.CodeMilitaryStatusTypes, stage.CodeMilitaryStatusType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codemilitarystatustype) {
+				continue
 			}
-			codemilitarystatustypeIdent := strings.Replace(codemilitarystatustype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeMilitaryStatusType{Name: %s}).Stage(stage)", codemilitarystatustypeIdent, __gong__toRawStringLiteral(codemilitarystatustype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codemilitarystatustypeIdent := codemilitarystatustype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codemilitarystatustype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codemilitarystatustype)
+				stage.RecordKnownExport(expIdent, "CodeMilitaryStatusType", codemilitarystatustype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeMilitaryStatusType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codemilitarystatustypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeMilitaryStatusType{Name: %s}).Stage(stage)", codemilitarystatustypeIdent, __gong__toRawStringLiteral(codemilitarystatustype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codemilitarystatustypeIdent, __gong__toRawStringLiteral(codemilitarystatustype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codemilitarystatustypeIdent, __gong__toRawStringLiteral(codemilitarystatustype.NilReason)))
@@ -3127,19 +3327,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codemilitarytrainingtype := range __gong__sortStageSetInstances(stage.CodeMilitaryTrainingTypes, stage.CodeMilitaryTrainingType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codemilitarytrainingtype) {
+				continue
 			}
-			codemilitarytrainingtypeIdent := strings.Replace(codemilitarytrainingtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeMilitaryTrainingType{Name: %s}).Stage(stage)", codemilitarytrainingtypeIdent, __gong__toRawStringLiteral(codemilitarytrainingtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codemilitarytrainingtypeIdent := codemilitarytrainingtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codemilitarytrainingtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codemilitarytrainingtype)
+				stage.RecordKnownExport(expIdent, "CodeMilitaryTrainingType", codemilitarytrainingtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeMilitaryTrainingType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codemilitarytrainingtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeMilitaryTrainingType{Name: %s}).Stage(stage)", codemilitarytrainingtypeIdent, __gong__toRawStringLiteral(codemilitarytrainingtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codemilitarytrainingtypeIdent, __gong__toRawStringLiteral(codemilitarytrainingtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codemilitarytrainingtypeIdent, __gong__toRawStringLiteral(codemilitarytrainingtype.NilReason)))
@@ -3148,19 +3349,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codenavigationequipmenttype := range __gong__sortStageSetInstances(stage.CodeNavigationEquipmentTypes, stage.CodeNavigationEquipmentType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codenavigationequipmenttype) {
+				continue
 			}
-			codenavigationequipmenttypeIdent := strings.Replace(codenavigationequipmenttype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeNavigationEquipmentType{Name: %s}).Stage(stage)", codenavigationequipmenttypeIdent, __gong__toRawStringLiteral(codenavigationequipmenttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codenavigationequipmenttypeIdent := codenavigationequipmenttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codenavigationequipmenttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codenavigationequipmenttype)
+				stage.RecordKnownExport(expIdent, "CodeNavigationEquipmentType", codenavigationequipmenttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeNavigationEquipmentType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codenavigationequipmenttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeNavigationEquipmentType{Name: %s}).Stage(stage)", codenavigationequipmenttypeIdent, __gong__toRawStringLiteral(codenavigationequipmenttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codenavigationequipmenttypeIdent, __gong__toRawStringLiteral(codenavigationequipmenttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codenavigationequipmenttypeIdent, __gong__toRawStringLiteral(codenavigationequipmenttype.NilReason)))
@@ -3169,19 +3371,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codenavigationspecificationtype := range __gong__sortStageSetInstances(stage.CodeNavigationSpecificationTypes, stage.CodeNavigationSpecificationType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codenavigationspecificationtype) {
+				continue
 			}
-			codenavigationspecificationtypeIdent := strings.Replace(codenavigationspecificationtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeNavigationSpecificationType{Name: %s}).Stage(stage)", codenavigationspecificationtypeIdent, __gong__toRawStringLiteral(codenavigationspecificationtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codenavigationspecificationtypeIdent := codenavigationspecificationtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codenavigationspecificationtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codenavigationspecificationtype)
+				stage.RecordKnownExport(expIdent, "CodeNavigationSpecificationType", codenavigationspecificationtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeNavigationSpecificationType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codenavigationspecificationtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeNavigationSpecificationType{Name: %s}).Stage(stage)", codenavigationspecificationtypeIdent, __gong__toRawStringLiteral(codenavigationspecificationtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codenavigationspecificationtypeIdent, __gong__toRawStringLiteral(codenavigationspecificationtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codenavigationspecificationtypeIdent, __gong__toRawStringLiteral(codenavigationspecificationtype.NilReason)))
@@ -3190,19 +3393,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codenotepurposetype := range __gong__sortStageSetInstances(stage.CodeNotePurposeTypes, stage.CodeNotePurposeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codenotepurposetype) {
+				continue
 			}
-			codenotepurposetypeIdent := strings.Replace(codenotepurposetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeNotePurposeType{Name: %s}).Stage(stage)", codenotepurposetypeIdent, __gong__toRawStringLiteral(codenotepurposetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codenotepurposetypeIdent := codenotepurposetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codenotepurposetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codenotepurposetype)
+				stage.RecordKnownExport(expIdent, "CodeNotePurposeType", codenotepurposetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeNotePurposeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codenotepurposetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeNotePurposeType{Name: %s}).Stage(stage)", codenotepurposetypeIdent, __gong__toRawStringLiteral(codenotepurposetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codenotepurposetypeIdent, __gong__toRawStringLiteral(codenotepurposetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codenotepurposetypeIdent, __gong__toRawStringLiteral(codenotepurposetype.NilReason)))
@@ -3211,19 +3415,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeobstacleassessmentsurfacetype := range __gong__sortStageSetInstances(stage.CodeObstacleAssessmentSurfaceTypes, stage.CodeObstacleAssessmentSurfaceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeobstacleassessmentsurfacetype) {
+				continue
 			}
-			codeobstacleassessmentsurfacetypeIdent := strings.Replace(codeobstacleassessmentsurfacetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeObstacleAssessmentSurfaceType{Name: %s}).Stage(stage)", codeobstacleassessmentsurfacetypeIdent, __gong__toRawStringLiteral(codeobstacleassessmentsurfacetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeobstacleassessmentsurfacetypeIdent := codeobstacleassessmentsurfacetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeobstacleassessmentsurfacetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeobstacleassessmentsurfacetype)
+				stage.RecordKnownExport(expIdent, "CodeObstacleAssessmentSurfaceType", codeobstacleassessmentsurfacetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeObstacleAssessmentSurfaceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeobstacleassessmentsurfacetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeObstacleAssessmentSurfaceType{Name: %s}).Stage(stage)", codeobstacleassessmentsurfacetypeIdent, __gong__toRawStringLiteral(codeobstacleassessmentsurfacetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeobstacleassessmentsurfacetypeIdent, __gong__toRawStringLiteral(codeobstacleassessmentsurfacetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeobstacleassessmentsurfacetypeIdent, __gong__toRawStringLiteral(codeobstacleassessmentsurfacetype.NilReason)))
@@ -3232,19 +3437,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeobstructionidsurfacezonetype := range __gong__sortStageSetInstances(stage.CodeObstructionIdSurfaceZoneTypes, stage.CodeObstructionIdSurfaceZoneType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeobstructionidsurfacezonetype) {
+				continue
 			}
-			codeobstructionidsurfacezonetypeIdent := strings.Replace(codeobstructionidsurfacezonetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeObstructionIdSurfaceZoneType{Name: %s}).Stage(stage)", codeobstructionidsurfacezonetypeIdent, __gong__toRawStringLiteral(codeobstructionidsurfacezonetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeobstructionidsurfacezonetypeIdent := codeobstructionidsurfacezonetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeobstructionidsurfacezonetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeobstructionidsurfacezonetype)
+				stage.RecordKnownExport(expIdent, "CodeObstructionIdSurfaceZoneType", codeobstructionidsurfacezonetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeObstructionIdSurfaceZoneType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeobstructionidsurfacezonetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeObstructionIdSurfaceZoneType{Name: %s}).Stage(stage)", codeobstructionidsurfacezonetypeIdent, __gong__toRawStringLiteral(codeobstructionidsurfacezonetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeobstructionidsurfacezonetypeIdent, __gong__toRawStringLiteral(codeobstructionidsurfacezonetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeobstructionidsurfacezonetypeIdent, __gong__toRawStringLiteral(codeobstructionidsurfacezonetype.NilReason)))
@@ -3253,19 +3459,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codernptype := range __gong__sortStageSetInstances(stage.CodeRNPTypes, stage.CodeRNPType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codernptype) {
+				continue
 			}
-			codernptypeIdent := strings.Replace(codernptype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRNPType{Name: %s}).Stage(stage)", codernptypeIdent, __gong__toRawStringLiteral(codernptype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codernptypeIdent := codernptype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codernptype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codernptype)
+				stage.RecordKnownExport(expIdent, "CodeRNPType", codernptype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRNPType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codernptypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRNPType{Name: %s}).Stage(stage)", codernptypeIdent, __gong__toRawStringLiteral(codernptype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codernptypeIdent, __gong__toRawStringLiteral(codernptype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codernptypeIdent, __gong__toRawStringLiteral(codernptype.NilReason)))
@@ -3274,19 +3481,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codervsmpointroletype := range __gong__sortStageSetInstances(stage.CodeRVSMPointRoleTypes, stage.CodeRVSMPointRoleType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codervsmpointroletype) {
+				continue
 			}
-			codervsmpointroletypeIdent := strings.Replace(codervsmpointroletype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRVSMPointRoleType{Name: %s}).Stage(stage)", codervsmpointroletypeIdent, __gong__toRawStringLiteral(codervsmpointroletype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codervsmpointroletypeIdent := codervsmpointroletype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codervsmpointroletype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codervsmpointroletype)
+				stage.RecordKnownExport(expIdent, "CodeRVSMPointRoleType", codervsmpointroletype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRVSMPointRoleType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codervsmpointroletypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRVSMPointRoleType{Name: %s}).Stage(stage)", codervsmpointroletypeIdent, __gong__toRawStringLiteral(codervsmpointroletype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codervsmpointroletypeIdent, __gong__toRawStringLiteral(codervsmpointroletype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codervsmpointroletypeIdent, __gong__toRawStringLiteral(codervsmpointroletype.NilReason)))
@@ -3295,19 +3503,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codervsmtype := range __gong__sortStageSetInstances(stage.CodeRVSMTypes, stage.CodeRVSMType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codervsmtype) {
+				continue
 			}
-			codervsmtypeIdent := strings.Replace(codervsmtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRVSMType{Name: %s}).Stage(stage)", codervsmtypeIdent, __gong__toRawStringLiteral(codervsmtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codervsmtypeIdent := codervsmtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codervsmtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codervsmtype)
+				stage.RecordKnownExport(expIdent, "CodeRVSMType", codervsmtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRVSMType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codervsmtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRVSMType{Name: %s}).Stage(stage)", codervsmtypeIdent, __gong__toRawStringLiteral(codervsmtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codervsmtypeIdent, __gong__toRawStringLiteral(codervsmtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codervsmtypeIdent, __gong__toRawStringLiteral(codervsmtype.NilReason)))
@@ -3316,19 +3525,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codereferenceroletype := range __gong__sortStageSetInstances(stage.CodeReferenceRoleTypes, stage.CodeReferenceRoleType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codereferenceroletype) {
+				continue
 			}
-			codereferenceroletypeIdent := strings.Replace(codereferenceroletype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeReferenceRoleType{Name: %s}).Stage(stage)", codereferenceroletypeIdent, __gong__toRawStringLiteral(codereferenceroletype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codereferenceroletypeIdent := codereferenceroletype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codereferenceroletype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codereferenceroletype)
+				stage.RecordKnownExport(expIdent, "CodeReferenceRoleType", codereferenceroletype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeReferenceRoleType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codereferenceroletypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeReferenceRoleType{Name: %s}).Stage(stage)", codereferenceroletypeIdent, __gong__toRawStringLiteral(codereferenceroletype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codereferenceroletypeIdent, __gong__toRawStringLiteral(codereferenceroletype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codereferenceroletypeIdent, __gong__toRawStringLiteral(codereferenceroletype.NilReason)))
@@ -3337,19 +3547,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderouteavailabilitytype := range __gong__sortStageSetInstances(stage.CodeRouteAvailabilityTypes, stage.CodeRouteAvailabilityType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderouteavailabilitytype) {
+				continue
 			}
-			coderouteavailabilitytypeIdent := strings.Replace(coderouteavailabilitytype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteAvailabilityType{Name: %s}).Stage(stage)", coderouteavailabilitytypeIdent, __gong__toRawStringLiteral(coderouteavailabilitytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderouteavailabilitytypeIdent := coderouteavailabilitytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderouteavailabilitytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderouteavailabilitytype)
+				stage.RecordKnownExport(expIdent, "CodeRouteAvailabilityType", coderouteavailabilitytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteAvailabilityType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderouteavailabilitytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteAvailabilityType{Name: %s}).Stage(stage)", coderouteavailabilitytypeIdent, __gong__toRawStringLiteral(coderouteavailabilitytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderouteavailabilitytypeIdent, __gong__toRawStringLiteral(coderouteavailabilitytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderouteavailabilitytypeIdent, __gong__toRawStringLiteral(coderouteavailabilitytype.NilReason)))
@@ -3358,19 +3569,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderoutedesignatorlettertype := range __gong__sortStageSetInstances(stage.CodeRouteDesignatorLetterTypes, stage.CodeRouteDesignatorLetterType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderoutedesignatorlettertype) {
+				continue
 			}
-			coderoutedesignatorlettertypeIdent := strings.Replace(coderoutedesignatorlettertype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteDesignatorLetterType{Name: %s}).Stage(stage)", coderoutedesignatorlettertypeIdent, __gong__toRawStringLiteral(coderoutedesignatorlettertype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderoutedesignatorlettertypeIdent := coderoutedesignatorlettertype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderoutedesignatorlettertype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderoutedesignatorlettertype)
+				stage.RecordKnownExport(expIdent, "CodeRouteDesignatorLetterType", coderoutedesignatorlettertype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteDesignatorLetterType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderoutedesignatorlettertypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteDesignatorLetterType{Name: %s}).Stage(stage)", coderoutedesignatorlettertypeIdent, __gong__toRawStringLiteral(coderoutedesignatorlettertype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderoutedesignatorlettertypeIdent, __gong__toRawStringLiteral(coderoutedesignatorlettertype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderoutedesignatorlettertypeIdent, __gong__toRawStringLiteral(coderoutedesignatorlettertype.NilReason)))
@@ -3379,19 +3591,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderoutedesignatorprefixtype := range __gong__sortStageSetInstances(stage.CodeRouteDesignatorPrefixTypes, stage.CodeRouteDesignatorPrefixType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderoutedesignatorprefixtype) {
+				continue
 			}
-			coderoutedesignatorprefixtypeIdent := strings.Replace(coderoutedesignatorprefixtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteDesignatorPrefixType{Name: %s}).Stage(stage)", coderoutedesignatorprefixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorprefixtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderoutedesignatorprefixtypeIdent := coderoutedesignatorprefixtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderoutedesignatorprefixtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderoutedesignatorprefixtype)
+				stage.RecordKnownExport(expIdent, "CodeRouteDesignatorPrefixType", coderoutedesignatorprefixtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteDesignatorPrefixType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderoutedesignatorprefixtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteDesignatorPrefixType{Name: %s}).Stage(stage)", coderoutedesignatorprefixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorprefixtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderoutedesignatorprefixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorprefixtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderoutedesignatorprefixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorprefixtype.NilReason)))
@@ -3400,19 +3613,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderoutedesignatorsuffixtype := range __gong__sortStageSetInstances(stage.CodeRouteDesignatorSuffixTypes, stage.CodeRouteDesignatorSuffixType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderoutedesignatorsuffixtype) {
+				continue
 			}
-			coderoutedesignatorsuffixtypeIdent := strings.Replace(coderoutedesignatorsuffixtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteDesignatorSuffixType{Name: %s}).Stage(stage)", coderoutedesignatorsuffixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorsuffixtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderoutedesignatorsuffixtypeIdent := coderoutedesignatorsuffixtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderoutedesignatorsuffixtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderoutedesignatorsuffixtype)
+				stage.RecordKnownExport(expIdent, "CodeRouteDesignatorSuffixType", coderoutedesignatorsuffixtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteDesignatorSuffixType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderoutedesignatorsuffixtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteDesignatorSuffixType{Name: %s}).Stage(stage)", coderoutedesignatorsuffixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorsuffixtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderoutedesignatorsuffixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorsuffixtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderoutedesignatorsuffixtypeIdent, __gong__toRawStringLiteral(coderoutedesignatorsuffixtype.NilReason)))
@@ -3421,19 +3635,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderoutenavigationtype := range __gong__sortStageSetInstances(stage.CodeRouteNavigationTypes, stage.CodeRouteNavigationType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderoutenavigationtype) {
+				continue
 			}
-			coderoutenavigationtypeIdent := strings.Replace(coderoutenavigationtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteNavigationType{Name: %s}).Stage(stage)", coderoutenavigationtypeIdent, __gong__toRawStringLiteral(coderoutenavigationtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderoutenavigationtypeIdent := coderoutenavigationtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderoutenavigationtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderoutenavigationtype)
+				stage.RecordKnownExport(expIdent, "CodeRouteNavigationType", coderoutenavigationtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteNavigationType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderoutenavigationtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteNavigationType{Name: %s}).Stage(stage)", coderoutenavigationtypeIdent, __gong__toRawStringLiteral(coderoutenavigationtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderoutenavigationtypeIdent, __gong__toRawStringLiteral(coderoutenavigationtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderoutenavigationtypeIdent, __gong__toRawStringLiteral(coderoutenavigationtype.NilReason)))
@@ -3442,19 +3657,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderouteorigintype := range __gong__sortStageSetInstances(stage.CodeRouteOriginTypes, stage.CodeRouteOriginType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderouteorigintype) {
+				continue
 			}
-			coderouteorigintypeIdent := strings.Replace(coderouteorigintype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteOriginType{Name: %s}).Stage(stage)", coderouteorigintypeIdent, __gong__toRawStringLiteral(coderouteorigintype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderouteorigintypeIdent := coderouteorigintype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderouteorigintype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderouteorigintype)
+				stage.RecordKnownExport(expIdent, "CodeRouteOriginType", coderouteorigintype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteOriginType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderouteorigintypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteOriginType{Name: %s}).Stage(stage)", coderouteorigintypeIdent, __gong__toRawStringLiteral(coderouteorigintype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderouteorigintypeIdent, __gong__toRawStringLiteral(coderouteorigintype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderouteorigintypeIdent, __gong__toRawStringLiteral(coderouteorigintype.NilReason)))
@@ -3463,19 +3679,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderoutesegmentpathtype := range __gong__sortStageSetInstances(stage.CodeRouteSegmentPathTypes, stage.CodeRouteSegmentPathType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderoutesegmentpathtype) {
+				continue
 			}
-			coderoutesegmentpathtypeIdent := strings.Replace(coderoutesegmentpathtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteSegmentPathType{Name: %s}).Stage(stage)", coderoutesegmentpathtypeIdent, __gong__toRawStringLiteral(coderoutesegmentpathtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderoutesegmentpathtypeIdent := coderoutesegmentpathtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderoutesegmentpathtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderoutesegmentpathtype)
+				stage.RecordKnownExport(expIdent, "CodeRouteSegmentPathType", coderoutesegmentpathtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteSegmentPathType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderoutesegmentpathtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteSegmentPathType{Name: %s}).Stage(stage)", coderoutesegmentpathtypeIdent, __gong__toRawStringLiteral(coderoutesegmentpathtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderoutesegmentpathtypeIdent, __gong__toRawStringLiteral(coderoutesegmentpathtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderoutesegmentpathtypeIdent, __gong__toRawStringLiteral(coderoutesegmentpathtype.NilReason)))
@@ -3484,19 +3701,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderoutetype := range __gong__sortStageSetInstances(stage.CodeRouteTypes, stage.CodeRouteType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderoutetype) {
+				continue
 			}
-			coderoutetypeIdent := strings.Replace(coderoutetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRouteType{Name: %s}).Stage(stage)", coderoutetypeIdent, __gong__toRawStringLiteral(coderoutetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderoutetypeIdent := coderoutetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderoutetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderoutetype)
+				stage.RecordKnownExport(expIdent, "CodeRouteType", coderoutetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRouteType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderoutetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRouteType{Name: %s}).Stage(stage)", coderoutetypeIdent, __gong__toRawStringLiteral(coderoutetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderoutetypeIdent, __gong__toRawStringLiteral(coderoutetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderoutetypeIdent, __gong__toRawStringLiteral(coderoutetype.NilReason)))
@@ -3505,19 +3723,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderuleproceduretitletype := range __gong__sortStageSetInstances(stage.CodeRuleProcedureTitleTypes, stage.CodeRuleProcedureTitleType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderuleproceduretitletype) {
+				continue
 			}
-			coderuleproceduretitletypeIdent := strings.Replace(coderuleproceduretitletype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRuleProcedureTitleType{Name: %s}).Stage(stage)", coderuleproceduretitletypeIdent, __gong__toRawStringLiteral(coderuleproceduretitletype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderuleproceduretitletypeIdent := coderuleproceduretitletype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderuleproceduretitletype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderuleproceduretitletype)
+				stage.RecordKnownExport(expIdent, "CodeRuleProcedureTitleType", coderuleproceduretitletype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRuleProcedureTitleType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderuleproceduretitletypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRuleProcedureTitleType{Name: %s}).Stage(stage)", coderuleproceduretitletypeIdent, __gong__toRawStringLiteral(coderuleproceduretitletype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderuleproceduretitletypeIdent, __gong__toRawStringLiteral(coderuleproceduretitletype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderuleproceduretitletypeIdent, __gong__toRawStringLiteral(coderuleproceduretitletype.NilReason)))
@@ -3526,19 +3745,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coderuleproceduretype := range __gong__sortStageSetInstances(stage.CodeRuleProcedureTypes, stage.CodeRuleProcedureType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coderuleproceduretype) {
+				continue
 			}
-			coderuleproceduretypeIdent := strings.Replace(coderuleproceduretype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeRuleProcedureType{Name: %s}).Stage(stage)", coderuleproceduretypeIdent, __gong__toRawStringLiteral(coderuleproceduretype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			coderuleproceduretypeIdent := coderuleproceduretype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(coderuleproceduretype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coderuleproceduretype)
+				stage.RecordKnownExport(expIdent, "CodeRuleProcedureType", coderuleproceduretype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeRuleProcedureType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coderuleproceduretypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeRuleProcedureType{Name: %s}).Stage(stage)", coderuleproceduretypeIdent, __gong__toRawStringLiteral(coderuleproceduretype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", coderuleproceduretypeIdent, __gong__toRawStringLiteral(coderuleproceduretype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", coderuleproceduretypeIdent, __gong__toRawStringLiteral(coderuleproceduretype.NilReason)))
@@ -3547,19 +3767,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codesidetype := range __gong__sortStageSetInstances(stage.CodeSideTypes, stage.CodeSideType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codesidetype) {
+				continue
 			}
-			codesidetypeIdent := strings.Replace(codesidetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeSideType{Name: %s}).Stage(stage)", codesidetypeIdent, __gong__toRawStringLiteral(codesidetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codesidetypeIdent := codesidetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codesidetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codesidetype)
+				stage.RecordKnownExport(expIdent, "CodeSideType", codesidetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeSideType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codesidetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeSideType{Name: %s}).Stage(stage)", codesidetypeIdent, __gong__toRawStringLiteral(codesidetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codesidetypeIdent, __gong__toRawStringLiteral(codesidetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codesidetypeIdent, __gong__toRawStringLiteral(codesidetype.NilReason)))
@@ -3568,19 +3789,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codespeedreferencetype := range __gong__sortStageSetInstances(stage.CodeSpeedReferenceTypes, stage.CodeSpeedReferenceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codespeedreferencetype) {
+				continue
 			}
-			codespeedreferencetypeIdent := strings.Replace(codespeedreferencetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeSpeedReferenceType{Name: %s}).Stage(stage)", codespeedreferencetypeIdent, __gong__toRawStringLiteral(codespeedreferencetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codespeedreferencetypeIdent := codespeedreferencetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codespeedreferencetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codespeedreferencetype)
+				stage.RecordKnownExport(expIdent, "CodeSpeedReferenceType", codespeedreferencetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeSpeedReferenceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codespeedreferencetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeSpeedReferenceType{Name: %s}).Stage(stage)", codespeedreferencetypeIdent, __gong__toRawStringLiteral(codespeedreferencetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codespeedreferencetypeIdent, __gong__toRawStringLiteral(codespeedreferencetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codespeedreferencetypeIdent, __gong__toRawStringLiteral(codespeedreferencetype.NilReason)))
@@ -3589,19 +3811,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codetacanchanneltype := range __gong__sortStageSetInstances(stage.CodeTACANChannelTypes, stage.CodeTACANChannelType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codetacanchanneltype) {
+				continue
 			}
-			codetacanchanneltypeIdent := strings.Replace(codetacanchanneltype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeTACANChannelType{Name: %s}).Stage(stage)", codetacanchanneltypeIdent, __gong__toRawStringLiteral(codetacanchanneltype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codetacanchanneltypeIdent := codetacanchanneltype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codetacanchanneltype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codetacanchanneltype)
+				stage.RecordKnownExport(expIdent, "CodeTACANChannelType", codetacanchanneltype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeTACANChannelType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codetacanchanneltypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeTACANChannelType{Name: %s}).Stage(stage)", codetacanchanneltypeIdent, __gong__toRawStringLiteral(codetacanchanneltype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codetacanchanneltypeIdent, __gong__toRawStringLiteral(codetacanchanneltype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codetacanchanneltypeIdent, __gong__toRawStringLiteral(codetacanchanneltype.NilReason)))
@@ -3610,19 +3833,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codetelecomnetworktype := range __gong__sortStageSetInstances(stage.CodeTelecomNetworkTypes, stage.CodeTelecomNetworkType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codetelecomnetworktype) {
+				continue
 			}
-			codetelecomnetworktypeIdent := strings.Replace(codetelecomnetworktype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeTelecomNetworkType{Name: %s}).Stage(stage)", codetelecomnetworktypeIdent, __gong__toRawStringLiteral(codetelecomnetworktype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codetelecomnetworktypeIdent := codetelecomnetworktype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codetelecomnetworktype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codetelecomnetworktype)
+				stage.RecordKnownExport(expIdent, "CodeTelecomNetworkType", codetelecomnetworktype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeTelecomNetworkType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codetelecomnetworktypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeTelecomNetworkType{Name: %s}).Stage(stage)", codetelecomnetworktypeIdent, __gong__toRawStringLiteral(codetelecomnetworktype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codetelecomnetworktypeIdent, __gong__toRawStringLiteral(codetelecomnetworktype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codetelecomnetworktypeIdent, __gong__toRawStringLiteral(codetelecomnetworktype.NilReason)))
@@ -3631,19 +3855,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codetimeeventcombinationtype := range __gong__sortStageSetInstances(stage.CodeTimeEventCombinationTypes, stage.CodeTimeEventCombinationType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codetimeeventcombinationtype) {
+				continue
 			}
-			codetimeeventcombinationtypeIdent := strings.Replace(codetimeeventcombinationtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeTimeEventCombinationType{Name: %s}).Stage(stage)", codetimeeventcombinationtypeIdent, __gong__toRawStringLiteral(codetimeeventcombinationtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codetimeeventcombinationtypeIdent := codetimeeventcombinationtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codetimeeventcombinationtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codetimeeventcombinationtype)
+				stage.RecordKnownExport(expIdent, "CodeTimeEventCombinationType", codetimeeventcombinationtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeTimeEventCombinationType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codetimeeventcombinationtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeTimeEventCombinationType{Name: %s}).Stage(stage)", codetimeeventcombinationtypeIdent, __gong__toRawStringLiteral(codetimeeventcombinationtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codetimeeventcombinationtypeIdent, __gong__toRawStringLiteral(codetimeeventcombinationtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codetimeeventcombinationtypeIdent, __gong__toRawStringLiteral(codetimeeventcombinationtype.NilReason)))
@@ -3652,19 +3877,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codetimeeventtype := range __gong__sortStageSetInstances(stage.CodeTimeEventTypes, stage.CodeTimeEventType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codetimeeventtype) {
+				continue
 			}
-			codetimeeventtypeIdent := strings.Replace(codetimeeventtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeTimeEventType{Name: %s}).Stage(stage)", codetimeeventtypeIdent, __gong__toRawStringLiteral(codetimeeventtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codetimeeventtypeIdent := codetimeeventtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codetimeeventtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codetimeeventtype)
+				stage.RecordKnownExport(expIdent, "CodeTimeEventType", codetimeeventtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeTimeEventType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codetimeeventtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeTimeEventType{Name: %s}).Stage(stage)", codetimeeventtypeIdent, __gong__toRawStringLiteral(codetimeeventtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codetimeeventtypeIdent, __gong__toRawStringLiteral(codetimeeventtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codetimeeventtypeIdent, __gong__toRawStringLiteral(codetimeeventtype.NilReason)))
@@ -3673,19 +3899,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codetimereferencetype := range __gong__sortStageSetInstances(stage.CodeTimeReferenceTypes, stage.CodeTimeReferenceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codetimereferencetype) {
+				continue
 			}
-			codetimereferencetypeIdent := strings.Replace(codetimereferencetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeTimeReferenceType{Name: %s}).Stage(stage)", codetimereferencetypeIdent, __gong__toRawStringLiteral(codetimereferencetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codetimereferencetypeIdent := codetimereferencetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codetimereferencetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codetimereferencetype)
+				stage.RecordKnownExport(expIdent, "CodeTimeReferenceType", codetimereferencetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeTimeReferenceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codetimereferencetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeTimeReferenceType{Name: %s}).Stage(stage)", codetimereferencetypeIdent, __gong__toRawStringLiteral(codetimereferencetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codetimereferencetypeIdent, __gong__toRawStringLiteral(codetimereferencetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codetimereferencetypeIdent, __gong__toRawStringLiteral(codetimereferencetype.NilReason)))
@@ -3694,19 +3921,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codetranspondertype := range __gong__sortStageSetInstances(stage.CodeTransponderTypes, stage.CodeTransponderType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codetranspondertype) {
+				continue
 			}
-			codetranspondertypeIdent := strings.Replace(codetranspondertype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeTransponderType{Name: %s}).Stage(stage)", codetranspondertypeIdent, __gong__toRawStringLiteral(codetranspondertype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codetranspondertypeIdent := codetranspondertype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codetranspondertype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codetranspondertype)
+				stage.RecordKnownExport(expIdent, "CodeTransponderType", codetranspondertype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeTransponderType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codetranspondertypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeTransponderType{Name: %s}).Stage(stage)", codetranspondertypeIdent, __gong__toRawStringLiteral(codetranspondertype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codetranspondertypeIdent, __gong__toRawStringLiteral(codetranspondertype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codetranspondertypeIdent, __gong__toRawStringLiteral(codetranspondertype.NilReason)))
@@ -3715,19 +3943,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeupperalphatype := range __gong__sortStageSetInstances(stage.CodeUpperAlphaTypes, stage.CodeUpperAlphaType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeupperalphatype) {
+				continue
 			}
-			codeupperalphatypeIdent := strings.Replace(codeupperalphatype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeUpperAlphaType{Name: %s}).Stage(stage)", codeupperalphatypeIdent, __gong__toRawStringLiteral(codeupperalphatype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeupperalphatypeIdent := codeupperalphatype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeupperalphatype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeupperalphatype)
+				stage.RecordKnownExport(expIdent, "CodeUpperAlphaType", codeupperalphatype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeUpperAlphaType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeupperalphatypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeUpperAlphaType{Name: %s}).Stage(stage)", codeupperalphatypeIdent, __gong__toRawStringLiteral(codeupperalphatype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeupperalphatypeIdent, __gong__toRawStringLiteral(codeupperalphatype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeupperalphatypeIdent, __gong__toRawStringLiteral(codeupperalphatype.NilReason)))
@@ -3736,19 +3965,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codevalueinterpretationtype := range __gong__sortStageSetInstances(stage.CodeValueInterpretationTypes, stage.CodeValueInterpretationType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codevalueinterpretationtype) {
+				continue
 			}
-			codevalueinterpretationtypeIdent := strings.Replace(codevalueinterpretationtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeValueInterpretationType{Name: %s}).Stage(stage)", codevalueinterpretationtypeIdent, __gong__toRawStringLiteral(codevalueinterpretationtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codevalueinterpretationtypeIdent := codevalueinterpretationtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codevalueinterpretationtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codevalueinterpretationtype)
+				stage.RecordKnownExport(expIdent, "CodeValueInterpretationType", codevalueinterpretationtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeValueInterpretationType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codevalueinterpretationtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeValueInterpretationType{Name: %s}).Stage(stage)", codevalueinterpretationtypeIdent, __gong__toRawStringLiteral(codevalueinterpretationtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codevalueinterpretationtypeIdent, __gong__toRawStringLiteral(codevalueinterpretationtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codevalueinterpretationtypeIdent, __gong__toRawStringLiteral(codevalueinterpretationtype.NilReason)))
@@ -3757,19 +3987,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeverticaldatumtype := range __gong__sortStageSetInstances(stage.CodeVerticalDatumTypes, stage.CodeVerticalDatumType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeverticaldatumtype) {
+				continue
 			}
-			codeverticaldatumtypeIdent := strings.Replace(codeverticaldatumtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeVerticalDatumType{Name: %s}).Stage(stage)", codeverticaldatumtypeIdent, __gong__toRawStringLiteral(codeverticaldatumtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeverticaldatumtypeIdent := codeverticaldatumtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeverticaldatumtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeverticaldatumtype)
+				stage.RecordKnownExport(expIdent, "CodeVerticalDatumType", codeverticaldatumtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeVerticalDatumType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeverticaldatumtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeVerticalDatumType{Name: %s}).Stage(stage)", codeverticaldatumtypeIdent, __gong__toRawStringLiteral(codeverticaldatumtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeverticaldatumtypeIdent, __gong__toRawStringLiteral(codeverticaldatumtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeverticaldatumtypeIdent, __gong__toRawStringLiteral(codeverticaldatumtype.NilReason)))
@@ -3778,19 +4009,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeverticalreferencetype := range __gong__sortStageSetInstances(stage.CodeVerticalReferenceTypes, stage.CodeVerticalReferenceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeverticalreferencetype) {
+				continue
 			}
-			codeverticalreferencetypeIdent := strings.Replace(codeverticalreferencetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeVerticalReferenceType{Name: %s}).Stage(stage)", codeverticalreferencetypeIdent, __gong__toRawStringLiteral(codeverticalreferencetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeverticalreferencetypeIdent := codeverticalreferencetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeverticalreferencetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeverticalreferencetype)
+				stage.RecordKnownExport(expIdent, "CodeVerticalReferenceType", codeverticalreferencetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeVerticalReferenceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeverticalreferencetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeVerticalReferenceType{Name: %s}).Stage(stage)", codeverticalreferencetypeIdent, __gong__toRawStringLiteral(codeverticalreferencetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeverticalreferencetypeIdent, __gong__toRawStringLiteral(codeverticalreferencetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeverticalreferencetypeIdent, __gong__toRawStringLiteral(codeverticalreferencetype.NilReason)))
@@ -3799,19 +4031,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codewaketurbulencetype := range __gong__sortStageSetInstances(stage.CodeWakeTurbulenceTypes, stage.CodeWakeTurbulenceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codewaketurbulencetype) {
+				continue
 			}
-			codewaketurbulencetypeIdent := strings.Replace(codewaketurbulencetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeWakeTurbulenceType{Name: %s}).Stage(stage)", codewaketurbulencetypeIdent, __gong__toRawStringLiteral(codewaketurbulencetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codewaketurbulencetypeIdent := codewaketurbulencetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codewaketurbulencetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codewaketurbulencetype)
+				stage.RecordKnownExport(expIdent, "CodeWakeTurbulenceType", codewaketurbulencetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeWakeTurbulenceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codewaketurbulencetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeWakeTurbulenceType{Name: %s}).Stage(stage)", codewaketurbulencetypeIdent, __gong__toRawStringLiteral(codewaketurbulencetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codewaketurbulencetypeIdent, __gong__toRawStringLiteral(codewaketurbulencetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codewaketurbulencetypeIdent, __gong__toRawStringLiteral(codewaketurbulencetype.NilReason)))
@@ -3820,19 +4053,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codeyesnotype := range __gong__sortStageSetInstances(stage.CodeYesNoTypes, stage.CodeYesNoType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codeyesnotype) {
+				continue
 			}
-			codeyesnotypeIdent := strings.Replace(codeyesnotype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.CodeYesNoType{Name: %s}).Stage(stage)", codeyesnotypeIdent, __gong__toRawStringLiteral(codeyesnotype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codeyesnotypeIdent := codeyesnotype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codeyesnotype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codeyesnotype)
+				stage.RecordKnownExport(expIdent, "CodeYesNoType", codeyesnotype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.CodeYesNoType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codeyesnotypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.CodeYesNoType{Name: %s}).Stage(stage)", codeyesnotypeIdent, __gong__toRawStringLiteral(codeyesnotype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codeyesnotypeIdent, __gong__toRawStringLiteral(codeyesnotype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", codeyesnotypeIdent, __gong__toRawStringLiteral(codeyesnotype.NilReason)))
@@ -3841,19 +4075,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, datemonthdaytype := range __gong__sortStageSetInstances(stage.DateMonthDayTypes, stage.DateMonthDayType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datemonthdaytype) {
+				continue
 			}
-			datemonthdaytypeIdent := strings.Replace(datemonthdaytype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.DateMonthDayType{Name: %s}).Stage(stage)", datemonthdaytypeIdent, __gong__toRawStringLiteral(datemonthdaytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			datemonthdaytypeIdent := datemonthdaytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(datemonthdaytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datemonthdaytype)
+				stage.RecordKnownExport(expIdent, "DateMonthDayType", datemonthdaytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.DateMonthDayType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datemonthdaytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.DateMonthDayType{Name: %s}).Stage(stage)", datemonthdaytypeIdent, __gong__toRawStringLiteral(datemonthdaytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datemonthdaytypeIdent, __gong__toRawStringLiteral(datemonthdaytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", datemonthdaytypeIdent, __gong__toRawStringLiteral(datemonthdaytype.NilReason)))
@@ -3862,19 +4097,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, nonumbertype := range __gong__sortStageSetInstances(stage.NoNumberTypes, stage.NoNumberType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(nonumbertype) {
+				continue
 			}
-			nonumbertypeIdent := strings.Replace(nonumbertype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.NoNumberType{Name: %s}).Stage(stage)", nonumbertypeIdent, __gong__toRawStringLiteral(nonumbertype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			nonumbertypeIdent := nonumbertype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(nonumbertype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(nonumbertype)
+				stage.RecordKnownExport(expIdent, "NoNumberType", nonumbertype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.NoNumberType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", nonumbertypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.NoNumberType{Name: %s}).Stage(stage)", nonumbertypeIdent, __gong__toRawStringLiteral(nonumbertype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", nonumbertypeIdent, __gong__toRawStringLiteral(nonumbertype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", nonumbertypeIdent, __gong__toRawStringLiteral(nonumbertype.NilReason)))
@@ -3883,19 +4119,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, nosequencetype := range __gong__sortStageSetInstances(stage.NoSequenceTypes, stage.NoSequenceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(nosequencetype) {
+				continue
 			}
-			nosequencetypeIdent := strings.Replace(nosequencetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.NoSequenceType{Name: %s}).Stage(stage)", nosequencetypeIdent, __gong__toRawStringLiteral(nosequencetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			nosequencetypeIdent := nosequencetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(nosequencetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(nosequencetype)
+				stage.RecordKnownExport(expIdent, "NoSequenceType", nosequencetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.NoSequenceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", nosequencetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.NoSequenceType{Name: %s}).Stage(stage)", nosequencetypeIdent, __gong__toRawStringLiteral(nosequencetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", nosequencetypeIdent, __gong__toRawStringLiteral(nosequencetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", nosequencetypeIdent, __gong__toRawStringLiteral(nosequencetype.NilReason)))
@@ -3904,19 +4141,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, textaddresstype := range __gong__sortStageSetInstances(stage.TextAddressTypes, stage.TextAddressType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(textaddresstype) {
+				continue
 			}
-			textaddresstypeIdent := strings.Replace(textaddresstype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TextAddressType{Name: %s}).Stage(stage)", textaddresstypeIdent, __gong__toRawStringLiteral(textaddresstype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			textaddresstypeIdent := textaddresstype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(textaddresstype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(textaddresstype)
+				stage.RecordKnownExport(expIdent, "TextAddressType", textaddresstype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TextAddressType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textaddresstypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TextAddressType{Name: %s}).Stage(stage)", textaddresstypeIdent, __gong__toRawStringLiteral(textaddresstype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", textaddresstypeIdent, __gong__toRawStringLiteral(textaddresstype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", textaddresstypeIdent, __gong__toRawStringLiteral(textaddresstype.NilReason)))
@@ -3925,19 +4163,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, textdesignatortype := range __gong__sortStageSetInstances(stage.TextDesignatorTypes, stage.TextDesignatorType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(textdesignatortype) {
+				continue
 			}
-			textdesignatortypeIdent := strings.Replace(textdesignatortype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TextDesignatorType{Name: %s}).Stage(stage)", textdesignatortypeIdent, __gong__toRawStringLiteral(textdesignatortype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			textdesignatortypeIdent := textdesignatortype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(textdesignatortype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(textdesignatortype)
+				stage.RecordKnownExport(expIdent, "TextDesignatorType", textdesignatortype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TextDesignatorType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textdesignatortypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TextDesignatorType{Name: %s}).Stage(stage)", textdesignatortypeIdent, __gong__toRawStringLiteral(textdesignatortype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", textdesignatortypeIdent, __gong__toRawStringLiteral(textdesignatortype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", textdesignatortypeIdent, __gong__toRawStringLiteral(textdesignatortype.NilReason)))
@@ -3946,19 +4185,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, textinstructiontype := range __gong__sortStageSetInstances(stage.TextInstructionTypes, stage.TextInstructionType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(textinstructiontype) {
+				continue
 			}
-			textinstructiontypeIdent := strings.Replace(textinstructiontype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TextInstructionType{Name: %s}).Stage(stage)", textinstructiontypeIdent, __gong__toRawStringLiteral(textinstructiontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			textinstructiontypeIdent := textinstructiontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(textinstructiontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(textinstructiontype)
+				stage.RecordKnownExport(expIdent, "TextInstructionType", textinstructiontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TextInstructionType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textinstructiontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TextInstructionType{Name: %s}).Stage(stage)", textinstructiontypeIdent, __gong__toRawStringLiteral(textinstructiontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", textinstructiontypeIdent, __gong__toRawStringLiteral(textinstructiontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", textinstructiontypeIdent, __gong__toRawStringLiteral(textinstructiontype.NilReason)))
@@ -3967,19 +4207,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, textnametype := range __gong__sortStageSetInstances(stage.TextNameTypes, stage.TextNameType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(textnametype) {
+				continue
 			}
-			textnametypeIdent := strings.Replace(textnametype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TextNameType{Name: %s}).Stage(stage)", textnametypeIdent, __gong__toRawStringLiteral(textnametype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			textnametypeIdent := textnametype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(textnametype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(textnametype)
+				stage.RecordKnownExport(expIdent, "TextNameType", textnametype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TextNameType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textnametypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TextNameType{Name: %s}).Stage(stage)", textnametypeIdent, __gong__toRawStringLiteral(textnametype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", textnametypeIdent, __gong__toRawStringLiteral(textnametype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", textnametypeIdent, __gong__toRawStringLiteral(textnametype.NilReason)))
@@ -3988,19 +4229,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, textnotetype := range __gong__sortStageSetInstances(stage.TextNoteTypes, stage.TextNoteType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(textnotetype) {
+				continue
 			}
-			textnotetypeIdent := strings.Replace(textnotetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TextNoteType{Name: %s}).Stage(stage)", textnotetypeIdent, __gong__toRawStringLiteral(textnotetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			textnotetypeIdent := textnotetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(textnotetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(textnotetype)
+				stage.RecordKnownExport(expIdent, "TextNoteType", textnotetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TextNoteType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textnotetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TextNoteType{Name: %s}).Stage(stage)", textnotetypeIdent, __gong__toRawStringLiteral(textnotetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", textnotetypeIdent, __gong__toRawStringLiteral(textnotetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", textnotetypeIdent, __gong__toRawStringLiteral(textnotetype.NilReason)))
@@ -4010,19 +4252,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, textphonetype := range __gong__sortStageSetInstances(stage.TextPhoneTypes, stage.TextPhoneType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(textphonetype) {
+				continue
 			}
-			textphonetypeIdent := strings.Replace(textphonetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TextPhoneType{Name: %s}).Stage(stage)", textphonetypeIdent, __gong__toRawStringLiteral(textphonetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			textphonetypeIdent := textphonetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(textphonetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(textphonetype)
+				stage.RecordKnownExport(expIdent, "TextPhoneType", textphonetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TextPhoneType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textphonetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TextPhoneType{Name: %s}).Stage(stage)", textphonetypeIdent, __gong__toRawStringLiteral(textphonetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", textphonetypeIdent, __gong__toRawStringLiteral(textphonetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", textphonetypeIdent, __gong__toRawStringLiteral(textphonetype.NilReason)))
@@ -4031,19 +4274,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, textpropertynametype := range __gong__sortStageSetInstances(stage.TextPropertyNameTypes, stage.TextPropertyNameType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(textpropertynametype) {
+				continue
 			}
-			textpropertynametypeIdent := strings.Replace(textpropertynametype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TextPropertyNameType{Name: %s}).Stage(stage)", textpropertynametypeIdent, __gong__toRawStringLiteral(textpropertynametype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			textpropertynametypeIdent := textpropertynametype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(textpropertynametype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(textpropertynametype)
+				stage.RecordKnownExport(expIdent, "TextPropertyNameType", textpropertynametype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TextPropertyNameType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textpropertynametypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TextPropertyNameType{Name: %s}).Stage(stage)", textpropertynametypeIdent, __gong__toRawStringLiteral(textpropertynametype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", textpropertynametypeIdent, __gong__toRawStringLiteral(textpropertynametype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", textpropertynametypeIdent, __gong__toRawStringLiteral(textpropertynametype.NilReason)))
@@ -4052,19 +4296,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, timetype := range __gong__sortStageSetInstances(stage.TimeTypes, stage.TimeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(timetype) {
+				continue
 			}
-			timetypeIdent := strings.Replace(timetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.TimeType{Name: %s}).Stage(stage)", timetypeIdent, __gong__toRawStringLiteral(timetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			timetypeIdent := timetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(timetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(timetype)
+				stage.RecordKnownExport(expIdent, "TimeType", timetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.TimeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.TimeType{Name: %s}).Stage(stage)", timetypeIdent, __gong__toRawStringLiteral(timetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", timetypeIdent, __gong__toRawStringLiteral(timetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", timetypeIdent, __gong__toRawStringLiteral(timetype.NilReason)))
@@ -4073,19 +4318,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valangletype := range __gong__sortStageSetInstances(stage.ValAngleTypes, stage.ValAngleType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valangletype) {
+				continue
 			}
-			valangletypeIdent := strings.Replace(valangletype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValAngleType{Name: %s}).Stage(stage)", valangletypeIdent, __gong__toRawStringLiteral(valangletype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valangletypeIdent := valangletype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valangletype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valangletype)
+				stage.RecordKnownExport(expIdent, "ValAngleType", valangletype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValAngleType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valangletypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValAngleType{Name: %s}).Stage(stage)", valangletypeIdent, __gong__toRawStringLiteral(valangletype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valangletypeIdent, __gong__toRawStringLiteral(valangletype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", valangletypeIdent, __gong__toRawStringLiteral(valangletype.NilReason)))
@@ -4094,19 +4340,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valbearingtype := range __gong__sortStageSetInstances(stage.ValBearingTypes, stage.ValBearingType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valbearingtype) {
+				continue
 			}
-			valbearingtypeIdent := strings.Replace(valbearingtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValBearingType{Name: %s}).Stage(stage)", valbearingtypeIdent, __gong__toRawStringLiteral(valbearingtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valbearingtypeIdent := valbearingtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valbearingtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valbearingtype)
+				stage.RecordKnownExport(expIdent, "ValBearingType", valbearingtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValBearingType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valbearingtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValBearingType{Name: %s}).Stage(stage)", valbearingtypeIdent, __gong__toRawStringLiteral(valbearingtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valbearingtypeIdent, __gong__toRawStringLiteral(valbearingtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", valbearingtypeIdent, __gong__toRawStringLiteral(valbearingtype.NilReason)))
@@ -4115,19 +4362,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valdistancesignedtype := range __gong__sortStageSetInstances(stage.ValDistanceSignedTypes, stage.ValDistanceSignedType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valdistancesignedtype) {
+				continue
 			}
-			valdistancesignedtypeIdent := strings.Replace(valdistancesignedtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValDistanceSignedType{Name: %s}).Stage(stage)", valdistancesignedtypeIdent, __gong__toRawStringLiteral(valdistancesignedtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valdistancesignedtypeIdent := valdistancesignedtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valdistancesignedtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valdistancesignedtype)
+				stage.RecordKnownExport(expIdent, "ValDistanceSignedType", valdistancesignedtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValDistanceSignedType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valdistancesignedtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValDistanceSignedType{Name: %s}).Stage(stage)", valdistancesignedtypeIdent, __gong__toRawStringLiteral(valdistancesignedtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valdistancesignedtypeIdent, __gong__toRawStringLiteral(valdistancesignedtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Uom = %s", valdistancesignedtypeIdent, __gong__toRawStringLiteral(valdistancesignedtype.Uom)))
@@ -4137,19 +4385,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valdistancetype := range __gong__sortStageSetInstances(stage.ValDistanceTypes, stage.ValDistanceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valdistancetype) {
+				continue
 			}
-			valdistancetypeIdent := strings.Replace(valdistancetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValDistanceType{Name: %s}).Stage(stage)", valdistancetypeIdent, __gong__toRawStringLiteral(valdistancetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valdistancetypeIdent := valdistancetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valdistancetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valdistancetype)
+				stage.RecordKnownExport(expIdent, "ValDistanceType", valdistancetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValDistanceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valdistancetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValDistanceType{Name: %s}).Stage(stage)", valdistancetypeIdent, __gong__toRawStringLiteral(valdistancetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valdistancetypeIdent, __gong__toRawStringLiteral(valdistancetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Uom = %s", valdistancetypeIdent, __gong__toRawStringLiteral(valdistancetype.Uom)))
@@ -4159,19 +4408,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valdistanceverticaltype := range __gong__sortStageSetInstances(stage.ValDistanceVerticalTypes, stage.ValDistanceVerticalType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valdistanceverticaltype) {
+				continue
 			}
-			valdistanceverticaltypeIdent := strings.Replace(valdistanceverticaltype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValDistanceVerticalType{Name: %s}).Stage(stage)", valdistanceverticaltypeIdent, __gong__toRawStringLiteral(valdistanceverticaltype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valdistanceverticaltypeIdent := valdistanceverticaltype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valdistanceverticaltype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valdistanceverticaltype)
+				stage.RecordKnownExport(expIdent, "ValDistanceVerticalType", valdistanceverticaltype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValDistanceVerticalType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valdistanceverticaltypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValDistanceVerticalType{Name: %s}).Stage(stage)", valdistanceverticaltypeIdent, __gong__toRawStringLiteral(valdistanceverticaltype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valdistanceverticaltypeIdent, __gong__toRawStringLiteral(valdistanceverticaltype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Uom = %s", valdistanceverticaltypeIdent, __gong__toRawStringLiteral(valdistanceverticaltype.Uom)))
@@ -4181,19 +4431,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valdurationtype := range __gong__sortStageSetInstances(stage.ValDurationTypes, stage.ValDurationType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valdurationtype) {
+				continue
 			}
-			valdurationtypeIdent := strings.Replace(valdurationtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValDurationType{Name: %s}).Stage(stage)", valdurationtypeIdent, __gong__toRawStringLiteral(valdurationtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valdurationtypeIdent := valdurationtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valdurationtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valdurationtype)
+				stage.RecordKnownExport(expIdent, "ValDurationType", valdurationtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValDurationType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valdurationtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValDurationType{Name: %s}).Stage(stage)", valdurationtypeIdent, __gong__toRawStringLiteral(valdurationtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valdurationtypeIdent, __gong__toRawStringLiteral(valdurationtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Uom = %s", valdurationtypeIdent, __gong__toRawStringLiteral(valdurationtype.Uom)))
@@ -4203,19 +4454,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valslopetype := range __gong__sortStageSetInstances(stage.ValSlopeTypes, stage.ValSlopeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valslopetype) {
+				continue
 			}
-			valslopetypeIdent := strings.Replace(valslopetype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValSlopeType{Name: %s}).Stage(stage)", valslopetypeIdent, __gong__toRawStringLiteral(valslopetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valslopetypeIdent := valslopetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valslopetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valslopetype)
+				stage.RecordKnownExport(expIdent, "ValSlopeType", valslopetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValSlopeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valslopetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValSlopeType{Name: %s}).Stage(stage)", valslopetypeIdent, __gong__toRawStringLiteral(valslopetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valslopetypeIdent, __gong__toRawStringLiteral(valslopetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", valslopetypeIdent, __gong__toRawStringLiteral(valslopetype.NilReason)))
@@ -4224,19 +4476,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valspeedtype := range __gong__sortStageSetInstances(stage.ValSpeedTypes, stage.ValSpeedType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valspeedtype) {
+				continue
 			}
-			valspeedtypeIdent := strings.Replace(valspeedtype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValSpeedType{Name: %s}).Stage(stage)", valspeedtypeIdent, __gong__toRawStringLiteral(valspeedtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valspeedtypeIdent := valspeedtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valspeedtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valspeedtype)
+				stage.RecordKnownExport(expIdent, "ValSpeedType", valspeedtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValSpeedType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valspeedtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValSpeedType{Name: %s}).Stage(stage)", valspeedtypeIdent, __gong__toRawStringLiteral(valspeedtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valspeedtypeIdent, __gong__toRawStringLiteral(valspeedtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Uom = %s", valspeedtypeIdent, __gong__toRawStringLiteral(valspeedtype.Uom)))
@@ -4246,19 +4499,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, valweighttype := range __gong__sortStageSetInstances(stage.ValWeightTypes, stage.ValWeightType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(valweighttype) {
+				continue
 			}
-			valweighttypeIdent := strings.Replace(valweighttype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.ValWeightType{Name: %s}).Stage(stage)", valweighttypeIdent, __gong__toRawStringLiteral(valweighttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			valweighttypeIdent := valweighttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(valweighttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(valweighttype)
+				stage.RecordKnownExport(expIdent, "ValWeightType", valweighttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.ValWeightType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", valweighttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.ValWeightType{Name: %s}).Stage(stage)", valweighttypeIdent, __gong__toRawStringLiteral(valweighttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", valweighttypeIdent, __gong__toRawStringLiteral(valweighttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Uom = %s", valweighttypeIdent, __gong__toRawStringLiteral(valweighttype.Uom)))
@@ -4268,23 +4522,68 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, xhtmltype := range __gong__sortStageSetInstances(stage.XHTMLTypes, stage.XHTMLType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(xhtmltype) {
+				continue
 			}
-			xhtmltypeIdent := strings.Replace(xhtmltype.GongGetIdentifier(stage), "__aixmdatatypes__", "__route__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&route.XHTMLType{Name: %s}).Stage(stage)", xhtmltypeIdent, __gong__toRawStringLiteral(xhtmltype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			xhtmltypeIdent := xhtmltype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(xhtmltype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(xhtmltype)
+				stage.RecordKnownExport(expIdent, "XHTMLType", xhtmltype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmdatatypes.XHTMLType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xhtmltypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmdatatypes.XHTMLType{Name: %s}).Stage(stage)", xhtmltypeIdent, __gong__toRawStringLiteral(xhtmltype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xhtmltypeIdent, __gong__toRawStringLiteral(xhtmltype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", xhtmltypeIdent, __gong__toRawStringLiteral(xhtmltype.NilReason)))
 		}
+	}
+	validLocalStructs := map[string]bool{"CodeATCReportingType": true, "CodeAerialRefuellingPointType": true, "CodeAerialRefuellingPrefixType": true, "CodeAerialRefuellingType": true, "CodeAircraftCategoryType": true, "CodeAircraftEngineNumberType": true, "CodeAircraftEngineType": true, "CodeAircraftICAOType": true, "CodeAircraftType": true, "CodeAircraftWingspanClassType": true, "CodeAltitudeAdjustmentType": true, "CodeAltitudeUseType": true, "CodeAuthorityType": true, "CodeCardinalDirectionType": true, "CodeCommunicationModeType": true, "CodeComparisonType": true, "CodeCourseType": true, "CodeDayType": true, "CodeDirectionTurnType": true, "CodeDirectionType": true, "CodeEquipmentAntiCollisionType": true, "CodeFlightOriginType": true, "CodeFlightPurposeType": true, "CodeFlightRestrictionDesignatorType": true, "CodeFlightRestrictionType": true, "CodeFlightRuleType": true, "CodeFlightStatusType": true, "CodeFlightType": true, "CodeFlowConditionOperationType": true, "CodeFreeFlightType": true, "CodeLevelType": true, "CodeLocationQualifierType": true, "CodeMeteoConditionsType": true, "CodeMilitaryRoutePointType": true, "CodeMilitaryStatusType": true, "CodeMilitaryTrainingType": true, "CodeNavigationEquipmentType": true, "CodeNavigationSpecificationType": true, "CodeNotePurposeType": true, "CodeObstacleAssessmentSurfaceType": true, "CodeObstructionIdSurfaceZoneType": true, "CodeRNPType": true, "CodeRVSMPointRoleType": true, "CodeRVSMType": true, "CodeReferenceRoleType": true, "CodeRouteAvailabilityType": true, "CodeRouteDesignatorLetterType": true, "CodeRouteDesignatorPrefixType": true, "CodeRouteDesignatorSuffixType": true, "CodeRouteNavigationType": true, "CodeRouteOriginType": true, "CodeRouteSegmentPathType": true, "CodeRouteType": true, "CodeRuleProcedureTitleType": true, "CodeRuleProcedureType": true, "CodeSideType": true, "CodeSpeedReferenceType": true, "CodeTACANChannelType": true, "CodeTelecomNetworkType": true, "CodeTimeEventCombinationType": true, "CodeTimeEventType": true, "CodeTimeReferenceType": true, "CodeTransponderType": true, "CodeUpperAlphaType": true, "CodeValueInterpretationType": true, "CodeVerticalDatumType": true, "CodeVerticalReferenceType": true, "CodeWakeTurbulenceType": true, "CodeYesNoType": true, "DateMonthDayType": true, "NoNumberType": true, "NoSequenceType": true, "TextAddressType": true, "TextDesignatorType": true, "TextInstructionType": true, "TextNameType": true, "TextNoteType": true, "TextPhoneType": true, "TextPropertyNameType": true, "TimeType": true, "ValAngleType": true, "ValBearingType": true, "ValDistanceSignedType": true, "ValDistanceType": true, "ValDistanceVerticalType": true, "ValDurationType": true, "ValSlopeType": true, "ValSpeedType": true, "ValWeightType": true, "XHTMLType": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *aixmdatatypes.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -4312,18 +4611,18 @@ import (
 	"slices"
 	"time"
 
-	route "github.com/fullstack-lang/gong/app/xsd/tests/aixm/route/go/models/aixmdatatypes"%s
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/route/go/models/aixmdatatypes"%s%s
 )
 
 var (
 	_ time.Time
 	_ = slices.Index[[]int, int]
 
-	_ *route.Stage
-)%s
+	_ *aixmdatatypes.Stage
+)%s%s
 
-// StageRoute stages objects into stage
-func StageRoute(stage *route.Stage) {
+// StageAixmdatatypes stages objects into stage
+func StageAixmdatatypes(stage *aixmdatatypes.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 1: Declarations (in topological order: leaves first)
@@ -4335,11 +4634,11 @@ func StageRoute(stage *route.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

@@ -882,42 +882,166 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_form.go exposing StageForm
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("form", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_form.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_form.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_form.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
+}
+
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_form.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
+}
+
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_form.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
 }
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
@@ -925,20 +1049,51 @@ func (stage *Stage) GetDirStageFileName() string {
 	return "stage_form.go"
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_form.go and optionally go.mod), suitable for both native and WASM bridges.
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_form.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_form.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -947,47 +1102,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_form.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
 // suitable for directory-based module persistence (exposing StageForm).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_form.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
 	if stage != nil {
 		for _, checkbox := range __gong__sortStageSetInstances(stage.CheckBoxs, stage.CheckBox_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(checkbox) {
+				continue
 			}
 			checkboxIdent := strings.Replace(checkbox.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.CheckBox{Name: %s}).Stage(stage)", checkboxIdent, __gong__toRawStringLiteral(checkbox.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(checkbox)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(checkbox)
+				stage.RecordKnownExport(expIdent, "CheckBox", checkbox.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.CheckBox{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", checkboxIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.CheckBox{Name: %s}).Stage(stage)", checkboxIdent, __gong__toRawStringLiteral(checkbox.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", checkboxIdent, __gong__toRawStringLiteral(checkbox.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Value = %t", checkboxIdent, checkbox.Value))
@@ -999,19 +1165,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formdiv := range __gong__sortStageSetInstances(stage.FormDivs, stage.FormDiv_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formdiv) {
+				continue
 			}
 			formdivIdent := strings.Replace(formdiv.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormDiv{Name: %s}).Stage(stage)", formdivIdent, __gong__toRawStringLiteral(formdiv.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formdiv)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formdiv)
+				stage.RecordKnownExport(expIdent, "FormDiv", formdiv.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormDiv{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formdivIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormDiv{Name: %s}).Stage(stage)", formdivIdent, __gong__toRawStringLiteral(formdiv.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formdivIdent, __gong__toRawStringLiteral(formdiv.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsADivider = %t", formdivIdent, formdiv.IsADivider))
@@ -1020,62 +1187,73 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpandedInitially = %t", formdivIdent, formdiv.IsExpandedInitially))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsAEndAccordionGroup = %t", formdivIdent, formdiv.IsAEndAccordionGroup))
 			for _, elem := range formdiv.FormFields {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFields = append(%s.FormFields, %s)", formdivIdent, formdivIdent, targetIdent))
 			}
 			for _, elem := range formdiv.CheckBoxs {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CheckBoxs = append(%s.CheckBoxs, %s)", formdivIdent, formdivIdent, targetIdent))
 			}
 			if formdiv.FormEditAssocButton != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formdiv.FormEditAssocButton); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formdiv.FormEditAssocButton)
+				} else {
+					targetIdent = strings.Replace(formdiv.FormEditAssocButton.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formdiv.FormEditAssocButton.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormEditAssocButton = %s", formdivIdent, targetIdent))
 			}
 			if formdiv.FormSortAssocButton != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formdiv.FormSortAssocButton); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formdiv.FormSortAssocButton)
+				} else {
+					targetIdent = strings.Replace(formdiv.FormSortAssocButton.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formdiv.FormSortAssocButton.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormSortAssocButton = %s", formdivIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, formeditassocbutton := range __gong__sortStageSetInstances(stage.FormEditAssocButtons, stage.FormEditAssocButton_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formeditassocbutton) {
+				continue
 			}
 			formeditassocbuttonIdent := strings.Replace(formeditassocbutton.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormEditAssocButton{Name: %s}).Stage(stage)", formeditassocbuttonIdent, __gong__toRawStringLiteral(formeditassocbutton.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formeditassocbutton)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formeditassocbutton)
+				stage.RecordKnownExport(expIdent, "FormEditAssocButton", formeditassocbutton.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormEditAssocButton{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formeditassocbuttonIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormEditAssocButton{Name: %s}).Stage(stage)", formeditassocbuttonIdent, __gong__toRawStringLiteral(formeditassocbutton.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formeditassocbuttonIdent, __gong__toRawStringLiteral(formeditassocbutton.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Label = %s", formeditassocbuttonIdent, __gong__toRawStringLiteral(formeditassocbutton.Label)))
@@ -1089,19 +1267,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formfield := range __gong__sortStageSetInstances(stage.FormFields, stage.FormField_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfield) {
+				continue
 			}
 			formfieldIdent := strings.Replace(formfield.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormField{Name: %s}).Stage(stage)", formfieldIdent, __gong__toRawStringLiteral(formfield.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfield)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfield)
+				stage.RecordKnownExport(expIdent, "FormField", formfield.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormField{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfieldIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormField{Name: %s}).Stage(stage)", formfieldIdent, __gong__toRawStringLiteral(formfield.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfieldIdent, __gong__toRawStringLiteral(formfield.Name)))
 			if formfield.InputTypeEnum.ToCodeString() != "" {
@@ -1117,92 +1296,100 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.BespokeHeightPx = %d", formfieldIdent, formfield.BespokeHeightPx))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDisabled = %t", formfieldIdent, formfield.IsDisabled))
 			if formfield.FormFieldString != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfield.FormFieldString); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfield.FormFieldString)
+				} else {
+					targetIdent = strings.Replace(formfield.FormFieldString.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfield.FormFieldString.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFieldString = %s", formfieldIdent, targetIdent))
 			}
 			if formfield.FormFieldFloat64 != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfield.FormFieldFloat64); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfield.FormFieldFloat64)
+				} else {
+					targetIdent = strings.Replace(formfield.FormFieldFloat64.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfield.FormFieldFloat64.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFieldFloat64 = %s", formfieldIdent, targetIdent))
 			}
 			if formfield.FormFieldInt != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfield.FormFieldInt); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfield.FormFieldInt)
+				} else {
+					targetIdent = strings.Replace(formfield.FormFieldInt.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfield.FormFieldInt.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFieldInt = %s", formfieldIdent, targetIdent))
 			}
 			if formfield.FormFieldDate != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfield.FormFieldDate); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfield.FormFieldDate)
+				} else {
+					targetIdent = strings.Replace(formfield.FormFieldDate.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfield.FormFieldDate.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFieldDate = %s", formfieldIdent, targetIdent))
 			}
 			if formfield.FormFieldTime != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfield.FormFieldTime); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfield.FormFieldTime)
+				} else {
+					targetIdent = strings.Replace(formfield.FormFieldTime.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfield.FormFieldTime.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFieldTime = %s", formfieldIdent, targetIdent))
 			}
 			if formfield.FormFieldDateTime != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfield.FormFieldDateTime); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfield.FormFieldDateTime)
+				} else {
+					targetIdent = strings.Replace(formfield.FormFieldDateTime.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfield.FormFieldDateTime.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFieldDateTime = %s", formfieldIdent, targetIdent))
 			}
 			if formfield.FormFieldSelect != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfield.FormFieldSelect); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfield.FormFieldSelect)
+				} else {
+					targetIdent = strings.Replace(formfield.FormFieldSelect.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfield.FormFieldSelect.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormFieldSelect = %s", formfieldIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, formfielddate := range __gong__sortStageSetInstances(stage.FormFieldDates, stage.FormFieldDate_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfielddate) {
+				continue
 			}
 			formfielddateIdent := strings.Replace(formfielddate.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldDate{Name: %s}).Stage(stage)", formfielddateIdent, __gong__toRawStringLiteral(formfielddate.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfielddate)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfielddate)
+				stage.RecordKnownExport(expIdent, "FormFieldDate", formfielddate.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormFieldDate{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfielddateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldDate{Name: %s}).Stage(stage)", formfielddateIdent, __gong__toRawStringLiteral(formfielddate.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfielddateIdent, __gong__toRawStringLiteral(formfielddate.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Value, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", formfielddateIdent, formfielddate.Value.String()))
@@ -1210,19 +1397,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formfielddatetime := range __gong__sortStageSetInstances(stage.FormFieldDateTimes, stage.FormFieldDateTime_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfielddatetime) {
+				continue
 			}
 			formfielddatetimeIdent := strings.Replace(formfielddatetime.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldDateTime{Name: %s}).Stage(stage)", formfielddatetimeIdent, __gong__toRawStringLiteral(formfielddatetime.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfielddatetime)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfielddatetime)
+				stage.RecordKnownExport(expIdent, "FormFieldDateTime", formfielddatetime.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormFieldDateTime{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfielddatetimeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldDateTime{Name: %s}).Stage(stage)", formfielddatetimeIdent, __gong__toRawStringLiteral(formfielddatetime.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfielddatetimeIdent, __gong__toRawStringLiteral(formfielddatetime.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Value, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", formfielddatetimeIdent, formfielddatetime.Value.String()))
@@ -1230,19 +1418,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formfieldfloat64 := range __gong__sortStageSetInstances(stage.FormFieldFloat64s, stage.FormFieldFloat64_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfieldfloat64) {
+				continue
 			}
 			formfieldfloat64Ident := strings.Replace(formfieldfloat64.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldFloat64{Name: %s}).Stage(stage)", formfieldfloat64Ident, __gong__toRawStringLiteral(formfieldfloat64.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfieldfloat64)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfieldfloat64)
+				stage.RecordKnownExport(expIdent, "FormFieldFloat64", formfieldfloat64.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormFieldFloat64{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfieldfloat64Ident, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldFloat64{Name: %s}).Stage(stage)", formfieldfloat64Ident, __gong__toRawStringLiteral(formfieldfloat64.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfieldfloat64Ident, __gong__toRawStringLiteral(formfieldfloat64.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Value = %f", formfieldfloat64Ident, formfieldfloat64.Value))
@@ -1257,19 +1446,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formfieldint := range __gong__sortStageSetInstances(stage.FormFieldInts, stage.FormFieldInt_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfieldint) {
+				continue
 			}
 			formfieldintIdent := strings.Replace(formfieldint.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldInt{Name: %s}).Stage(stage)", formfieldintIdent, __gong__toRawStringLiteral(formfieldint.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfieldint)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfieldint)
+				stage.RecordKnownExport(expIdent, "FormFieldInt", formfieldint.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormFieldInt{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfieldintIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldInt{Name: %s}).Stage(stage)", formfieldintIdent, __gong__toRawStringLiteral(formfieldint.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfieldintIdent, __gong__toRawStringLiteral(formfieldint.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Value = %d", formfieldintIdent, formfieldint.Value))
@@ -1284,61 +1474,68 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formfieldselect := range __gong__sortStageSetInstances(stage.FormFieldSelects, stage.FormFieldSelect_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfieldselect) {
+				continue
 			}
 			formfieldselectIdent := strings.Replace(formfieldselect.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldSelect{Name: %s}).Stage(stage)", formfieldselectIdent, __gong__toRawStringLiteral(formfieldselect.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfieldselect)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfieldselect)
+				stage.RecordKnownExport(expIdent, "FormFieldSelect", formfieldselect.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormFieldSelect{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfieldselectIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldSelect{Name: %s}).Stage(stage)", formfieldselectIdent, __gong__toRawStringLiteral(formfieldselect.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfieldselectIdent, __gong__toRawStringLiteral(formfieldselect.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.CanBeEmpty = %t", formfieldselectIdent, formfieldselect.CanBeEmpty))
 			values.WriteString(fmt.Sprintf("\n\t%s.PreserveInitialOrder = %t", formfieldselectIdent, formfieldselect.PreserveInitialOrder))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsLiveUpdate = %t", formfieldselectIdent, formfieldselect.IsLiveUpdate))
 			if formfieldselect.Value != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formfieldselect.Value); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formfieldselect.Value)
+				} else {
+					targetIdent = strings.Replace(formfieldselect.Value.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formfieldselect.Value.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Value = %s", formfieldselectIdent, targetIdent))
 			}
 			for _, elem := range formfieldselect.Options {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Options = append(%s.Options, %s)", formfieldselectIdent, formfieldselectIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, formfieldstring := range __gong__sortStageSetInstances(stage.FormFieldStrings, stage.FormFieldString_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfieldstring) {
+				continue
 			}
 			formfieldstringIdent := strings.Replace(formfieldstring.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldString{Name: %s}).Stage(stage)", formfieldstringIdent, __gong__toRawStringLiteral(formfieldstring.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfieldstring)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfieldstring)
+				stage.RecordKnownExport(expIdent, "FormFieldString", formfieldstring.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormFieldString{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfieldstringIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldString{Name: %s}).Stage(stage)", formfieldstringIdent, __gong__toRawStringLiteral(formfieldstring.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfieldstringIdent, __gong__toRawStringLiteral(formfieldstring.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Value = %s", formfieldstringIdent, __gong__toRawStringLiteral(formfieldstring.Value)))
@@ -1347,19 +1544,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formfieldtime := range __gong__sortStageSetInstances(stage.FormFieldTimes, stage.FormFieldTime_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formfieldtime) {
+				continue
 			}
 			formfieldtimeIdent := strings.Replace(formfieldtime.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldTime{Name: %s}).Stage(stage)", formfieldtimeIdent, __gong__toRawStringLiteral(formfieldtime.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formfieldtime)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formfieldtime)
+				stage.RecordKnownExport(expIdent, "FormFieldTime", formfieldtime.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormFieldTime{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formfieldtimeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormFieldTime{Name: %s}).Stage(stage)", formfieldtimeIdent, __gong__toRawStringLiteral(formfieldtime.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formfieldtimeIdent, __gong__toRawStringLiteral(formfieldtime.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Value, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", formfieldtimeIdent, formfieldtime.Value.String()))
@@ -1368,19 +1566,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formgroup := range __gong__sortStageSetInstances(stage.FormGroups, stage.FormGroup_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formgroup) {
+				continue
 			}
 			formgroupIdent := strings.Replace(formgroup.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormGroup{Name: %s}).Stage(stage)", formgroupIdent, __gong__toRawStringLiteral(formgroup.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formgroup)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formgroup)
+				stage.RecordKnownExport(expIdent, "FormGroup", formgroup.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormGroup{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formgroupIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormGroup{Name: %s}).Stage(stage)", formgroupIdent, __gong__toRawStringLiteral(formgroup.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formgroupIdent, __gong__toRawStringLiteral(formgroup.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Label = %s", formgroupIdent, __gong__toRawStringLiteral(formgroup.Label)))
@@ -1389,32 +1588,37 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.HasSuppressButtonBeenPressed = %t", formgroupIdent, formgroup.HasSuppressButtonBeenPressed))
 			values.WriteString(fmt.Sprintf("\n\t%s.HideSubmitButton = %t", formgroupIdent, formgroup.HideSubmitButton))
 			for _, elem := range formgroup.FormDivs {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__form__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormDivs = append(%s.FormDivs, %s)", formgroupIdent, formgroupIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, formsortassocbutton := range __gong__sortStageSetInstances(stage.FormSortAssocButtons, stage.FormSortAssocButton_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formsortassocbutton) {
+				continue
 			}
 			formsortassocbuttonIdent := strings.Replace(formsortassocbutton.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormSortAssocButton{Name: %s}).Stage(stage)", formsortassocbuttonIdent, __gong__toRawStringLiteral(formsortassocbutton.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formsortassocbutton)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formsortassocbutton)
+				stage.RecordKnownExport(expIdent, "FormSortAssocButton", formsortassocbutton.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.FormSortAssocButton{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formsortassocbuttonIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.FormSortAssocButton{Name: %s}).Stage(stage)", formsortassocbuttonIdent, __gong__toRawStringLiteral(formsortassocbutton.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formsortassocbuttonIdent, __gong__toRawStringLiteral(formsortassocbutton.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Label = %s", formsortassocbuttonIdent, __gong__toRawStringLiteral(formsortassocbutton.Label)))
@@ -1422,35 +1626,81 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ToolTipText = %s", formsortassocbuttonIdent, __gong__toRawStringLiteral(formsortassocbutton.ToolTipText)))
 			values.WriteString(fmt.Sprintf("\n\t%s.MatTooltipShowDelay = %s", formsortassocbuttonIdent, __gong__toRawStringLiteral(formsortassocbutton.MatTooltipShowDelay)))
 			if formsortassocbutton.FormEditAssocButton != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(formsortassocbutton.FormEditAssocButton); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(formsortassocbutton.FormEditAssocButton)
+				} else {
+					targetIdent = strings.Replace(formsortassocbutton.FormEditAssocButton.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				}
-				targetIdent := strings.Replace(formsortassocbutton.FormEditAssocButton.GongGetIdentifier(stage), "__models__", "__form__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.FormEditAssocButton = %s", formsortassocbuttonIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, option := range __gong__sortStageSetInstances(stage.Options, stage.Option_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(option) {
+				continue
 			}
 			optionIdent := strings.Replace(option.GongGetIdentifier(stage), "__models__", "__form__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.Option{Name: %s}).Stage(stage)", optionIdent, __gong__toRawStringLiteral(option.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(option)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(option)
+				stage.RecordKnownExport(expIdent, "Option", option.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &form.Option{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", optionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&form.Option{Name: %s}).Stage(stage)", optionIdent, __gong__toRawStringLiteral(option.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", optionIdent, __gong__toRawStringLiteral(option.Name)))
 		}
+	}
+	validLocalStructs := map[string]bool{"CheckBox": true, "FormDiv": true, "FormEditAssocButton": true, "FormField": true, "FormFieldDate": true, "FormFieldDateTime": true, "FormFieldFloat64": true, "FormFieldInt": true, "FormFieldSelect": true, "FormFieldString": true, "FormFieldTime": true, "FormGroup": true, "FormSortAssocButton": true, "Option": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *form.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -1478,7 +1728,7 @@ import (
 	"slices"
 	"time"
 
-	form "github.com/fullstack-lang/gong/lib/form/go/models"%s
+	form "github.com/fullstack-lang/gong/lib/form/go/models"%s%s
 )
 
 var (
@@ -1486,7 +1736,7 @@ var (
 	_ = slices.Index[[]int, int]
 
 	_ *form.Stage
-)%s
+)%s%s
 
 // StageForm stages objects into stage
 func StageForm(stage *form.Stage) {
@@ -1501,11 +1751,11 @@ func StageForm(stage *form.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

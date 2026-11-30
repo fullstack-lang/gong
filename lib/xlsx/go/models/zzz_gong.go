@@ -273,6 +273,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -303,21 +305,88 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.DisplaySelections_reference, &stage.DisplaySelections_instance, &stage.DisplaySelections_referenceOrder)
+
+	__gong__clearReferences(&stage.XLCells_reference, &stage.XLCells_instance, &stage.XLCells_referenceOrder)
+
+	__gong__clearReferences(&stage.XLFiles_reference, &stage.XLFiles_instance, &stage.XLFiles_referenceOrder)
+
+	__gong__clearReferences(&stage.XLRows_reference, &stage.XLRows_instance, &stage.XLRows_referenceOrder)
+
+	__gong__clearReferences(&stage.XLSheets_reference, &stage.XLSheets_instance, &stage.XLSheets_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.DisplaySelections, stage.DisplaySelection_stagedOrder, stage.DisplaySelection_orderStaged, &stage.DisplaySelectionOrder, "xlsx", "DisplaySelection", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XLCells, stage.XLCell_stagedOrder, stage.XLCell_orderStaged, &stage.XLCellOrder, "xlsx", "XLCell", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XLFiles, stage.XLFile_stagedOrder, stage.XLFile_orderStaged, &stage.XLFileOrder, "xlsx", "XLFile", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XLRows, stage.XLRow_stagedOrder, stage.XLRow_orderStaged, &stage.XLRowOrder, "xlsx", "XLRow", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XLSheets, stage.XLSheet_stagedOrder, stage.XLSheet_orderStaged, &stage.XLSheetOrder, "xlsx", "XLSheet", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.DisplaySelectionOrder = __gong__recomputeOrder(stage.DisplaySelection_stagedOrder)
+	stage.DisplaySelectionOrder = __gong__recomputeOrder(stage, stage.DisplaySelection_stagedOrder)
 
-	stage.XLCellOrder = __gong__recomputeOrder(stage.XLCell_stagedOrder)
+	stage.XLCellOrder = __gong__recomputeOrder(stage, stage.XLCell_stagedOrder)
 
-	stage.XLFileOrder = __gong__recomputeOrder(stage.XLFile_stagedOrder)
+	stage.XLFileOrder = __gong__recomputeOrder(stage, stage.XLFile_stagedOrder)
 
-	stage.XLRowOrder = __gong__recomputeOrder(stage.XLRow_stagedOrder)
+	stage.XLRowOrder = __gong__recomputeOrder(stage, stage.XLRow_stagedOrder)
 
-	stage.XLSheetOrder = __gong__recomputeOrder(stage.XLSheet_stagedOrder)
+	stage.XLSheetOrder = __gong__recomputeOrder(stage, stage.XLSheet_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -525,10 +594,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -538,6 +610,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -554,6 +631,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -708,13 +878,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -726,6 +906,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -746,7 +927,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -761,6 +948,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -830,6 +1025,9 @@ func (displayselection *DisplaySelection) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (displayselection *DisplaySelection) GetName() (res string) {
+	if displayselection == nil {
+		return ""
+	}
 	return displayselection.Name
 }
 
@@ -870,6 +1068,9 @@ func (xlcell *XLCell) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xlcell *XLCell) GetName() (res string) {
+	if xlcell == nil {
+		return ""
+	}
 	return xlcell.Name
 }
 
@@ -910,6 +1111,9 @@ func (xlfile *XLFile) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xlfile *XLFile) GetName() (res string) {
+	if xlfile == nil {
+		return ""
+	}
 	return xlfile.Name
 }
 
@@ -950,6 +1154,9 @@ func (xlrow *XLRow) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xlrow *XLRow) GetName() (res string) {
+	if xlrow == nil {
+		return ""
+	}
 	return xlrow.Name
 }
 
@@ -990,6 +1197,9 @@ func (xlsheet *XLSheet) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xlsheet *XLSheet) GetName() (res string) {
+	if xlsheet == nil {
+		return ""
+	}
 	return xlsheet.Name
 }
 
@@ -998,7 +1208,11 @@ func (xlsheet *XLSheet) SetName(name string) {
 	xlsheet.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.DisplaySelections, &stage.DisplaySelections_mapString, &stage.DisplaySelection_stagedOrder, &stage.DisplaySelectionOrder)
 
 	__gong__resetStageType(&stage.XLCells, &stage.XLCells_mapString, &stage.XLCell_stagedOrder, &stage.XLCellOrder)
@@ -1009,6 +1223,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.XLSheets, &stage.XLSheets_mapString, &stage.XLSheet_stagedOrder, &stage.XLSheetOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -1069,6 +1288,58 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *DisplaySelection:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XLCell:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XLFile:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XLRow:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XLSheet:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

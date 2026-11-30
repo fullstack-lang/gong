@@ -10407,3 +10407,1147 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *ALTERNATIVE_ID:
+		if inst != nil {
+			return stage.ALTERNATIVE_IDs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_BOOLEAN:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_BOOLEANs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_BOOLEAN_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_BOOLEAN_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_DATE:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_DATEs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_DATE_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_DATE_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_ENUMERATION:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_ENUMERATIONs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_ENUMERATION_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_ENUMERATION_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_INTEGER:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_INTEGERs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_INTEGER_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_INTEGER_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_REAL:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_REALs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_REAL_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_REAL_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_STRING:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_STRINGs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_STRING_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_STRING_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_XHTML:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_XHTMLs_reference[inst]
+		}
+	case *ATTRIBUTE_DEFINITION_XHTML_Rendering:
+		if inst != nil {
+			return stage.ATTRIBUTE_DEFINITION_XHTML_Renderings_reference[inst]
+		}
+	case *ATTRIBUTE_VALUE_BOOLEAN:
+		if inst != nil {
+			return stage.ATTRIBUTE_VALUE_BOOLEANs_reference[inst]
+		}
+	case *ATTRIBUTE_VALUE_DATE:
+		if inst != nil {
+			return stage.ATTRIBUTE_VALUE_DATEs_reference[inst]
+		}
+	case *ATTRIBUTE_VALUE_ENUMERATION:
+		if inst != nil {
+			return stage.ATTRIBUTE_VALUE_ENUMERATIONs_reference[inst]
+		}
+	case *ATTRIBUTE_VALUE_INTEGER:
+		if inst != nil {
+			return stage.ATTRIBUTE_VALUE_INTEGERs_reference[inst]
+		}
+	case *ATTRIBUTE_VALUE_REAL:
+		if inst != nil {
+			return stage.ATTRIBUTE_VALUE_REALs_reference[inst]
+		}
+	case *ATTRIBUTE_VALUE_STRING:
+		if inst != nil {
+			return stage.ATTRIBUTE_VALUE_STRINGs_reference[inst]
+		}
+	case *ATTRIBUTE_VALUE_XHTML:
+		if inst != nil {
+			return stage.ATTRIBUTE_VALUE_XHTMLs_reference[inst]
+		}
+	case *A_ALTERNATIVE_ID:
+		if inst != nil {
+			return stage.A_ALTERNATIVE_IDs_reference[inst]
+		}
+	case *A_ATTRIBUTE_DEFINITION_BOOLEAN_REF:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFs_reference[inst]
+		}
+	case *A_ATTRIBUTE_DEFINITION_DATE_REF:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_DEFINITION_DATE_REFs_reference[inst]
+		}
+	case *A_ATTRIBUTE_DEFINITION_ENUMERATION_REF:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFs_reference[inst]
+		}
+	case *A_ATTRIBUTE_DEFINITION_INTEGER_REF:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFs_reference[inst]
+		}
+	case *A_ATTRIBUTE_DEFINITION_REAL_REF:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_DEFINITION_REAL_REFs_reference[inst]
+		}
+	case *A_ATTRIBUTE_DEFINITION_STRING_REF:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_DEFINITION_STRING_REFs_reference[inst]
+		}
+	case *A_ATTRIBUTE_DEFINITION_XHTML_REF:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_DEFINITION_XHTML_REFs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_BOOLEAN:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_BOOLEANs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_DATE:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_DATEs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_ENUMERATION:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_ENUMERATIONs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_INTEGER:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_INTEGERs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_REAL:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_REALs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_STRING:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_STRINGs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_XHTML:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_XHTMLs_reference[inst]
+		}
+	case *A_ATTRIBUTE_VALUE_XHTML_1:
+		if inst != nil {
+			return stage.A_ATTRIBUTE_VALUE_XHTML_1s_reference[inst]
+		}
+	case *A_CHILDREN:
+		if inst != nil {
+			return stage.A_CHILDRENs_reference[inst]
+		}
+	case *A_CORE_CONTENT:
+		if inst != nil {
+			return stage.A_CORE_CONTENTs_reference[inst]
+		}
+	case *A_DATATYPES:
+		if inst != nil {
+			return stage.A_DATATYPESs_reference[inst]
+		}
+	case *A_DATATYPE_DEFINITION_BOOLEAN_REF:
+		if inst != nil {
+			return stage.A_DATATYPE_DEFINITION_BOOLEAN_REFs_reference[inst]
+		}
+	case *A_DATATYPE_DEFINITION_DATE_REF:
+		if inst != nil {
+			return stage.A_DATATYPE_DEFINITION_DATE_REFs_reference[inst]
+		}
+	case *A_DATATYPE_DEFINITION_ENUMERATION_REF:
+		if inst != nil {
+			return stage.A_DATATYPE_DEFINITION_ENUMERATION_REFs_reference[inst]
+		}
+	case *A_DATATYPE_DEFINITION_INTEGER_REF:
+		if inst != nil {
+			return stage.A_DATATYPE_DEFINITION_INTEGER_REFs_reference[inst]
+		}
+	case *A_DATATYPE_DEFINITION_REAL_REF:
+		if inst != nil {
+			return stage.A_DATATYPE_DEFINITION_REAL_REFs_reference[inst]
+		}
+	case *A_DATATYPE_DEFINITION_STRING_REF:
+		if inst != nil {
+			return stage.A_DATATYPE_DEFINITION_STRING_REFs_reference[inst]
+		}
+	case *A_DATATYPE_DEFINITION_XHTML_REF:
+		if inst != nil {
+			return stage.A_DATATYPE_DEFINITION_XHTML_REFs_reference[inst]
+		}
+	case *A_EDITABLE_ATTS:
+		if inst != nil {
+			return stage.A_EDITABLE_ATTSs_reference[inst]
+		}
+	case *A_ENUM_VALUE_REF:
+		if inst != nil {
+			return stage.A_ENUM_VALUE_REFs_reference[inst]
+		}
+	case *A_OBJECT:
+		if inst != nil {
+			return stage.A_OBJECTs_reference[inst]
+		}
+	case *A_PROPERTIES:
+		if inst != nil {
+			return stage.A_PROPERTIESs_reference[inst]
+		}
+	case *A_RELATION_GROUP_TYPE_REF:
+		if inst != nil {
+			return stage.A_RELATION_GROUP_TYPE_REFs_reference[inst]
+		}
+	case *A_SOURCE_1:
+		if inst != nil {
+			return stage.A_SOURCE_1s_reference[inst]
+		}
+	case *A_SOURCE_SPECIFICATION_1:
+		if inst != nil {
+			return stage.A_SOURCE_SPECIFICATION_1s_reference[inst]
+		}
+	case *A_SPECIFICATIONS:
+		if inst != nil {
+			return stage.A_SPECIFICATIONSs_reference[inst]
+		}
+	case *A_SPECIFICATION_TYPE_REF:
+		if inst != nil {
+			return stage.A_SPECIFICATION_TYPE_REFs_reference[inst]
+		}
+	case *A_SPECIFIED_VALUES:
+		if inst != nil {
+			return stage.A_SPECIFIED_VALUESs_reference[inst]
+		}
+	case *A_SPEC_ATTRIBUTES:
+		if inst != nil {
+			return stage.A_SPEC_ATTRIBUTESs_reference[inst]
+		}
+	case *A_SPEC_OBJECTS:
+		if inst != nil {
+			return stage.A_SPEC_OBJECTSs_reference[inst]
+		}
+	case *A_SPEC_OBJECT_TYPE_REF:
+		if inst != nil {
+			return stage.A_SPEC_OBJECT_TYPE_REFs_reference[inst]
+		}
+	case *A_SPEC_RELATIONS:
+		if inst != nil {
+			return stage.A_SPEC_RELATIONSs_reference[inst]
+		}
+	case *A_SPEC_RELATION_GROUPS:
+		if inst != nil {
+			return stage.A_SPEC_RELATION_GROUPSs_reference[inst]
+		}
+	case *A_SPEC_RELATION_REF:
+		if inst != nil {
+			return stage.A_SPEC_RELATION_REFs_reference[inst]
+		}
+	case *A_SPEC_RELATION_TYPE_REF:
+		if inst != nil {
+			return stage.A_SPEC_RELATION_TYPE_REFs_reference[inst]
+		}
+	case *A_SPEC_TYPES:
+		if inst != nil {
+			return stage.A_SPEC_TYPESs_reference[inst]
+		}
+	case *A_THE_HEADER:
+		if inst != nil {
+			return stage.A_THE_HEADERs_reference[inst]
+		}
+	case *A_TOOL_EXTENSIONS:
+		if inst != nil {
+			return stage.A_TOOL_EXTENSIONSs_reference[inst]
+		}
+	case *DATATYPE_DEFINITION_BOOLEAN:
+		if inst != nil {
+			return stage.DATATYPE_DEFINITION_BOOLEANs_reference[inst]
+		}
+	case *DATATYPE_DEFINITION_DATE:
+		if inst != nil {
+			return stage.DATATYPE_DEFINITION_DATEs_reference[inst]
+		}
+	case *DATATYPE_DEFINITION_ENUMERATION:
+		if inst != nil {
+			return stage.DATATYPE_DEFINITION_ENUMERATIONs_reference[inst]
+		}
+	case *DATATYPE_DEFINITION_INTEGER:
+		if inst != nil {
+			return stage.DATATYPE_DEFINITION_INTEGERs_reference[inst]
+		}
+	case *DATATYPE_DEFINITION_REAL:
+		if inst != nil {
+			return stage.DATATYPE_DEFINITION_REALs_reference[inst]
+		}
+	case *DATATYPE_DEFINITION_STRING:
+		if inst != nil {
+			return stage.DATATYPE_DEFINITION_STRINGs_reference[inst]
+		}
+	case *DATATYPE_DEFINITION_XHTML:
+		if inst != nil {
+			return stage.DATATYPE_DEFINITION_XHTMLs_reference[inst]
+		}
+	case *EMBEDDED_VALUE:
+		if inst != nil {
+			return stage.EMBEDDED_VALUEs_reference[inst]
+		}
+	case *ENUM_VALUE:
+		if inst != nil {
+			return stage.ENUM_VALUEs_reference[inst]
+		}
+	case *EmbeddedJpgImage:
+		if inst != nil {
+			return stage.EmbeddedJpgImages_reference[inst]
+		}
+	case *EmbeddedPngImage:
+		if inst != nil {
+			return stage.EmbeddedPngImages_reference[inst]
+		}
+	case *EmbeddedSvgImage:
+		if inst != nil {
+			return stage.EmbeddedSvgImages_reference[inst]
+		}
+	case *Kill:
+		if inst != nil {
+			return stage.Kills_reference[inst]
+		}
+	case *Map_identifier_bool:
+		if inst != nil {
+			return stage.Map_identifier_bools_reference[inst]
+		}
+	case *RELATION_GROUP:
+		if inst != nil {
+			return stage.RELATION_GROUPs_reference[inst]
+		}
+	case *RELATION_GROUP_TYPE:
+		if inst != nil {
+			return stage.RELATION_GROUP_TYPEs_reference[inst]
+		}
+	case *REQ_IF:
+		if inst != nil {
+			return stage.REQ_IFs_reference[inst]
+		}
+	case *REQ_IF_CONTENT:
+		if inst != nil {
+			return stage.REQ_IF_CONTENTs_reference[inst]
+		}
+	case *REQ_IF_HEADER:
+		if inst != nil {
+			return stage.REQ_IF_HEADERs_reference[inst]
+		}
+	case *REQ_IF_TOOL_EXTENSION:
+		if inst != nil {
+			return stage.REQ_IF_TOOL_EXTENSIONs_reference[inst]
+		}
+	case *SPECIFICATION:
+		if inst != nil {
+			return stage.SPECIFICATIONs_reference[inst]
+		}
+	case *SPECIFICATION_Rendering:
+		if inst != nil {
+			return stage.SPECIFICATION_Renderings_reference[inst]
+		}
+	case *SPECIFICATION_TYPE:
+		if inst != nil {
+			return stage.SPECIFICATION_TYPEs_reference[inst]
+		}
+	case *SPEC_HIERARCHY:
+		if inst != nil {
+			return stage.SPEC_HIERARCHYs_reference[inst]
+		}
+	case *SPEC_OBJECT:
+		if inst != nil {
+			return stage.SPEC_OBJECTs_reference[inst]
+		}
+	case *SPEC_OBJECT_TYPE:
+		if inst != nil {
+			return stage.SPEC_OBJECT_TYPEs_reference[inst]
+		}
+	case *SPEC_OBJECT_TYPE_Rendering:
+		if inst != nil {
+			return stage.SPEC_OBJECT_TYPE_Renderings_reference[inst]
+		}
+	case *SPEC_RELATION:
+		if inst != nil {
+			return stage.SPEC_RELATIONs_reference[inst]
+		}
+	case *SPEC_RELATION_TYPE:
+		if inst != nil {
+			return stage.SPEC_RELATION_TYPEs_reference[inst]
+		}
+	case *StaticWebSite:
+		if inst != nil {
+			return stage.StaticWebSites_reference[inst]
+		}
+	case *StaticWebSiteChapter:
+		if inst != nil {
+			return stage.StaticWebSiteChapters_reference[inst]
+		}
+	case *StaticWebSiteGeneratedImage:
+		if inst != nil {
+			return stage.StaticWebSiteGeneratedImages_reference[inst]
+		}
+	case *StaticWebSiteImage:
+		if inst != nil {
+			return stage.StaticWebSiteImages_reference[inst]
+		}
+	case *StaticWebSiteParagraph:
+		if inst != nil {
+			return stage.StaticWebSiteParagraphs_reference[inst]
+		}
+	case *XHTML_CONTENT:
+		if inst != nil {
+			return stage.XHTML_CONTENTs_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *ALTERNATIVE_ID:
+		if ref != nil {
+			if inst, ok := stage.ALTERNATIVE_IDs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_BOOLEAN:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_BOOLEANs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_BOOLEAN_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_BOOLEAN_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_DATE:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_DATEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_DATE_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_DATE_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_ENUMERATION:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_ENUMERATIONs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_ENUMERATION_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_ENUMERATION_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_INTEGER:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_INTEGERs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_INTEGER_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_INTEGER_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_REAL:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_REALs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_REAL_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_REAL_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_STRING:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_STRINGs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_STRING_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_STRING_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_XHTML:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_XHTMLs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_DEFINITION_XHTML_Rendering:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_DEFINITION_XHTML_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_VALUE_BOOLEAN:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_VALUE_BOOLEANs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_VALUE_DATE:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_VALUE_DATEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_VALUE_ENUMERATION:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_VALUE_ENUMERATIONs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_VALUE_INTEGER:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_VALUE_INTEGERs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_VALUE_REAL:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_VALUE_REALs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_VALUE_STRING:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_VALUE_STRINGs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ATTRIBUTE_VALUE_XHTML:
+		if ref != nil {
+			if inst, ok := stage.ATTRIBUTE_VALUE_XHTMLs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ALTERNATIVE_ID:
+		if ref != nil {
+			if inst, ok := stage.A_ALTERNATIVE_IDs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_DEFINITION_BOOLEAN_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_DEFINITION_DATE_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_DEFINITION_DATE_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_DEFINITION_ENUMERATION_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_DEFINITION_INTEGER_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_DEFINITION_REAL_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_DEFINITION_REAL_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_DEFINITION_STRING_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_DEFINITION_STRING_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_DEFINITION_XHTML_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_DEFINITION_XHTML_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_BOOLEAN:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_BOOLEANs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_DATE:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_DATEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_ENUMERATION:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_ENUMERATIONs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_INTEGER:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_INTEGERs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_REAL:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_REALs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_STRING:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_STRINGs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_XHTML:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_XHTMLs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ATTRIBUTE_VALUE_XHTML_1:
+		if ref != nil {
+			if inst, ok := stage.A_ATTRIBUTE_VALUE_XHTML_1s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_CHILDREN:
+		if ref != nil {
+			if inst, ok := stage.A_CHILDRENs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_CORE_CONTENT:
+		if ref != nil {
+			if inst, ok := stage.A_CORE_CONTENTs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPES:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPESs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPE_DEFINITION_BOOLEAN_REF:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPE_DEFINITION_BOOLEAN_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPE_DEFINITION_DATE_REF:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPE_DEFINITION_DATE_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPE_DEFINITION_ENUMERATION_REF:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPE_DEFINITION_ENUMERATION_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPE_DEFINITION_INTEGER_REF:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPE_DEFINITION_INTEGER_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPE_DEFINITION_REAL_REF:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPE_DEFINITION_REAL_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPE_DEFINITION_STRING_REF:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPE_DEFINITION_STRING_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_DATATYPE_DEFINITION_XHTML_REF:
+		if ref != nil {
+			if inst, ok := stage.A_DATATYPE_DEFINITION_XHTML_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_EDITABLE_ATTS:
+		if ref != nil {
+			if inst, ok := stage.A_EDITABLE_ATTSs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_ENUM_VALUE_REF:
+		if ref != nil {
+			if inst, ok := stage.A_ENUM_VALUE_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_OBJECT:
+		if ref != nil {
+			if inst, ok := stage.A_OBJECTs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_PROPERTIES:
+		if ref != nil {
+			if inst, ok := stage.A_PROPERTIESs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_RELATION_GROUP_TYPE_REF:
+		if ref != nil {
+			if inst, ok := stage.A_RELATION_GROUP_TYPE_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SOURCE_1:
+		if ref != nil {
+			if inst, ok := stage.A_SOURCE_1s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SOURCE_SPECIFICATION_1:
+		if ref != nil {
+			if inst, ok := stage.A_SOURCE_SPECIFICATION_1s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPECIFICATIONS:
+		if ref != nil {
+			if inst, ok := stage.A_SPECIFICATIONSs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPECIFICATION_TYPE_REF:
+		if ref != nil {
+			if inst, ok := stage.A_SPECIFICATION_TYPE_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPECIFIED_VALUES:
+		if ref != nil {
+			if inst, ok := stage.A_SPECIFIED_VALUESs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_ATTRIBUTES:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_ATTRIBUTESs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_OBJECTS:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_OBJECTSs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_OBJECT_TYPE_REF:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_OBJECT_TYPE_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_RELATIONS:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_RELATIONSs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_RELATION_GROUPS:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_RELATION_GROUPSs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_RELATION_REF:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_RELATION_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_RELATION_TYPE_REF:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_RELATION_TYPE_REFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_SPEC_TYPES:
+		if ref != nil {
+			if inst, ok := stage.A_SPEC_TYPESs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_THE_HEADER:
+		if ref != nil {
+			if inst, ok := stage.A_THE_HEADERs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_TOOL_EXTENSIONS:
+		if ref != nil {
+			if inst, ok := stage.A_TOOL_EXTENSIONSs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DATATYPE_DEFINITION_BOOLEAN:
+		if ref != nil {
+			if inst, ok := stage.DATATYPE_DEFINITION_BOOLEANs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DATATYPE_DEFINITION_DATE:
+		if ref != nil {
+			if inst, ok := stage.DATATYPE_DEFINITION_DATEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DATATYPE_DEFINITION_ENUMERATION:
+		if ref != nil {
+			if inst, ok := stage.DATATYPE_DEFINITION_ENUMERATIONs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DATATYPE_DEFINITION_INTEGER:
+		if ref != nil {
+			if inst, ok := stage.DATATYPE_DEFINITION_INTEGERs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DATATYPE_DEFINITION_REAL:
+		if ref != nil {
+			if inst, ok := stage.DATATYPE_DEFINITION_REALs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DATATYPE_DEFINITION_STRING:
+		if ref != nil {
+			if inst, ok := stage.DATATYPE_DEFINITION_STRINGs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DATATYPE_DEFINITION_XHTML:
+		if ref != nil {
+			if inst, ok := stage.DATATYPE_DEFINITION_XHTMLs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EMBEDDED_VALUE:
+		if ref != nil {
+			if inst, ok := stage.EMBEDDED_VALUEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ENUM_VALUE:
+		if ref != nil {
+			if inst, ok := stage.ENUM_VALUEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EmbeddedJpgImage:
+		if ref != nil {
+			if inst, ok := stage.EmbeddedJpgImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EmbeddedPngImage:
+		if ref != nil {
+			if inst, ok := stage.EmbeddedPngImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EmbeddedSvgImage:
+		if ref != nil {
+			if inst, ok := stage.EmbeddedSvgImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Kill:
+		if ref != nil {
+			if inst, ok := stage.Kills_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Map_identifier_bool:
+		if ref != nil {
+			if inst, ok := stage.Map_identifier_bools_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RELATION_GROUP:
+		if ref != nil {
+			if inst, ok := stage.RELATION_GROUPs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RELATION_GROUP_TYPE:
+		if ref != nil {
+			if inst, ok := stage.RELATION_GROUP_TYPEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *REQ_IF:
+		if ref != nil {
+			if inst, ok := stage.REQ_IFs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *REQ_IF_CONTENT:
+		if ref != nil {
+			if inst, ok := stage.REQ_IF_CONTENTs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *REQ_IF_HEADER:
+		if ref != nil {
+			if inst, ok := stage.REQ_IF_HEADERs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *REQ_IF_TOOL_EXTENSION:
+		if ref != nil {
+			if inst, ok := stage.REQ_IF_TOOL_EXTENSIONs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPECIFICATION:
+		if ref != nil {
+			if inst, ok := stage.SPECIFICATIONs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPECIFICATION_Rendering:
+		if ref != nil {
+			if inst, ok := stage.SPECIFICATION_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPECIFICATION_TYPE:
+		if ref != nil {
+			if inst, ok := stage.SPECIFICATION_TYPEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPEC_HIERARCHY:
+		if ref != nil {
+			if inst, ok := stage.SPEC_HIERARCHYs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPEC_OBJECT:
+		if ref != nil {
+			if inst, ok := stage.SPEC_OBJECTs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPEC_OBJECT_TYPE:
+		if ref != nil {
+			if inst, ok := stage.SPEC_OBJECT_TYPEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPEC_OBJECT_TYPE_Rendering:
+		if ref != nil {
+			if inst, ok := stage.SPEC_OBJECT_TYPE_Renderings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPEC_RELATION:
+		if ref != nil {
+			if inst, ok := stage.SPEC_RELATIONs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SPEC_RELATION_TYPE:
+		if ref != nil {
+			if inst, ok := stage.SPEC_RELATION_TYPEs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StaticWebSite:
+		if ref != nil {
+			if inst, ok := stage.StaticWebSites_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StaticWebSiteChapter:
+		if ref != nil {
+			if inst, ok := stage.StaticWebSiteChapters_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StaticWebSiteGeneratedImage:
+		if ref != nil {
+			if inst, ok := stage.StaticWebSiteGeneratedImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StaticWebSiteImage:
+		if ref != nil {
+			if inst, ok := stage.StaticWebSiteImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StaticWebSiteParagraph:
+		if ref != nil {
+			if inst, ok := stage.StaticWebSiteParagraphs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *XHTML_CONTENT:
+		if ref != nil {
+			if inst, ok := stage.XHTML_CONTENTs_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

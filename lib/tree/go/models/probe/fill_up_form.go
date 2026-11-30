@@ -2,12 +2,16 @@
 package probe
 
 import (
+	"strings"
+
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
 
 	"github.com/fullstack-lang/gong/lib/tree/go/models"
 )
 
 const FormName = "Form"
+
+var _ = strings.Join
 
 func FillUpForm(
 	instance any,
@@ -79,6 +83,7 @@ func FillUpForm(
 		BasicFieldtoForm("Prefix", instanceWithInferedType.Prefix, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		EnumTypeStringToForm("FontStyle", instanceWithInferedType.FontStyle, instanceWithInferedType, probe.formStage, formGroup)
+		InterfaceFieldToForm("Impl", instanceWithInferedType.Impl, __gong__getCandidates_NodeImplInterface, "NodeImplInterface", formGroup, probe)
 		BasicFieldtoForm("BackgroundColor", instanceWithInferedType.BackgroundColor, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
@@ -178,4 +183,11 @@ func FillUpForm(
 	default:
 		_ = instanceWithInferedType
 	}
+}
+
+func __gong__getCandidates_NodeImplInterface(stage *models.Stage) (res []models.NodeImplInterface) {
+	for _, inst := range stage.GetInstancesByOrder[*models.Node]() {
+		res = append(res, inst)
+	}
+	return
 }

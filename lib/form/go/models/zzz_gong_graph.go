@@ -1640,3 +1640,247 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *CheckBox:
+		if inst != nil {
+			return stage.CheckBoxs_reference[inst]
+		}
+	case *FormDiv:
+		if inst != nil {
+			return stage.FormDivs_reference[inst]
+		}
+	case *FormEditAssocButton:
+		if inst != nil {
+			return stage.FormEditAssocButtons_reference[inst]
+		}
+	case *FormField:
+		if inst != nil {
+			return stage.FormFields_reference[inst]
+		}
+	case *FormFieldDate:
+		if inst != nil {
+			return stage.FormFieldDates_reference[inst]
+		}
+	case *FormFieldDateTime:
+		if inst != nil {
+			return stage.FormFieldDateTimes_reference[inst]
+		}
+	case *FormFieldFloat64:
+		if inst != nil {
+			return stage.FormFieldFloat64s_reference[inst]
+		}
+	case *FormFieldInt:
+		if inst != nil {
+			return stage.FormFieldInts_reference[inst]
+		}
+	case *FormFieldSelect:
+		if inst != nil {
+			return stage.FormFieldSelects_reference[inst]
+		}
+	case *FormFieldString:
+		if inst != nil {
+			return stage.FormFieldStrings_reference[inst]
+		}
+	case *FormFieldTime:
+		if inst != nil {
+			return stage.FormFieldTimes_reference[inst]
+		}
+	case *FormGroup:
+		if inst != nil {
+			return stage.FormGroups_reference[inst]
+		}
+	case *FormSortAssocButton:
+		if inst != nil {
+			return stage.FormSortAssocButtons_reference[inst]
+		}
+	case *Option:
+		if inst != nil {
+			return stage.Options_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *CheckBox:
+		if ref != nil {
+			if inst, ok := stage.CheckBoxs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormDiv:
+		if ref != nil {
+			if inst, ok := stage.FormDivs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormEditAssocButton:
+		if ref != nil {
+			if inst, ok := stage.FormEditAssocButtons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormField:
+		if ref != nil {
+			if inst, ok := stage.FormFields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormFieldDate:
+		if ref != nil {
+			if inst, ok := stage.FormFieldDates_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormFieldDateTime:
+		if ref != nil {
+			if inst, ok := stage.FormFieldDateTimes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormFieldFloat64:
+		if ref != nil {
+			if inst, ok := stage.FormFieldFloat64s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormFieldInt:
+		if ref != nil {
+			if inst, ok := stage.FormFieldInts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormFieldSelect:
+		if ref != nil {
+			if inst, ok := stage.FormFieldSelects_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormFieldString:
+		if ref != nil {
+			if inst, ok := stage.FormFieldStrings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormFieldTime:
+		if ref != nil {
+			if inst, ok := stage.FormFieldTimes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormGroup:
+		if ref != nil {
+			if inst, ok := stage.FormGroups_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FormSortAssocButton:
+		if ref != nil {
+			if inst, ok := stage.FormSortAssocButtons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Option:
+		if ref != nil {
+			if inst, ok := stage.Options_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

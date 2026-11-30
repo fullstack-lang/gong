@@ -33,6 +33,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_directive_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_A_directive_Stage(probe)
@@ -60,6 +61,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_measure_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_A_measure_Stage(probe)
@@ -87,6 +89,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_measure_1_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_A_measure_1_Stage(probe)
@@ -114,6 +117,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_part_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_A_part_Stage(probe)
@@ -141,6 +145,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_part_1_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_A_part_1_Stage(probe)
@@ -168,6 +173,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Accidental_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Accidental_Stage(probe)
@@ -195,6 +201,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Accidental_mark_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Accidental_mark_Stage(probe)
@@ -222,6 +229,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Accidental_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Accidental_text_Stage(probe)
@@ -249,6 +257,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Accord_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Accord_Stage(probe)
@@ -276,6 +285,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Accordion_registration_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Accordion_registration_Stage(probe)
@@ -303,6 +313,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Appearance_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Appearance_Stage(probe)
@@ -330,6 +341,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Arpeggiate_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Arpeggiate_Stage(probe)
@@ -357,6 +369,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Arrow_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Arrow_Stage(probe)
@@ -384,6 +397,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Articulations_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Articulations_Stage(probe)
@@ -411,6 +425,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Assess_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Assess_Stage(probe)
@@ -438,6 +453,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Attributes_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Attributes_Stage(probe)
@@ -465,6 +481,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Backup_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Backup_Stage(probe)
@@ -492,6 +509,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Bar_style_color_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Bar_style_color_Stage(probe)
@@ -519,6 +537,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Barline_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Barline_Stage(probe)
@@ -546,6 +565,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Barre_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Barre_Stage(probe)
@@ -573,6 +593,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Bass_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Bass_Stage(probe)
@@ -600,6 +621,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Bass_step_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Bass_step_Stage(probe)
@@ -627,6 +649,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Beam_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Beam_Stage(probe)
@@ -654,6 +677,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Beat_repeat_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Beat_repeat_Stage(probe)
@@ -681,6 +705,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Beat_unit_tied_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Beat_unit_tied_Stage(probe)
@@ -708,6 +733,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Beater_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Beater_Stage(probe)
@@ -735,6 +761,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Bend_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Bend_Stage(probe)
@@ -762,6 +789,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Bookmark_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Bookmark_Stage(probe)
@@ -789,6 +817,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Bracket_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Bracket_Stage(probe)
@@ -816,6 +845,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Breath_mark_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Breath_mark_Stage(probe)
@@ -843,6 +873,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Caesura_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Caesura_Stage(probe)
@@ -870,6 +901,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Cancel_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Cancel_Stage(probe)
@@ -897,6 +929,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Clef_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Clef_Stage(probe)
@@ -924,6 +957,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Coda_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Coda_Stage(probe)
@@ -951,6 +985,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Credit_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Credit_Stage(probe)
@@ -978,6 +1013,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Dashes_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Dashes_Stage(probe)
@@ -1005,6 +1041,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Defaults_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Defaults_Stage(probe)
@@ -1032,6 +1069,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Degree_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Degree_Stage(probe)
@@ -1059,6 +1097,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Degree_alter_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Degree_alter_Stage(probe)
@@ -1086,6 +1125,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Degree_type_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Degree_type_Stage(probe)
@@ -1113,6 +1153,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Degree_value_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Degree_value_Stage(probe)
@@ -1140,6 +1181,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Direction_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Direction_Stage(probe)
@@ -1167,6 +1209,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Direction_type_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Direction_type_Stage(probe)
@@ -1194,6 +1237,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Distance_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Distance_Stage(probe)
@@ -1221,6 +1265,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Double_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Double_Stage(probe)
@@ -1248,6 +1293,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Dynamics_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Dynamics_Stage(probe)
@@ -1275,6 +1321,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Effect_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Effect_Stage(probe)
@@ -1302,6 +1349,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Elision_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Elision_Stage(probe)
@@ -1329,6 +1377,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_Stage(probe)
@@ -1356,6 +1405,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_font_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_font_Stage(probe)
@@ -1383,6 +1433,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_line_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_line_Stage(probe)
@@ -1410,6 +1461,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_placement_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_placement_Stage(probe)
@@ -1437,6 +1489,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_placement_smufl_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_placement_smufl_Stage(probe)
@@ -1464,6 +1517,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_print_object_style_align_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_print_object_style_align_Stage(probe)
@@ -1491,6 +1545,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_print_style_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_print_style_Stage(probe)
@@ -1518,6 +1573,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_print_style_align_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_print_style_align_Stage(probe)
@@ -1545,6 +1601,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_print_style_align_id_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_print_style_align_id_Stage(probe)
@@ -1572,6 +1629,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Empty_trill_sound_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Empty_trill_sound_Stage(probe)
@@ -1599,6 +1657,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Encoding_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Encoding_Stage(probe)
@@ -1626,6 +1685,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Ending_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Ending_Stage(probe)
@@ -1653,6 +1713,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Extend_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Extend_Stage(probe)
@@ -1680,6 +1741,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Feature_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Feature_Stage(probe)
@@ -1707,6 +1769,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Fermata_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Fermata_Stage(probe)
@@ -1734,6 +1797,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Figure_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Figure_Stage(probe)
@@ -1761,6 +1825,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Figured_bass_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Figured_bass_Stage(probe)
@@ -1788,6 +1853,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Fingering_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Fingering_Stage(probe)
@@ -1815,6 +1881,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_First_fret_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_First_fret_Stage(probe)
@@ -1842,6 +1909,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_For_part_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_For_part_Stage(probe)
@@ -1869,6 +1937,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Formatted_symbol_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Formatted_symbol_Stage(probe)
@@ -1896,6 +1965,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Formatted_symbol_id_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Formatted_symbol_id_Stage(probe)
@@ -1923,6 +1993,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Formatted_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Formatted_text_Stage(probe)
@@ -1950,6 +2021,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Formatted_text_id_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Formatted_text_id_Stage(probe)
@@ -1977,6 +2049,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Forward_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Forward_Stage(probe)
@@ -2004,6 +2077,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Frame_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Frame_Stage(probe)
@@ -2031,6 +2105,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Frame_note_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Frame_note_Stage(probe)
@@ -2058,6 +2133,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Fret_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Fret_Stage(probe)
@@ -2085,6 +2161,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Glass_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Glass_Stage(probe)
@@ -2112,6 +2189,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Glissando_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Glissando_Stage(probe)
@@ -2139,6 +2217,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Glyph_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Glyph_Stage(probe)
@@ -2166,6 +2245,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Grace_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Grace_Stage(probe)
@@ -2193,6 +2273,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Group_barline_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Group_barline_Stage(probe)
@@ -2220,6 +2301,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Group_name_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Group_name_Stage(probe)
@@ -2247,6 +2329,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Group_symbol_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Group_symbol_Stage(probe)
@@ -2274,6 +2357,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Grouping_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Grouping_Stage(probe)
@@ -2301,6 +2385,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Hammer_on_pull_off_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Hammer_on_pull_off_Stage(probe)
@@ -2328,6 +2413,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Handbell_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Handbell_Stage(probe)
@@ -2355,6 +2441,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Harmon_closed_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Harmon_closed_Stage(probe)
@@ -2382,6 +2469,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Harmon_mute_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Harmon_mute_Stage(probe)
@@ -2409,6 +2497,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Harmonic_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Harmonic_Stage(probe)
@@ -2436,6 +2525,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Harmony_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Harmony_Stage(probe)
@@ -2463,6 +2553,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Harmony_alter_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Harmony_alter_Stage(probe)
@@ -2490,6 +2581,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Harp_pedals_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Harp_pedals_Stage(probe)
@@ -2517,6 +2609,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Heel_toe_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Heel_toe_Stage(probe)
@@ -2544,6 +2637,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Hole_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Hole_Stage(probe)
@@ -2571,6 +2665,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Hole_closed_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Hole_closed_Stage(probe)
@@ -2598,6 +2693,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Horizontal_turn_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Horizontal_turn_Stage(probe)
@@ -2625,6 +2721,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Identification_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Identification_Stage(probe)
@@ -2652,6 +2749,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Image_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Image_Stage(probe)
@@ -2679,6 +2777,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Instrument_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Instrument_Stage(probe)
@@ -2706,6 +2805,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Instrument_change_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Instrument_change_Stage(probe)
@@ -2733,6 +2833,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Instrument_link_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Instrument_link_Stage(probe)
@@ -2760,6 +2861,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Interchangeable_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Interchangeable_Stage(probe)
@@ -2787,6 +2889,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Inversion_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Inversion_Stage(probe)
@@ -2814,6 +2917,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Key_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Key_Stage(probe)
@@ -2841,6 +2945,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Key_accidental_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Key_accidental_Stage(probe)
@@ -2868,6 +2973,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Key_octave_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Key_octave_Stage(probe)
@@ -2895,6 +3001,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Kind_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Kind_Stage(probe)
@@ -2922,6 +3029,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Level_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Level_Stage(probe)
@@ -2949,6 +3057,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Line_detail_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Line_detail_Stage(probe)
@@ -2976,6 +3085,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Line_width_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Line_width_Stage(probe)
@@ -3003,6 +3113,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Link_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Link_Stage(probe)
@@ -3030,6 +3141,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Listen_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Listen_Stage(probe)
@@ -3057,6 +3169,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Listening_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Listening_Stage(probe)
@@ -3084,6 +3197,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Lyric_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Lyric_Stage(probe)
@@ -3111,6 +3225,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Lyric_font_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Lyric_font_Stage(probe)
@@ -3138,6 +3253,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Lyric_language_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Lyric_language_Stage(probe)
@@ -3165,6 +3281,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Measure_layout_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Measure_layout_Stage(probe)
@@ -3192,6 +3309,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Measure_numbering_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Measure_numbering_Stage(probe)
@@ -3219,6 +3337,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Measure_repeat_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Measure_repeat_Stage(probe)
@@ -3246,6 +3365,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Measure_style_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Measure_style_Stage(probe)
@@ -3273,6 +3393,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Membrane_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Membrane_Stage(probe)
@@ -3300,6 +3421,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Metal_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Metal_Stage(probe)
@@ -3327,6 +3449,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Metronome_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Metronome_Stage(probe)
@@ -3354,6 +3477,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Metronome_beam_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Metronome_beam_Stage(probe)
@@ -3381,6 +3505,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Metronome_note_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Metronome_note_Stage(probe)
@@ -3408,6 +3533,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Metronome_tied_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Metronome_tied_Stage(probe)
@@ -3435,6 +3561,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Metronome_tuplet_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Metronome_tuplet_Stage(probe)
@@ -3462,6 +3589,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Midi_device_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Midi_device_Stage(probe)
@@ -3489,6 +3617,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Midi_instrument_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Midi_instrument_Stage(probe)
@@ -3516,6 +3645,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Miscellaneous_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Miscellaneous_Stage(probe)
@@ -3543,6 +3673,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Miscellaneous_field_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Miscellaneous_field_Stage(probe)
@@ -3570,6 +3701,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Mordent_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Mordent_Stage(probe)
@@ -3597,6 +3729,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Multiple_rest_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Multiple_rest_Stage(probe)
@@ -3624,6 +3757,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Name_display_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Name_display_Stage(probe)
@@ -3651,6 +3785,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Non_arpeggiate_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Non_arpeggiate_Stage(probe)
@@ -3678,6 +3813,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Notations_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Notations_Stage(probe)
@@ -3705,6 +3841,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Note_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Note_Stage(probe)
@@ -3732,6 +3869,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Note_size_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Note_size_Stage(probe)
@@ -3759,6 +3897,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Note_type_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Note_type_Stage(probe)
@@ -3786,6 +3925,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Notehead_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Notehead_Stage(probe)
@@ -3813,6 +3953,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Notehead_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Notehead_text_Stage(probe)
@@ -3840,6 +3981,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Numeral_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Numeral_Stage(probe)
@@ -3867,6 +4009,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Numeral_key_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Numeral_key_Stage(probe)
@@ -3894,6 +4037,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Numeral_root_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Numeral_root_Stage(probe)
@@ -3921,6 +4065,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Octave_shift_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Octave_shift_Stage(probe)
@@ -3948,6 +4093,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Offset_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Offset_Stage(probe)
@@ -3975,6 +4121,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Opus_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Opus_Stage(probe)
@@ -4002,6 +4149,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Ornaments_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Ornaments_Stage(probe)
@@ -4029,6 +4177,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Other_appearance_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Other_appearance_Stage(probe)
@@ -4056,6 +4205,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Other_direction_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Other_direction_Stage(probe)
@@ -4083,6 +4233,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Other_listening_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Other_listening_Stage(probe)
@@ -4110,6 +4261,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Other_notation_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Other_notation_Stage(probe)
@@ -4137,6 +4289,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Other_placement_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Other_placement_text_Stage(probe)
@@ -4164,6 +4317,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Other_play_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Other_play_Stage(probe)
@@ -4191,6 +4345,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Other_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Other_text_Stage(probe)
@@ -4218,6 +4373,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Page_layout_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Page_layout_Stage(probe)
@@ -4245,6 +4401,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Page_margins_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Page_margins_Stage(probe)
@@ -4272,6 +4429,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Part_clef_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Part_clef_Stage(probe)
@@ -4299,6 +4457,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Part_group_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Part_group_Stage(probe)
@@ -4326,6 +4485,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Part_link_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Part_link_Stage(probe)
@@ -4353,6 +4513,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Part_list_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Part_list_Stage(probe)
@@ -4380,6 +4541,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Part_name_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Part_name_Stage(probe)
@@ -4407,6 +4569,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Part_symbol_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Part_symbol_Stage(probe)
@@ -4434,6 +4597,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Part_transpose_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Part_transpose_Stage(probe)
@@ -4461,6 +4625,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Pedal_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Pedal_Stage(probe)
@@ -4488,6 +4653,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Pedal_tuning_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Pedal_tuning_Stage(probe)
@@ -4515,6 +4681,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Per_minute_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Per_minute_Stage(probe)
@@ -4542,6 +4709,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Percussion_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Percussion_Stage(probe)
@@ -4569,6 +4737,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Pitch_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Pitch_Stage(probe)
@@ -4596,6 +4765,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Pitched_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Pitched_Stage(probe)
@@ -4623,6 +4793,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Placement_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Placement_text_Stage(probe)
@@ -4650,6 +4821,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Play_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Play_Stage(probe)
@@ -4677,6 +4849,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Player_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Player_Stage(probe)
@@ -4704,6 +4877,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Principal_voice_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Principal_voice_Stage(probe)
@@ -4731,6 +4905,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Print_XSD_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Print_XSD_Stage(probe)
@@ -4758,6 +4933,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Release_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Release_Stage(probe)
@@ -4785,6 +4961,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Repeat_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Repeat_Stage(probe)
@@ -4812,6 +4989,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Rest_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Rest_Stage(probe)
@@ -4839,6 +5017,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Root_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Root_Stage(probe)
@@ -4866,6 +5045,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Root_step_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Root_step_Stage(probe)
@@ -4893,6 +5073,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Scaling_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Scaling_Stage(probe)
@@ -4920,6 +5101,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Scordatura_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Scordatura_Stage(probe)
@@ -4947,6 +5129,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Score_instrument_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Score_instrument_Stage(probe)
@@ -4974,6 +5157,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Score_part_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Score_part_Stage(probe)
@@ -5001,6 +5185,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Score_partwise_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Score_partwise_Stage(probe)
@@ -5028,6 +5213,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Score_timewise_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Score_timewise_Stage(probe)
@@ -5055,6 +5241,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Segno_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Segno_Stage(probe)
@@ -5082,6 +5269,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Slash_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Slash_Stage(probe)
@@ -5109,6 +5297,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Slide_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Slide_Stage(probe)
@@ -5136,6 +5325,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Slur_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Slur_Stage(probe)
@@ -5163,6 +5353,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Sound_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Sound_Stage(probe)
@@ -5190,6 +5381,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Staff_details_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Staff_details_Stage(probe)
@@ -5217,6 +5409,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Staff_divide_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Staff_divide_Stage(probe)
@@ -5244,6 +5437,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Staff_layout_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Staff_layout_Stage(probe)
@@ -5271,6 +5465,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Staff_size_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Staff_size_Stage(probe)
@@ -5298,6 +5493,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Staff_tuning_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Staff_tuning_Stage(probe)
@@ -5325,6 +5521,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Stem_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Stem_Stage(probe)
@@ -5352,6 +5549,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Stick_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Stick_Stage(probe)
@@ -5379,6 +5577,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_String_mute_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_String_mute_Stage(probe)
@@ -5406,6 +5605,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_String_type_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_String_type_Stage(probe)
@@ -5433,6 +5633,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Strong_accent_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Strong_accent_Stage(probe)
@@ -5460,6 +5661,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Style_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Style_text_Stage(probe)
@@ -5487,6 +5689,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Supports_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Supports_Stage(probe)
@@ -5514,6 +5717,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Swing_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Swing_Stage(probe)
@@ -5541,6 +5745,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Sync_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Sync_Stage(probe)
@@ -5568,6 +5773,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_System_dividers_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_System_dividers_Stage(probe)
@@ -5595,6 +5801,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_System_layout_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_System_layout_Stage(probe)
@@ -5622,6 +5829,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_System_margins_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_System_margins_Stage(probe)
@@ -5649,6 +5857,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tap_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tap_Stage(probe)
@@ -5676,6 +5885,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Technical_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Technical_Stage(probe)
@@ -5703,6 +5913,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Text_element_data_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Text_element_data_Stage(probe)
@@ -5730,6 +5941,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tie_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tie_Stage(probe)
@@ -5757,6 +5969,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tied_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tied_Stage(probe)
@@ -5784,6 +5997,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Time_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Time_Stage(probe)
@@ -5811,6 +6025,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Time_modification_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Time_modification_Stage(probe)
@@ -5838,6 +6053,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Timpani_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Timpani_Stage(probe)
@@ -5865,6 +6081,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Transpose_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Transpose_Stage(probe)
@@ -5892,6 +6109,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tremolo_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tremolo_Stage(probe)
@@ -5919,6 +6137,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tuplet_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tuplet_Stage(probe)
@@ -5946,6 +6165,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tuplet_dot_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tuplet_dot_Stage(probe)
@@ -5973,6 +6193,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tuplet_number_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tuplet_number_Stage(probe)
@@ -6000,6 +6221,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tuplet_portion_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tuplet_portion_Stage(probe)
@@ -6027,6 +6249,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Tuplet_type_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Tuplet_type_Stage(probe)
@@ -6054,6 +6277,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Typed_text_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Typed_text_Stage(probe)
@@ -6081,6 +6305,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Unpitched_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Unpitched_Stage(probe)
@@ -6108,6 +6333,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Virtual_instrument_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Virtual_instrument_Stage(probe)
@@ -6135,6 +6361,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Wait_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Wait_Stage(probe)
@@ -6162,6 +6389,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Wavy_line_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Wavy_line_Stage(probe)
@@ -6189,6 +6417,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Wedge_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Wedge_Stage(probe)
@@ -6216,6 +6445,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Wood_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Wood_Stage(probe)
@@ -6243,6 +6473,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Work_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Work_Stage(probe)
@@ -6270,6 +6501,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ArcType_XlinkStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XlinkStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XlinkStage.Commit()
 				updateStageSetTable_ArcType_XlinkStage(probe)
@@ -6297,6 +6529,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Extended_XlinkStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XlinkStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XlinkStage.Commit()
 				updateStageSetTable_Extended_XlinkStage(probe)
@@ -6324,6 +6557,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_LocatorType_XlinkStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XlinkStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XlinkStage.Commit()
 				updateStageSetTable_LocatorType_XlinkStage(probe)
@@ -6351,6 +6585,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ResourceType_XlinkStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XlinkStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XlinkStage.Commit()
 				updateStageSetTable_ResourceType_XlinkStage(probe)
@@ -6378,6 +6613,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Simple_XlinkStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XlinkStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XlinkStage.Commit()
 				updateStageSetTable_Simple_XlinkStage(probe)
@@ -6405,6 +6641,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TitleEltType_XlinkStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XlinkStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XlinkStage.Commit()
 				updateStageSetTable_TitleEltType_XlinkStage(probe)
@@ -6432,6 +6669,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Xmlxsd_SchemaElement_XmlxsdStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XmlxsdStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XmlxsdStage.Commit()
 				updateStageSetTable_Xmlxsd_SchemaElement_XmlxsdStage(probe)

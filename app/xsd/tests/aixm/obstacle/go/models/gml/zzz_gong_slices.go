@@ -19,6 +19,9 @@ var (
 // ComputeReverseMaps computes the reverse map, for all intances, for all slice to pointers field
 // Its complexity is in O(n)O(p) where p is the number of pointers
 func (stage *Stage) ComputeReverseMaps() {
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.ComputeReverseMaps()
+	}
 	// insertion point per named struct
 	// Compute reverse map for named struct AbstractCurveType
 	// insertion point per field
@@ -1902,6 +1905,9 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 
 // ComputeReferenceAndOrders will creates a deep copy of each of the staged elements
 func (stage *Stage) ComputeReferenceAndOrders() {
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.ComputeReferenceAndOrders()
+	}
 	// insertion point per named struct
 	__gong__computeReferencePass1(stage, stage.AbstractCurveSegmentTypes, &stage.AbstractCurveSegmentTypes_reference, &stage.AbstractCurveSegmentTypes_referenceOrder, &stage.AbstractCurveSegmentTypes_instance)
 

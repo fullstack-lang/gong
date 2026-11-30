@@ -1,5 +1,13 @@
 package models
 
+// IF_to_allocation is a reverse Multi-DSM hook allowing a composing DSM
+// to allocate Systems and Parts to Process actors/resources without circular imports.
+type IF_to_allocation interface {
+	GetName() string
+	GetProcessCounterpartLabel() string
+}
+
+// gong:export
 type System struct {
 	Name string
 
@@ -32,6 +40,9 @@ type System struct {
 
 	ExternalParts                   []*Part
 	ExternalPartWhoseNodeIsExpanded []*Part
+
+	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
+	IF_to_allocations []IF_to_allocation
 }
 
 var _ AbstractType = (*System)(nil)

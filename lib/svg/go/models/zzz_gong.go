@@ -603,6 +603,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -671,59 +673,202 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.Animates_reference, &stage.Animates_instance, &stage.Animates_referenceOrder)
+
+	__gong__clearReferences(&stage.Circles_reference, &stage.Circles_instance, &stage.Circles_referenceOrder)
+
+	__gong__clearReferences(&stage.Conditions_reference, &stage.Conditions_instance, &stage.Conditions_referenceOrder)
+
+	__gong__clearReferences(&stage.ControlPoints_reference, &stage.ControlPoints_instance, &stage.ControlPoints_referenceOrder)
+
+	__gong__clearReferences(&stage.Ellipses_reference, &stage.Ellipses_instance, &stage.Ellipses_referenceOrder)
+
+	__gong__clearReferences(&stage.FileToDownloads_reference, &stage.FileToDownloads_instance, &stage.FileToDownloads_referenceOrder)
+
+	__gong__clearReferences(&stage.Layers_reference, &stage.Layers_instance, &stage.Layers_referenceOrder)
+
+	__gong__clearReferences(&stage.Lines_reference, &stage.Lines_instance, &stage.Lines_referenceOrder)
+
+	__gong__clearReferences(&stage.Links_reference, &stage.Links_instance, &stage.Links_referenceOrder)
+
+	__gong__clearReferences(&stage.LinkAnchoredPaths_reference, &stage.LinkAnchoredPaths_instance, &stage.LinkAnchoredPaths_referenceOrder)
+
+	__gong__clearReferences(&stage.LinkAnchoredTexts_reference, &stage.LinkAnchoredTexts_instance, &stage.LinkAnchoredTexts_referenceOrder)
+
+	__gong__clearReferences(&stage.Paths_reference, &stage.Paths_instance, &stage.Paths_referenceOrder)
+
+	__gong__clearReferences(&stage.Points_reference, &stage.Points_instance, &stage.Points_referenceOrder)
+
+	__gong__clearReferences(&stage.Polygones_reference, &stage.Polygones_instance, &stage.Polygones_referenceOrder)
+
+	__gong__clearReferences(&stage.Polylines_reference, &stage.Polylines_instance, &stage.Polylines_referenceOrder)
+
+	__gong__clearReferences(&stage.Rects_reference, &stage.Rects_instance, &stage.Rects_referenceOrder)
+
+	__gong__clearReferences(&stage.RectAnchoredPaths_reference, &stage.RectAnchoredPaths_instance, &stage.RectAnchoredPaths_referenceOrder)
+
+	__gong__clearReferences(&stage.RectAnchoredPngImages_reference, &stage.RectAnchoredPngImages_instance, &stage.RectAnchoredPngImages_referenceOrder)
+
+	__gong__clearReferences(&stage.RectAnchoredRects_reference, &stage.RectAnchoredRects_instance, &stage.RectAnchoredRects_referenceOrder)
+
+	__gong__clearReferences(&stage.RectAnchoredTexts_reference, &stage.RectAnchoredTexts_instance, &stage.RectAnchoredTexts_referenceOrder)
+
+	__gong__clearReferences(&stage.RectLinkLinks_reference, &stage.RectLinkLinks_instance, &stage.RectLinkLinks_referenceOrder)
+
+	__gong__clearReferences(&stage.SVGs_reference, &stage.SVGs_instance, &stage.SVGs_referenceOrder)
+
+	__gong__clearReferences(&stage.SvgTexts_reference, &stage.SvgTexts_instance, &stage.SvgTexts_referenceOrder)
+
+	__gong__clearReferences(&stage.Texts_reference, &stage.Texts_instance, &stage.Texts_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.Animates, stage.Animate_stagedOrder, stage.Animate_orderStaged, &stage.AnimateOrder, "svg", "Animate", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Circles, stage.Circle_stagedOrder, stage.Circle_orderStaged, &stage.CircleOrder, "svg", "Circle", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Conditions, stage.Condition_stagedOrder, stage.Condition_orderStaged, &stage.ConditionOrder, "svg", "Condition", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ControlPoints, stage.ControlPoint_stagedOrder, stage.ControlPoint_orderStaged, &stage.ControlPointOrder, "svg", "ControlPoint", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Ellipses, stage.Ellipse_stagedOrder, stage.Ellipse_orderStaged, &stage.EllipseOrder, "svg", "Ellipse", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FileToDownloads, stage.FileToDownload_stagedOrder, stage.FileToDownload_orderStaged, &stage.FileToDownloadOrder, "svg", "FileToDownload", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Layers, stage.Layer_stagedOrder, stage.Layer_orderStaged, &stage.LayerOrder, "svg", "Layer", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Lines, stage.Line_stagedOrder, stage.Line_orderStaged, &stage.LineOrder, "svg", "Line", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Links, stage.Link_stagedOrder, stage.Link_orderStaged, &stage.LinkOrder, "svg", "Link", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.LinkAnchoredPaths, stage.LinkAnchoredPath_stagedOrder, stage.LinkAnchoredPath_orderStaged, &stage.LinkAnchoredPathOrder, "svg", "LinkAnchoredPath", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.LinkAnchoredTexts, stage.LinkAnchoredText_stagedOrder, stage.LinkAnchoredText_orderStaged, &stage.LinkAnchoredTextOrder, "svg", "LinkAnchoredText", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Paths, stage.Path_stagedOrder, stage.Path_orderStaged, &stage.PathOrder, "svg", "Path", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Points, stage.Point_stagedOrder, stage.Point_orderStaged, &stage.PointOrder, "svg", "Point", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Polygones, stage.Polygone_stagedOrder, stage.Polygone_orderStaged, &stage.PolygoneOrder, "svg", "Polygone", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Polylines, stage.Polyline_stagedOrder, stage.Polyline_orderStaged, &stage.PolylineOrder, "svg", "Polyline", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Rects, stage.Rect_stagedOrder, stage.Rect_orderStaged, &stage.RectOrder, "svg", "Rect", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RectAnchoredPaths, stage.RectAnchoredPath_stagedOrder, stage.RectAnchoredPath_orderStaged, &stage.RectAnchoredPathOrder, "svg", "RectAnchoredPath", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RectAnchoredPngImages, stage.RectAnchoredPngImage_stagedOrder, stage.RectAnchoredPngImage_orderStaged, &stage.RectAnchoredPngImageOrder, "svg", "RectAnchoredPngImage", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RectAnchoredRects, stage.RectAnchoredRect_stagedOrder, stage.RectAnchoredRect_orderStaged, &stage.RectAnchoredRectOrder, "svg", "RectAnchoredRect", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RectAnchoredTexts, stage.RectAnchoredText_stagedOrder, stage.RectAnchoredText_orderStaged, &stage.RectAnchoredTextOrder, "svg", "RectAnchoredText", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RectLinkLinks, stage.RectLinkLink_stagedOrder, stage.RectLinkLink_orderStaged, &stage.RectLinkLinkOrder, "svg", "RectLinkLink", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SVGs, stage.SVG_stagedOrder, stage.SVG_orderStaged, &stage.SVGOrder, "svg", "SVG", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SvgTexts, stage.SvgText_stagedOrder, stage.SvgText_orderStaged, &stage.SvgTextOrder, "svg", "SvgText", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Texts, stage.Text_stagedOrder, stage.Text_orderStaged, &stage.TextOrder, "svg", "Text", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.AnimateOrder = __gong__recomputeOrder(stage.Animate_stagedOrder)
+	stage.AnimateOrder = __gong__recomputeOrder(stage, stage.Animate_stagedOrder)
 
-	stage.CircleOrder = __gong__recomputeOrder(stage.Circle_stagedOrder)
+	stage.CircleOrder = __gong__recomputeOrder(stage, stage.Circle_stagedOrder)
 
-	stage.ConditionOrder = __gong__recomputeOrder(stage.Condition_stagedOrder)
+	stage.ConditionOrder = __gong__recomputeOrder(stage, stage.Condition_stagedOrder)
 
-	stage.ControlPointOrder = __gong__recomputeOrder(stage.ControlPoint_stagedOrder)
+	stage.ControlPointOrder = __gong__recomputeOrder(stage, stage.ControlPoint_stagedOrder)
 
-	stage.EllipseOrder = __gong__recomputeOrder(stage.Ellipse_stagedOrder)
+	stage.EllipseOrder = __gong__recomputeOrder(stage, stage.Ellipse_stagedOrder)
 
-	stage.FileToDownloadOrder = __gong__recomputeOrder(stage.FileToDownload_stagedOrder)
+	stage.FileToDownloadOrder = __gong__recomputeOrder(stage, stage.FileToDownload_stagedOrder)
 
-	stage.LayerOrder = __gong__recomputeOrder(stage.Layer_stagedOrder)
+	stage.LayerOrder = __gong__recomputeOrder(stage, stage.Layer_stagedOrder)
 
-	stage.LineOrder = __gong__recomputeOrder(stage.Line_stagedOrder)
+	stage.LineOrder = __gong__recomputeOrder(stage, stage.Line_stagedOrder)
 
-	stage.LinkOrder = __gong__recomputeOrder(stage.Link_stagedOrder)
+	stage.LinkOrder = __gong__recomputeOrder(stage, stage.Link_stagedOrder)
 
-	stage.LinkAnchoredPathOrder = __gong__recomputeOrder(stage.LinkAnchoredPath_stagedOrder)
+	stage.LinkAnchoredPathOrder = __gong__recomputeOrder(stage, stage.LinkAnchoredPath_stagedOrder)
 
-	stage.LinkAnchoredTextOrder = __gong__recomputeOrder(stage.LinkAnchoredText_stagedOrder)
+	stage.LinkAnchoredTextOrder = __gong__recomputeOrder(stage, stage.LinkAnchoredText_stagedOrder)
 
-	stage.PathOrder = __gong__recomputeOrder(stage.Path_stagedOrder)
+	stage.PathOrder = __gong__recomputeOrder(stage, stage.Path_stagedOrder)
 
-	stage.PointOrder = __gong__recomputeOrder(stage.Point_stagedOrder)
+	stage.PointOrder = __gong__recomputeOrder(stage, stage.Point_stagedOrder)
 
-	stage.PolygoneOrder = __gong__recomputeOrder(stage.Polygone_stagedOrder)
+	stage.PolygoneOrder = __gong__recomputeOrder(stage, stage.Polygone_stagedOrder)
 
-	stage.PolylineOrder = __gong__recomputeOrder(stage.Polyline_stagedOrder)
+	stage.PolylineOrder = __gong__recomputeOrder(stage, stage.Polyline_stagedOrder)
 
-	stage.RectOrder = __gong__recomputeOrder(stage.Rect_stagedOrder)
+	stage.RectOrder = __gong__recomputeOrder(stage, stage.Rect_stagedOrder)
 
-	stage.RectAnchoredPathOrder = __gong__recomputeOrder(stage.RectAnchoredPath_stagedOrder)
+	stage.RectAnchoredPathOrder = __gong__recomputeOrder(stage, stage.RectAnchoredPath_stagedOrder)
 
-	stage.RectAnchoredPngImageOrder = __gong__recomputeOrder(stage.RectAnchoredPngImage_stagedOrder)
+	stage.RectAnchoredPngImageOrder = __gong__recomputeOrder(stage, stage.RectAnchoredPngImage_stagedOrder)
 
-	stage.RectAnchoredRectOrder = __gong__recomputeOrder(stage.RectAnchoredRect_stagedOrder)
+	stage.RectAnchoredRectOrder = __gong__recomputeOrder(stage, stage.RectAnchoredRect_stagedOrder)
 
-	stage.RectAnchoredTextOrder = __gong__recomputeOrder(stage.RectAnchoredText_stagedOrder)
+	stage.RectAnchoredTextOrder = __gong__recomputeOrder(stage, stage.RectAnchoredText_stagedOrder)
 
-	stage.RectLinkLinkOrder = __gong__recomputeOrder(stage.RectLinkLink_stagedOrder)
+	stage.RectLinkLinkOrder = __gong__recomputeOrder(stage, stage.RectLinkLink_stagedOrder)
 
-	stage.SVGOrder = __gong__recomputeOrder(stage.SVG_stagedOrder)
+	stage.SVGOrder = __gong__recomputeOrder(stage, stage.SVG_stagedOrder)
 
-	stage.SvgTextOrder = __gong__recomputeOrder(stage.SvgText_stagedOrder)
+	stage.SvgTextOrder = __gong__recomputeOrder(stage, stage.SvgText_stagedOrder)
 
-	stage.TextOrder = __gong__recomputeOrder(stage.Text_stagedOrder)
+	stage.TextOrder = __gong__recomputeOrder(stage, stage.Text_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -1311,10 +1456,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -1324,6 +1472,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -1340,6 +1493,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -1665,13 +1911,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -1683,6 +1939,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -1703,7 +1960,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -1737,6 +2000,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -1806,6 +2077,9 @@ func (animate *Animate) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (animate *Animate) GetName() (res string) {
+	if animate == nil {
+		return ""
+	}
 	return animate.Name
 }
 
@@ -1846,6 +2120,9 @@ func (circle *Circle) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (circle *Circle) GetName() (res string) {
+	if circle == nil {
+		return ""
+	}
 	return circle.Name
 }
 
@@ -1886,6 +2163,9 @@ func (condition *Condition) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (condition *Condition) GetName() (res string) {
+	if condition == nil {
+		return ""
+	}
 	return condition.Name
 }
 
@@ -1926,6 +2206,9 @@ func (controlpoint *ControlPoint) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (controlpoint *ControlPoint) GetName() (res string) {
+	if controlpoint == nil {
+		return ""
+	}
 	return controlpoint.Name
 }
 
@@ -1966,6 +2249,9 @@ func (ellipse *Ellipse) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (ellipse *Ellipse) GetName() (res string) {
+	if ellipse == nil {
+		return ""
+	}
 	return ellipse.Name
 }
 
@@ -2006,6 +2292,9 @@ func (filetodownload *FileToDownload) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (filetodownload *FileToDownload) GetName() (res string) {
+	if filetodownload == nil {
+		return ""
+	}
 	return filetodownload.Name
 }
 
@@ -2046,6 +2335,9 @@ func (layer *Layer) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (layer *Layer) GetName() (res string) {
+	if layer == nil {
+		return ""
+	}
 	return layer.Name
 }
 
@@ -2086,6 +2378,9 @@ func (line *Line) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (line *Line) GetName() (res string) {
+	if line == nil {
+		return ""
+	}
 	return line.Name
 }
 
@@ -2126,6 +2421,9 @@ func (link *Link) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (link *Link) GetName() (res string) {
+	if link == nil {
+		return ""
+	}
 	return link.Name
 }
 
@@ -2166,6 +2464,9 @@ func (linkanchoredpath *LinkAnchoredPath) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (linkanchoredpath *LinkAnchoredPath) GetName() (res string) {
+	if linkanchoredpath == nil {
+		return ""
+	}
 	return linkanchoredpath.Name
 }
 
@@ -2206,6 +2507,9 @@ func (linkanchoredtext *LinkAnchoredText) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (linkanchoredtext *LinkAnchoredText) GetName() (res string) {
+	if linkanchoredtext == nil {
+		return ""
+	}
 	return linkanchoredtext.Name
 }
 
@@ -2246,6 +2550,9 @@ func (path *Path) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (path *Path) GetName() (res string) {
+	if path == nil {
+		return ""
+	}
 	return path.Name
 }
 
@@ -2286,6 +2593,9 @@ func (point *Point) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (point *Point) GetName() (res string) {
+	if point == nil {
+		return ""
+	}
 	return point.Name
 }
 
@@ -2326,6 +2636,9 @@ func (polygone *Polygone) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (polygone *Polygone) GetName() (res string) {
+	if polygone == nil {
+		return ""
+	}
 	return polygone.Name
 }
 
@@ -2366,6 +2679,9 @@ func (polyline *Polyline) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (polyline *Polyline) GetName() (res string) {
+	if polyline == nil {
+		return ""
+	}
 	return polyline.Name
 }
 
@@ -2406,6 +2722,9 @@ func (rect *Rect) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rect *Rect) GetName() (res string) {
+	if rect == nil {
+		return ""
+	}
 	return rect.Name
 }
 
@@ -2446,6 +2765,9 @@ func (rectanchoredpath *RectAnchoredPath) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rectanchoredpath *RectAnchoredPath) GetName() (res string) {
+	if rectanchoredpath == nil {
+		return ""
+	}
 	return rectanchoredpath.Name
 }
 
@@ -2486,6 +2808,9 @@ func (rectanchoredpngimage *RectAnchoredPngImage) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rectanchoredpngimage *RectAnchoredPngImage) GetName() (res string) {
+	if rectanchoredpngimage == nil {
+		return ""
+	}
 	return rectanchoredpngimage.Name
 }
 
@@ -2526,6 +2851,9 @@ func (rectanchoredrect *RectAnchoredRect) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rectanchoredrect *RectAnchoredRect) GetName() (res string) {
+	if rectanchoredrect == nil {
+		return ""
+	}
 	return rectanchoredrect.Name
 }
 
@@ -2566,6 +2894,9 @@ func (rectanchoredtext *RectAnchoredText) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rectanchoredtext *RectAnchoredText) GetName() (res string) {
+	if rectanchoredtext == nil {
+		return ""
+	}
 	return rectanchoredtext.Name
 }
 
@@ -2606,6 +2937,9 @@ func (rectlinklink *RectLinkLink) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rectlinklink *RectLinkLink) GetName() (res string) {
+	if rectlinklink == nil {
+		return ""
+	}
 	return rectlinklink.Name
 }
 
@@ -2646,6 +2980,9 @@ func (svg *SVG) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (svg *SVG) GetName() (res string) {
+	if svg == nil {
+		return ""
+	}
 	return svg.Name
 }
 
@@ -2686,6 +3023,9 @@ func (svgtext *SvgText) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (svgtext *SvgText) GetName() (res string) {
+	if svgtext == nil {
+		return ""
+	}
 	return svgtext.Name
 }
 
@@ -2726,6 +3066,9 @@ func (text *Text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (text *Text) GetName() (res string) {
+	if text == nil {
+		return ""
+	}
 	return text.Name
 }
 
@@ -2734,7 +3077,11 @@ func (text *Text) SetName(name string) {
 	text.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.Animates, &stage.Animates_mapString, &stage.Animate_stagedOrder, &stage.AnimateOrder)
 
 	__gong__resetStageType(&stage.Circles, &stage.Circles_mapString, &stage.Circle_stagedOrder, &stage.CircleOrder)
@@ -2783,6 +3130,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.Texts, &stage.Texts_mapString, &stage.Text_stagedOrder, &stage.TextOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -2843,6 +3195,153 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *Animate:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Circle:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Condition:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ControlPoint:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Ellipse:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FileToDownload:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Layer:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Line:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Link:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *LinkAnchoredPath:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *LinkAnchoredText:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Path:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Point:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Polygone:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Polyline:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Rect:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RectAnchoredPath:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RectAnchoredPngImage:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RectAnchoredRect:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RectAnchoredText:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RectLinkLink:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SVG:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SvgText:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

@@ -241,6 +241,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -267,17 +269,76 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.As_reference, &stage.As_instance, &stage.As_referenceOrder)
+
+	__gong__clearReferences(&stage.Bs_reference, &stage.Bs_instance, &stage.Bs_referenceOrder)
+
+	__gong__clearReferences(&stage.Cs_reference, &stage.Cs_instance, &stage.Cs_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.As, stage.A_stagedOrder, stage.A_orderStaged, &stage.AOrder, "test3", "A", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Bs, stage.B_stagedOrder, stage.B_orderStaged, &stage.BOrder, "test3", "B", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Cs, stage.C_stagedOrder, stage.C_orderStaged, &stage.COrder, "test3", "C", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.AOrder = __gong__recomputeOrder(stage.A_stagedOrder)
+	stage.AOrder = __gong__recomputeOrder(stage, stage.A_stagedOrder)
 
-	stage.BOrder = __gong__recomputeOrder(stage.B_stagedOrder)
+	stage.BOrder = __gong__recomputeOrder(stage, stage.B_stagedOrder)
 
-	stage.COrder = __gong__recomputeOrder(stage.C_stagedOrder)
+	stage.COrder = __gong__recomputeOrder(stage, stage.C_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -445,10 +506,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -458,6 +522,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -474,6 +543,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -610,13 +772,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -628,6 +800,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -648,7 +821,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -661,6 +840,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -730,6 +917,9 @@ func (a *A) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a *A) GetName() (res string) {
+	if a == nil {
+		return ""
+	}
 	return a.Name
 }
 
@@ -770,6 +960,9 @@ func (b *B) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (b *B) GetName() (res string) {
+	if b == nil {
+		return ""
+	}
 	return b.Name
 }
 
@@ -810,6 +1003,9 @@ func (c *C) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (c *C) GetName() (res string) {
+	if c == nil {
+		return ""
+	}
 	return c.Name
 }
 
@@ -818,13 +1014,22 @@ func (c *C) SetName(name string) {
 	c.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.As, &stage.As_mapString, &stage.A_stagedOrder, &stage.AOrder)
 
 	__gong__resetStageType(&stage.Bs, &stage.Bs_mapString, &stage.B_stagedOrder, &stage.BOrder)
 
 	__gong__resetStageType(&stage.Cs, &stage.Cs_mapString, &stage.C_stagedOrder, &stage.COrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -885,6 +1090,48 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *A:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *B:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *C:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

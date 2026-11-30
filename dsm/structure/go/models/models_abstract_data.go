@@ -1,5 +1,13 @@
 package models
 
+// IF_to_data_correspondence is a reverse Multi-DSM hook allowing a composing DSM
+// to map Structure Data items to Process Data items without circular imports.
+type IF_to_data_correspondence interface {
+	GetName() string
+	GetProcessDataCounterpartLabel() string
+}
+
+// gong:export
 type Data struct {
 	Name string
 
@@ -26,6 +34,9 @@ type Data struct {
 	// $960$ is a "magic number" because it is perfectly divisible by $24, 40, 48,$ and $60$
 	//
 	InverseAppliedScaling float64
+
+	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
+	IF_to_data_correspondences []IF_to_data_correspondence
 }
 
 var _ AbstractType = (*Data)(nil)

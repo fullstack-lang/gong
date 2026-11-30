@@ -28,6 +28,7 @@ func (s *ParticipantAbstractFields) GetOwningProcess() *Process {
 	return s.owningProcess
 }
 
+// gong:export
 type Participant struct {
 	Name string
 
@@ -46,6 +47,9 @@ type Participant struct {
 
 	TaskWhoseOutDataFlowsNodeIsExpanded []*Task
 	TaskWhoseInDataFlowsNodeIsExpanded  []*Task
+
+	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
+	IF_to_allocations []IF_to_allocation
 }
 
 var _ AbstractType = (*Participant)(nil)

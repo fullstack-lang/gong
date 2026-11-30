@@ -523,13 +523,13 @@ func (probe *Probe) ux_table() {
 func (probe *Probe) UpdateAndCommitNotificationTable() {
 	probe.notificationTableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = TableName
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
-	table.HasCheckableRows = false
-	table.HasSaveButton = false
+	tbl := new(table_models.Table)
+	tbl.Name = TableName
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+	tbl.HasCheckableRows = false
+	tbl.HasSaveButton = false
 
 	notificationsResetButton := &table_models.Button{
 		Name:            "NotificationsResetButton",
@@ -541,7 +541,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.ResetNotifications()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsResetButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsResetButton)
 
 	notificationsDownloadCSVButton := &table_models.Button{
 		Name:            "NotificationsDownloadCSVButton",
@@ -553,15 +553,15 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.DownloadNotificationsCSV()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsDownloadCSVButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsDownloadCSVButton)
 
 	column := new(table_models.DisplayedColumn)
 	column.Name = "Date"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	column = new(table_models.DisplayedColumn)
 	column.Name = "Message"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	sort.Slice(probe.notification, func(i, j int) bool {
 		return probe.notification[i].Date.After(probe.notification[j].Date)
@@ -569,7 +569,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 
 	for _, notification := range probe.notification {
 		row := new(table_models.Row)
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 
 		{
 			cell := new(table_models.Cell)
@@ -588,91 +588,91 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 		}
 	}
 
-	probe.notificationTableStage.StageBranch(table)
+	probe.notificationTableStage.StageBranch(tbl)
 	probe.notificationTableStage.Commit()
 }
 
 func updateStageSetTable_A_directive_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_directive"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_directive"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Directive"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_directive]()
@@ -805,139 +805,139 @@ func updateStageSetTable_A_directive_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_measure_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_measure"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_measure"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Implicit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Non_controlling"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Backup"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Forward"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Attributes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Harmony"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Figured_bass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Barline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Grouping"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bookmark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part) -> Measure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]()
@@ -1208,74 +1208,74 @@ func updateStageSetTable_A_measure_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_measure_1_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_measure_1"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_measure_1"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Implicit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Non_controlling"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_timewise) -> Measure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_measure_1]()
@@ -1390,49 +1390,49 @@ func updateStageSetTable_A_measure_1_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_part_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_part"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_part"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_partwise) -> Part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_part]()
@@ -1517,114 +1517,114 @@ func updateStageSetTable_A_part_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_part_1_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_part_1"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_part_1"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Backup"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Forward"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Attributes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Harmony"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Figured_bass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Barline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Grouping"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bookmark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure_1) -> Part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]()
@@ -1865,119 +1865,119 @@ func updateStageSetTable_A_part_1_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Accidental_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Accidental"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Accidental"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Cautionary"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Editorial"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bracket"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Accidental"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Accidental]()
@@ -2137,124 +2137,124 @@ func updateStageSetTable_Accidental_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Accidental_mark_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Accidental_mark"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Accidental_mark"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bracket"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Accidental_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Accidental_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Accidental_mark]()
@@ -2433,164 +2433,164 @@ func updateStageSetTable_Accidental_mark_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Accidental_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Accidental_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Accidental_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Underline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Overline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_through"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rotation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Letter_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dir"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Enclosure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Name_display) -> Accidental_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notehead_text) -> Accidental_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Accidental_text]()
@@ -2817,59 +2817,59 @@ func updateStageSetTable_Accidental_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Accord_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Accord"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Accord"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "String_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuning_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuning_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuning_octave"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Scordatura) -> Accord"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Accord]()
@@ -2960,114 +2960,114 @@ func updateStageSetTable_Accord_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Accordion_registration_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Accordion_registration"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Accordion_registration"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accordion_high"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accordion_middle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accordion_low"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Accordion_registration"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Accordion_registration]()
@@ -3221,64 +3221,64 @@ func updateStageSetTable_Accordion_registration_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Appearance_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Appearance"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Appearance"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Note_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Distance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Glyph"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_appearance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Appearance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Appearance]()
@@ -3402,89 +3402,89 @@ func updateStageSetTable_Appearance_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Arpeggiate_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Arpeggiate"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Arpeggiate"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Unbroken"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Arpeggiate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Arpeggiate]()
@@ -3611,114 +3611,114 @@ func updateStageSetTable_Arpeggiate_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Arrow_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Arrow"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Arrow"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arrow_direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arrow_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arrowhead"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Circular_arrow"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Arrow"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Arrow]()
@@ -3875,129 +3875,129 @@ func updateStageSetTable_Arrow_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Articulations_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Articulations"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Articulations"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Strong_accent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staccato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tenuto"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Detached_legato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staccatissimo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Spiccato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Scoop"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Plop"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Doit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Falloff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Breath_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Caesura"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stress"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Unstress"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Soft_accent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_articulation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Articulations"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]()
@@ -4274,54 +4274,54 @@ func updateStageSetTable_Articulations_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Assess_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Assess"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Assess"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Player"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Listen) -> Assess"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Assess]()
@@ -4406,114 +4406,114 @@ func updateStageSetTable_Assess_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Attributes_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Attributes"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Attributes"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Divisions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Key"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staves"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instruments"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Clef"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_details"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transpose"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "For_part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Directive"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Attributes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Attributes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]()
@@ -4734,54 +4734,54 @@ func updateStageSetTable_Attributes_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Backup_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Backup"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Backup"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Backup"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Backup"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Backup]()
@@ -4884,49 +4884,49 @@ func updateStageSetTable_Backup_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Bar_style_color_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Bar_style_color"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Bar_style_color"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Bar_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Bar_style_color]()
@@ -5002,114 +5002,114 @@ func updateStageSetTable_Bar_style_color_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Barline_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Barline"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Barline"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Location"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Segno"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Coda"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Divisions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bar_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Wavy_line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Segno_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Coda_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fermata"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ending"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Repeat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Barline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Barline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Barline]()
@@ -5312,49 +5312,49 @@ func updateStageSetTable_Barline_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Barre_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Barre"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Barre"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Frame_note) -> Barre"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Barre]()
@@ -5430,59 +5430,59 @@ func updateStageSetTable_Barre_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Bass_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Bass"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Bass"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arrangement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bass_separator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bass_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bass_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Bass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Bass]()
@@ -5582,94 +5582,94 @@ func updateStageSetTable_Bass_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Bass_step_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Bass_step"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Bass_step"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Bass) -> Bass_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Bass_step]()
@@ -5799,69 +5799,69 @@ func updateStageSetTable_Bass_step_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Beam_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Beam"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Beam"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Repeater"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fan"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Beam"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Beam]()
@@ -5961,69 +5961,69 @@ func updateStageSetTable_Beam_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Beat_repeat_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Beat_repeat"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Beat_repeat"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slashes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Use_dots"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slash_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slash_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Except_voice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Measure_style) -> Beat_repeat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Beat_repeat]()
@@ -6123,49 +6123,49 @@ func updateStageSetTable_Beat_repeat_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Beat_unit_tied_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Beat_unit_tied"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Beat_unit_tied"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_unit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_unit_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Metronome) -> Beat_unit_tied"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Beat_unit_tied]()
@@ -6244,49 +6244,49 @@ func updateStageSetTable_Beat_unit_tied_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Beater_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Beater"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Beater"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tip"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Beater"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Beater]()
@@ -6362,129 +6362,129 @@ func updateStageSetTable_Beater_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Bend_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Bend"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Bend"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accelerate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "First_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Last_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bend_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pre_bend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Release"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "With_bar"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Bend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Bend]()
@@ -6667,69 +6667,69 @@ func updateStageSetTable_Bend_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Bookmark_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Bookmark"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Bookmark"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NameXSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Element"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Position"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Bookmark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Bookmark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Credit) -> Bookmark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Bookmark]()
@@ -6852,104 +6852,104 @@ func updateStageSetTable_Bookmark_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Bracket_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Bracket"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Bracket"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_end"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "End_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Bracket"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Bracket]()
@@ -7091,94 +7091,94 @@ func updateStageSetTable_Bracket_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Breath_mark_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Breath_mark"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Breath_mark"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Breath_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Breath_mark]()
@@ -7311,94 +7311,94 @@ func updateStageSetTable_Breath_mark_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Caesura_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Caesura"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Caesura"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Caesura"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Caesura]()
@@ -7531,49 +7531,49 @@ func updateStageSetTable_Caesura_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Cancel_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Cancel"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Cancel"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Location"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Key) -> Cancel"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Cancel]()
@@ -7649,129 +7649,129 @@ func updateStageSetTable_Cancel_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Clef_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Clef"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Clef"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Additional"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "After_barline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Clef_octave_change"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Clef"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Clef]()
@@ -7946,109 +7946,109 @@ func updateStageSetTable_Clef_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Coda_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Coda"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Coda"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Coda_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Coda"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Coda]()
@@ -8206,84 +8206,84 @@ func updateStageSetTable_Coda_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Credit_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Credit"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Credit"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Page"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Credit_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bookmark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Credit_image"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Credit_words"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Credit_symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_partwise) -> Credit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_timewise) -> Credit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Credit]()
@@ -8438,89 +8438,89 @@ func updateStageSetTable_Credit_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Dashes_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Dashes"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Dashes"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Dashes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Dashes]()
@@ -8644,94 +8644,94 @@ func updateStageSetTable_Dashes_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Defaults_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Defaults"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Defaults"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Scaling"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Concert_score"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Page_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Appearance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Music_font"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Word_font"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lyric_font"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lyric_language"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_partwise) -> Defaults"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_timewise) -> Defaults"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Defaults]()
@@ -8910,59 +8910,59 @@ func updateStageSetTable_Defaults_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Degree_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Degree"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Degree"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Degree_value"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Degree_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Degree_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Degree"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Degree]()
@@ -9065,94 +9065,94 @@ func updateStageSetTable_Degree_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Degree_alter_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Degree_alter"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Degree_alter"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Plus_minus"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Degree) -> Degree_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Degree_alter]()
@@ -9282,94 +9282,94 @@ func updateStageSetTable_Degree_alter_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Degree_type_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Degree_type"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Degree_type"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Degree) -> Degree_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Degree_type]()
@@ -9499,99 +9499,99 @@ func updateStageSetTable_Degree_type_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Degree_value_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Degree_value"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Degree_value"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Degree) -> Degree_value"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Degree_value]()
@@ -9727,104 +9727,104 @@ func updateStageSetTable_Degree_value_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Direction_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Direction"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Direction"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Directive"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Direction_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Voice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Direction]()
@@ -10005,164 +10005,164 @@ func updateStageSetTable_Direction_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Direction_type_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Direction_type"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Direction_type"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rehearsal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Segno"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Coda"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Words"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Wedge"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dashes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bracket"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pedal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Octave_shift"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Harp_pedals"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Damp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Damp_all"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Eyeglasses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "String_mute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Scordatura"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Image"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Principal_voice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Percussion"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accordion_registration"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_divide"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction) -> Direction_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]()
@@ -10489,49 +10489,49 @@ func updateStageSetTable_Direction_type_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Distance_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Distance"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Distance"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Appearance) -> Distance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Distance]()
@@ -10610,39 +10610,39 @@ func updateStageSetTable_Distance_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Double_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Double"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Double"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Above"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Double]()
@@ -10699,264 +10699,264 @@ func updateStageSetTable_Double_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Dynamics_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Dynamics"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Dynamics"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Underline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Overline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_through"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Enclosure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "P"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ppp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pppp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ppppp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pppppp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "F"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ffff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fffff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ffffff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Mp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Mf"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sf"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sfp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sfpp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rf"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rfz"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sfz"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sffz"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fz"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "N"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pf"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sfzp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Dynamics]()
@@ -11309,49 +11309,49 @@ func updateStageSetTable_Dynamics_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Effect_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Effect"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Effect"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Effect"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Effect]()
@@ -11427,74 +11427,74 @@ func updateStageSetTable_Effect_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Elision_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Elision"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Elision"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Lyric) -> Elision"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Elision]()
@@ -11603,34 +11603,34 @@ func updateStageSetTable_Elision_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty]()
@@ -11681,64 +11681,64 @@ func updateStageSetTable_Empty_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_font_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_font"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_font"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Music_font"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Word_font"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_font]()
@@ -11839,129 +11839,129 @@ func updateStageSetTable_Empty_font_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_line_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_line"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_line"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Scoop"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Plop"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Doit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Falloff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_line]()
@@ -12166,199 +12166,199 @@ func updateStageSetTable_Empty_line_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_placement_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_placement"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_placement"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Accent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Staccato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Tenuto"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Detached_legato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Staccatissimo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Spiccato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Stress"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Unstress"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Soft_accent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Schleifer"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Up_bow"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Down_bow"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Open_string"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Thumb_position"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Double_tongue"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Triple_tongue"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Snap_pizzicato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Fingernails"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Brass_bend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Flip"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Smear"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Golpe"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_placement]()
@@ -12837,104 +12837,104 @@ func updateStageSetTable_Empty_placement_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_placement_smufl_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_placement_smufl"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_placement_smufl"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Stopped"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Open"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Half_muted"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_placement_smufl]()
@@ -13099,104 +13099,104 @@ func updateStageSetTable_Empty_placement_smufl_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_print_object_style_align_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_print_object_style_align"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_print_object_style_align"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.System_dividers) -> Left_divider"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.System_dividers) -> Right_divider"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_print_object_style_align]()
@@ -13345,79 +13345,79 @@ func updateStageSetTable_Empty_print_object_style_align_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_print_style_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_print_style"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_print_style"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_print_style]()
@@ -13522,89 +13522,89 @@ func updateStageSetTable_Empty_print_style_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_print_style_align_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_print_style_align"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_print_style_align"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_print_style_align]()
@@ -13721,109 +13721,109 @@ func updateStageSetTable_Empty_print_style_align_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_print_style_align_id_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_print_style_align_id"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_print_style_align_id"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Damp"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Damp_all"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Eyeglasses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_print_style_align_id]()
@@ -13985,144 +13985,144 @@ func updateStageSetTable_Empty_print_style_align_id_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Empty_trill_sound_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Empty_trill_sound"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Empty_trill_sound"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Start_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Trill_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Two_note_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accelerate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Second_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Last_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Trill_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Vertical_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Inverted_vertical_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Shake"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Haydn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Empty_trill_sound]()
@@ -14355,64 +14355,64 @@ func updateStageSetTable_Empty_trill_sound_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Encoding_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Encoding"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Encoding"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Encoding_date"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Encoder"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Software"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Encoding_description"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Supports"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Identification) -> Encoding"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Encoding]()
@@ -14518,124 +14518,124 @@ func updateStageSetTable_Encoding_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Ending_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Ending"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Ending"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "End_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Ending"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Ending]()
@@ -14801,74 +14801,74 @@ func updateStageSetTable_Ending_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Extend_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Extend"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Extend"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figure) -> Extend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Lyric) -> Extend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Extend]()
@@ -14981,49 +14981,49 @@ func updateStageSetTable_Extend_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Feature_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Feature"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Feature"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Grouping) -> Feature"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Feature]()
@@ -15102,104 +15102,104 @@ func updateStageSetTable_Feature_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Fermata_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Fermata"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Fermata"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Fermata"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Fermata"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Fermata]()
@@ -15351,69 +15351,69 @@ func updateStageSetTable_Fermata_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Figure_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Figure"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Figure"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Prefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Figure_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Suffix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Extend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figured_bass) -> Figure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Figure]()
@@ -15540,149 +15540,149 @@ func updateStageSetTable_Figure_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Figured_bass_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Figured_bass"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Figured_bass"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_lyric"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Figure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Figured_bass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Figured_bass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Figured_bass]()
@@ -15905,109 +15905,109 @@ func updateStageSetTable_Figured_bass_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Fingering_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Fingering"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Fingering"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Substitution"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Alternate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Frame_note) -> Fingering"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Fingering"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Fingering]()
@@ -16165,54 +16165,54 @@ func updateStageSetTable_Fingering_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_First_fret_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.First_fret"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.First_fret"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Location"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Frame) -> First_fret"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.First_fret]()
@@ -16294,59 +16294,59 @@ func updateStageSetTable_First_fret_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_For_part_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.For_part"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.For_part"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_clef"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_transpose"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> For_part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.For_part]()
@@ -16445,139 +16445,139 @@ func updateStageSetTable_For_part_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Formatted_symbol_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Formatted_symbol"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Formatted_symbol"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Underline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Overline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_through"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rotation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Letter_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dir"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Enclosure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Formatted_symbol]()
@@ -16754,154 +16754,154 @@ func updateStageSetTable_Formatted_symbol_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Formatted_symbol_id_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Formatted_symbol_id"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Formatted_symbol_id"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Underline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Overline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_through"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rotation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Letter_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dir"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Enclosure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Credit) -> Credit_symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Formatted_symbol_id]()
@@ -17113,219 +17113,219 @@ func updateStageSetTable_Formatted_symbol_id_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Formatted_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Formatted_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Formatted_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Underline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Overline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_through"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rotation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Letter_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dir"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Enclosure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Backup) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figure) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figured_bass) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Forward) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Lyric) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Name_display) -> Display_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notehead_text) -> Display_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Formatted_text]()
@@ -17702,169 +17702,169 @@ func updateStageSetTable_Formatted_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Formatted_text_id_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Formatted_text_id"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Formatted_text_id"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Underline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Overline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_through"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rotation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Letter_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dir"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Enclosure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Credit) -> Credit_words"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Rehearsal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Words"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Formatted_text_id]()
@@ -18104,64 +18104,64 @@ func updateStageSetTable_Formatted_text_id_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Forward_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Forward"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Forward"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Voice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Forward"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Forward"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Forward]()
@@ -18276,114 +18276,114 @@ func updateStageSetTable_Forward_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Frame_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Frame"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Frame"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Unplayed"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Frame_strings"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Frame_frets"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "First_fret"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Frame_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Frame"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Frame]()
@@ -18547,59 +18547,59 @@ func updateStageSetTable_Frame_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Frame_note_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Frame_note"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Frame_note"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "String_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fret"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fingering"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Barre"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Frame) -> Frame_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Frame_note]()
@@ -18706,74 +18706,74 @@ func updateStageSetTable_Frame_note_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Fret_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Fret"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Fret"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Frame_note) -> Fret"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Fret"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Fret]()
@@ -18889,49 +18889,49 @@ func updateStageSetTable_Fret_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Glass_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Glass"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Glass"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Glass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Glass]()
@@ -19007,119 +19007,119 @@ func updateStageSetTable_Glass_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Glissando_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Glissando"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Glissando"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Glissando"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Glissando]()
@@ -19282,49 +19282,49 @@ func updateStageSetTable_Glissando_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Glyph_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Glyph"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Glyph"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Appearance) -> Glyph"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Glyph]()
@@ -19403,59 +19403,59 @@ func updateStageSetTable_Glyph_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Grace_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Grace"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Grace"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Steal_time_previous"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Steal_time_following"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Make_time"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slash"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Grace"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Grace]()
@@ -19543,49 +19543,49 @@ func updateStageSetTable_Grace_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Group_barline_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Group_barline"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Group_barline"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Group_barline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Group_barline]()
@@ -19661,99 +19661,99 @@ func updateStageSetTable_Group_barline_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Group_name_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Group_name"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Group_name"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Group_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Group_abbreviation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Group_name]()
@@ -19896,69 +19896,69 @@ func updateStageSetTable_Group_name_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Group_symbol_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Group_symbol"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Group_symbol"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Group_symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Group_symbol]()
@@ -20058,69 +20058,69 @@ func updateStageSetTable_Group_symbol_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Grouping_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Grouping"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Grouping"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Member_of"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Feature"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Grouping"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Grouping"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Grouping]()
@@ -20239,109 +20239,109 @@ func updateStageSetTable_Grouping_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Hammer_on_pull_off_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Hammer_on_pull_off"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Hammer_on_pull_off"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Hammer_on"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Pull_off"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Hammer_on_pull_off]()
@@ -20502,94 +20502,94 @@ func updateStageSetTable_Hammer_on_pull_off_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Handbell_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Handbell"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Handbell"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Handbell"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Handbell]()
@@ -20722,49 +20722,49 @@ func updateStageSetTable_Handbell_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Harmon_closed_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Harmon_closed"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Harmon_closed"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Location"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmon_mute) -> Harmon_closed"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Harmon_closed]()
@@ -20840,94 +20840,94 @@ func updateStageSetTable_Harmon_closed_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Harmon_mute_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Harmon_mute"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Harmon_mute"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Harmon_closed"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Harmon_mute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Harmon_mute]()
@@ -21064,119 +21064,119 @@ func updateStageSetTable_Harmon_mute_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Harmonic_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Harmonic"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Harmonic"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Natural"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Artificial"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Base_pitch"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Touching_pitch"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sounding_pitch"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Harmonic"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Harmonic]()
@@ -21339,184 +21339,184 @@ func updateStageSetTable_Harmonic_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Harmony_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Harmony"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Harmony"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_frame"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arrangement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Root"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Numeral"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Function"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Kind"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Inversion"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Degree"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Frame"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Harmony"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Harmony"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Harmony]()
@@ -21813,109 +21813,109 @@ func updateStageSetTable_Harmony_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Harmony_alter_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Harmony_alter"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Harmony_alter"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Location"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Bass) -> Bass_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Numeral) -> Numeral_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Root) -> Root_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Harmony_alter]()
@@ -22077,104 +22077,104 @@ func updateStageSetTable_Harmony_alter_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Harp_pedals_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Harp_pedals"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Harp_pedals"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pedal_tuning"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Harp_pedals"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Harp_pedals]()
@@ -22322,99 +22322,99 @@ func updateStageSetTable_Harp_pedals_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Heel_toe_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Heel_toe"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Heel_toe"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Substitution"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Heel"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Toe"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Heel_toe]()
@@ -22563,104 +22563,104 @@ func updateStageSetTable_Heel_toe_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Hole_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Hole"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Hole"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Hole_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Hole_closed"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Hole_shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Hole"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Hole]()
@@ -22809,49 +22809,49 @@ func updateStageSetTable_Hole_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Hole_closed_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Hole_closed"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Hole_closed"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Location"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Hole) -> Hole_closed"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Hole_closed]()
@@ -22927,144 +22927,144 @@ func updateStageSetTable_Hole_closed_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Horizontal_turn_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Horizontal_turn"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Horizontal_turn"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slash"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Start_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Trill_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Two_note_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accelerate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Second_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Last_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Delayed_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Inverted_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Delayed_inverted_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Horizontal_turn]()
@@ -23287,79 +23287,79 @@ func updateStageSetTable_Horizontal_turn_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Identification_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Identification"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Identification"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Creator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rights"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Encoding"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Source"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Miscellaneous"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Identification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_partwise) -> Identification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_timewise) -> Identification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Identification]()
@@ -23511,99 +23511,99 @@ func updateStageSetTable_Identification_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Image_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Image"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Image"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Source"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Credit) -> Credit_image"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Image"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Image]()
@@ -23746,44 +23746,44 @@ func updateStageSetTable_Image_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Instrument_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Instrument"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Instrument"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Instrument]()
@@ -23856,64 +23856,64 @@ func updateStageSetTable_Instrument_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Instrument_change_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Instrument_change"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Instrument_change"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instrument_sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Solo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ensemble"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Virtual_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Sound) -> Instrument_change"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Instrument_change]()
@@ -24014,44 +24014,44 @@ func updateStageSetTable_Instrument_change_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Instrument_link_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Instrument_link"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Instrument_link"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_link) -> Instrument_link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Instrument_link]()
@@ -24124,64 +24124,64 @@ func updateStageSetTable_Instrument_link_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Interchangeable_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Interchangeable"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Interchangeable"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Separator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_relation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Time) -> Interchangeable"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Interchangeable]()
@@ -24275,94 +24275,94 @@ func updateStageSetTable_Interchangeable_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Inversion_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Inversion"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Inversion"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Inversion"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Inversion]()
@@ -24492,134 +24492,134 @@ func updateStageSetTable_Inversion_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Key_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Key"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Key"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Cancel"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fifths"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Mode"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Key_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Key_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Key_accidental"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Key_octave"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Key"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Key]()
@@ -24814,49 +24814,49 @@ func updateStageSetTable_Key_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Key_accidental_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Key_accidental"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Key_accidental"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Key) -> Key_accidental"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Key_accidental]()
@@ -24932,54 +24932,54 @@ func updateStageSetTable_Key_accidental_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Key_octave_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Key_octave"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Key_octave"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Cancel"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Key) -> Key_octave"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Key_octave]()
@@ -25064,124 +25064,124 @@ func updateStageSetTable_Key_octave_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Kind_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Kind"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Kind"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Use_symbols"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stack_degrees"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses_degrees"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bracket_degrees"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Kind"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Kind]()
@@ -25347,124 +25347,124 @@ func updateStageSetTable_Kind_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Level_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Level"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Level"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Reference_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bracket"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Backup) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figure) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figured_bass) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Forward) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Lyric) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Level]()
@@ -25707,64 +25707,64 @@ func updateStageSetTable_Level_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Line_detail_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Line_detail"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Line_detail"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Staff_details) -> Line_detail"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Line_detail]()
@@ -25861,49 +25861,49 @@ func updateStageSetTable_Line_detail_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Line_width_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Line_width"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Line_width"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Appearance) -> Line_width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Line_width]()
@@ -25982,114 +25982,114 @@ func updateStageSetTable_Line_width_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Link_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Link"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Link"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NameXSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Href"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Role"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Actuate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Element"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Position"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Credit) -> Link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Link]()
@@ -26266,54 +26266,54 @@ func updateStageSetTable_Link_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Listen_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Listen"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Listen"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Assess"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Wait"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_listen"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Listen"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Listen]()
@@ -26413,64 +26413,64 @@ func updateStageSetTable_Listen_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Listening_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Listening"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Listening"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sync"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction) -> Listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Listening]()
@@ -26600,149 +26600,149 @@ func updateStageSetTable_Listening_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Lyric_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Lyric"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Lyric"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NameXSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Syllabic"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Elision"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Extend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Laughing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Humming"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "End_line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "End_paragraph"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Lyric"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Lyric]()
@@ -26963,69 +26963,69 @@ func updateStageSetTable_Lyric_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Lyric_font_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Lyric_font"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Lyric_font"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NameXSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Lyric_font"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Lyric_font]()
@@ -27128,54 +27128,54 @@ func updateStageSetTable_Lyric_font_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Lyric_language_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Lyric_language"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Lyric_language"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NameXSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Lyric_language"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Lyric_language]()
@@ -27260,44 +27260,44 @@ func updateStageSetTable_Lyric_language_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Measure_layout_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Measure_layout"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Measure_layout"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure_distance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Print_XSD) -> Measure_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Measure_layout]()
@@ -27367,119 +27367,119 @@ func updateStageSetTable_Measure_layout_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Measure_numbering_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Measure_numbering"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Measure_numbering"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Multiple_rest_always"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Multiple_rest_range"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Print_XSD) -> Measure_numbering"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Measure_numbering]()
@@ -27639,54 +27639,54 @@ func updateStageSetTable_Measure_numbering_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Measure_repeat_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Measure_repeat"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Measure_repeat"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slashes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Measure_style) -> Measure_repeat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Measure_repeat]()
@@ -27768,94 +27768,94 @@ func updateStageSetTable_Measure_repeat_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Measure_style_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Measure_style"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Measure_style"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Multiple_rest"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure_repeat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_repeat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slash"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Measure_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Measure_style]()
@@ -28004,49 +28004,49 @@ func updateStageSetTable_Measure_style_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Membrane_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Membrane"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Membrane"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Membrane"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Membrane]()
@@ -28122,49 +28122,49 @@ func updateStageSetTable_Membrane_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Metal_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Metal"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Metal"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Metal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Metal]()
@@ -28240,149 +28240,149 @@ func updateStageSetTable_Metal_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Metronome_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Metronome"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Metronome"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_unit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_unit_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_unit_tied"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Per_minute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_arrows"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_relation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Metronome"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Metronome]()
@@ -28594,49 +28594,49 @@ func updateStageSetTable_Metronome_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Metronome_beam_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Metronome_beam"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Metronome_beam"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Metronome_note) -> Metronome_beam"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Metronome_beam]()
@@ -28715,64 +28715,64 @@ func updateStageSetTable_Metronome_beam_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Metronome_note_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Metronome_note"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Metronome_note"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_beam"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_tied"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metronome_tuplet"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Metronome) -> Metronome_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Metronome_note]()
@@ -28883,44 +28883,44 @@ func updateStageSetTable_Metronome_note_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Metronome_tied_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Metronome_tied"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Metronome_tied"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Metronome_note) -> Metronome_tied"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Metronome_tied]()
@@ -28990,74 +28990,74 @@ func updateStageSetTable_Metronome_tied_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Metronome_tuplet_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Metronome_tuplet"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Metronome_tuplet"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Actual_notes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Normal_notes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Normal_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Normal_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bracket"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Metronome_note) -> Metronome_tuplet"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Metronome_tuplet]()
@@ -29163,59 +29163,59 @@ func updateStageSetTable_Metronome_tuplet_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Midi_device_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Midi_device"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Midi_device"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Port"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Midi_device"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Sound) -> Midi_device"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Midi_device]()
@@ -29316,89 +29316,89 @@ func updateStageSetTable_Midi_device_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Midi_instrument_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Midi_instrument"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Midi_instrument"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_channel"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_bank"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_program"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_unpitched"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Volume"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pan"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Elevation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Midi_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Sound) -> Midi_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Midi_instrument]()
@@ -29535,44 +29535,44 @@ func updateStageSetTable_Midi_instrument_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Miscellaneous_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Miscellaneous"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Miscellaneous"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Miscellaneous_field"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Identification) -> Miscellaneous"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Miscellaneous]()
@@ -29648,49 +29648,49 @@ func updateStageSetTable_Miscellaneous_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Miscellaneous_field_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Miscellaneous_field"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Miscellaneous_field"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NameXSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Miscellaneous) -> Miscellaneous_field"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Miscellaneous_field]()
@@ -29769,144 +29769,144 @@ func updateStageSetTable_Miscellaneous_field_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Mordent_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Mordent"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Mordent"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Start_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Trill_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Two_note_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accelerate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Second_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Last_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Long"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Approach"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Departure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Mordent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Inverted_mordent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Mordent]()
@@ -30109,49 +30109,49 @@ func updateStageSetTable_Mordent_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Multiple_rest_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Multiple_rest"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Multiple_rest"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Use_symbols"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Measure_style) -> Multiple_rest"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Multiple_rest]()
@@ -30227,79 +30227,79 @@ func updateStageSetTable_Multiple_rest_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Name_display_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Name_display"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Name_display"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Display_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accidental_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Group_name_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_group) -> Group_abbreviation_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Print_XSD) -> Part_name_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Print_XSD) -> Part_abbreviation_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Part_name_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Part_abbreviation_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Name_display]()
@@ -30458,84 +30458,84 @@ func updateStageSetTable_Name_display_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Non_arpeggiate_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Non_arpeggiate"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Non_arpeggiate"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Non_arpeggiate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Non_arpeggiate]()
@@ -30656,129 +30656,129 @@ func updateStageSetTable_Non_arpeggiate_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Notations_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Notations"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Notations"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tied"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slur"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuplet"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Glissando"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slide"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ornaments"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Technical"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Articulations"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fermata"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arpeggiate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Non_arpeggiate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accidental_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_notation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Notations"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Notations]()
@@ -31045,269 +31045,269 @@ func updateStageSetTable_Notations_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Note_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Note"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Note"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_leger"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "End_dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Attack"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Release"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pizzicato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_lyric"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Grace"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Chord"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pitch"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Unpitched"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rest"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tie"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Cue"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Voice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accidental"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_modification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stem"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Notehead"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Notehead_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beam"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Notations"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lyric"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Play"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Listen"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Note]()
@@ -31748,49 +31748,49 @@ func updateStageSetTable_Note_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Note_size_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Note_size"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Note_size"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Appearance) -> Note_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Note_size]()
@@ -31869,49 +31869,49 @@ func updateStageSetTable_Note_size_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Note_type_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Note_type"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Note_type"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Note_type]()
@@ -31987,84 +31987,84 @@ func updateStageSetTable_Note_type_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Notehead_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Notehead"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Notehead"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Filled"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Notehead"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Notehead]()
@@ -32182,49 +32182,49 @@ func updateStageSetTable_Notehead_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Notehead_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Notehead_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Notehead_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Display_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accidental_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Notehead_text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Notehead_text]()
@@ -32312,54 +32312,54 @@ func updateStageSetTable_Notehead_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Numeral_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Numeral"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Numeral"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Numeral_root"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Numeral_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Numeral_key"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Numeral"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Numeral]()
@@ -32453,54 +32453,54 @@ func updateStageSetTable_Numeral_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Numeral_key_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Numeral_key"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Numeral_key"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Numeral_fifths"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Numeral_mode"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Numeral) -> Numeral_key"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Numeral_key]()
@@ -32582,94 +32582,94 @@ func updateStageSetTable_Numeral_key_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Numeral_root_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Numeral_root"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Numeral_root"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Numeral) -> Numeral_root"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Numeral_root]()
@@ -32799,114 +32799,114 @@ func updateStageSetTable_Numeral_root_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Octave_shift_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Octave_shift"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Octave_shift"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Octave_shift"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Octave_shift]()
@@ -33060,64 +33060,64 @@ func updateStageSetTable_Octave_shift_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Offset_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Offset"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Offset"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction) -> Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Listening) -> Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Sound) -> Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Offset]()
@@ -33232,69 +33232,69 @@ func updateStageSetTable_Offset_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Opus_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Opus"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Opus"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Href"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Role"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Actuate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Work) -> Opus"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Opus]()
@@ -33394,124 +33394,124 @@ func updateStageSetTable_Opus_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Ornaments_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Ornaments"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Ornaments"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Trill_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Delayed_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Inverted_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Delayed_inverted_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Vertical_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Inverted_vertical_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Shake"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Wavy_line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Mordent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Inverted_mordent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Schleifer"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tremolo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Haydn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_ornament"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accidental_mark"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Ornaments"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]()
@@ -33776,49 +33776,49 @@ func updateStageSetTable_Ornaments_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Other_appearance_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Other_appearance"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Other_appearance"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Appearance) -> Other_appearance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Other_appearance]()
@@ -33897,114 +33897,114 @@ func updateStageSetTable_Other_appearance_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Other_direction_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Other_direction"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Other_direction"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Other_direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Other_direction]()
@@ -34158,64 +34158,64 @@ func updateStageSetTable_Other_direction_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Other_listening_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Other_listening"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Other_listening"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Player"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Listen) -> Other_listen"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Listening) -> Other_listening"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Other_listening]()
@@ -34322,119 +34322,119 @@ func updateStageSetTable_Other_listening_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Other_notation_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Other_notation"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Other_notation"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Other_notation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Other_notation]()
@@ -34597,109 +34597,109 @@ func updateStageSetTable_Other_notation_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Other_placement_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Other_placement_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Other_placement_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Other_articulation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Other_ornament"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Other_technical"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Other_placement_text]()
@@ -34870,49 +34870,49 @@ func updateStageSetTable_Other_placement_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Other_play_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Other_play"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Other_play"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Play) -> Other_play"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Other_play]()
@@ -34991,54 +34991,54 @@ func updateStageSetTable_Other_play_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Other_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Other_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Other_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Dynamics) -> Other_dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Other_percussion"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Other_text]()
@@ -35130,59 +35130,59 @@ func updateStageSetTable_Other_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Page_layout_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Page_layout"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Page_layout"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Page_height"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Page_width"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Page_margins"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Page_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Print_XSD) -> Page_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Page_layout]()
@@ -35281,64 +35281,64 @@ func updateStageSetTable_Page_layout_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Page_margins_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Page_margins"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Page_margins"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Left_margin"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Right_margin"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Top_margin"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bottom_margin"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Page_layout) -> Page_margins"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Page_margins]()
@@ -35432,54 +35432,54 @@ func updateStageSetTable_Page_margins_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Part_clef_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Part_clef"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Part_clef"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Clef_octave_change"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.For_part) -> Part_clef"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Part_clef]()
@@ -35561,94 +35561,94 @@ func updateStageSetTable_Part_clef_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Part_group_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Part_group"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Part_group"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_name_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_abbreviation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_abbreviation_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_barline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_time"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Footnote"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_list) -> Part_group"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Part_group]()
@@ -35810,79 +35810,79 @@ func updateStageSetTable_Part_group_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Part_link_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Part_link"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Part_link"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Href"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Role"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Actuate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instrument_link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group_link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Part_link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Part_link]()
@@ -36003,54 +36003,54 @@ func updateStageSetTable_Part_link_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Part_list_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Part_list"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Part_list"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_group"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Score_part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_partwise) -> Part_list"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_timewise) -> Part_list"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Part_list]()
@@ -36147,104 +36147,104 @@ func updateStageSetTable_Part_list_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Part_name_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Part_name"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Part_name"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Justify"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Part_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Part_abbreviation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Part_name]()
@@ -36393,79 +36393,79 @@ func updateStageSetTable_Part_name_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Part_symbol_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Part_symbol"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Part_symbol"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Top_staff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bottom_staff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Part_symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Part_symbol]()
@@ -36577,59 +36577,59 @@ func updateStageSetTable_Part_symbol_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Part_transpose_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Part_transpose"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Part_transpose"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Diatonic"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Chromatic"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Octave_change"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Double"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.For_part) -> Part_transpose"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Part_transpose]()
@@ -36717,124 +36717,124 @@ func updateStageSetTable_Part_transpose_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Pedal_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Pedal"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Pedal"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Abbreviated"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Pedal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Pedal]()
@@ -37000,49 +37000,49 @@ func updateStageSetTable_Pedal_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Pedal_tuning_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Pedal_tuning"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Pedal_tuning"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pedal_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pedal_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harp_pedals) -> Pedal_tuning"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Pedal_tuning]()
@@ -37121,64 +37121,64 @@ func updateStageSetTable_Pedal_tuning_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Per_minute_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Per_minute"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Per_minute"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Metronome) -> Per_minute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Per_minute]()
@@ -37272,159 +37272,159 @@ func updateStageSetTable_Per_minute_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Percussion_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Percussion"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Percussion"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Enclosure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Glass"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Metal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Wood"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pitched"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Membrane"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Effect"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Timpani"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beater"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stick"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stick_location"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_percussion"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Percussion"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Percussion]()
@@ -37675,54 +37675,54 @@ func updateStageSetTable_Percussion_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Pitch_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Pitch"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Pitch"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Octave"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Pitch"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Pitch]()
@@ -37804,49 +37804,49 @@ func updateStageSetTable_Pitch_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Pitched_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Pitched"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Pitched"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Pitched"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Pitched]()
@@ -37922,99 +37922,99 @@ func updateStageSetTable_Pitched_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Placement_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Placement_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Placement_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Bend) -> With_bar"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Pluck"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Placement_text]()
@@ -38160,69 +38160,69 @@ func updateStageSetTable_Placement_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Play_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Play"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Play"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ipa"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Mute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Semi_pitched"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_play"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Play"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Sound) -> Play"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Play]()
@@ -38338,49 +38338,49 @@ func updateStageSetTable_Play_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Player_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Player"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Player"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Player_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Player"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Player]()
@@ -38459,114 +38459,114 @@ func updateStageSetTable_Player_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Principal_voice_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Principal_voice"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Principal_voice"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Principal_voice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Principal_voice]()
@@ -38720,109 +38720,109 @@ func updateStageSetTable_Principal_voice_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Print_XSD_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Print_XSD"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Print_XSD"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "New_system"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "New_page"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Blank_page"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Page_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Page_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure_numbering"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_name_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_abbreviation_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Print_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Print_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Print_XSD]()
@@ -39013,44 +39013,44 @@ func updateStageSetTable_Print_XSD_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Release_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Release"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Release"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Bend) -> Release"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Release]()
@@ -39120,59 +39120,59 @@ func updateStageSetTable_Release_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Repeat_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Repeat"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Repeat"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Direction"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Times"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "After_jump"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Winged"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Repeat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Repeat]()
@@ -39260,54 +39260,54 @@ func updateStageSetTable_Repeat_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Rest_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Rest"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Rest"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Display_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Display_octave"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Rest"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Rest]()
@@ -39389,49 +39389,49 @@ func updateStageSetTable_Rest_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Root_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Root"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Root"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Root_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Root_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Root"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Root]()
@@ -39515,94 +39515,94 @@ func updateStageSetTable_Root_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Root_step_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Root_step"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Root_step"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Root) -> Root_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Root_step]()
@@ -39732,49 +39732,49 @@ func updateStageSetTable_Root_step_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Scaling_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Scaling"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Scaling"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Millimeters"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tenths"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Scaling"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Scaling]()
@@ -39850,49 +39850,49 @@ func updateStageSetTable_Scaling_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Scordatura_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Scordatura"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Scordatura"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accord"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Scordatura"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Scordatura]()
@@ -39974,74 +39974,74 @@ func updateStageSetTable_Scordatura_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Score_instrument_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Score_instrument"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Score_instrument"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instrument_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instrument_abbreviation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instrument_sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Solo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Ensemble"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Virtual_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_part) -> Score_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Score_instrument]()
@@ -40154,99 +40154,99 @@ func updateStageSetTable_Score_instrument_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Score_part_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Score_part"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Score_part"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Identification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_link"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_name_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_abbreviation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_abbreviation_display"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Group"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Score_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Player"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_device"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Part_list) -> Score_part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Score_part]()
@@ -40432,79 +40432,79 @@ func updateStageSetTable_Score_part_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Score_partwise_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Score_partwise"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Score_partwise"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Version"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Work"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Movement_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Movement_title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Identification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Defaults"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Credit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_list"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Score_partwise]()
@@ -40637,79 +40637,79 @@ func updateStageSetTable_Score_partwise_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Score_timewise_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Score_timewise"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Score_timewise"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Version"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Work"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Movement_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Movement_title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Identification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Defaults"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Credit"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Part_list"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Measure"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Score_timewise]()
@@ -40842,109 +40842,109 @@ func updateStageSetTable_Score_timewise_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Segno_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Segno"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Segno"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Segno_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Segno"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Segno]()
@@ -41102,69 +41102,69 @@ func updateStageSetTable_Segno_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Slash_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Slash"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Slash"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Use_dots"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Use_stems"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slash_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Slash_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Except_voice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Measure_style) -> Slash"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Slash]()
@@ -41264,139 +41264,139 @@ func updateStageSetTable_Slash_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Slide_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Slide"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Slide"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accelerate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "First_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Last_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Slide"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Slide]()
@@ -41583,134 +41583,134 @@ func updateStageSetTable_Slide_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Slur_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Slur"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Slur"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Orientation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_x2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_y2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_offset2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Slur"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Slur]()
@@ -41891,169 +41891,169 @@ func updateStageSetTable_Slur_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Sound_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Sound"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Sound"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tempo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dynamics"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dacapo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Segno"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dalsegno"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Coda"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tocoda"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Divisions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Forward_repeat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fine"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pizzicato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pan"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Elevation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Damper_pedal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Soft_pedal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Sostenuto_pedal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Instrument_change"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_device"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Midi_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Play"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Swing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_measure) -> Sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_part_1) -> Sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction) -> Sound"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Sound]()
@@ -42325,89 +42325,89 @@ func updateStageSetTable_Sound_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Staff_details_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Staff_details"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Staff_details"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show_frets"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_lines"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_detail"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_tuning"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Capo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Staff_details"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Staff_details]()
@@ -42550,104 +42550,104 @@ func updateStageSetTable_Staff_details_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Staff_divide_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Staff_divide"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Staff_divide"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Staff_divide"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Staff_divide]()
@@ -42789,54 +42789,54 @@ func updateStageSetTable_Staff_divide_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Staff_layout_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Staff_layout"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Staff_layout"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Staff_distance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> Staff_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Print_XSD) -> Staff_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Staff_layout]()
@@ -42931,49 +42931,49 @@ func updateStageSetTable_Staff_layout_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Staff_size_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Staff_size"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Staff_size"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Scaling"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Staff_details) -> Staff_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Staff_size]()
@@ -43049,59 +43049,59 @@ func updateStageSetTable_Staff_size_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Staff_tuning_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Staff_tuning"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Staff_tuning"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuning_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuning_alter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuning_octave"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Staff_details) -> Staff_tuning"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Staff_tuning]()
@@ -43192,69 +43192,69 @@ func updateStageSetTable_Staff_tuning_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Stem_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Stem"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Stem"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Stem"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Stem]()
@@ -43354,64 +43354,64 @@ func updateStageSetTable_Stem_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Stick_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Stick"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Stick"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tip"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Parentheses"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dashed_circle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stick_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stick_material"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Stick"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Stick]()
@@ -43505,104 +43505,104 @@ func updateStageSetTable_Stick_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_String_mute_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.String_mute"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.String_mute"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> String_mute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.String_mute]()
@@ -43744,99 +43744,99 @@ func updateStageSetTable_String_mute_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_String_type_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.String_type"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.String_type"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Frame_note) -> String_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> String_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.String_type]()
@@ -43982,94 +43982,94 @@ func updateStageSetTable_String_type_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Strong_accent_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Strong_accent"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Strong_accent"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Articulations) -> Strong_accent"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Strong_accent]()
@@ -44202,109 +44202,109 @@ func updateStageSetTable_Strong_accent_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Style_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Style_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Style_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Bass) -> Bass_separator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figure) -> Prefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figure) -> Figure_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Figure) -> Suffix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Harmony) -> Function"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Style_text]()
@@ -44480,59 +44480,59 @@ func updateStageSetTable_Style_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Supports_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Supports"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Supports"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Element"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Attribute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Value"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Encoding) -> Supports"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Supports]()
@@ -44623,64 +44623,64 @@ func updateStageSetTable_Supports_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Swing_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Swing"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Swing"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Straight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "First"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Second"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Swing_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Swing_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Sound) -> Swing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Swing]()
@@ -44774,59 +44774,59 @@ func updateStageSetTable_Swing_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Sync_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Sync"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Sync"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Latency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Player"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Listening) -> Sync"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Sync]()
@@ -44917,49 +44917,49 @@ func updateStageSetTable_Sync_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_System_dividers_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.System_dividers"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.System_dividers"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Left_divider"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Right_divider"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.System_layout) -> System_dividers"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.System_dividers]()
@@ -45043,64 +45043,64 @@ func updateStageSetTable_System_dividers_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_System_layout_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.System_layout"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.System_layout"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System_margins"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System_distance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Top_system_distance"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "System_dividers"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Defaults) -> System_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Print_XSD) -> System_layout"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.System_layout]()
@@ -45209,49 +45209,49 @@ func updateStageSetTable_System_layout_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_System_margins_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.System_margins"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.System_margins"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Left_margin"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Right_margin"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.System_layout) -> System_margins"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.System_margins]()
@@ -45327,99 +45327,99 @@ func updateStageSetTable_System_margins_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tap_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tap"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tap"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Hand"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Technical) -> Tap"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tap]()
@@ -45558,199 +45558,199 @@ func updateStageSetTable_Tap_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Technical_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Technical"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Technical"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Up_bow"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Down_bow"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Harmonic"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Open_string"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Thumb_position"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fingering"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pluck"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Double_tongue"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Triple_tongue"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stopped"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Snap_pizzicato"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fret"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "String_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Hammer_on"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Pull_off"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tap"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Heel"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Toe"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fingernails"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Hole"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arrow"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Handbell"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Brass_bend"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Flip"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smear"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Open"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Half_muted"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Harmon_mute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Golpe"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Other_technical"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Technical"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Technical]()
@@ -46195,104 +46195,104 @@ func updateStageSetTable_Technical_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Text_element_data_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Text_element_data"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Text_element_data"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Underline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Overline"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_through"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rotation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Letter_spacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dir"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Lyric) -> Text"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Text_element_data]()
@@ -46434,49 +46434,49 @@ func updateStageSetTable_Text_element_data_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tie_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tie"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tie"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Tie"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tie]()
@@ -46552,134 +46552,134 @@ func updateStageSetTable_Tie_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tied_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tied"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tied"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Orientation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_x2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_y2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_offset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bezier_offset2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Tied"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tied]()
@@ -46860,134 +46860,134 @@ func updateStageSetTable_Tied_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Time_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Time"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Time"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Symbol"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Separator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Halign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Valign"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Print_object"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beat_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Interchangeable"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Senza_misura"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Time]()
@@ -47162,59 +47162,59 @@ func updateStageSetTable_Time_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Time_modification_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Time_modification"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Time_modification"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Actual_notes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Normal_notes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Normal_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Normal_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Time_modification"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Time_modification]()
@@ -47302,44 +47302,44 @@ func updateStageSetTable_Time_modification_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Timpani_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Timpani"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Timpani"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Timpani"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Timpani]()
@@ -47409,69 +47409,69 @@ func updateStageSetTable_Timpani_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Transpose_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Transpose"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Transpose"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Diatonic"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Chromatic"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Octave_change"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Double"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Attributes) -> Transpose"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Transpose]()
@@ -47574,104 +47574,104 @@ func updateStageSetTable_Transpose_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tremolo_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tremolo"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tremolo"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Tremolo"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tremolo]()
@@ -47816,109 +47816,109 @@ func updateStageSetTable_Tremolo_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tuplet_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tuplet"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tuplet"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Bracket"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuplet_actual"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuplet_normal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Notations) -> Tuplet"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tuplet]()
@@ -48077,64 +48077,64 @@ func updateStageSetTable_Tuplet_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tuplet_dot_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tuplet_dot"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tuplet_dot"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Tuplet_portion) -> Tuplet_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tuplet_dot]()
@@ -48231,69 +48231,69 @@ func updateStageSetTable_Tuplet_dot_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tuplet_number_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tuplet_number"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tuplet_number"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Tuplet_portion) -> Tuplet_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tuplet_number]()
@@ -48393,59 +48393,59 @@ func updateStageSetTable_Tuplet_number_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tuplet_portion_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tuplet_portion"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tuplet_portion"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuplet_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuplet_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Tuplet_dot"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Tuplet) -> Tuplet_actual"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Tuplet) -> Tuplet_normal"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tuplet_portion]()
@@ -48554,69 +48554,69 @@ func updateStageSetTable_Tuplet_portion_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Tuplet_type_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Tuplet_type"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Tuplet_type"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_family"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_style"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_size"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Font_weight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Tuplet_portion) -> Tuplet_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Tuplet_type]()
@@ -48716,64 +48716,64 @@ func updateStageSetTable_Tuplet_type_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Typed_text_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Typed_text"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Typed_text"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Encoding) -> Encoder"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Identification) -> Creator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Identification) -> Rights"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Identification) -> Relation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Typed_text]()
@@ -48900,49 +48900,49 @@ func updateStageSetTable_Typed_text_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Unpitched_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Unpitched"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Unpitched"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Display_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Display_octave"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Note) -> Unpitched"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Unpitched]()
@@ -49018,54 +49018,54 @@ func updateStageSetTable_Unpitched_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Virtual_instrument_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Virtual_instrument"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Virtual_instrument"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Virtual_library"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Virtual_name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Instrument_change) -> Virtual_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_instrument) -> Virtual_instrument"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Virtual_instrument]()
@@ -49154,49 +49154,49 @@ func updateStageSetTable_Virtual_instrument_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Wait_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Wait"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Wait"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Player"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Time_only"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Listen) -> Wait"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Wait]()
@@ -49275,124 +49275,124 @@ func updateStageSetTable_Wait_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Wavy_line_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Wavy_line"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Wavy_line"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Placement"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Start_note"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Trill_step"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Two_note_turn"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Accelerate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Beats"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Second_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Last_beat"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Barline) -> Wavy_line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Ornaments) -> Wavy_line"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Wavy_line]()
@@ -49568,104 +49568,104 @@ func updateStageSetTable_Wavy_line_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Wedge_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Wedge"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Wedge"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Spread"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Niente"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Line_type"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Dash_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Space_length"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Default_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_x"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Relative_y"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Color"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Direction_type) -> Wedge"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Wedge]()
@@ -49807,49 +49807,49 @@ func updateStageSetTable_Wedge_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Wood_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Wood"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Wood"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Smufl"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Percussion) -> Wood"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Wood]()
@@ -49925,59 +49925,59 @@ func updateStageSetTable_Wood_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Work_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Work"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Work"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Work_number"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Work_title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Opus"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_partwise) -> Work"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Score_timewise) -> Work"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Work]()
@@ -50076,79 +50076,79 @@ func updateStageSetTable_Work_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ArcType_XlinkStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xlink.ArcType"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xlink.ArcType"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arcrole"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Actuate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "From"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "To"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(xlink.Extended) -> Arc"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.ArcType]()
@@ -50266,69 +50266,69 @@ func updateStageSetTable_ArcType_XlinkStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Extended_XlinkStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xlink.Extended"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xlink.Extended"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Role"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Resource"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Locator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arc"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.Extended]()
@@ -50437,69 +50437,69 @@ func updateStageSetTable_Extended_XlinkStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_LocatorType_XlinkStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xlink.LocatorType"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xlink.LocatorType"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Href"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Role"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Label"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(xlink.Extended) -> Locator"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.LocatorType]()
@@ -50605,59 +50605,59 @@ func updateStageSetTable_LocatorType_XlinkStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ResourceType_XlinkStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xlink.ResourceType"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xlink.ResourceType"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Role"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Label"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(xlink.Extended) -> Resource"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.ResourceType]()
@@ -50745,69 +50745,69 @@ func updateStageSetTable_ResourceType_XlinkStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Simple_XlinkStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xlink.Simple"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xlink.Simple"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Href"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Role"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Arcrole"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Title"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Show"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Actuate"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.Simple]()
@@ -50900,59 +50900,59 @@ func updateStageSetTable_Simple_XlinkStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_TitleEltType_XlinkStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xlink.TitleEltType"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xlink.TitleEltType"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Type_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(xlink.ArcType) -> Title_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(xlink.Extended) -> Title_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(xlink.LocatorType) -> Title_1"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.TitleEltType]()
@@ -51060,34 +51060,34 @@ func updateStageSetTable_TitleEltType_XlinkStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Xmlxsd_SchemaElement_XmlxsdStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xmlxsd.Xmlxsd_SchemaElement"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xmlxsd.Xmlxsd_SchemaElement"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XmlxsdStage.GetInstancesByOrder[*xmlxsd.Xmlxsd_SchemaElement]()
@@ -51138,10 +51138,10 @@ func updateStageSetTable_Xmlxsd_SchemaElement_XmlxsdStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 

@@ -1434,6 +1434,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.SVG_Path = GongExtractString(rhs)
 					case "InverseAppliedScaling":
 						inst.InverseAppliedScaling = GongExtractFloat(rhs)
+					case "IF_to_data_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_data_correspondences, rhs, identifierMap)
 					}
 				case *DataFlow:
 					switch fieldName {
@@ -1982,6 +1984,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsTypePartsNodeExpanded = GongExtractBool(rhs)
 					case "IsTypeDataFlowsNodeExpanded":
 						inst.IsTypeDataFlowsNodeExpanded = GongExtractBool(rhs)
+					case "IF_to_allocations":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_allocations, rhs, identifierMap)
 					}
 				case *PartAnchoredPath:
 					switch fieldName {
@@ -2305,6 +2309,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.ExternalParts, rhs, identifierMap)
 					case "ExternalPartWhoseNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.ExternalPartWhoseNodeIsExpanded, rhs, identifierMap)
+					case "IF_to_allocations":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_allocations, rhs, identifierMap)
 					}
 				case *SystemShape:
 					switch fieldName {
@@ -2687,6 +2693,8 @@ func (u *DataUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.SVG_Path = GongExtractString(valueExpr)
 	case "InverseAppliedScaling":
 		instance.InverseAppliedScaling = GongExtractFloat(valueExpr)
+	case "IF_to_data_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_data_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3403,6 +3411,8 @@ func (u *PartUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.IsTypePartsNodeExpanded = GongExtractBool(valueExpr)
 	case "IsTypeDataFlowsNodeExpanded":
 		instance.IsTypeDataFlowsNodeExpanded = GongExtractBool(valueExpr)
+	case "IF_to_allocations":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_allocations, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3858,6 +3868,8 @@ func (u *SystemUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, field
 		GongUnmarshallSliceOfPointers(&instance.ExternalParts, valueExpr, identifierMap)
 	case "ExternalPartWhoseNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.ExternalPartWhoseNodeIsExpanded, valueExpr, identifierMap)
+	case "IF_to_allocations":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_allocations, valueExpr, identifierMap)
 	}
 	return nil
 }

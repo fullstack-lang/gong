@@ -36,6 +36,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AIXMBasicMessage_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_AIXMBasicMessage_Stage(probe)
@@ -63,6 +64,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AIXMBasicMessageType_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_AIXMBasicMessageType_Stage(probe)
@@ -90,6 +92,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_BasicMessageMemberAIXMPropertyType_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_BasicMessageMemberAIXMPropertyType_Stage(probe)
@@ -117,6 +120,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_AixmfeaturesStage(probe)
@@ -144,6 +148,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_1_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_1_AixmfeaturesStage(probe)
@@ -171,6 +176,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_10_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_10_AixmfeaturesStage(probe)
@@ -198,6 +204,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_11_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_11_AixmfeaturesStage(probe)
@@ -225,6 +232,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_12_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_12_AixmfeaturesStage(probe)
@@ -252,6 +260,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_13_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_13_AixmfeaturesStage(probe)
@@ -279,6 +288,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_14_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_14_AixmfeaturesStage(probe)
@@ -306,6 +316,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_15_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_15_AixmfeaturesStage(probe)
@@ -333,6 +344,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_16_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_16_AixmfeaturesStage(probe)
@@ -360,6 +372,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_17_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_17_AixmfeaturesStage(probe)
@@ -387,6 +400,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_18_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_18_AixmfeaturesStage(probe)
@@ -414,6 +428,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_19_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_19_AixmfeaturesStage(probe)
@@ -441,6 +456,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_2_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_2_AixmfeaturesStage(probe)
@@ -468,6 +484,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_20_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_20_AixmfeaturesStage(probe)
@@ -495,6 +512,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_21_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_21_AixmfeaturesStage(probe)
@@ -522,6 +540,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_22_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_22_AixmfeaturesStage(probe)
@@ -549,6 +568,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_23_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_23_AixmfeaturesStage(probe)
@@ -576,6 +596,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_24_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_24_AixmfeaturesStage(probe)
@@ -603,6 +624,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_25_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_25_AixmfeaturesStage(probe)
@@ -630,6 +652,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_26_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_26_AixmfeaturesStage(probe)
@@ -657,6 +680,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_27_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_27_AixmfeaturesStage(probe)
@@ -684,6 +708,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_28_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_28_AixmfeaturesStage(probe)
@@ -711,6 +736,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_29_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_29_AixmfeaturesStage(probe)
@@ -738,6 +764,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_3_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_3_AixmfeaturesStage(probe)
@@ -765,6 +792,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_30_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_30_AixmfeaturesStage(probe)
@@ -792,6 +820,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_31_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_31_AixmfeaturesStage(probe)
@@ -819,6 +848,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_32_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_32_AixmfeaturesStage(probe)
@@ -846,6 +876,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_33_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_33_AixmfeaturesStage(probe)
@@ -873,6 +904,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_34_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_34_AixmfeaturesStage(probe)
@@ -900,6 +932,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_35_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_35_AixmfeaturesStage(probe)
@@ -927,6 +960,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_36_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_36_AixmfeaturesStage(probe)
@@ -954,6 +988,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_37_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_37_AixmfeaturesStage(probe)
@@ -981,6 +1016,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_38_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_38_AixmfeaturesStage(probe)
@@ -1008,6 +1044,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_4_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_4_AixmfeaturesStage(probe)
@@ -1035,6 +1072,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_5_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_5_AixmfeaturesStage(probe)
@@ -1062,6 +1100,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_6_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_6_AixmfeaturesStage(probe)
@@ -1089,6 +1128,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_7_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_7_AixmfeaturesStage(probe)
@@ -1116,6 +1156,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_8_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_8_AixmfeaturesStage(probe)
@@ -1143,6 +1184,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_A_extension_9_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_A_extension_9_AixmfeaturesStage(probe)
@@ -1170,6 +1212,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAirportGroundServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AbstractAirportGroundServiceType_AixmfeaturesStage(probe)
@@ -1197,6 +1240,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractPropertiesWithScheduleType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AbstractPropertiesWithScheduleType_AixmfeaturesStage(probe)
@@ -1224,6 +1268,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AbstractServiceType_AixmfeaturesStage(probe)
@@ -1251,6 +1296,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractTrafficSeparationServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AbstractTrafficSeparationServiceType_AixmfeaturesStage(probe)
@@ -1278,6 +1324,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AerialRefuellingPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AerialRefuellingPropertyType_AixmfeaturesStage(probe)
@@ -1305,6 +1352,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirTrafficControlServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirTrafficControlServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -1332,6 +1380,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirTrafficControlServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirTrafficControlServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -1359,6 +1408,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirTrafficControlServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirTrafficControlServiceType_AixmfeaturesStage(probe)
@@ -1386,6 +1436,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirTrafficManagementServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirTrafficManagementServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -1413,6 +1464,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirTrafficManagementServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirTrafficManagementServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -1440,6 +1492,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirTrafficManagementServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirTrafficManagementServiceType_AixmfeaturesStage(probe)
@@ -1467,6 +1520,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AircraftGroundServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AircraftGroundServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -1494,6 +1548,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AircraftGroundServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AircraftGroundServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -1521,6 +1576,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AircraftGroundServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AircraftGroundServiceType_AixmfeaturesStage(probe)
@@ -1548,6 +1604,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirportClearanceServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirportClearanceServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -1575,6 +1632,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirportClearanceServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirportClearanceServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -1602,6 +1660,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirportClearanceServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirportClearanceServiceType_AixmfeaturesStage(probe)
@@ -1629,6 +1688,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirportHeliportPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirportHeliportPropertyType_AixmfeaturesStage(probe)
@@ -1656,6 +1716,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirportSuppliesServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirportSuppliesServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -1683,6 +1744,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirportSuppliesServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirportSuppliesServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -1710,6 +1772,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirportSuppliesServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirportSuppliesServiceType_AixmfeaturesStage(probe)
@@ -1737,6 +1800,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AirspacePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_AirspacePropertyType_AixmfeaturesStage(probe)
@@ -1764,6 +1828,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CallsignDetailPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_CallsignDetailPropertyType_AixmfeaturesStage(probe)
@@ -1791,6 +1856,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CallsignDetailType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_CallsignDetailType_AixmfeaturesStage(probe)
@@ -1818,6 +1884,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ContactInformationPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_ContactInformationPropertyType_AixmfeaturesStage(probe)
@@ -1845,6 +1912,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ContactInformationType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_ContactInformationType_AixmfeaturesStage(probe)
@@ -1872,6 +1940,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_DesignatedPointPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_DesignatedPointPropertyType_AixmfeaturesStage(probe)
@@ -1899,6 +1968,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_DirectionFinderPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_DirectionFinderPropertyType_AixmfeaturesStage(probe)
@@ -1926,6 +1996,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ElevatedPointPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_ElevatedPointPropertyType_AixmfeaturesStage(probe)
@@ -1953,6 +2024,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ElevatedPointType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_ElevatedPointType_AixmfeaturesStage(probe)
@@ -1980,6 +2052,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_FireFightingServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_FireFightingServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -2007,6 +2080,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_FireFightingServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_FireFightingServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -2034,6 +2108,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_FireFightingServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_FireFightingServiceType_AixmfeaturesStage(probe)
@@ -2061,6 +2136,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_FuelPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_FuelPropertyType_AixmfeaturesStage(probe)
@@ -2088,6 +2164,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_FuelType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_FuelType_AixmfeaturesStage(probe)
@@ -2115,6 +2192,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_GroundLightSystemPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_GroundLightSystemPropertyType_AixmfeaturesStage(probe)
@@ -2142,6 +2220,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_GroundTrafficControlServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_GroundTrafficControlServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -2169,6 +2248,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_GroundTrafficControlServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_GroundTrafficControlServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -2196,6 +2276,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_GroundTrafficControlServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_GroundTrafficControlServiceType_AixmfeaturesStage(probe)
@@ -2223,6 +2304,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_HoldingPatternPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_HoldingPatternPropertyType_AixmfeaturesStage(probe)
@@ -2250,6 +2332,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_InformationServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_InformationServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -2277,6 +2360,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_InformationServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_InformationServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -2304,6 +2388,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_InformationServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_InformationServiceType_AixmfeaturesStage(probe)
@@ -2331,6 +2416,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_LightActivationPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_LightActivationPropertyType_AixmfeaturesStage(probe)
@@ -2358,6 +2444,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_LightActivationType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_LightActivationType_AixmfeaturesStage(probe)
@@ -2385,6 +2472,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_LinguisticNotePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_LinguisticNotePropertyType_AixmfeaturesStage(probe)
@@ -2412,6 +2500,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_LinguisticNoteType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_LinguisticNoteType_AixmfeaturesStage(probe)
@@ -2439,6 +2528,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_NavaidPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_NavaidPropertyType_AixmfeaturesStage(probe)
@@ -2466,6 +2556,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_NitrogenPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_NitrogenPropertyType_AixmfeaturesStage(probe)
@@ -2493,6 +2584,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_NitrogenType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_NitrogenType_AixmfeaturesStage(probe)
@@ -2520,6 +2612,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_NotePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_NotePropertyType_AixmfeaturesStage(probe)
@@ -2547,6 +2640,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_NoteType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_NoteType_AixmfeaturesStage(probe)
@@ -2574,6 +2668,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OilPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OilPropertyType_AixmfeaturesStage(probe)
@@ -2601,6 +2696,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OilType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OilType_AixmfeaturesStage(probe)
@@ -2628,6 +2724,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OnlineContactPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OnlineContactPropertyType_AixmfeaturesStage(probe)
@@ -2655,6 +2752,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OnlineContactType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OnlineContactType_AixmfeaturesStage(probe)
@@ -2682,6 +2780,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OrganisationAuthorityAssociationPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OrganisationAuthorityAssociationPropertyType_AixmfeaturesStage(probe)
@@ -2709,6 +2808,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OrganisationAuthorityAssociationType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OrganisationAuthorityAssociationType_AixmfeaturesStage(probe)
@@ -2736,6 +2836,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OrganisationAuthorityPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OrganisationAuthorityPropertyType_AixmfeaturesStage(probe)
@@ -2763,6 +2864,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OrganisationAuthorityTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OrganisationAuthorityTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -2790,6 +2892,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OrganisationAuthorityTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OrganisationAuthorityTimeSliceType_AixmfeaturesStage(probe)
@@ -2817,6 +2920,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OrganisationAuthorityType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OrganisationAuthorityType_AixmfeaturesStage(probe)
@@ -2844,6 +2948,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OxygenPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OxygenPropertyType_AixmfeaturesStage(probe)
@@ -2871,6 +2976,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_OxygenType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_OxygenType_AixmfeaturesStage(probe)
@@ -2898,6 +3004,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PassengerServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PassengerServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -2925,6 +3032,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PassengerServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PassengerServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -2952,6 +3060,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PassengerServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PassengerServiceType_AixmfeaturesStage(probe)
@@ -2979,6 +3088,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PilotControlledLightingTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PilotControlledLightingTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -3006,6 +3116,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PilotControlledLightingTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PilotControlledLightingTimeSliceType_AixmfeaturesStage(probe)
@@ -3033,6 +3144,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PilotControlledLightingType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PilotControlledLightingType_AixmfeaturesStage(probe)
@@ -3060,6 +3172,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PointPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PointPropertyType_AixmfeaturesStage(probe)
@@ -3087,6 +3200,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PointType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PointType_AixmfeaturesStage(probe)
@@ -3114,6 +3228,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PostalAddressPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PostalAddressPropertyType_AixmfeaturesStage(probe)
@@ -3141,6 +3256,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PostalAddressType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_PostalAddressType_AixmfeaturesStage(probe)
@@ -3168,6 +3284,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ProcedurePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_ProcedurePropertyType_AixmfeaturesStage(probe)
@@ -3195,6 +3312,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RadioCommunicationChannelPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RadioCommunicationChannelPropertyType_AixmfeaturesStage(probe)
@@ -3222,6 +3340,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RadioCommunicationChannelTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RadioCommunicationChannelTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -3249,6 +3368,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RadioCommunicationChannelTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RadioCommunicationChannelTimeSliceType_AixmfeaturesStage(probe)
@@ -3276,6 +3396,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RadioCommunicationChannelType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RadioCommunicationChannelType_AixmfeaturesStage(probe)
@@ -3303,6 +3424,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RadioCommunicationOperationalStatusPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RadioCommunicationOperationalStatusPropertyType_AixmfeaturesStage(probe)
@@ -3330,6 +3452,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RadioCommunicationOperationalStatusType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RadioCommunicationOperationalStatusType_AixmfeaturesStage(probe)
@@ -3357,6 +3480,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RoutePortionPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RoutePortionPropertyType_AixmfeaturesStage(probe)
@@ -3384,6 +3508,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RoutePortionType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RoutePortionType_AixmfeaturesStage(probe)
@@ -3411,6 +3536,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RoutePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RoutePropertyType_AixmfeaturesStage(probe)
@@ -3438,6 +3564,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RunwayCentrelinePointPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_RunwayCentrelinePointPropertyType_AixmfeaturesStage(probe)
@@ -3465,6 +3592,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_SearchRescueServiceTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_SearchRescueServiceTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -3492,6 +3620,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_SearchRescueServiceTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_SearchRescueServiceTimeSliceType_AixmfeaturesStage(probe)
@@ -3519,6 +3648,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_SearchRescueServiceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_SearchRescueServiceType_AixmfeaturesStage(probe)
@@ -3546,6 +3676,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ServiceOperationalStatusPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_ServiceOperationalStatusPropertyType_AixmfeaturesStage(probe)
@@ -3573,6 +3704,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ServiceOperationalStatusType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_ServiceOperationalStatusType_AixmfeaturesStage(probe)
@@ -3600,6 +3732,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_SpecialDateTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_SpecialDateTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -3627,6 +3760,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_SpecialDateTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_SpecialDateTimeSliceType_AixmfeaturesStage(probe)
@@ -3654,6 +3788,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_SpecialDateType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_SpecialDateType_AixmfeaturesStage(probe)
@@ -3681,6 +3816,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelColumnPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelColumnPropertyType_AixmfeaturesStage(probe)
@@ -3708,6 +3844,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelColumnTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelColumnTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -3735,6 +3872,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelColumnTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelColumnTimeSliceType_AixmfeaturesStage(probe)
@@ -3762,6 +3900,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelColumnType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelColumnType_AixmfeaturesStage(probe)
@@ -3789,6 +3928,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelPropertyType_AixmfeaturesStage(probe)
@@ -3816,6 +3956,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelSectorTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelSectorTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -3843,6 +3984,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelSectorTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelSectorTimeSliceType_AixmfeaturesStage(probe)
@@ -3870,6 +4012,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelSectorType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelSectorType_AixmfeaturesStage(probe)
@@ -3897,6 +4040,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelTablePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelTablePropertyType_AixmfeaturesStage(probe)
@@ -3924,6 +4068,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelTableTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelTableTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -3951,6 +4096,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelTableTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelTableTimeSliceType_AixmfeaturesStage(probe)
@@ -3978,6 +4124,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelTableType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelTableType_AixmfeaturesStage(probe)
@@ -4005,6 +4152,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_StandardLevelType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_StandardLevelType_AixmfeaturesStage(probe)
@@ -4032,6 +4180,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TelephoneContactPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_TelephoneContactPropertyType_AixmfeaturesStage(probe)
@@ -4059,6 +4208,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TelephoneContactType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_TelephoneContactType_AixmfeaturesStage(probe)
@@ -4086,6 +4236,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TimesheetPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_TimesheetPropertyType_AixmfeaturesStage(probe)
@@ -4113,6 +4264,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TimesheetType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_TimesheetType_AixmfeaturesStage(probe)
@@ -4140,6 +4292,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TouchDownLiftOffPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_TouchDownLiftOffPropertyType_AixmfeaturesStage(probe)
@@ -4167,6 +4320,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitAvailabilityPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitAvailabilityPropertyType_AixmfeaturesStage(probe)
@@ -4194,6 +4348,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitAvailabilityType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitAvailabilityType_AixmfeaturesStage(probe)
@@ -4221,6 +4376,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitDependencyPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitDependencyPropertyType_AixmfeaturesStage(probe)
@@ -4248,6 +4404,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitDependencyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitDependencyType_AixmfeaturesStage(probe)
@@ -4275,6 +4432,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitPropertyType_AixmfeaturesStage(probe)
@@ -4302,6 +4460,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitTimeSlicePropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitTimeSlicePropertyType_AixmfeaturesStage(probe)
@@ -4329,6 +4488,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitTimeSliceType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitTimeSliceType_AixmfeaturesStage(probe)
@@ -4356,6 +4516,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_UnitType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_UnitType_AixmfeaturesStage(probe)
@@ -4383,6 +4544,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_VORPropertyType_AixmfeaturesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmfeaturesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmfeaturesStage.Commit()
 				updateStageSetTable_VORPropertyType_AixmfeaturesStage(probe)
@@ -4410,6 +4572,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeAircraftGroundServiceType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeAircraftGroundServiceType_AixmdatatypesStage(probe)
@@ -4437,6 +4600,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeAviationStandardsType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeAviationStandardsType_AixmdatatypesStage(probe)
@@ -4464,6 +4628,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeCommunicationChannelType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeCommunicationChannelType_AixmdatatypesStage(probe)
@@ -4491,6 +4656,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeCommunicationDirectionType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeCommunicationDirectionType_AixmdatatypesStage(probe)
@@ -4518,6 +4684,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeCommunicationModeType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeCommunicationModeType_AixmdatatypesStage(probe)
@@ -4545,6 +4712,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeDayType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeDayType_AixmdatatypesStage(probe)
@@ -4572,6 +4740,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeFacilityRankingType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeFacilityRankingType_AixmdatatypesStage(probe)
@@ -4599,6 +4768,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeFireFightingType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeFireFightingType_AixmdatatypesStage(probe)
@@ -4626,6 +4796,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeFlightDestinationType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeFlightDestinationType_AixmdatatypesStage(probe)
@@ -4653,6 +4824,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeFlightRuleType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeFlightRuleType_AixmdatatypesStage(probe)
@@ -4680,6 +4852,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeFuelType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeFuelType_AixmdatatypesStage(probe)
@@ -4707,6 +4880,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeIntensityStandByType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeIntensityStandByType_AixmdatatypesStage(probe)
@@ -4734,6 +4908,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeLanguageType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeLanguageType_AixmdatatypesStage(probe)
@@ -4761,6 +4936,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeLevelSeriesType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeLevelSeriesType_AixmdatatypesStage(probe)
@@ -4788,6 +4964,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeLevelTableDesignatorType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeLevelTableDesignatorType_AixmdatatypesStage(probe)
@@ -4815,6 +4992,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeLightIntensityType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeLightIntensityType_AixmdatatypesStage(probe)
@@ -4842,6 +5020,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeMilitaryOperationsType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeMilitaryOperationsType_AixmdatatypesStage(probe)
@@ -4869,6 +5048,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeNitrogenType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeNitrogenType_AixmdatatypesStage(probe)
@@ -4896,6 +5076,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeNorthReferenceType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeNorthReferenceType_AixmdatatypesStage(probe)
@@ -4923,6 +5104,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeNotePurposeType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeNotePurposeType_AixmdatatypesStage(probe)
@@ -4950,6 +5132,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeOilType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeOilType_AixmdatatypesStage(probe)
@@ -4977,6 +5160,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeOrganisationDesignatorType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeOrganisationDesignatorType_AixmdatatypesStage(probe)
@@ -5004,6 +5188,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeOrganisationHierarchyType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeOrganisationHierarchyType_AixmdatatypesStage(probe)
@@ -5031,6 +5216,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeOrganisationType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeOrganisationType_AixmdatatypesStage(probe)
@@ -5058,6 +5244,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeOxygenType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeOxygenType_AixmdatatypesStage(probe)
@@ -5085,6 +5272,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodePassengerServiceType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodePassengerServiceType_AixmdatatypesStage(probe)
@@ -5112,6 +5300,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodePilotControlledLightingType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodePilotControlledLightingType_AixmdatatypesStage(probe)
@@ -5139,6 +5328,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeRVSMType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeRVSMType_AixmdatatypesStage(probe)
@@ -5166,6 +5356,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeRadioEmissionType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeRadioEmissionType_AixmdatatypesStage(probe)
@@ -5193,6 +5384,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeServiceATCType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeServiceATCType_AixmdatatypesStage(probe)
@@ -5220,6 +5412,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeServiceATFMType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeServiceATFMType_AixmdatatypesStage(probe)
@@ -5247,6 +5440,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeServiceGroundControlType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeServiceGroundControlType_AixmdatatypesStage(probe)
@@ -5274,6 +5468,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeServiceInformationType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeServiceInformationType_AixmdatatypesStage(probe)
@@ -5301,6 +5496,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeServiceSARType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeServiceSARType_AixmdatatypesStage(probe)
@@ -5328,6 +5524,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeSpecialDateType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeSpecialDateType_AixmdatatypesStage(probe)
@@ -5355,6 +5552,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeStatusOperationsType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeStatusOperationsType_AixmdatatypesStage(probe)
@@ -5382,6 +5580,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeStatusServiceType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeStatusServiceType_AixmdatatypesStage(probe)
@@ -5409,6 +5608,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeSystemActivationType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeSystemActivationType_AixmdatatypesStage(probe)
@@ -5436,6 +5636,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeTelecomNetworkType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeTelecomNetworkType_AixmdatatypesStage(probe)
@@ -5463,6 +5664,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeTimeEventCombinationType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeTimeEventCombinationType_AixmdatatypesStage(probe)
@@ -5490,6 +5692,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeTimeEventType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeTimeEventType_AixmdatatypesStage(probe)
@@ -5517,6 +5720,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeTimeReferenceType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeTimeReferenceType_AixmdatatypesStage(probe)
@@ -5544,6 +5748,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeUnitDependencyType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeUnitDependencyType_AixmdatatypesStage(probe)
@@ -5571,6 +5776,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeUnitType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeUnitType_AixmdatatypesStage(probe)
@@ -5598,6 +5804,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeVerticalDatumType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeVerticalDatumType_AixmdatatypesStage(probe)
@@ -5625,6 +5832,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeYesNoType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_CodeYesNoType_AixmdatatypesStage(probe)
@@ -5652,6 +5860,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_DateMonthDayType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_DateMonthDayType_AixmdatatypesStage(probe)
@@ -5679,6 +5888,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_DateYearType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_DateYearType_AixmdatatypesStage(probe)
@@ -5706,6 +5916,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_NoNumberType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_NoNumberType_AixmdatatypesStage(probe)
@@ -5733,6 +5944,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TextAddressType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TextAddressType_AixmdatatypesStage(probe)
@@ -5760,6 +5972,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TextDesignatorType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TextDesignatorType_AixmdatatypesStage(probe)
@@ -5787,6 +6000,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TextInstructionType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TextInstructionType_AixmdatatypesStage(probe)
@@ -5814,6 +6028,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TextNameType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TextNameType_AixmdatatypesStage(probe)
@@ -5841,6 +6056,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TextNoteType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TextNoteType_AixmdatatypesStage(probe)
@@ -5868,6 +6084,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TextPhoneType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TextPhoneType_AixmdatatypesStage(probe)
@@ -5895,6 +6112,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TextPropertyNameType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TextPropertyNameType_AixmdatatypesStage(probe)
@@ -5922,6 +6140,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TimeType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_TimeType_AixmdatatypesStage(probe)
@@ -5949,6 +6168,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ValBearingType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_ValBearingType_AixmdatatypesStage(probe)
@@ -5976,6 +6196,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ValDistanceSignedType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_ValDistanceSignedType_AixmdatatypesStage(probe)
@@ -6003,6 +6224,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ValDistanceType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_ValDistanceType_AixmdatatypesStage(probe)
@@ -6030,6 +6252,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ValDistanceVerticalType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_ValDistanceVerticalType_AixmdatatypesStage(probe)
@@ -6057,6 +6280,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ValDurationType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_ValDurationType_AixmdatatypesStage(probe)
@@ -6084,6 +6308,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_ValFrequencyType_AixmdatatypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmdatatypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmdatatypesStage.Commit()
 				updateStageSetTable_ValFrequencyType_AixmdatatypesStage(probe)
@@ -6111,6 +6336,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMFeatureBaseType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMFeatureBaseType_AixmabstractgmlobjecttypesStage(probe)
@@ -6138,6 +6364,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMFeatureType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMFeatureType_AixmabstractgmlobjecttypesStage(probe)
@@ -6165,6 +6392,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMMessageBaseType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMMessageBaseType_AixmabstractgmlobjecttypesStage(probe)
@@ -6192,6 +6420,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMMessageType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMMessageType_AixmabstractgmlobjecttypesStage(probe)
@@ -6219,6 +6448,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMObjectType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMObjectType_AixmabstractgmlobjecttypesStage(probe)
@@ -6246,6 +6476,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMPropertyType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMPropertyType_AixmabstractgmlobjecttypesStage(probe)
@@ -6273,6 +6504,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMTimeSliceBaseType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMTimeSliceBaseType_AixmabstractgmlobjecttypesStage(probe)
@@ -6300,6 +6532,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractAIXMTimeSliceType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractAIXMTimeSliceType_AixmabstractgmlobjecttypesStage(probe)
@@ -6327,6 +6560,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractExtensionType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_AbstractExtensionType_AixmabstractgmlobjecttypesStage(probe)
@@ -6354,6 +6588,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_FeatureMetadataPropertyType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_FeatureMetadataPropertyType_AixmabstractgmlobjecttypesStage(probe)
@@ -6381,6 +6616,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_FeatureTimeSliceMetadataPropertyType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_FeatureTimeSliceMetadataPropertyType_AixmabstractgmlobjecttypesStage(probe)
@@ -6408,6 +6644,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_MessageMetadataPropertyType_AixmabstractgmlobjecttypesStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.AixmabstractgmlobjecttypesStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.AixmabstractgmlobjecttypesStage.Commit()
 				updateStageSetTable_MessageMetadataPropertyType_AixmabstractgmlobjecttypesStage(probe)
@@ -6435,6 +6672,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractFeatureMemberType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractFeatureMemberType_GmlStage(probe)
@@ -6462,6 +6700,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractFeatureType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractFeatureType_GmlStage(probe)
@@ -6489,6 +6728,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractGMLType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractGMLType_GmlStage(probe)
@@ -6516,6 +6756,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractGeometricPrimitiveType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractGeometricPrimitiveType_GmlStage(probe)
@@ -6543,6 +6784,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractGeometryType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractGeometryType_GmlStage(probe)
@@ -6570,6 +6812,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractMetadataPropertyType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractMetadataPropertyType_GmlStage(probe)
@@ -6597,6 +6840,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractTimeGeometricPrimitiveType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractTimeGeometricPrimitiveType_GmlStage(probe)
@@ -6624,6 +6868,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractTimeObjectType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractTimeObjectType_GmlStage(probe)
@@ -6651,6 +6896,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractTimePrimitiveType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractTimePrimitiveType_GmlStage(probe)
@@ -6678,6 +6924,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_AbstractTimeSliceType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_AbstractTimeSliceType_GmlStage(probe)
@@ -6705,6 +6952,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_BoundingShapeType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_BoundingShapeType_GmlStage(probe)
@@ -6732,6 +6980,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_CodeType_GmlStage(probe)
@@ -6759,6 +7008,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_CodeWithAuthorityType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_CodeWithAuthorityType_GmlStage(probe)
@@ -6786,6 +7036,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_DirectPositionType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_DirectPositionType_GmlStage(probe)
@@ -6813,6 +7064,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_DynamicFeatureType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_DynamicFeatureType_GmlStage(probe)
@@ -6840,6 +7092,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_EnvelopeType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_EnvelopeType_GmlStage(probe)
@@ -6867,6 +7120,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_PointType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_PointType_GmlStage(probe)
@@ -6894,6 +7148,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TimeInstantType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_TimeInstantType_GmlStage(probe)
@@ -6921,6 +7176,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TimePeriodType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_TimePeriodType_GmlStage(probe)
@@ -6948,6 +7204,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TimePositionType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_TimePositionType_GmlStage(probe)
@@ -6975,6 +7232,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_TimePrimitivePropertyType_GmlStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.GmlStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.GmlStage.Commit()
 				updateStageSetTable_TimePrimitivePropertyType_GmlStage(probe)
@@ -7002,6 +7260,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Xlink_SchemaElement_XlinkStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.XlinkStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.XlinkStage.Commit()
 				updateStageSetTable_Xlink_SchemaElement_XlinkStage(probe)

@@ -13,6 +13,10 @@ import (
 	"time"
 
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/procedure/go/models/aixmdatatypes"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/procedure/go/models/aixmabstractgmlobjecttypes"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/procedure/go/models/gml"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/procedure/go/models/xlink"
 )
 
 // can be used for
@@ -3726,6 +3730,10 @@ type Stage struct {
 	// probeIF is the interface to the probe that allows log
 	// commit event to the probe
 	probeIF GongProbeIF
+	AixmdatatypesStage *aixmdatatypes.Stage
+	AixmabstractgmlobjecttypesStage *aixmabstractgmlobjecttypes.Stage
+	GmlStage *gml.Stage
+	XlinkStage *xlink.Stage
 }
 
 type GongStage = Stage
@@ -3773,6 +3781,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -4245,463 +4255,1474 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.A_extensions_reference, &stage.A_extensions_instance, &stage.A_extensions_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_1s_reference, &stage.A_extension_1s_instance, &stage.A_extension_1s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_10s_reference, &stage.A_extension_10s_instance, &stage.A_extension_10s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_11s_reference, &stage.A_extension_11s_instance, &stage.A_extension_11s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_12s_reference, &stage.A_extension_12s_instance, &stage.A_extension_12s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_13s_reference, &stage.A_extension_13s_instance, &stage.A_extension_13s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_14s_reference, &stage.A_extension_14s_instance, &stage.A_extension_14s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_15s_reference, &stage.A_extension_15s_instance, &stage.A_extension_15s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_16s_reference, &stage.A_extension_16s_instance, &stage.A_extension_16s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_17s_reference, &stage.A_extension_17s_instance, &stage.A_extension_17s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_18s_reference, &stage.A_extension_18s_instance, &stage.A_extension_18s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_19s_reference, &stage.A_extension_19s_instance, &stage.A_extension_19s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_2s_reference, &stage.A_extension_2s_instance, &stage.A_extension_2s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_20s_reference, &stage.A_extension_20s_instance, &stage.A_extension_20s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_21s_reference, &stage.A_extension_21s_instance, &stage.A_extension_21s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_22s_reference, &stage.A_extension_22s_instance, &stage.A_extension_22s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_23s_reference, &stage.A_extension_23s_instance, &stage.A_extension_23s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_24s_reference, &stage.A_extension_24s_instance, &stage.A_extension_24s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_25s_reference, &stage.A_extension_25s_instance, &stage.A_extension_25s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_26s_reference, &stage.A_extension_26s_instance, &stage.A_extension_26s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_27s_reference, &stage.A_extension_27s_instance, &stage.A_extension_27s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_28s_reference, &stage.A_extension_28s_instance, &stage.A_extension_28s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_29s_reference, &stage.A_extension_29s_instance, &stage.A_extension_29s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_3s_reference, &stage.A_extension_3s_instance, &stage.A_extension_3s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_30s_reference, &stage.A_extension_30s_instance, &stage.A_extension_30s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_31s_reference, &stage.A_extension_31s_instance, &stage.A_extension_31s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_32s_reference, &stage.A_extension_32s_instance, &stage.A_extension_32s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_33s_reference, &stage.A_extension_33s_instance, &stage.A_extension_33s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_34s_reference, &stage.A_extension_34s_instance, &stage.A_extension_34s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_35s_reference, &stage.A_extension_35s_instance, &stage.A_extension_35s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_36s_reference, &stage.A_extension_36s_instance, &stage.A_extension_36s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_37s_reference, &stage.A_extension_37s_instance, &stage.A_extension_37s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_38s_reference, &stage.A_extension_38s_instance, &stage.A_extension_38s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_39s_reference, &stage.A_extension_39s_instance, &stage.A_extension_39s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_4s_reference, &stage.A_extension_4s_instance, &stage.A_extension_4s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_40s_reference, &stage.A_extension_40s_instance, &stage.A_extension_40s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_41s_reference, &stage.A_extension_41s_instance, &stage.A_extension_41s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_42s_reference, &stage.A_extension_42s_instance, &stage.A_extension_42s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_43s_reference, &stage.A_extension_43s_instance, &stage.A_extension_43s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_44s_reference, &stage.A_extension_44s_instance, &stage.A_extension_44s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_45s_reference, &stage.A_extension_45s_instance, &stage.A_extension_45s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_46s_reference, &stage.A_extension_46s_instance, &stage.A_extension_46s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_47s_reference, &stage.A_extension_47s_instance, &stage.A_extension_47s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_48s_reference, &stage.A_extension_48s_instance, &stage.A_extension_48s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_49s_reference, &stage.A_extension_49s_instance, &stage.A_extension_49s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_5s_reference, &stage.A_extension_5s_instance, &stage.A_extension_5s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_50s_reference, &stage.A_extension_50s_instance, &stage.A_extension_50s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_51s_reference, &stage.A_extension_51s_instance, &stage.A_extension_51s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_52s_reference, &stage.A_extension_52s_instance, &stage.A_extension_52s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_53s_reference, &stage.A_extension_53s_instance, &stage.A_extension_53s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_54s_reference, &stage.A_extension_54s_instance, &stage.A_extension_54s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_55s_reference, &stage.A_extension_55s_instance, &stage.A_extension_55s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_56s_reference, &stage.A_extension_56s_instance, &stage.A_extension_56s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_57s_reference, &stage.A_extension_57s_instance, &stage.A_extension_57s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_58s_reference, &stage.A_extension_58s_instance, &stage.A_extension_58s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_6s_reference, &stage.A_extension_6s_instance, &stage.A_extension_6s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_7s_reference, &stage.A_extension_7s_instance, &stage.A_extension_7s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_8s_reference, &stage.A_extension_8s_instance, &stage.A_extension_8s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_extension_9s_reference, &stage.A_extension_9s_instance, &stage.A_extension_9s_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractApproachLegTypes_reference, &stage.AbstractApproachLegTypes_instance, &stage.AbstractApproachLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractProcedureTypes_reference, &stage.AbstractProcedureTypes_instance, &stage.AbstractProcedureTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractPropertiesWithScheduleTypes_reference, &stage.AbstractPropertiesWithScheduleTypes_instance, &stage.AbstractPropertiesWithScheduleTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractSegmentLegTypes_reference, &stage.AbstractSegmentLegTypes_instance, &stage.AbstractSegmentLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractSegmentPointTypes_reference, &stage.AbstractSegmentPointTypes_instance, &stage.AbstractSegmentPointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AerialRefuellingPointTypes_reference, &stage.AerialRefuellingPointTypes_instance, &stage.AerialRefuellingPointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AircraftCharacteristicPropertyTypes_reference, &stage.AircraftCharacteristicPropertyTypes_instance, &stage.AircraftCharacteristicPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AircraftCharacteristicTypes_reference, &stage.AircraftCharacteristicTypes_instance, &stage.AircraftCharacteristicTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AirportHeliportPropertyTypes_reference, &stage.AirportHeliportPropertyTypes_instance, &stage.AirportHeliportPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AltimeterSourcePropertyTypes_reference, &stage.AltimeterSourcePropertyTypes_instance, &stage.AltimeterSourcePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AltitudeAdjustmentPropertyTypes_reference, &stage.AltitudeAdjustmentPropertyTypes_instance, &stage.AltitudeAdjustmentPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AltitudeAdjustmentTypes_reference, &stage.AltitudeAdjustmentTypes_instance, &stage.AltitudeAdjustmentTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AngleIndicationPropertyTypes_reference, &stage.AngleIndicationPropertyTypes_instance, &stage.AngleIndicationPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AngleUsePropertyTypes_reference, &stage.AngleUsePropertyTypes_instance, &stage.AngleUsePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AngleUseTypes_reference, &stage.AngleUseTypes_instance, &stage.AngleUseTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachAltitudeTablePropertyTypes_reference, &stage.ApproachAltitudeTablePropertyTypes_instance, &stage.ApproachAltitudeTablePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachAltitudeTableTypes_reference, &stage.ApproachAltitudeTableTypes_instance, &stage.ApproachAltitudeTableTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachConditionPropertyTypes_reference, &stage.ApproachConditionPropertyTypes_instance, &stage.ApproachConditionPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachConditionTypes_reference, &stage.ApproachConditionTypes_instance, &stage.ApproachConditionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachDistanceTablePropertyTypes_reference, &stage.ApproachDistanceTablePropertyTypes_instance, &stage.ApproachDistanceTablePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachDistanceTableTypes_reference, &stage.ApproachDistanceTableTypes_instance, &stage.ApproachDistanceTableTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachTimingTablePropertyTypes_reference, &stage.ApproachTimingTablePropertyTypes_instance, &stage.ApproachTimingTablePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ApproachTimingTableTypes_reference, &stage.ApproachTimingTableTypes_instance, &stage.ApproachTimingTableTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArrivalFeederLegTimeSlicePropertyTypes_reference, &stage.ArrivalFeederLegTimeSlicePropertyTypes_instance, &stage.ArrivalFeederLegTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArrivalFeederLegTimeSliceTypes_reference, &stage.ArrivalFeederLegTimeSliceTypes_instance, &stage.ArrivalFeederLegTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArrivalFeederLegTypes_reference, &stage.ArrivalFeederLegTypes_instance, &stage.ArrivalFeederLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArrivalLegTimeSlicePropertyTypes_reference, &stage.ArrivalLegTimeSlicePropertyTypes_instance, &stage.ArrivalLegTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArrivalLegTimeSliceTypes_reference, &stage.ArrivalLegTimeSliceTypes_instance, &stage.ArrivalLegTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArrivalLegTypes_reference, &stage.ArrivalLegTypes_instance, &stage.ArrivalLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CircleSectorPropertyTypes_reference, &stage.CircleSectorPropertyTypes_instance, &stage.CircleSectorPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CircleSectorTypes_reference, &stage.CircleSectorTypes_instance, &stage.CircleSectorTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CirclingAreaTimeSlicePropertyTypes_reference, &stage.CirclingAreaTimeSlicePropertyTypes_instance, &stage.CirclingAreaTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CirclingAreaTimeSliceTypes_reference, &stage.CirclingAreaTimeSliceTypes_instance, &stage.CirclingAreaTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CirclingAreaTypes_reference, &stage.CirclingAreaTypes_instance, &stage.CirclingAreaTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CirclingRestrictionPropertyTypes_reference, &stage.CirclingRestrictionPropertyTypes_instance, &stage.CirclingRestrictionPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CirclingRestrictionTypes_reference, &stage.CirclingRestrictionTypes_instance, &stage.CirclingRestrictionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CurvePropertyTypes_reference, &stage.CurvePropertyTypes_instance, &stage.CurvePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CurveTypes_reference, &stage.CurveTypes_instance, &stage.CurveTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DMEPropertyTypes_reference, &stage.DMEPropertyTypes_instance, &stage.DMEPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DepartureArrivalConditionPropertyTypes_reference, &stage.DepartureArrivalConditionPropertyTypes_instance, &stage.DepartureArrivalConditionPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DepartureArrivalConditionTypes_reference, &stage.DepartureArrivalConditionTypes_instance, &stage.DepartureArrivalConditionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DepartureLegTimeSlicePropertyTypes_reference, &stage.DepartureLegTimeSlicePropertyTypes_instance, &stage.DepartureLegTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DepartureLegTimeSliceTypes_reference, &stage.DepartureLegTimeSliceTypes_instance, &stage.DepartureLegTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DepartureLegTypes_reference, &stage.DepartureLegTypes_instance, &stage.DepartureLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DesignatedPointPropertyTypes_reference, &stage.DesignatedPointPropertyTypes_instance, &stage.DesignatedPointPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DistanceIndicationPropertyTypes_reference, &stage.DistanceIndicationPropertyTypes_instance, &stage.DistanceIndicationPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ElevatedCurveTypes_reference, &stage.ElevatedCurveTypes_instance, &stage.ElevatedCurveTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ElevatedPointTypes_reference, &stage.ElevatedPointTypes_instance, &stage.ElevatedPointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ElevatedSurfaceTypes_reference, &stage.ElevatedSurfaceTypes_instance, &stage.ElevatedSurfaceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.EnRouteSegmentPointTypes_reference, &stage.EnRouteSegmentPointTypes_instance, &stage.EnRouteSegmentPointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.EquipmentUnavailableAdjustmentColumnPropertyTypes_reference, &stage.EquipmentUnavailableAdjustmentColumnPropertyTypes_instance, &stage.EquipmentUnavailableAdjustmentColumnPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.EquipmentUnavailableAdjustmentColumnTypes_reference, &stage.EquipmentUnavailableAdjustmentColumnTypes_instance, &stage.EquipmentUnavailableAdjustmentColumnTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.EquipmentUnavailableAdjustmentPropertyTypes_reference, &stage.EquipmentUnavailableAdjustmentPropertyTypes_instance, &stage.EquipmentUnavailableAdjustmentPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.EquipmentUnavailableAdjustmentTypes_reference, &stage.EquipmentUnavailableAdjustmentTypes_instance, &stage.EquipmentUnavailableAdjustmentTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FASDataBlockPropertyTypes_reference, &stage.FASDataBlockPropertyTypes_instance, &stage.FASDataBlockPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FASDataBlockTypes_reference, &stage.FASDataBlockTypes_instance, &stage.FASDataBlockTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FinalLegTimeSlicePropertyTypes_reference, &stage.FinalLegTimeSlicePropertyTypes_instance, &stage.FinalLegTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FinalLegTimeSliceTypes_reference, &stage.FinalLegTimeSliceTypes_instance, &stage.FinalLegTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FinalLegTypes_reference, &stage.FinalLegTypes_instance, &stage.FinalLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FinalProfilePropertyTypes_reference, &stage.FinalProfilePropertyTypes_instance, &stage.FinalProfilePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FinalProfileTypes_reference, &stage.FinalProfileTypes_instance, &stage.FinalProfileTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingAssessmentTimeSlicePropertyTypes_reference, &stage.HoldingAssessmentTimeSlicePropertyTypes_instance, &stage.HoldingAssessmentTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingAssessmentTimeSliceTypes_reference, &stage.HoldingAssessmentTimeSliceTypes_instance, &stage.HoldingAssessmentTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingAssessmentTypes_reference, &stage.HoldingAssessmentTypes_instance, &stage.HoldingAssessmentTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternDistancePropertyTypes_reference, &stage.HoldingPatternDistancePropertyTypes_instance, &stage.HoldingPatternDistancePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternDistanceTypes_reference, &stage.HoldingPatternDistanceTypes_instance, &stage.HoldingPatternDistanceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternDurationPropertyTypes_reference, &stage.HoldingPatternDurationPropertyTypes_instance, &stage.HoldingPatternDurationPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternDurationTypes_reference, &stage.HoldingPatternDurationTypes_instance, &stage.HoldingPatternDurationTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternPropertyTypes_reference, &stage.HoldingPatternPropertyTypes_instance, &stage.HoldingPatternPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternTimeSlicePropertyTypes_reference, &stage.HoldingPatternTimeSlicePropertyTypes_instance, &stage.HoldingPatternTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternTimeSliceTypes_reference, &stage.HoldingPatternTimeSliceTypes_instance, &stage.HoldingPatternTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingPatternTypes_reference, &stage.HoldingPatternTypes_instance, &stage.HoldingPatternTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingUsePropertyTypes_reference, &stage.HoldingUsePropertyTypes_instance, &stage.HoldingUsePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.HoldingUseTypes_reference, &stage.HoldingUseTypes_instance, &stage.HoldingUseTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.InitialLegTimeSlicePropertyTypes_reference, &stage.InitialLegTimeSlicePropertyTypes_instance, &stage.InitialLegTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.InitialLegTimeSliceTypes_reference, &stage.InitialLegTimeSliceTypes_instance, &stage.InitialLegTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.InitialLegTypes_reference, &stage.InitialLegTypes_instance, &stage.InitialLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.InstrumentApproachProcedurePropertyTypes_reference, &stage.InstrumentApproachProcedurePropertyTypes_instance, &stage.InstrumentApproachProcedurePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.InstrumentApproachProcedureTimeSlicePropertyTypes_reference, &stage.InstrumentApproachProcedureTimeSlicePropertyTypes_instance, &stage.InstrumentApproachProcedureTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.InstrumentApproachProcedureTimeSliceTypes_reference, &stage.InstrumentApproachProcedureTimeSliceTypes_instance, &stage.InstrumentApproachProcedureTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.InstrumentApproachProcedureTypes_reference, &stage.InstrumentApproachProcedureTypes_instance, &stage.InstrumentApproachProcedureTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.IntermediateLegTimeSlicePropertyTypes_reference, &stage.IntermediateLegTimeSlicePropertyTypes_instance, &stage.IntermediateLegTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.IntermediateLegTimeSliceTypes_reference, &stage.IntermediateLegTimeSliceTypes_instance, &stage.IntermediateLegTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.IntermediateLegTypes_reference, &stage.IntermediateLegTypes_instance, &stage.IntermediateLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.LandingTakeoffAreaCollectionPropertyTypes_reference, &stage.LandingTakeoffAreaCollectionPropertyTypes_instance, &stage.LandingTakeoffAreaCollectionPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.LandingTakeoffAreaCollectionTypes_reference, &stage.LandingTakeoffAreaCollectionTypes_instance, &stage.LandingTakeoffAreaCollectionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.LinguisticNotePropertyTypes_reference, &stage.LinguisticNotePropertyTypes_instance, &stage.LinguisticNotePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.LinguisticNoteTypes_reference, &stage.LinguisticNoteTypes_instance, &stage.LinguisticNoteTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MinimaPropertyTypes_reference, &stage.MinimaPropertyTypes_instance, &stage.MinimaPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MinimaTypes_reference, &stage.MinimaTypes_instance, &stage.MinimaTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MissedApproachGroupPropertyTypes_reference, &stage.MissedApproachGroupPropertyTypes_instance, &stage.MissedApproachGroupPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MissedApproachGroupTypes_reference, &stage.MissedApproachGroupTypes_instance, &stage.MissedApproachGroupTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MissedApproachLegTimeSlicePropertyTypes_reference, &stage.MissedApproachLegTimeSlicePropertyTypes_instance, &stage.MissedApproachLegTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MissedApproachLegTimeSliceTypes_reference, &stage.MissedApproachLegTimeSliceTypes_instance, &stage.MissedApproachLegTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MissedApproachLegTypes_reference, &stage.MissedApproachLegTypes_instance, &stage.MissedApproachLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavaidPropertyTypes_reference, &stage.NavaidPropertyTypes_instance, &stage.NavaidPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaRestrictionTimeSlicePropertyTypes_reference, &stage.NavigationAreaRestrictionTimeSlicePropertyTypes_instance, &stage.NavigationAreaRestrictionTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaRestrictionTimeSliceTypes_reference, &stage.NavigationAreaRestrictionTimeSliceTypes_instance, &stage.NavigationAreaRestrictionTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaRestrictionTypes_reference, &stage.NavigationAreaRestrictionTypes_instance, &stage.NavigationAreaRestrictionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaSectorPropertyTypes_reference, &stage.NavigationAreaSectorPropertyTypes_instance, &stage.NavigationAreaSectorPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaSectorTypes_reference, &stage.NavigationAreaSectorTypes_instance, &stage.NavigationAreaSectorTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaTimeSlicePropertyTypes_reference, &stage.NavigationAreaTimeSlicePropertyTypes_instance, &stage.NavigationAreaTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaTimeSliceTypes_reference, &stage.NavigationAreaTimeSliceTypes_instance, &stage.NavigationAreaTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NavigationAreaTypes_reference, &stage.NavigationAreaTypes_instance, &stage.NavigationAreaTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NotePropertyTypes_reference, &stage.NotePropertyTypes_instance, &stage.NotePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoteTypes_reference, &stage.NoteTypes_instance, &stage.NoteTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ObstacleAssessmentAreaPropertyTypes_reference, &stage.ObstacleAssessmentAreaPropertyTypes_instance, &stage.ObstacleAssessmentAreaPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ObstacleAssessmentAreaTypes_reference, &stage.ObstacleAssessmentAreaTypes_instance, &stage.ObstacleAssessmentAreaTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ObstaclePlacementPropertyTypes_reference, &stage.ObstaclePlacementPropertyTypes_instance, &stage.ObstaclePlacementPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ObstaclePlacementTypes_reference, &stage.ObstaclePlacementTypes_instance, &stage.ObstaclePlacementTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ObstructionPropertyTypes_reference, &stage.ObstructionPropertyTypes_instance, &stage.ObstructionPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ObstructionTypes_reference, &stage.ObstructionTypes_instance, &stage.ObstructionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.OrganisationAuthorityPropertyTypes_reference, &stage.OrganisationAuthorityPropertyTypes_instance, &stage.OrganisationAuthorityPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.PointPropertyTypes_reference, &stage.PointPropertyTypes_instance, &stage.PointPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.PointReferencePropertyTypes_reference, &stage.PointReferencePropertyTypes_instance, &stage.PointReferencePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.PointReferenceTypes_reference, &stage.PointReferenceTypes_instance, &stage.PointReferenceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.PointTypes_reference, &stage.PointTypes_instance, &stage.PointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureAvailabilityPropertyTypes_reference, &stage.ProcedureAvailabilityPropertyTypes_instance, &stage.ProcedureAvailabilityPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureAvailabilityTypes_reference, &stage.ProcedureAvailabilityTypes_instance, &stage.ProcedureAvailabilityTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureDMETimeSlicePropertyTypes_reference, &stage.ProcedureDMETimeSlicePropertyTypes_instance, &stage.ProcedureDMETimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureDMETimeSliceTypes_reference, &stage.ProcedureDMETimeSliceTypes_instance, &stage.ProcedureDMETimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureDMETypes_reference, &stage.ProcedureDMETypes_instance, &stage.ProcedureDMETypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedurePropertyTypes_reference, &stage.ProcedurePropertyTypes_instance, &stage.ProcedurePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureTransitionLegPropertyTypes_reference, &stage.ProcedureTransitionLegPropertyTypes_instance, &stage.ProcedureTransitionLegPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureTransitionLegTypes_reference, &stage.ProcedureTransitionLegTypes_instance, &stage.ProcedureTransitionLegTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureTransitionPropertyTypes_reference, &stage.ProcedureTransitionPropertyTypes_instance, &stage.ProcedureTransitionPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcedureTransitionTypes_reference, &stage.ProcedureTransitionTypes_instance, &stage.ProcedureTransitionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.RadarSystemPropertyTypes_reference, &stage.RadarSystemPropertyTypes_instance, &stage.RadarSystemPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.RadioFrequencyAreaPropertyTypes_reference, &stage.RadioFrequencyAreaPropertyTypes_instance, &stage.RadioFrequencyAreaPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.RunwayCentrelinePointPropertyTypes_reference, &stage.RunwayCentrelinePointPropertyTypes_instance, &stage.RunwayCentrelinePointPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.RunwayDirectionPropertyTypes_reference, &stage.RunwayDirectionPropertyTypes_instance, &stage.RunwayDirectionPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SafeAltitudeAreaPropertyTypes_reference, &stage.SafeAltitudeAreaPropertyTypes_instance, &stage.SafeAltitudeAreaPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SafeAltitudeAreaSectorPropertyTypes_reference, &stage.SafeAltitudeAreaSectorPropertyTypes_instance, &stage.SafeAltitudeAreaSectorPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SafeAltitudeAreaSectorTypes_reference, &stage.SafeAltitudeAreaSectorTypes_instance, &stage.SafeAltitudeAreaSectorTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SafeAltitudeAreaTimeSlicePropertyTypes_reference, &stage.SafeAltitudeAreaTimeSlicePropertyTypes_instance, &stage.SafeAltitudeAreaTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SafeAltitudeAreaTimeSliceTypes_reference, &stage.SafeAltitudeAreaTimeSliceTypes_instance, &stage.SafeAltitudeAreaTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SafeAltitudeAreaTypes_reference, &stage.SafeAltitudeAreaTypes_instance, &stage.SafeAltitudeAreaTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SectorDesignPropertyTypes_reference, &stage.SectorDesignPropertyTypes_instance, &stage.SectorDesignPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SectorDesignTypes_reference, &stage.SectorDesignTypes_instance, &stage.SectorDesignTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SegmentLegPropertyTypes_reference, &stage.SegmentLegPropertyTypes_instance, &stage.SegmentLegPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SegmentPointPropertyTypes_reference, &stage.SegmentPointPropertyTypes_instance, &stage.SegmentPointPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SpecialNavigationSystemPropertyTypes_reference, &stage.SpecialNavigationSystemPropertyTypes_instance, &stage.SpecialNavigationSystemPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentArrivalPropertyTypes_reference, &stage.StandardInstrumentArrivalPropertyTypes_instance, &stage.StandardInstrumentArrivalPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentArrivalTimeSlicePropertyTypes_reference, &stage.StandardInstrumentArrivalTimeSlicePropertyTypes_instance, &stage.StandardInstrumentArrivalTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentArrivalTimeSliceTypes_reference, &stage.StandardInstrumentArrivalTimeSliceTypes_instance, &stage.StandardInstrumentArrivalTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentArrivalTypes_reference, &stage.StandardInstrumentArrivalTypes_instance, &stage.StandardInstrumentArrivalTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentDeparturePropertyTypes_reference, &stage.StandardInstrumentDeparturePropertyTypes_instance, &stage.StandardInstrumentDeparturePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentDepartureTimeSlicePropertyTypes_reference, &stage.StandardInstrumentDepartureTimeSlicePropertyTypes_instance, &stage.StandardInstrumentDepartureTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentDepartureTimeSliceTypes_reference, &stage.StandardInstrumentDepartureTimeSliceTypes_instance, &stage.StandardInstrumentDepartureTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.StandardInstrumentDepartureTypes_reference, &stage.StandardInstrumentDepartureTypes_instance, &stage.StandardInstrumentDepartureTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SurfacePropertyTypes_reference, &stage.SurfacePropertyTypes_instance, &stage.SurfacePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.SurfaceTypes_reference, &stage.SurfaceTypes_instance, &stage.SurfaceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TerminalArrivalAreaSectorPropertyTypes_reference, &stage.TerminalArrivalAreaSectorPropertyTypes_instance, &stage.TerminalArrivalAreaSectorPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TerminalArrivalAreaSectorTypes_reference, &stage.TerminalArrivalAreaSectorTypes_instance, &stage.TerminalArrivalAreaSectorTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TerminalArrivalAreaTimeSlicePropertyTypes_reference, &stage.TerminalArrivalAreaTimeSlicePropertyTypes_instance, &stage.TerminalArrivalAreaTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TerminalArrivalAreaTimeSliceTypes_reference, &stage.TerminalArrivalAreaTimeSliceTypes_instance, &stage.TerminalArrivalAreaTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TerminalArrivalAreaTypes_reference, &stage.TerminalArrivalAreaTypes_instance, &stage.TerminalArrivalAreaTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TerminalSegmentPointPropertyTypes_reference, &stage.TerminalSegmentPointPropertyTypes_instance, &stage.TerminalSegmentPointPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TerminalSegmentPointTypes_reference, &stage.TerminalSegmentPointTypes_instance, &stage.TerminalSegmentPointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TimesheetPropertyTypes_reference, &stage.TimesheetPropertyTypes_instance, &stage.TimesheetPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TimesheetTypes_reference, &stage.TimesheetTypes_instance, &stage.TimesheetTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TouchDownLiftOffPropertyTypes_reference, &stage.TouchDownLiftOffPropertyTypes_instance, &stage.TouchDownLiftOffPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.UnplannedHoldingPropertyTypes_reference, &stage.UnplannedHoldingPropertyTypes_instance, &stage.UnplannedHoldingPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.UnplannedHoldingTimeSlicePropertyTypes_reference, &stage.UnplannedHoldingTimeSlicePropertyTypes_instance, &stage.UnplannedHoldingTimeSlicePropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.UnplannedHoldingTimeSliceTypes_reference, &stage.UnplannedHoldingTimeSliceTypes_instance, &stage.UnplannedHoldingTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.UnplannedHoldingTypes_reference, &stage.UnplannedHoldingTypes_instance, &stage.UnplannedHoldingTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.VerticalStructurePropertyTypes_reference, &stage.VerticalStructurePropertyTypes_instance, &stage.VerticalStructurePropertyTypes_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.A_extensions, stage.A_extension_stagedOrder, stage.A_extension_orderStaged, &stage.A_extensionOrder, "aixmfeatures", "A_extension", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_1s, stage.A_extension_1_stagedOrder, stage.A_extension_1_orderStaged, &stage.A_extension_1Order, "aixmfeatures", "A_extension_1", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_10s, stage.A_extension_10_stagedOrder, stage.A_extension_10_orderStaged, &stage.A_extension_10Order, "aixmfeatures", "A_extension_10", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_11s, stage.A_extension_11_stagedOrder, stage.A_extension_11_orderStaged, &stage.A_extension_11Order, "aixmfeatures", "A_extension_11", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_12s, stage.A_extension_12_stagedOrder, stage.A_extension_12_orderStaged, &stage.A_extension_12Order, "aixmfeatures", "A_extension_12", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_13s, stage.A_extension_13_stagedOrder, stage.A_extension_13_orderStaged, &stage.A_extension_13Order, "aixmfeatures", "A_extension_13", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_14s, stage.A_extension_14_stagedOrder, stage.A_extension_14_orderStaged, &stage.A_extension_14Order, "aixmfeatures", "A_extension_14", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_15s, stage.A_extension_15_stagedOrder, stage.A_extension_15_orderStaged, &stage.A_extension_15Order, "aixmfeatures", "A_extension_15", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_16s, stage.A_extension_16_stagedOrder, stage.A_extension_16_orderStaged, &stage.A_extension_16Order, "aixmfeatures", "A_extension_16", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_17s, stage.A_extension_17_stagedOrder, stage.A_extension_17_orderStaged, &stage.A_extension_17Order, "aixmfeatures", "A_extension_17", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_18s, stage.A_extension_18_stagedOrder, stage.A_extension_18_orderStaged, &stage.A_extension_18Order, "aixmfeatures", "A_extension_18", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_19s, stage.A_extension_19_stagedOrder, stage.A_extension_19_orderStaged, &stage.A_extension_19Order, "aixmfeatures", "A_extension_19", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_2s, stage.A_extension_2_stagedOrder, stage.A_extension_2_orderStaged, &stage.A_extension_2Order, "aixmfeatures", "A_extension_2", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_20s, stage.A_extension_20_stagedOrder, stage.A_extension_20_orderStaged, &stage.A_extension_20Order, "aixmfeatures", "A_extension_20", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_21s, stage.A_extension_21_stagedOrder, stage.A_extension_21_orderStaged, &stage.A_extension_21Order, "aixmfeatures", "A_extension_21", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_22s, stage.A_extension_22_stagedOrder, stage.A_extension_22_orderStaged, &stage.A_extension_22Order, "aixmfeatures", "A_extension_22", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_23s, stage.A_extension_23_stagedOrder, stage.A_extension_23_orderStaged, &stage.A_extension_23Order, "aixmfeatures", "A_extension_23", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_24s, stage.A_extension_24_stagedOrder, stage.A_extension_24_orderStaged, &stage.A_extension_24Order, "aixmfeatures", "A_extension_24", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_25s, stage.A_extension_25_stagedOrder, stage.A_extension_25_orderStaged, &stage.A_extension_25Order, "aixmfeatures", "A_extension_25", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_26s, stage.A_extension_26_stagedOrder, stage.A_extension_26_orderStaged, &stage.A_extension_26Order, "aixmfeatures", "A_extension_26", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_27s, stage.A_extension_27_stagedOrder, stage.A_extension_27_orderStaged, &stage.A_extension_27Order, "aixmfeatures", "A_extension_27", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_28s, stage.A_extension_28_stagedOrder, stage.A_extension_28_orderStaged, &stage.A_extension_28Order, "aixmfeatures", "A_extension_28", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_29s, stage.A_extension_29_stagedOrder, stage.A_extension_29_orderStaged, &stage.A_extension_29Order, "aixmfeatures", "A_extension_29", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_3s, stage.A_extension_3_stagedOrder, stage.A_extension_3_orderStaged, &stage.A_extension_3Order, "aixmfeatures", "A_extension_3", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_30s, stage.A_extension_30_stagedOrder, stage.A_extension_30_orderStaged, &stage.A_extension_30Order, "aixmfeatures", "A_extension_30", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_31s, stage.A_extension_31_stagedOrder, stage.A_extension_31_orderStaged, &stage.A_extension_31Order, "aixmfeatures", "A_extension_31", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_32s, stage.A_extension_32_stagedOrder, stage.A_extension_32_orderStaged, &stage.A_extension_32Order, "aixmfeatures", "A_extension_32", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_33s, stage.A_extension_33_stagedOrder, stage.A_extension_33_orderStaged, &stage.A_extension_33Order, "aixmfeatures", "A_extension_33", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_34s, stage.A_extension_34_stagedOrder, stage.A_extension_34_orderStaged, &stage.A_extension_34Order, "aixmfeatures", "A_extension_34", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_35s, stage.A_extension_35_stagedOrder, stage.A_extension_35_orderStaged, &stage.A_extension_35Order, "aixmfeatures", "A_extension_35", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_36s, stage.A_extension_36_stagedOrder, stage.A_extension_36_orderStaged, &stage.A_extension_36Order, "aixmfeatures", "A_extension_36", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_37s, stage.A_extension_37_stagedOrder, stage.A_extension_37_orderStaged, &stage.A_extension_37Order, "aixmfeatures", "A_extension_37", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_38s, stage.A_extension_38_stagedOrder, stage.A_extension_38_orderStaged, &stage.A_extension_38Order, "aixmfeatures", "A_extension_38", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_39s, stage.A_extension_39_stagedOrder, stage.A_extension_39_orderStaged, &stage.A_extension_39Order, "aixmfeatures", "A_extension_39", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_4s, stage.A_extension_4_stagedOrder, stage.A_extension_4_orderStaged, &stage.A_extension_4Order, "aixmfeatures", "A_extension_4", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_40s, stage.A_extension_40_stagedOrder, stage.A_extension_40_orderStaged, &stage.A_extension_40Order, "aixmfeatures", "A_extension_40", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_41s, stage.A_extension_41_stagedOrder, stage.A_extension_41_orderStaged, &stage.A_extension_41Order, "aixmfeatures", "A_extension_41", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_42s, stage.A_extension_42_stagedOrder, stage.A_extension_42_orderStaged, &stage.A_extension_42Order, "aixmfeatures", "A_extension_42", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_43s, stage.A_extension_43_stagedOrder, stage.A_extension_43_orderStaged, &stage.A_extension_43Order, "aixmfeatures", "A_extension_43", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_44s, stage.A_extension_44_stagedOrder, stage.A_extension_44_orderStaged, &stage.A_extension_44Order, "aixmfeatures", "A_extension_44", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_45s, stage.A_extension_45_stagedOrder, stage.A_extension_45_orderStaged, &stage.A_extension_45Order, "aixmfeatures", "A_extension_45", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_46s, stage.A_extension_46_stagedOrder, stage.A_extension_46_orderStaged, &stage.A_extension_46Order, "aixmfeatures", "A_extension_46", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_47s, stage.A_extension_47_stagedOrder, stage.A_extension_47_orderStaged, &stage.A_extension_47Order, "aixmfeatures", "A_extension_47", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_48s, stage.A_extension_48_stagedOrder, stage.A_extension_48_orderStaged, &stage.A_extension_48Order, "aixmfeatures", "A_extension_48", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_49s, stage.A_extension_49_stagedOrder, stage.A_extension_49_orderStaged, &stage.A_extension_49Order, "aixmfeatures", "A_extension_49", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_5s, stage.A_extension_5_stagedOrder, stage.A_extension_5_orderStaged, &stage.A_extension_5Order, "aixmfeatures", "A_extension_5", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_50s, stage.A_extension_50_stagedOrder, stage.A_extension_50_orderStaged, &stage.A_extension_50Order, "aixmfeatures", "A_extension_50", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_51s, stage.A_extension_51_stagedOrder, stage.A_extension_51_orderStaged, &stage.A_extension_51Order, "aixmfeatures", "A_extension_51", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_52s, stage.A_extension_52_stagedOrder, stage.A_extension_52_orderStaged, &stage.A_extension_52Order, "aixmfeatures", "A_extension_52", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_53s, stage.A_extension_53_stagedOrder, stage.A_extension_53_orderStaged, &stage.A_extension_53Order, "aixmfeatures", "A_extension_53", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_54s, stage.A_extension_54_stagedOrder, stage.A_extension_54_orderStaged, &stage.A_extension_54Order, "aixmfeatures", "A_extension_54", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_55s, stage.A_extension_55_stagedOrder, stage.A_extension_55_orderStaged, &stage.A_extension_55Order, "aixmfeatures", "A_extension_55", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_56s, stage.A_extension_56_stagedOrder, stage.A_extension_56_orderStaged, &stage.A_extension_56Order, "aixmfeatures", "A_extension_56", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_57s, stage.A_extension_57_stagedOrder, stage.A_extension_57_orderStaged, &stage.A_extension_57Order, "aixmfeatures", "A_extension_57", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_58s, stage.A_extension_58_stagedOrder, stage.A_extension_58_orderStaged, &stage.A_extension_58Order, "aixmfeatures", "A_extension_58", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_6s, stage.A_extension_6_stagedOrder, stage.A_extension_6_orderStaged, &stage.A_extension_6Order, "aixmfeatures", "A_extension_6", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_7s, stage.A_extension_7_stagedOrder, stage.A_extension_7_orderStaged, &stage.A_extension_7Order, "aixmfeatures", "A_extension_7", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_8s, stage.A_extension_8_stagedOrder, stage.A_extension_8_orderStaged, &stage.A_extension_8Order, "aixmfeatures", "A_extension_8", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_extension_9s, stage.A_extension_9_stagedOrder, stage.A_extension_9_orderStaged, &stage.A_extension_9Order, "aixmfeatures", "A_extension_9", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractApproachLegTypes, stage.AbstractApproachLegType_stagedOrder, stage.AbstractApproachLegType_orderStaged, &stage.AbstractApproachLegTypeOrder, "aixmfeatures", "AbstractApproachLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractProcedureTypes, stage.AbstractProcedureType_stagedOrder, stage.AbstractProcedureType_orderStaged, &stage.AbstractProcedureTypeOrder, "aixmfeatures", "AbstractProcedureType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractPropertiesWithScheduleTypes, stage.AbstractPropertiesWithScheduleType_stagedOrder, stage.AbstractPropertiesWithScheduleType_orderStaged, &stage.AbstractPropertiesWithScheduleTypeOrder, "aixmfeatures", "AbstractPropertiesWithScheduleType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractSegmentLegTypes, stage.AbstractSegmentLegType_stagedOrder, stage.AbstractSegmentLegType_orderStaged, &stage.AbstractSegmentLegTypeOrder, "aixmfeatures", "AbstractSegmentLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractSegmentPointTypes, stage.AbstractSegmentPointType_stagedOrder, stage.AbstractSegmentPointType_orderStaged, &stage.AbstractSegmentPointTypeOrder, "aixmfeatures", "AbstractSegmentPointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AerialRefuellingPointTypes, stage.AerialRefuellingPointType_stagedOrder, stage.AerialRefuellingPointType_orderStaged, &stage.AerialRefuellingPointTypeOrder, "aixmfeatures", "AerialRefuellingPointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AircraftCharacteristicPropertyTypes, stage.AircraftCharacteristicPropertyType_stagedOrder, stage.AircraftCharacteristicPropertyType_orderStaged, &stage.AircraftCharacteristicPropertyTypeOrder, "aixmfeatures", "AircraftCharacteristicPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AircraftCharacteristicTypes, stage.AircraftCharacteristicType_stagedOrder, stage.AircraftCharacteristicType_orderStaged, &stage.AircraftCharacteristicTypeOrder, "aixmfeatures", "AircraftCharacteristicType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AirportHeliportPropertyTypes, stage.AirportHeliportPropertyType_stagedOrder, stage.AirportHeliportPropertyType_orderStaged, &stage.AirportHeliportPropertyTypeOrder, "aixmfeatures", "AirportHeliportPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AltimeterSourcePropertyTypes, stage.AltimeterSourcePropertyType_stagedOrder, stage.AltimeterSourcePropertyType_orderStaged, &stage.AltimeterSourcePropertyTypeOrder, "aixmfeatures", "AltimeterSourcePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AltitudeAdjustmentPropertyTypes, stage.AltitudeAdjustmentPropertyType_stagedOrder, stage.AltitudeAdjustmentPropertyType_orderStaged, &stage.AltitudeAdjustmentPropertyTypeOrder, "aixmfeatures", "AltitudeAdjustmentPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AltitudeAdjustmentTypes, stage.AltitudeAdjustmentType_stagedOrder, stage.AltitudeAdjustmentType_orderStaged, &stage.AltitudeAdjustmentTypeOrder, "aixmfeatures", "AltitudeAdjustmentType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AngleIndicationPropertyTypes, stage.AngleIndicationPropertyType_stagedOrder, stage.AngleIndicationPropertyType_orderStaged, &stage.AngleIndicationPropertyTypeOrder, "aixmfeatures", "AngleIndicationPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AngleUsePropertyTypes, stage.AngleUsePropertyType_stagedOrder, stage.AngleUsePropertyType_orderStaged, &stage.AngleUsePropertyTypeOrder, "aixmfeatures", "AngleUsePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AngleUseTypes, stage.AngleUseType_stagedOrder, stage.AngleUseType_orderStaged, &stage.AngleUseTypeOrder, "aixmfeatures", "AngleUseType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachAltitudeTablePropertyTypes, stage.ApproachAltitudeTablePropertyType_stagedOrder, stage.ApproachAltitudeTablePropertyType_orderStaged, &stage.ApproachAltitudeTablePropertyTypeOrder, "aixmfeatures", "ApproachAltitudeTablePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachAltitudeTableTypes, stage.ApproachAltitudeTableType_stagedOrder, stage.ApproachAltitudeTableType_orderStaged, &stage.ApproachAltitudeTableTypeOrder, "aixmfeatures", "ApproachAltitudeTableType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachConditionPropertyTypes, stage.ApproachConditionPropertyType_stagedOrder, stage.ApproachConditionPropertyType_orderStaged, &stage.ApproachConditionPropertyTypeOrder, "aixmfeatures", "ApproachConditionPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachConditionTypes, stage.ApproachConditionType_stagedOrder, stage.ApproachConditionType_orderStaged, &stage.ApproachConditionTypeOrder, "aixmfeatures", "ApproachConditionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachDistanceTablePropertyTypes, stage.ApproachDistanceTablePropertyType_stagedOrder, stage.ApproachDistanceTablePropertyType_orderStaged, &stage.ApproachDistanceTablePropertyTypeOrder, "aixmfeatures", "ApproachDistanceTablePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachDistanceTableTypes, stage.ApproachDistanceTableType_stagedOrder, stage.ApproachDistanceTableType_orderStaged, &stage.ApproachDistanceTableTypeOrder, "aixmfeatures", "ApproachDistanceTableType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachTimingTablePropertyTypes, stage.ApproachTimingTablePropertyType_stagedOrder, stage.ApproachTimingTablePropertyType_orderStaged, &stage.ApproachTimingTablePropertyTypeOrder, "aixmfeatures", "ApproachTimingTablePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ApproachTimingTableTypes, stage.ApproachTimingTableType_stagedOrder, stage.ApproachTimingTableType_orderStaged, &stage.ApproachTimingTableTypeOrder, "aixmfeatures", "ApproachTimingTableType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArrivalFeederLegTimeSlicePropertyTypes, stage.ArrivalFeederLegTimeSlicePropertyType_stagedOrder, stage.ArrivalFeederLegTimeSlicePropertyType_orderStaged, &stage.ArrivalFeederLegTimeSlicePropertyTypeOrder, "aixmfeatures", "ArrivalFeederLegTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArrivalFeederLegTimeSliceTypes, stage.ArrivalFeederLegTimeSliceType_stagedOrder, stage.ArrivalFeederLegTimeSliceType_orderStaged, &stage.ArrivalFeederLegTimeSliceTypeOrder, "aixmfeatures", "ArrivalFeederLegTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArrivalFeederLegTypes, stage.ArrivalFeederLegType_stagedOrder, stage.ArrivalFeederLegType_orderStaged, &stage.ArrivalFeederLegTypeOrder, "aixmfeatures", "ArrivalFeederLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArrivalLegTimeSlicePropertyTypes, stage.ArrivalLegTimeSlicePropertyType_stagedOrder, stage.ArrivalLegTimeSlicePropertyType_orderStaged, &stage.ArrivalLegTimeSlicePropertyTypeOrder, "aixmfeatures", "ArrivalLegTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArrivalLegTimeSliceTypes, stage.ArrivalLegTimeSliceType_stagedOrder, stage.ArrivalLegTimeSliceType_orderStaged, &stage.ArrivalLegTimeSliceTypeOrder, "aixmfeatures", "ArrivalLegTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArrivalLegTypes, stage.ArrivalLegType_stagedOrder, stage.ArrivalLegType_orderStaged, &stage.ArrivalLegTypeOrder, "aixmfeatures", "ArrivalLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CircleSectorPropertyTypes, stage.CircleSectorPropertyType_stagedOrder, stage.CircleSectorPropertyType_orderStaged, &stage.CircleSectorPropertyTypeOrder, "aixmfeatures", "CircleSectorPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CircleSectorTypes, stage.CircleSectorType_stagedOrder, stage.CircleSectorType_orderStaged, &stage.CircleSectorTypeOrder, "aixmfeatures", "CircleSectorType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CirclingAreaTimeSlicePropertyTypes, stage.CirclingAreaTimeSlicePropertyType_stagedOrder, stage.CirclingAreaTimeSlicePropertyType_orderStaged, &stage.CirclingAreaTimeSlicePropertyTypeOrder, "aixmfeatures", "CirclingAreaTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CirclingAreaTimeSliceTypes, stage.CirclingAreaTimeSliceType_stagedOrder, stage.CirclingAreaTimeSliceType_orderStaged, &stage.CirclingAreaTimeSliceTypeOrder, "aixmfeatures", "CirclingAreaTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CirclingAreaTypes, stage.CirclingAreaType_stagedOrder, stage.CirclingAreaType_orderStaged, &stage.CirclingAreaTypeOrder, "aixmfeatures", "CirclingAreaType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CirclingRestrictionPropertyTypes, stage.CirclingRestrictionPropertyType_stagedOrder, stage.CirclingRestrictionPropertyType_orderStaged, &stage.CirclingRestrictionPropertyTypeOrder, "aixmfeatures", "CirclingRestrictionPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CirclingRestrictionTypes, stage.CirclingRestrictionType_stagedOrder, stage.CirclingRestrictionType_orderStaged, &stage.CirclingRestrictionTypeOrder, "aixmfeatures", "CirclingRestrictionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CurvePropertyTypes, stage.CurvePropertyType_stagedOrder, stage.CurvePropertyType_orderStaged, &stage.CurvePropertyTypeOrder, "aixmfeatures", "CurvePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CurveTypes, stage.CurveType_stagedOrder, stage.CurveType_orderStaged, &stage.CurveTypeOrder, "aixmfeatures", "CurveType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DMEPropertyTypes, stage.DMEPropertyType_stagedOrder, stage.DMEPropertyType_orderStaged, &stage.DMEPropertyTypeOrder, "aixmfeatures", "DMEPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DepartureArrivalConditionPropertyTypes, stage.DepartureArrivalConditionPropertyType_stagedOrder, stage.DepartureArrivalConditionPropertyType_orderStaged, &stage.DepartureArrivalConditionPropertyTypeOrder, "aixmfeatures", "DepartureArrivalConditionPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DepartureArrivalConditionTypes, stage.DepartureArrivalConditionType_stagedOrder, stage.DepartureArrivalConditionType_orderStaged, &stage.DepartureArrivalConditionTypeOrder, "aixmfeatures", "DepartureArrivalConditionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DepartureLegTimeSlicePropertyTypes, stage.DepartureLegTimeSlicePropertyType_stagedOrder, stage.DepartureLegTimeSlicePropertyType_orderStaged, &stage.DepartureLegTimeSlicePropertyTypeOrder, "aixmfeatures", "DepartureLegTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DepartureLegTimeSliceTypes, stage.DepartureLegTimeSliceType_stagedOrder, stage.DepartureLegTimeSliceType_orderStaged, &stage.DepartureLegTimeSliceTypeOrder, "aixmfeatures", "DepartureLegTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DepartureLegTypes, stage.DepartureLegType_stagedOrder, stage.DepartureLegType_orderStaged, &stage.DepartureLegTypeOrder, "aixmfeatures", "DepartureLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DesignatedPointPropertyTypes, stage.DesignatedPointPropertyType_stagedOrder, stage.DesignatedPointPropertyType_orderStaged, &stage.DesignatedPointPropertyTypeOrder, "aixmfeatures", "DesignatedPointPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DistanceIndicationPropertyTypes, stage.DistanceIndicationPropertyType_stagedOrder, stage.DistanceIndicationPropertyType_orderStaged, &stage.DistanceIndicationPropertyTypeOrder, "aixmfeatures", "DistanceIndicationPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ElevatedCurveTypes, stage.ElevatedCurveType_stagedOrder, stage.ElevatedCurveType_orderStaged, &stage.ElevatedCurveTypeOrder, "aixmfeatures", "ElevatedCurveType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ElevatedPointTypes, stage.ElevatedPointType_stagedOrder, stage.ElevatedPointType_orderStaged, &stage.ElevatedPointTypeOrder, "aixmfeatures", "ElevatedPointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ElevatedSurfaceTypes, stage.ElevatedSurfaceType_stagedOrder, stage.ElevatedSurfaceType_orderStaged, &stage.ElevatedSurfaceTypeOrder, "aixmfeatures", "ElevatedSurfaceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EnRouteSegmentPointTypes, stage.EnRouteSegmentPointType_stagedOrder, stage.EnRouteSegmentPointType_orderStaged, &stage.EnRouteSegmentPointTypeOrder, "aixmfeatures", "EnRouteSegmentPointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EquipmentUnavailableAdjustmentColumnPropertyTypes, stage.EquipmentUnavailableAdjustmentColumnPropertyType_stagedOrder, stage.EquipmentUnavailableAdjustmentColumnPropertyType_orderStaged, &stage.EquipmentUnavailableAdjustmentColumnPropertyTypeOrder, "aixmfeatures", "EquipmentUnavailableAdjustmentColumnPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EquipmentUnavailableAdjustmentColumnTypes, stage.EquipmentUnavailableAdjustmentColumnType_stagedOrder, stage.EquipmentUnavailableAdjustmentColumnType_orderStaged, &stage.EquipmentUnavailableAdjustmentColumnTypeOrder, "aixmfeatures", "EquipmentUnavailableAdjustmentColumnType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EquipmentUnavailableAdjustmentPropertyTypes, stage.EquipmentUnavailableAdjustmentPropertyType_stagedOrder, stage.EquipmentUnavailableAdjustmentPropertyType_orderStaged, &stage.EquipmentUnavailableAdjustmentPropertyTypeOrder, "aixmfeatures", "EquipmentUnavailableAdjustmentPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EquipmentUnavailableAdjustmentTypes, stage.EquipmentUnavailableAdjustmentType_stagedOrder, stage.EquipmentUnavailableAdjustmentType_orderStaged, &stage.EquipmentUnavailableAdjustmentTypeOrder, "aixmfeatures", "EquipmentUnavailableAdjustmentType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FASDataBlockPropertyTypes, stage.FASDataBlockPropertyType_stagedOrder, stage.FASDataBlockPropertyType_orderStaged, &stage.FASDataBlockPropertyTypeOrder, "aixmfeatures", "FASDataBlockPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FASDataBlockTypes, stage.FASDataBlockType_stagedOrder, stage.FASDataBlockType_orderStaged, &stage.FASDataBlockTypeOrder, "aixmfeatures", "FASDataBlockType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FinalLegTimeSlicePropertyTypes, stage.FinalLegTimeSlicePropertyType_stagedOrder, stage.FinalLegTimeSlicePropertyType_orderStaged, &stage.FinalLegTimeSlicePropertyTypeOrder, "aixmfeatures", "FinalLegTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FinalLegTimeSliceTypes, stage.FinalLegTimeSliceType_stagedOrder, stage.FinalLegTimeSliceType_orderStaged, &stage.FinalLegTimeSliceTypeOrder, "aixmfeatures", "FinalLegTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FinalLegTypes, stage.FinalLegType_stagedOrder, stage.FinalLegType_orderStaged, &stage.FinalLegTypeOrder, "aixmfeatures", "FinalLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FinalProfilePropertyTypes, stage.FinalProfilePropertyType_stagedOrder, stage.FinalProfilePropertyType_orderStaged, &stage.FinalProfilePropertyTypeOrder, "aixmfeatures", "FinalProfilePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FinalProfileTypes, stage.FinalProfileType_stagedOrder, stage.FinalProfileType_orderStaged, &stage.FinalProfileTypeOrder, "aixmfeatures", "FinalProfileType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingAssessmentTimeSlicePropertyTypes, stage.HoldingAssessmentTimeSlicePropertyType_stagedOrder, stage.HoldingAssessmentTimeSlicePropertyType_orderStaged, &stage.HoldingAssessmentTimeSlicePropertyTypeOrder, "aixmfeatures", "HoldingAssessmentTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingAssessmentTimeSliceTypes, stage.HoldingAssessmentTimeSliceType_stagedOrder, stage.HoldingAssessmentTimeSliceType_orderStaged, &stage.HoldingAssessmentTimeSliceTypeOrder, "aixmfeatures", "HoldingAssessmentTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingAssessmentTypes, stage.HoldingAssessmentType_stagedOrder, stage.HoldingAssessmentType_orderStaged, &stage.HoldingAssessmentTypeOrder, "aixmfeatures", "HoldingAssessmentType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternDistancePropertyTypes, stage.HoldingPatternDistancePropertyType_stagedOrder, stage.HoldingPatternDistancePropertyType_orderStaged, &stage.HoldingPatternDistancePropertyTypeOrder, "aixmfeatures", "HoldingPatternDistancePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternDistanceTypes, stage.HoldingPatternDistanceType_stagedOrder, stage.HoldingPatternDistanceType_orderStaged, &stage.HoldingPatternDistanceTypeOrder, "aixmfeatures", "HoldingPatternDistanceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternDurationPropertyTypes, stage.HoldingPatternDurationPropertyType_stagedOrder, stage.HoldingPatternDurationPropertyType_orderStaged, &stage.HoldingPatternDurationPropertyTypeOrder, "aixmfeatures", "HoldingPatternDurationPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternDurationTypes, stage.HoldingPatternDurationType_stagedOrder, stage.HoldingPatternDurationType_orderStaged, &stage.HoldingPatternDurationTypeOrder, "aixmfeatures", "HoldingPatternDurationType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternPropertyTypes, stage.HoldingPatternPropertyType_stagedOrder, stage.HoldingPatternPropertyType_orderStaged, &stage.HoldingPatternPropertyTypeOrder, "aixmfeatures", "HoldingPatternPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternTimeSlicePropertyTypes, stage.HoldingPatternTimeSlicePropertyType_stagedOrder, stage.HoldingPatternTimeSlicePropertyType_orderStaged, &stage.HoldingPatternTimeSlicePropertyTypeOrder, "aixmfeatures", "HoldingPatternTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternTimeSliceTypes, stage.HoldingPatternTimeSliceType_stagedOrder, stage.HoldingPatternTimeSliceType_orderStaged, &stage.HoldingPatternTimeSliceTypeOrder, "aixmfeatures", "HoldingPatternTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingPatternTypes, stage.HoldingPatternType_stagedOrder, stage.HoldingPatternType_orderStaged, &stage.HoldingPatternTypeOrder, "aixmfeatures", "HoldingPatternType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingUsePropertyTypes, stage.HoldingUsePropertyType_stagedOrder, stage.HoldingUsePropertyType_orderStaged, &stage.HoldingUsePropertyTypeOrder, "aixmfeatures", "HoldingUsePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.HoldingUseTypes, stage.HoldingUseType_stagedOrder, stage.HoldingUseType_orderStaged, &stage.HoldingUseTypeOrder, "aixmfeatures", "HoldingUseType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InitialLegTimeSlicePropertyTypes, stage.InitialLegTimeSlicePropertyType_stagedOrder, stage.InitialLegTimeSlicePropertyType_orderStaged, &stage.InitialLegTimeSlicePropertyTypeOrder, "aixmfeatures", "InitialLegTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InitialLegTimeSliceTypes, stage.InitialLegTimeSliceType_stagedOrder, stage.InitialLegTimeSliceType_orderStaged, &stage.InitialLegTimeSliceTypeOrder, "aixmfeatures", "InitialLegTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InitialLegTypes, stage.InitialLegType_stagedOrder, stage.InitialLegType_orderStaged, &stage.InitialLegTypeOrder, "aixmfeatures", "InitialLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InstrumentApproachProcedurePropertyTypes, stage.InstrumentApproachProcedurePropertyType_stagedOrder, stage.InstrumentApproachProcedurePropertyType_orderStaged, &stage.InstrumentApproachProcedurePropertyTypeOrder, "aixmfeatures", "InstrumentApproachProcedurePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InstrumentApproachProcedureTimeSlicePropertyTypes, stage.InstrumentApproachProcedureTimeSlicePropertyType_stagedOrder, stage.InstrumentApproachProcedureTimeSlicePropertyType_orderStaged, &stage.InstrumentApproachProcedureTimeSlicePropertyTypeOrder, "aixmfeatures", "InstrumentApproachProcedureTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InstrumentApproachProcedureTimeSliceTypes, stage.InstrumentApproachProcedureTimeSliceType_stagedOrder, stage.InstrumentApproachProcedureTimeSliceType_orderStaged, &stage.InstrumentApproachProcedureTimeSliceTypeOrder, "aixmfeatures", "InstrumentApproachProcedureTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InstrumentApproachProcedureTypes, stage.InstrumentApproachProcedureType_stagedOrder, stage.InstrumentApproachProcedureType_orderStaged, &stage.InstrumentApproachProcedureTypeOrder, "aixmfeatures", "InstrumentApproachProcedureType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.IntermediateLegTimeSlicePropertyTypes, stage.IntermediateLegTimeSlicePropertyType_stagedOrder, stage.IntermediateLegTimeSlicePropertyType_orderStaged, &stage.IntermediateLegTimeSlicePropertyTypeOrder, "aixmfeatures", "IntermediateLegTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.IntermediateLegTimeSliceTypes, stage.IntermediateLegTimeSliceType_stagedOrder, stage.IntermediateLegTimeSliceType_orderStaged, &stage.IntermediateLegTimeSliceTypeOrder, "aixmfeatures", "IntermediateLegTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.IntermediateLegTypes, stage.IntermediateLegType_stagedOrder, stage.IntermediateLegType_orderStaged, &stage.IntermediateLegTypeOrder, "aixmfeatures", "IntermediateLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.LandingTakeoffAreaCollectionPropertyTypes, stage.LandingTakeoffAreaCollectionPropertyType_stagedOrder, stage.LandingTakeoffAreaCollectionPropertyType_orderStaged, &stage.LandingTakeoffAreaCollectionPropertyTypeOrder, "aixmfeatures", "LandingTakeoffAreaCollectionPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.LandingTakeoffAreaCollectionTypes, stage.LandingTakeoffAreaCollectionType_stagedOrder, stage.LandingTakeoffAreaCollectionType_orderStaged, &stage.LandingTakeoffAreaCollectionTypeOrder, "aixmfeatures", "LandingTakeoffAreaCollectionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.LinguisticNotePropertyTypes, stage.LinguisticNotePropertyType_stagedOrder, stage.LinguisticNotePropertyType_orderStaged, &stage.LinguisticNotePropertyTypeOrder, "aixmfeatures", "LinguisticNotePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.LinguisticNoteTypes, stage.LinguisticNoteType_stagedOrder, stage.LinguisticNoteType_orderStaged, &stage.LinguisticNoteTypeOrder, "aixmfeatures", "LinguisticNoteType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MinimaPropertyTypes, stage.MinimaPropertyType_stagedOrder, stage.MinimaPropertyType_orderStaged, &stage.MinimaPropertyTypeOrder, "aixmfeatures", "MinimaPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MinimaTypes, stage.MinimaType_stagedOrder, stage.MinimaType_orderStaged, &stage.MinimaTypeOrder, "aixmfeatures", "MinimaType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MissedApproachGroupPropertyTypes, stage.MissedApproachGroupPropertyType_stagedOrder, stage.MissedApproachGroupPropertyType_orderStaged, &stage.MissedApproachGroupPropertyTypeOrder, "aixmfeatures", "MissedApproachGroupPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MissedApproachGroupTypes, stage.MissedApproachGroupType_stagedOrder, stage.MissedApproachGroupType_orderStaged, &stage.MissedApproachGroupTypeOrder, "aixmfeatures", "MissedApproachGroupType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MissedApproachLegTimeSlicePropertyTypes, stage.MissedApproachLegTimeSlicePropertyType_stagedOrder, stage.MissedApproachLegTimeSlicePropertyType_orderStaged, &stage.MissedApproachLegTimeSlicePropertyTypeOrder, "aixmfeatures", "MissedApproachLegTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MissedApproachLegTimeSliceTypes, stage.MissedApproachLegTimeSliceType_stagedOrder, stage.MissedApproachLegTimeSliceType_orderStaged, &stage.MissedApproachLegTimeSliceTypeOrder, "aixmfeatures", "MissedApproachLegTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MissedApproachLegTypes, stage.MissedApproachLegType_stagedOrder, stage.MissedApproachLegType_orderStaged, &stage.MissedApproachLegTypeOrder, "aixmfeatures", "MissedApproachLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavaidPropertyTypes, stage.NavaidPropertyType_stagedOrder, stage.NavaidPropertyType_orderStaged, &stage.NavaidPropertyTypeOrder, "aixmfeatures", "NavaidPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaRestrictionTimeSlicePropertyTypes, stage.NavigationAreaRestrictionTimeSlicePropertyType_stagedOrder, stage.NavigationAreaRestrictionTimeSlicePropertyType_orderStaged, &stage.NavigationAreaRestrictionTimeSlicePropertyTypeOrder, "aixmfeatures", "NavigationAreaRestrictionTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaRestrictionTimeSliceTypes, stage.NavigationAreaRestrictionTimeSliceType_stagedOrder, stage.NavigationAreaRestrictionTimeSliceType_orderStaged, &stage.NavigationAreaRestrictionTimeSliceTypeOrder, "aixmfeatures", "NavigationAreaRestrictionTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaRestrictionTypes, stage.NavigationAreaRestrictionType_stagedOrder, stage.NavigationAreaRestrictionType_orderStaged, &stage.NavigationAreaRestrictionTypeOrder, "aixmfeatures", "NavigationAreaRestrictionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaSectorPropertyTypes, stage.NavigationAreaSectorPropertyType_stagedOrder, stage.NavigationAreaSectorPropertyType_orderStaged, &stage.NavigationAreaSectorPropertyTypeOrder, "aixmfeatures", "NavigationAreaSectorPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaSectorTypes, stage.NavigationAreaSectorType_stagedOrder, stage.NavigationAreaSectorType_orderStaged, &stage.NavigationAreaSectorTypeOrder, "aixmfeatures", "NavigationAreaSectorType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaTimeSlicePropertyTypes, stage.NavigationAreaTimeSlicePropertyType_stagedOrder, stage.NavigationAreaTimeSlicePropertyType_orderStaged, &stage.NavigationAreaTimeSlicePropertyTypeOrder, "aixmfeatures", "NavigationAreaTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaTimeSliceTypes, stage.NavigationAreaTimeSliceType_stagedOrder, stage.NavigationAreaTimeSliceType_orderStaged, &stage.NavigationAreaTimeSliceTypeOrder, "aixmfeatures", "NavigationAreaTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NavigationAreaTypes, stage.NavigationAreaType_stagedOrder, stage.NavigationAreaType_orderStaged, &stage.NavigationAreaTypeOrder, "aixmfeatures", "NavigationAreaType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NotePropertyTypes, stage.NotePropertyType_stagedOrder, stage.NotePropertyType_orderStaged, &stage.NotePropertyTypeOrder, "aixmfeatures", "NotePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoteTypes, stage.NoteType_stagedOrder, stage.NoteType_orderStaged, &stage.NoteTypeOrder, "aixmfeatures", "NoteType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ObstacleAssessmentAreaPropertyTypes, stage.ObstacleAssessmentAreaPropertyType_stagedOrder, stage.ObstacleAssessmentAreaPropertyType_orderStaged, &stage.ObstacleAssessmentAreaPropertyTypeOrder, "aixmfeatures", "ObstacleAssessmentAreaPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ObstacleAssessmentAreaTypes, stage.ObstacleAssessmentAreaType_stagedOrder, stage.ObstacleAssessmentAreaType_orderStaged, &stage.ObstacleAssessmentAreaTypeOrder, "aixmfeatures", "ObstacleAssessmentAreaType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ObstaclePlacementPropertyTypes, stage.ObstaclePlacementPropertyType_stagedOrder, stage.ObstaclePlacementPropertyType_orderStaged, &stage.ObstaclePlacementPropertyTypeOrder, "aixmfeatures", "ObstaclePlacementPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ObstaclePlacementTypes, stage.ObstaclePlacementType_stagedOrder, stage.ObstaclePlacementType_orderStaged, &stage.ObstaclePlacementTypeOrder, "aixmfeatures", "ObstaclePlacementType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ObstructionPropertyTypes, stage.ObstructionPropertyType_stagedOrder, stage.ObstructionPropertyType_orderStaged, &stage.ObstructionPropertyTypeOrder, "aixmfeatures", "ObstructionPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ObstructionTypes, stage.ObstructionType_stagedOrder, stage.ObstructionType_orderStaged, &stage.ObstructionTypeOrder, "aixmfeatures", "ObstructionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.OrganisationAuthorityPropertyTypes, stage.OrganisationAuthorityPropertyType_stagedOrder, stage.OrganisationAuthorityPropertyType_orderStaged, &stage.OrganisationAuthorityPropertyTypeOrder, "aixmfeatures", "OrganisationAuthorityPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PointPropertyTypes, stage.PointPropertyType_stagedOrder, stage.PointPropertyType_orderStaged, &stage.PointPropertyTypeOrder, "aixmfeatures", "PointPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PointReferencePropertyTypes, stage.PointReferencePropertyType_stagedOrder, stage.PointReferencePropertyType_orderStaged, &stage.PointReferencePropertyTypeOrder, "aixmfeatures", "PointReferencePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PointReferenceTypes, stage.PointReferenceType_stagedOrder, stage.PointReferenceType_orderStaged, &stage.PointReferenceTypeOrder, "aixmfeatures", "PointReferenceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PointTypes, stage.PointType_stagedOrder, stage.PointType_orderStaged, &stage.PointTypeOrder, "aixmfeatures", "PointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureAvailabilityPropertyTypes, stage.ProcedureAvailabilityPropertyType_stagedOrder, stage.ProcedureAvailabilityPropertyType_orderStaged, &stage.ProcedureAvailabilityPropertyTypeOrder, "aixmfeatures", "ProcedureAvailabilityPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureAvailabilityTypes, stage.ProcedureAvailabilityType_stagedOrder, stage.ProcedureAvailabilityType_orderStaged, &stage.ProcedureAvailabilityTypeOrder, "aixmfeatures", "ProcedureAvailabilityType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureDMETimeSlicePropertyTypes, stage.ProcedureDMETimeSlicePropertyType_stagedOrder, stage.ProcedureDMETimeSlicePropertyType_orderStaged, &stage.ProcedureDMETimeSlicePropertyTypeOrder, "aixmfeatures", "ProcedureDMETimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureDMETimeSliceTypes, stage.ProcedureDMETimeSliceType_stagedOrder, stage.ProcedureDMETimeSliceType_orderStaged, &stage.ProcedureDMETimeSliceTypeOrder, "aixmfeatures", "ProcedureDMETimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureDMETypes, stage.ProcedureDMEType_stagedOrder, stage.ProcedureDMEType_orderStaged, &stage.ProcedureDMETypeOrder, "aixmfeatures", "ProcedureDMEType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedurePropertyTypes, stage.ProcedurePropertyType_stagedOrder, stage.ProcedurePropertyType_orderStaged, &stage.ProcedurePropertyTypeOrder, "aixmfeatures", "ProcedurePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureTransitionLegPropertyTypes, stage.ProcedureTransitionLegPropertyType_stagedOrder, stage.ProcedureTransitionLegPropertyType_orderStaged, &stage.ProcedureTransitionLegPropertyTypeOrder, "aixmfeatures", "ProcedureTransitionLegPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureTransitionLegTypes, stage.ProcedureTransitionLegType_stagedOrder, stage.ProcedureTransitionLegType_orderStaged, &stage.ProcedureTransitionLegTypeOrder, "aixmfeatures", "ProcedureTransitionLegType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureTransitionPropertyTypes, stage.ProcedureTransitionPropertyType_stagedOrder, stage.ProcedureTransitionPropertyType_orderStaged, &stage.ProcedureTransitionPropertyTypeOrder, "aixmfeatures", "ProcedureTransitionPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcedureTransitionTypes, stage.ProcedureTransitionType_stagedOrder, stage.ProcedureTransitionType_orderStaged, &stage.ProcedureTransitionTypeOrder, "aixmfeatures", "ProcedureTransitionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RadarSystemPropertyTypes, stage.RadarSystemPropertyType_stagedOrder, stage.RadarSystemPropertyType_orderStaged, &stage.RadarSystemPropertyTypeOrder, "aixmfeatures", "RadarSystemPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RadioFrequencyAreaPropertyTypes, stage.RadioFrequencyAreaPropertyType_stagedOrder, stage.RadioFrequencyAreaPropertyType_orderStaged, &stage.RadioFrequencyAreaPropertyTypeOrder, "aixmfeatures", "RadioFrequencyAreaPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RunwayCentrelinePointPropertyTypes, stage.RunwayCentrelinePointPropertyType_stagedOrder, stage.RunwayCentrelinePointPropertyType_orderStaged, &stage.RunwayCentrelinePointPropertyTypeOrder, "aixmfeatures", "RunwayCentrelinePointPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RunwayDirectionPropertyTypes, stage.RunwayDirectionPropertyType_stagedOrder, stage.RunwayDirectionPropertyType_orderStaged, &stage.RunwayDirectionPropertyTypeOrder, "aixmfeatures", "RunwayDirectionPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SafeAltitudeAreaPropertyTypes, stage.SafeAltitudeAreaPropertyType_stagedOrder, stage.SafeAltitudeAreaPropertyType_orderStaged, &stage.SafeAltitudeAreaPropertyTypeOrder, "aixmfeatures", "SafeAltitudeAreaPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SafeAltitudeAreaSectorPropertyTypes, stage.SafeAltitudeAreaSectorPropertyType_stagedOrder, stage.SafeAltitudeAreaSectorPropertyType_orderStaged, &stage.SafeAltitudeAreaSectorPropertyTypeOrder, "aixmfeatures", "SafeAltitudeAreaSectorPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SafeAltitudeAreaSectorTypes, stage.SafeAltitudeAreaSectorType_stagedOrder, stage.SafeAltitudeAreaSectorType_orderStaged, &stage.SafeAltitudeAreaSectorTypeOrder, "aixmfeatures", "SafeAltitudeAreaSectorType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SafeAltitudeAreaTimeSlicePropertyTypes, stage.SafeAltitudeAreaTimeSlicePropertyType_stagedOrder, stage.SafeAltitudeAreaTimeSlicePropertyType_orderStaged, &stage.SafeAltitudeAreaTimeSlicePropertyTypeOrder, "aixmfeatures", "SafeAltitudeAreaTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SafeAltitudeAreaTimeSliceTypes, stage.SafeAltitudeAreaTimeSliceType_stagedOrder, stage.SafeAltitudeAreaTimeSliceType_orderStaged, &stage.SafeAltitudeAreaTimeSliceTypeOrder, "aixmfeatures", "SafeAltitudeAreaTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SafeAltitudeAreaTypes, stage.SafeAltitudeAreaType_stagedOrder, stage.SafeAltitudeAreaType_orderStaged, &stage.SafeAltitudeAreaTypeOrder, "aixmfeatures", "SafeAltitudeAreaType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SectorDesignPropertyTypes, stage.SectorDesignPropertyType_stagedOrder, stage.SectorDesignPropertyType_orderStaged, &stage.SectorDesignPropertyTypeOrder, "aixmfeatures", "SectorDesignPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SectorDesignTypes, stage.SectorDesignType_stagedOrder, stage.SectorDesignType_orderStaged, &stage.SectorDesignTypeOrder, "aixmfeatures", "SectorDesignType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SegmentLegPropertyTypes, stage.SegmentLegPropertyType_stagedOrder, stage.SegmentLegPropertyType_orderStaged, &stage.SegmentLegPropertyTypeOrder, "aixmfeatures", "SegmentLegPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SegmentPointPropertyTypes, stage.SegmentPointPropertyType_stagedOrder, stage.SegmentPointPropertyType_orderStaged, &stage.SegmentPointPropertyTypeOrder, "aixmfeatures", "SegmentPointPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SpecialNavigationSystemPropertyTypes, stage.SpecialNavigationSystemPropertyType_stagedOrder, stage.SpecialNavigationSystemPropertyType_orderStaged, &stage.SpecialNavigationSystemPropertyTypeOrder, "aixmfeatures", "SpecialNavigationSystemPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentArrivalPropertyTypes, stage.StandardInstrumentArrivalPropertyType_stagedOrder, stage.StandardInstrumentArrivalPropertyType_orderStaged, &stage.StandardInstrumentArrivalPropertyTypeOrder, "aixmfeatures", "StandardInstrumentArrivalPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentArrivalTimeSlicePropertyTypes, stage.StandardInstrumentArrivalTimeSlicePropertyType_stagedOrder, stage.StandardInstrumentArrivalTimeSlicePropertyType_orderStaged, &stage.StandardInstrumentArrivalTimeSlicePropertyTypeOrder, "aixmfeatures", "StandardInstrumentArrivalTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentArrivalTimeSliceTypes, stage.StandardInstrumentArrivalTimeSliceType_stagedOrder, stage.StandardInstrumentArrivalTimeSliceType_orderStaged, &stage.StandardInstrumentArrivalTimeSliceTypeOrder, "aixmfeatures", "StandardInstrumentArrivalTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentArrivalTypes, stage.StandardInstrumentArrivalType_stagedOrder, stage.StandardInstrumentArrivalType_orderStaged, &stage.StandardInstrumentArrivalTypeOrder, "aixmfeatures", "StandardInstrumentArrivalType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentDeparturePropertyTypes, stage.StandardInstrumentDeparturePropertyType_stagedOrder, stage.StandardInstrumentDeparturePropertyType_orderStaged, &stage.StandardInstrumentDeparturePropertyTypeOrder, "aixmfeatures", "StandardInstrumentDeparturePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentDepartureTimeSlicePropertyTypes, stage.StandardInstrumentDepartureTimeSlicePropertyType_stagedOrder, stage.StandardInstrumentDepartureTimeSlicePropertyType_orderStaged, &stage.StandardInstrumentDepartureTimeSlicePropertyTypeOrder, "aixmfeatures", "StandardInstrumentDepartureTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentDepartureTimeSliceTypes, stage.StandardInstrumentDepartureTimeSliceType_stagedOrder, stage.StandardInstrumentDepartureTimeSliceType_orderStaged, &stage.StandardInstrumentDepartureTimeSliceTypeOrder, "aixmfeatures", "StandardInstrumentDepartureTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StandardInstrumentDepartureTypes, stage.StandardInstrumentDepartureType_stagedOrder, stage.StandardInstrumentDepartureType_orderStaged, &stage.StandardInstrumentDepartureTypeOrder, "aixmfeatures", "StandardInstrumentDepartureType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SurfacePropertyTypes, stage.SurfacePropertyType_stagedOrder, stage.SurfacePropertyType_orderStaged, &stage.SurfacePropertyTypeOrder, "aixmfeatures", "SurfacePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SurfaceTypes, stage.SurfaceType_stagedOrder, stage.SurfaceType_orderStaged, &stage.SurfaceTypeOrder, "aixmfeatures", "SurfaceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TerminalArrivalAreaSectorPropertyTypes, stage.TerminalArrivalAreaSectorPropertyType_stagedOrder, stage.TerminalArrivalAreaSectorPropertyType_orderStaged, &stage.TerminalArrivalAreaSectorPropertyTypeOrder, "aixmfeatures", "TerminalArrivalAreaSectorPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TerminalArrivalAreaSectorTypes, stage.TerminalArrivalAreaSectorType_stagedOrder, stage.TerminalArrivalAreaSectorType_orderStaged, &stage.TerminalArrivalAreaSectorTypeOrder, "aixmfeatures", "TerminalArrivalAreaSectorType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TerminalArrivalAreaTimeSlicePropertyTypes, stage.TerminalArrivalAreaTimeSlicePropertyType_stagedOrder, stage.TerminalArrivalAreaTimeSlicePropertyType_orderStaged, &stage.TerminalArrivalAreaTimeSlicePropertyTypeOrder, "aixmfeatures", "TerminalArrivalAreaTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TerminalArrivalAreaTimeSliceTypes, stage.TerminalArrivalAreaTimeSliceType_stagedOrder, stage.TerminalArrivalAreaTimeSliceType_orderStaged, &stage.TerminalArrivalAreaTimeSliceTypeOrder, "aixmfeatures", "TerminalArrivalAreaTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TerminalArrivalAreaTypes, stage.TerminalArrivalAreaType_stagedOrder, stage.TerminalArrivalAreaType_orderStaged, &stage.TerminalArrivalAreaTypeOrder, "aixmfeatures", "TerminalArrivalAreaType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TerminalSegmentPointPropertyTypes, stage.TerminalSegmentPointPropertyType_stagedOrder, stage.TerminalSegmentPointPropertyType_orderStaged, &stage.TerminalSegmentPointPropertyTypeOrder, "aixmfeatures", "TerminalSegmentPointPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TerminalSegmentPointTypes, stage.TerminalSegmentPointType_stagedOrder, stage.TerminalSegmentPointType_orderStaged, &stage.TerminalSegmentPointTypeOrder, "aixmfeatures", "TerminalSegmentPointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TimesheetPropertyTypes, stage.TimesheetPropertyType_stagedOrder, stage.TimesheetPropertyType_orderStaged, &stage.TimesheetPropertyTypeOrder, "aixmfeatures", "TimesheetPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TimesheetTypes, stage.TimesheetType_stagedOrder, stage.TimesheetType_orderStaged, &stage.TimesheetTypeOrder, "aixmfeatures", "TimesheetType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TouchDownLiftOffPropertyTypes, stage.TouchDownLiftOffPropertyType_stagedOrder, stage.TouchDownLiftOffPropertyType_orderStaged, &stage.TouchDownLiftOffPropertyTypeOrder, "aixmfeatures", "TouchDownLiftOffPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.UnplannedHoldingPropertyTypes, stage.UnplannedHoldingPropertyType_stagedOrder, stage.UnplannedHoldingPropertyType_orderStaged, &stage.UnplannedHoldingPropertyTypeOrder, "aixmfeatures", "UnplannedHoldingPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.UnplannedHoldingTimeSlicePropertyTypes, stage.UnplannedHoldingTimeSlicePropertyType_stagedOrder, stage.UnplannedHoldingTimeSlicePropertyType_orderStaged, &stage.UnplannedHoldingTimeSlicePropertyTypeOrder, "aixmfeatures", "UnplannedHoldingTimeSlicePropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.UnplannedHoldingTimeSliceTypes, stage.UnplannedHoldingTimeSliceType_stagedOrder, stage.UnplannedHoldingTimeSliceType_orderStaged, &stage.UnplannedHoldingTimeSliceTypeOrder, "aixmfeatures", "UnplannedHoldingTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.UnplannedHoldingTypes, stage.UnplannedHoldingType_stagedOrder, stage.UnplannedHoldingType_orderStaged, &stage.UnplannedHoldingTypeOrder, "aixmfeatures", "UnplannedHoldingType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.VerticalStructurePropertyTypes, stage.VerticalStructurePropertyType_stagedOrder, stage.VerticalStructurePropertyType_orderStaged, &stage.VerticalStructurePropertyTypeOrder, "aixmfeatures", "VerticalStructurePropertyType", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.A_extensionOrder = __gong__recomputeOrder(stage.A_extension_stagedOrder)
+	stage.A_extensionOrder = __gong__recomputeOrder(stage, stage.A_extension_stagedOrder)
 
-	stage.A_extension_1Order = __gong__recomputeOrder(stage.A_extension_1_stagedOrder)
+	stage.A_extension_1Order = __gong__recomputeOrder(stage, stage.A_extension_1_stagedOrder)
 
-	stage.A_extension_10Order = __gong__recomputeOrder(stage.A_extension_10_stagedOrder)
+	stage.A_extension_10Order = __gong__recomputeOrder(stage, stage.A_extension_10_stagedOrder)
 
-	stage.A_extension_11Order = __gong__recomputeOrder(stage.A_extension_11_stagedOrder)
+	stage.A_extension_11Order = __gong__recomputeOrder(stage, stage.A_extension_11_stagedOrder)
 
-	stage.A_extension_12Order = __gong__recomputeOrder(stage.A_extension_12_stagedOrder)
+	stage.A_extension_12Order = __gong__recomputeOrder(stage, stage.A_extension_12_stagedOrder)
 
-	stage.A_extension_13Order = __gong__recomputeOrder(stage.A_extension_13_stagedOrder)
+	stage.A_extension_13Order = __gong__recomputeOrder(stage, stage.A_extension_13_stagedOrder)
 
-	stage.A_extension_14Order = __gong__recomputeOrder(stage.A_extension_14_stagedOrder)
+	stage.A_extension_14Order = __gong__recomputeOrder(stage, stage.A_extension_14_stagedOrder)
 
-	stage.A_extension_15Order = __gong__recomputeOrder(stage.A_extension_15_stagedOrder)
+	stage.A_extension_15Order = __gong__recomputeOrder(stage, stage.A_extension_15_stagedOrder)
 
-	stage.A_extension_16Order = __gong__recomputeOrder(stage.A_extension_16_stagedOrder)
+	stage.A_extension_16Order = __gong__recomputeOrder(stage, stage.A_extension_16_stagedOrder)
 
-	stage.A_extension_17Order = __gong__recomputeOrder(stage.A_extension_17_stagedOrder)
+	stage.A_extension_17Order = __gong__recomputeOrder(stage, stage.A_extension_17_stagedOrder)
 
-	stage.A_extension_18Order = __gong__recomputeOrder(stage.A_extension_18_stagedOrder)
+	stage.A_extension_18Order = __gong__recomputeOrder(stage, stage.A_extension_18_stagedOrder)
 
-	stage.A_extension_19Order = __gong__recomputeOrder(stage.A_extension_19_stagedOrder)
+	stage.A_extension_19Order = __gong__recomputeOrder(stage, stage.A_extension_19_stagedOrder)
 
-	stage.A_extension_2Order = __gong__recomputeOrder(stage.A_extension_2_stagedOrder)
+	stage.A_extension_2Order = __gong__recomputeOrder(stage, stage.A_extension_2_stagedOrder)
 
-	stage.A_extension_20Order = __gong__recomputeOrder(stage.A_extension_20_stagedOrder)
+	stage.A_extension_20Order = __gong__recomputeOrder(stage, stage.A_extension_20_stagedOrder)
 
-	stage.A_extension_21Order = __gong__recomputeOrder(stage.A_extension_21_stagedOrder)
+	stage.A_extension_21Order = __gong__recomputeOrder(stage, stage.A_extension_21_stagedOrder)
 
-	stage.A_extension_22Order = __gong__recomputeOrder(stage.A_extension_22_stagedOrder)
+	stage.A_extension_22Order = __gong__recomputeOrder(stage, stage.A_extension_22_stagedOrder)
 
-	stage.A_extension_23Order = __gong__recomputeOrder(stage.A_extension_23_stagedOrder)
+	stage.A_extension_23Order = __gong__recomputeOrder(stage, stage.A_extension_23_stagedOrder)
 
-	stage.A_extension_24Order = __gong__recomputeOrder(stage.A_extension_24_stagedOrder)
+	stage.A_extension_24Order = __gong__recomputeOrder(stage, stage.A_extension_24_stagedOrder)
 
-	stage.A_extension_25Order = __gong__recomputeOrder(stage.A_extension_25_stagedOrder)
+	stage.A_extension_25Order = __gong__recomputeOrder(stage, stage.A_extension_25_stagedOrder)
 
-	stage.A_extension_26Order = __gong__recomputeOrder(stage.A_extension_26_stagedOrder)
+	stage.A_extension_26Order = __gong__recomputeOrder(stage, stage.A_extension_26_stagedOrder)
 
-	stage.A_extension_27Order = __gong__recomputeOrder(stage.A_extension_27_stagedOrder)
+	stage.A_extension_27Order = __gong__recomputeOrder(stage, stage.A_extension_27_stagedOrder)
 
-	stage.A_extension_28Order = __gong__recomputeOrder(stage.A_extension_28_stagedOrder)
+	stage.A_extension_28Order = __gong__recomputeOrder(stage, stage.A_extension_28_stagedOrder)
 
-	stage.A_extension_29Order = __gong__recomputeOrder(stage.A_extension_29_stagedOrder)
+	stage.A_extension_29Order = __gong__recomputeOrder(stage, stage.A_extension_29_stagedOrder)
 
-	stage.A_extension_3Order = __gong__recomputeOrder(stage.A_extension_3_stagedOrder)
+	stage.A_extension_3Order = __gong__recomputeOrder(stage, stage.A_extension_3_stagedOrder)
 
-	stage.A_extension_30Order = __gong__recomputeOrder(stage.A_extension_30_stagedOrder)
+	stage.A_extension_30Order = __gong__recomputeOrder(stage, stage.A_extension_30_stagedOrder)
 
-	stage.A_extension_31Order = __gong__recomputeOrder(stage.A_extension_31_stagedOrder)
+	stage.A_extension_31Order = __gong__recomputeOrder(stage, stage.A_extension_31_stagedOrder)
 
-	stage.A_extension_32Order = __gong__recomputeOrder(stage.A_extension_32_stagedOrder)
+	stage.A_extension_32Order = __gong__recomputeOrder(stage, stage.A_extension_32_stagedOrder)
 
-	stage.A_extension_33Order = __gong__recomputeOrder(stage.A_extension_33_stagedOrder)
+	stage.A_extension_33Order = __gong__recomputeOrder(stage, stage.A_extension_33_stagedOrder)
 
-	stage.A_extension_34Order = __gong__recomputeOrder(stage.A_extension_34_stagedOrder)
+	stage.A_extension_34Order = __gong__recomputeOrder(stage, stage.A_extension_34_stagedOrder)
 
-	stage.A_extension_35Order = __gong__recomputeOrder(stage.A_extension_35_stagedOrder)
+	stage.A_extension_35Order = __gong__recomputeOrder(stage, stage.A_extension_35_stagedOrder)
 
-	stage.A_extension_36Order = __gong__recomputeOrder(stage.A_extension_36_stagedOrder)
+	stage.A_extension_36Order = __gong__recomputeOrder(stage, stage.A_extension_36_stagedOrder)
 
-	stage.A_extension_37Order = __gong__recomputeOrder(stage.A_extension_37_stagedOrder)
+	stage.A_extension_37Order = __gong__recomputeOrder(stage, stage.A_extension_37_stagedOrder)
 
-	stage.A_extension_38Order = __gong__recomputeOrder(stage.A_extension_38_stagedOrder)
+	stage.A_extension_38Order = __gong__recomputeOrder(stage, stage.A_extension_38_stagedOrder)
 
-	stage.A_extension_39Order = __gong__recomputeOrder(stage.A_extension_39_stagedOrder)
+	stage.A_extension_39Order = __gong__recomputeOrder(stage, stage.A_extension_39_stagedOrder)
 
-	stage.A_extension_4Order = __gong__recomputeOrder(stage.A_extension_4_stagedOrder)
+	stage.A_extension_4Order = __gong__recomputeOrder(stage, stage.A_extension_4_stagedOrder)
 
-	stage.A_extension_40Order = __gong__recomputeOrder(stage.A_extension_40_stagedOrder)
+	stage.A_extension_40Order = __gong__recomputeOrder(stage, stage.A_extension_40_stagedOrder)
 
-	stage.A_extension_41Order = __gong__recomputeOrder(stage.A_extension_41_stagedOrder)
+	stage.A_extension_41Order = __gong__recomputeOrder(stage, stage.A_extension_41_stagedOrder)
 
-	stage.A_extension_42Order = __gong__recomputeOrder(stage.A_extension_42_stagedOrder)
+	stage.A_extension_42Order = __gong__recomputeOrder(stage, stage.A_extension_42_stagedOrder)
 
-	stage.A_extension_43Order = __gong__recomputeOrder(stage.A_extension_43_stagedOrder)
+	stage.A_extension_43Order = __gong__recomputeOrder(stage, stage.A_extension_43_stagedOrder)
 
-	stage.A_extension_44Order = __gong__recomputeOrder(stage.A_extension_44_stagedOrder)
+	stage.A_extension_44Order = __gong__recomputeOrder(stage, stage.A_extension_44_stagedOrder)
 
-	stage.A_extension_45Order = __gong__recomputeOrder(stage.A_extension_45_stagedOrder)
+	stage.A_extension_45Order = __gong__recomputeOrder(stage, stage.A_extension_45_stagedOrder)
 
-	stage.A_extension_46Order = __gong__recomputeOrder(stage.A_extension_46_stagedOrder)
+	stage.A_extension_46Order = __gong__recomputeOrder(stage, stage.A_extension_46_stagedOrder)
 
-	stage.A_extension_47Order = __gong__recomputeOrder(stage.A_extension_47_stagedOrder)
+	stage.A_extension_47Order = __gong__recomputeOrder(stage, stage.A_extension_47_stagedOrder)
 
-	stage.A_extension_48Order = __gong__recomputeOrder(stage.A_extension_48_stagedOrder)
+	stage.A_extension_48Order = __gong__recomputeOrder(stage, stage.A_extension_48_stagedOrder)
 
-	stage.A_extension_49Order = __gong__recomputeOrder(stage.A_extension_49_stagedOrder)
+	stage.A_extension_49Order = __gong__recomputeOrder(stage, stage.A_extension_49_stagedOrder)
 
-	stage.A_extension_5Order = __gong__recomputeOrder(stage.A_extension_5_stagedOrder)
+	stage.A_extension_5Order = __gong__recomputeOrder(stage, stage.A_extension_5_stagedOrder)
 
-	stage.A_extension_50Order = __gong__recomputeOrder(stage.A_extension_50_stagedOrder)
+	stage.A_extension_50Order = __gong__recomputeOrder(stage, stage.A_extension_50_stagedOrder)
 
-	stage.A_extension_51Order = __gong__recomputeOrder(stage.A_extension_51_stagedOrder)
+	stage.A_extension_51Order = __gong__recomputeOrder(stage, stage.A_extension_51_stagedOrder)
 
-	stage.A_extension_52Order = __gong__recomputeOrder(stage.A_extension_52_stagedOrder)
+	stage.A_extension_52Order = __gong__recomputeOrder(stage, stage.A_extension_52_stagedOrder)
 
-	stage.A_extension_53Order = __gong__recomputeOrder(stage.A_extension_53_stagedOrder)
+	stage.A_extension_53Order = __gong__recomputeOrder(stage, stage.A_extension_53_stagedOrder)
 
-	stage.A_extension_54Order = __gong__recomputeOrder(stage.A_extension_54_stagedOrder)
+	stage.A_extension_54Order = __gong__recomputeOrder(stage, stage.A_extension_54_stagedOrder)
 
-	stage.A_extension_55Order = __gong__recomputeOrder(stage.A_extension_55_stagedOrder)
+	stage.A_extension_55Order = __gong__recomputeOrder(stage, stage.A_extension_55_stagedOrder)
 
-	stage.A_extension_56Order = __gong__recomputeOrder(stage.A_extension_56_stagedOrder)
+	stage.A_extension_56Order = __gong__recomputeOrder(stage, stage.A_extension_56_stagedOrder)
 
-	stage.A_extension_57Order = __gong__recomputeOrder(stage.A_extension_57_stagedOrder)
+	stage.A_extension_57Order = __gong__recomputeOrder(stage, stage.A_extension_57_stagedOrder)
 
-	stage.A_extension_58Order = __gong__recomputeOrder(stage.A_extension_58_stagedOrder)
+	stage.A_extension_58Order = __gong__recomputeOrder(stage, stage.A_extension_58_stagedOrder)
 
-	stage.A_extension_6Order = __gong__recomputeOrder(stage.A_extension_6_stagedOrder)
+	stage.A_extension_6Order = __gong__recomputeOrder(stage, stage.A_extension_6_stagedOrder)
 
-	stage.A_extension_7Order = __gong__recomputeOrder(stage.A_extension_7_stagedOrder)
+	stage.A_extension_7Order = __gong__recomputeOrder(stage, stage.A_extension_7_stagedOrder)
 
-	stage.A_extension_8Order = __gong__recomputeOrder(stage.A_extension_8_stagedOrder)
+	stage.A_extension_8Order = __gong__recomputeOrder(stage, stage.A_extension_8_stagedOrder)
 
-	stage.A_extension_9Order = __gong__recomputeOrder(stage.A_extension_9_stagedOrder)
+	stage.A_extension_9Order = __gong__recomputeOrder(stage, stage.A_extension_9_stagedOrder)
 
-	stage.AbstractApproachLegTypeOrder = __gong__recomputeOrder(stage.AbstractApproachLegType_stagedOrder)
+	stage.AbstractApproachLegTypeOrder = __gong__recomputeOrder(stage, stage.AbstractApproachLegType_stagedOrder)
 
-	stage.AbstractProcedureTypeOrder = __gong__recomputeOrder(stage.AbstractProcedureType_stagedOrder)
+	stage.AbstractProcedureTypeOrder = __gong__recomputeOrder(stage, stage.AbstractProcedureType_stagedOrder)
 
-	stage.AbstractPropertiesWithScheduleTypeOrder = __gong__recomputeOrder(stage.AbstractPropertiesWithScheduleType_stagedOrder)
+	stage.AbstractPropertiesWithScheduleTypeOrder = __gong__recomputeOrder(stage, stage.AbstractPropertiesWithScheduleType_stagedOrder)
 
-	stage.AbstractSegmentLegTypeOrder = __gong__recomputeOrder(stage.AbstractSegmentLegType_stagedOrder)
+	stage.AbstractSegmentLegTypeOrder = __gong__recomputeOrder(stage, stage.AbstractSegmentLegType_stagedOrder)
 
-	stage.AbstractSegmentPointTypeOrder = __gong__recomputeOrder(stage.AbstractSegmentPointType_stagedOrder)
+	stage.AbstractSegmentPointTypeOrder = __gong__recomputeOrder(stage, stage.AbstractSegmentPointType_stagedOrder)
 
-	stage.AerialRefuellingPointTypeOrder = __gong__recomputeOrder(stage.AerialRefuellingPointType_stagedOrder)
+	stage.AerialRefuellingPointTypeOrder = __gong__recomputeOrder(stage, stage.AerialRefuellingPointType_stagedOrder)
 
-	stage.AircraftCharacteristicPropertyTypeOrder = __gong__recomputeOrder(stage.AircraftCharacteristicPropertyType_stagedOrder)
+	stage.AircraftCharacteristicPropertyTypeOrder = __gong__recomputeOrder(stage, stage.AircraftCharacteristicPropertyType_stagedOrder)
 
-	stage.AircraftCharacteristicTypeOrder = __gong__recomputeOrder(stage.AircraftCharacteristicType_stagedOrder)
+	stage.AircraftCharacteristicTypeOrder = __gong__recomputeOrder(stage, stage.AircraftCharacteristicType_stagedOrder)
 
-	stage.AirportHeliportPropertyTypeOrder = __gong__recomputeOrder(stage.AirportHeliportPropertyType_stagedOrder)
+	stage.AirportHeliportPropertyTypeOrder = __gong__recomputeOrder(stage, stage.AirportHeliportPropertyType_stagedOrder)
 
-	stage.AltimeterSourcePropertyTypeOrder = __gong__recomputeOrder(stage.AltimeterSourcePropertyType_stagedOrder)
+	stage.AltimeterSourcePropertyTypeOrder = __gong__recomputeOrder(stage, stage.AltimeterSourcePropertyType_stagedOrder)
 
-	stage.AltitudeAdjustmentPropertyTypeOrder = __gong__recomputeOrder(stage.AltitudeAdjustmentPropertyType_stagedOrder)
+	stage.AltitudeAdjustmentPropertyTypeOrder = __gong__recomputeOrder(stage, stage.AltitudeAdjustmentPropertyType_stagedOrder)
 
-	stage.AltitudeAdjustmentTypeOrder = __gong__recomputeOrder(stage.AltitudeAdjustmentType_stagedOrder)
+	stage.AltitudeAdjustmentTypeOrder = __gong__recomputeOrder(stage, stage.AltitudeAdjustmentType_stagedOrder)
 
-	stage.AngleIndicationPropertyTypeOrder = __gong__recomputeOrder(stage.AngleIndicationPropertyType_stagedOrder)
+	stage.AngleIndicationPropertyTypeOrder = __gong__recomputeOrder(stage, stage.AngleIndicationPropertyType_stagedOrder)
 
-	stage.AngleUsePropertyTypeOrder = __gong__recomputeOrder(stage.AngleUsePropertyType_stagedOrder)
+	stage.AngleUsePropertyTypeOrder = __gong__recomputeOrder(stage, stage.AngleUsePropertyType_stagedOrder)
 
-	stage.AngleUseTypeOrder = __gong__recomputeOrder(stage.AngleUseType_stagedOrder)
+	stage.AngleUseTypeOrder = __gong__recomputeOrder(stage, stage.AngleUseType_stagedOrder)
 
-	stage.ApproachAltitudeTablePropertyTypeOrder = __gong__recomputeOrder(stage.ApproachAltitudeTablePropertyType_stagedOrder)
+	stage.ApproachAltitudeTablePropertyTypeOrder = __gong__recomputeOrder(stage, stage.ApproachAltitudeTablePropertyType_stagedOrder)
 
-	stage.ApproachAltitudeTableTypeOrder = __gong__recomputeOrder(stage.ApproachAltitudeTableType_stagedOrder)
+	stage.ApproachAltitudeTableTypeOrder = __gong__recomputeOrder(stage, stage.ApproachAltitudeTableType_stagedOrder)
 
-	stage.ApproachConditionPropertyTypeOrder = __gong__recomputeOrder(stage.ApproachConditionPropertyType_stagedOrder)
+	stage.ApproachConditionPropertyTypeOrder = __gong__recomputeOrder(stage, stage.ApproachConditionPropertyType_stagedOrder)
 
-	stage.ApproachConditionTypeOrder = __gong__recomputeOrder(stage.ApproachConditionType_stagedOrder)
+	stage.ApproachConditionTypeOrder = __gong__recomputeOrder(stage, stage.ApproachConditionType_stagedOrder)
 
-	stage.ApproachDistanceTablePropertyTypeOrder = __gong__recomputeOrder(stage.ApproachDistanceTablePropertyType_stagedOrder)
+	stage.ApproachDistanceTablePropertyTypeOrder = __gong__recomputeOrder(stage, stage.ApproachDistanceTablePropertyType_stagedOrder)
 
-	stage.ApproachDistanceTableTypeOrder = __gong__recomputeOrder(stage.ApproachDistanceTableType_stagedOrder)
+	stage.ApproachDistanceTableTypeOrder = __gong__recomputeOrder(stage, stage.ApproachDistanceTableType_stagedOrder)
 
-	stage.ApproachTimingTablePropertyTypeOrder = __gong__recomputeOrder(stage.ApproachTimingTablePropertyType_stagedOrder)
+	stage.ApproachTimingTablePropertyTypeOrder = __gong__recomputeOrder(stage, stage.ApproachTimingTablePropertyType_stagedOrder)
 
-	stage.ApproachTimingTableTypeOrder = __gong__recomputeOrder(stage.ApproachTimingTableType_stagedOrder)
+	stage.ApproachTimingTableTypeOrder = __gong__recomputeOrder(stage, stage.ApproachTimingTableType_stagedOrder)
 
-	stage.ArrivalFeederLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.ArrivalFeederLegTimeSlicePropertyType_stagedOrder)
+	stage.ArrivalFeederLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.ArrivalFeederLegTimeSlicePropertyType_stagedOrder)
 
-	stage.ArrivalFeederLegTimeSliceTypeOrder = __gong__recomputeOrder(stage.ArrivalFeederLegTimeSliceType_stagedOrder)
+	stage.ArrivalFeederLegTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.ArrivalFeederLegTimeSliceType_stagedOrder)
 
-	stage.ArrivalFeederLegTypeOrder = __gong__recomputeOrder(stage.ArrivalFeederLegType_stagedOrder)
+	stage.ArrivalFeederLegTypeOrder = __gong__recomputeOrder(stage, stage.ArrivalFeederLegType_stagedOrder)
 
-	stage.ArrivalLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.ArrivalLegTimeSlicePropertyType_stagedOrder)
+	stage.ArrivalLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.ArrivalLegTimeSlicePropertyType_stagedOrder)
 
-	stage.ArrivalLegTimeSliceTypeOrder = __gong__recomputeOrder(stage.ArrivalLegTimeSliceType_stagedOrder)
+	stage.ArrivalLegTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.ArrivalLegTimeSliceType_stagedOrder)
 
-	stage.ArrivalLegTypeOrder = __gong__recomputeOrder(stage.ArrivalLegType_stagedOrder)
+	stage.ArrivalLegTypeOrder = __gong__recomputeOrder(stage, stage.ArrivalLegType_stagedOrder)
 
-	stage.CircleSectorPropertyTypeOrder = __gong__recomputeOrder(stage.CircleSectorPropertyType_stagedOrder)
+	stage.CircleSectorPropertyTypeOrder = __gong__recomputeOrder(stage, stage.CircleSectorPropertyType_stagedOrder)
 
-	stage.CircleSectorTypeOrder = __gong__recomputeOrder(stage.CircleSectorType_stagedOrder)
+	stage.CircleSectorTypeOrder = __gong__recomputeOrder(stage, stage.CircleSectorType_stagedOrder)
 
-	stage.CirclingAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.CirclingAreaTimeSlicePropertyType_stagedOrder)
+	stage.CirclingAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.CirclingAreaTimeSlicePropertyType_stagedOrder)
 
-	stage.CirclingAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage.CirclingAreaTimeSliceType_stagedOrder)
+	stage.CirclingAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.CirclingAreaTimeSliceType_stagedOrder)
 
-	stage.CirclingAreaTypeOrder = __gong__recomputeOrder(stage.CirclingAreaType_stagedOrder)
+	stage.CirclingAreaTypeOrder = __gong__recomputeOrder(stage, stage.CirclingAreaType_stagedOrder)
 
-	stage.CirclingRestrictionPropertyTypeOrder = __gong__recomputeOrder(stage.CirclingRestrictionPropertyType_stagedOrder)
+	stage.CirclingRestrictionPropertyTypeOrder = __gong__recomputeOrder(stage, stage.CirclingRestrictionPropertyType_stagedOrder)
 
-	stage.CirclingRestrictionTypeOrder = __gong__recomputeOrder(stage.CirclingRestrictionType_stagedOrder)
+	stage.CirclingRestrictionTypeOrder = __gong__recomputeOrder(stage, stage.CirclingRestrictionType_stagedOrder)
 
-	stage.CurvePropertyTypeOrder = __gong__recomputeOrder(stage.CurvePropertyType_stagedOrder)
+	stage.CurvePropertyTypeOrder = __gong__recomputeOrder(stage, stage.CurvePropertyType_stagedOrder)
 
-	stage.CurveTypeOrder = __gong__recomputeOrder(stage.CurveType_stagedOrder)
+	stage.CurveTypeOrder = __gong__recomputeOrder(stage, stage.CurveType_stagedOrder)
 
-	stage.DMEPropertyTypeOrder = __gong__recomputeOrder(stage.DMEPropertyType_stagedOrder)
+	stage.DMEPropertyTypeOrder = __gong__recomputeOrder(stage, stage.DMEPropertyType_stagedOrder)
 
-	stage.DepartureArrivalConditionPropertyTypeOrder = __gong__recomputeOrder(stage.DepartureArrivalConditionPropertyType_stagedOrder)
+	stage.DepartureArrivalConditionPropertyTypeOrder = __gong__recomputeOrder(stage, stage.DepartureArrivalConditionPropertyType_stagedOrder)
 
-	stage.DepartureArrivalConditionTypeOrder = __gong__recomputeOrder(stage.DepartureArrivalConditionType_stagedOrder)
+	stage.DepartureArrivalConditionTypeOrder = __gong__recomputeOrder(stage, stage.DepartureArrivalConditionType_stagedOrder)
 
-	stage.DepartureLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.DepartureLegTimeSlicePropertyType_stagedOrder)
+	stage.DepartureLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.DepartureLegTimeSlicePropertyType_stagedOrder)
 
-	stage.DepartureLegTimeSliceTypeOrder = __gong__recomputeOrder(stage.DepartureLegTimeSliceType_stagedOrder)
+	stage.DepartureLegTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.DepartureLegTimeSliceType_stagedOrder)
 
-	stage.DepartureLegTypeOrder = __gong__recomputeOrder(stage.DepartureLegType_stagedOrder)
+	stage.DepartureLegTypeOrder = __gong__recomputeOrder(stage, stage.DepartureLegType_stagedOrder)
 
-	stage.DesignatedPointPropertyTypeOrder = __gong__recomputeOrder(stage.DesignatedPointPropertyType_stagedOrder)
+	stage.DesignatedPointPropertyTypeOrder = __gong__recomputeOrder(stage, stage.DesignatedPointPropertyType_stagedOrder)
 
-	stage.DistanceIndicationPropertyTypeOrder = __gong__recomputeOrder(stage.DistanceIndicationPropertyType_stagedOrder)
+	stage.DistanceIndicationPropertyTypeOrder = __gong__recomputeOrder(stage, stage.DistanceIndicationPropertyType_stagedOrder)
 
-	stage.ElevatedCurveTypeOrder = __gong__recomputeOrder(stage.ElevatedCurveType_stagedOrder)
+	stage.ElevatedCurveTypeOrder = __gong__recomputeOrder(stage, stage.ElevatedCurveType_stagedOrder)
 
-	stage.ElevatedPointTypeOrder = __gong__recomputeOrder(stage.ElevatedPointType_stagedOrder)
+	stage.ElevatedPointTypeOrder = __gong__recomputeOrder(stage, stage.ElevatedPointType_stagedOrder)
 
-	stage.ElevatedSurfaceTypeOrder = __gong__recomputeOrder(stage.ElevatedSurfaceType_stagedOrder)
+	stage.ElevatedSurfaceTypeOrder = __gong__recomputeOrder(stage, stage.ElevatedSurfaceType_stagedOrder)
 
-	stage.EnRouteSegmentPointTypeOrder = __gong__recomputeOrder(stage.EnRouteSegmentPointType_stagedOrder)
+	stage.EnRouteSegmentPointTypeOrder = __gong__recomputeOrder(stage, stage.EnRouteSegmentPointType_stagedOrder)
 
-	stage.EquipmentUnavailableAdjustmentColumnPropertyTypeOrder = __gong__recomputeOrder(stage.EquipmentUnavailableAdjustmentColumnPropertyType_stagedOrder)
+	stage.EquipmentUnavailableAdjustmentColumnPropertyTypeOrder = __gong__recomputeOrder(stage, stage.EquipmentUnavailableAdjustmentColumnPropertyType_stagedOrder)
 
-	stage.EquipmentUnavailableAdjustmentColumnTypeOrder = __gong__recomputeOrder(stage.EquipmentUnavailableAdjustmentColumnType_stagedOrder)
+	stage.EquipmentUnavailableAdjustmentColumnTypeOrder = __gong__recomputeOrder(stage, stage.EquipmentUnavailableAdjustmentColumnType_stagedOrder)
 
-	stage.EquipmentUnavailableAdjustmentPropertyTypeOrder = __gong__recomputeOrder(stage.EquipmentUnavailableAdjustmentPropertyType_stagedOrder)
+	stage.EquipmentUnavailableAdjustmentPropertyTypeOrder = __gong__recomputeOrder(stage, stage.EquipmentUnavailableAdjustmentPropertyType_stagedOrder)
 
-	stage.EquipmentUnavailableAdjustmentTypeOrder = __gong__recomputeOrder(stage.EquipmentUnavailableAdjustmentType_stagedOrder)
+	stage.EquipmentUnavailableAdjustmentTypeOrder = __gong__recomputeOrder(stage, stage.EquipmentUnavailableAdjustmentType_stagedOrder)
 
-	stage.FASDataBlockPropertyTypeOrder = __gong__recomputeOrder(stage.FASDataBlockPropertyType_stagedOrder)
+	stage.FASDataBlockPropertyTypeOrder = __gong__recomputeOrder(stage, stage.FASDataBlockPropertyType_stagedOrder)
 
-	stage.FASDataBlockTypeOrder = __gong__recomputeOrder(stage.FASDataBlockType_stagedOrder)
+	stage.FASDataBlockTypeOrder = __gong__recomputeOrder(stage, stage.FASDataBlockType_stagedOrder)
 
-	stage.FinalLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.FinalLegTimeSlicePropertyType_stagedOrder)
+	stage.FinalLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.FinalLegTimeSlicePropertyType_stagedOrder)
 
-	stage.FinalLegTimeSliceTypeOrder = __gong__recomputeOrder(stage.FinalLegTimeSliceType_stagedOrder)
+	stage.FinalLegTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.FinalLegTimeSliceType_stagedOrder)
 
-	stage.FinalLegTypeOrder = __gong__recomputeOrder(stage.FinalLegType_stagedOrder)
+	stage.FinalLegTypeOrder = __gong__recomputeOrder(stage, stage.FinalLegType_stagedOrder)
 
-	stage.FinalProfilePropertyTypeOrder = __gong__recomputeOrder(stage.FinalProfilePropertyType_stagedOrder)
+	stage.FinalProfilePropertyTypeOrder = __gong__recomputeOrder(stage, stage.FinalProfilePropertyType_stagedOrder)
 
-	stage.FinalProfileTypeOrder = __gong__recomputeOrder(stage.FinalProfileType_stagedOrder)
+	stage.FinalProfileTypeOrder = __gong__recomputeOrder(stage, stage.FinalProfileType_stagedOrder)
 
-	stage.HoldingAssessmentTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.HoldingAssessmentTimeSlicePropertyType_stagedOrder)
+	stage.HoldingAssessmentTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.HoldingAssessmentTimeSlicePropertyType_stagedOrder)
 
-	stage.HoldingAssessmentTimeSliceTypeOrder = __gong__recomputeOrder(stage.HoldingAssessmentTimeSliceType_stagedOrder)
+	stage.HoldingAssessmentTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.HoldingAssessmentTimeSliceType_stagedOrder)
 
-	stage.HoldingAssessmentTypeOrder = __gong__recomputeOrder(stage.HoldingAssessmentType_stagedOrder)
+	stage.HoldingAssessmentTypeOrder = __gong__recomputeOrder(stage, stage.HoldingAssessmentType_stagedOrder)
 
-	stage.HoldingPatternDistancePropertyTypeOrder = __gong__recomputeOrder(stage.HoldingPatternDistancePropertyType_stagedOrder)
+	stage.HoldingPatternDistancePropertyTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternDistancePropertyType_stagedOrder)
 
-	stage.HoldingPatternDistanceTypeOrder = __gong__recomputeOrder(stage.HoldingPatternDistanceType_stagedOrder)
+	stage.HoldingPatternDistanceTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternDistanceType_stagedOrder)
 
-	stage.HoldingPatternDurationPropertyTypeOrder = __gong__recomputeOrder(stage.HoldingPatternDurationPropertyType_stagedOrder)
+	stage.HoldingPatternDurationPropertyTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternDurationPropertyType_stagedOrder)
 
-	stage.HoldingPatternDurationTypeOrder = __gong__recomputeOrder(stage.HoldingPatternDurationType_stagedOrder)
+	stage.HoldingPatternDurationTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternDurationType_stagedOrder)
 
-	stage.HoldingPatternPropertyTypeOrder = __gong__recomputeOrder(stage.HoldingPatternPropertyType_stagedOrder)
+	stage.HoldingPatternPropertyTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternPropertyType_stagedOrder)
 
-	stage.HoldingPatternTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.HoldingPatternTimeSlicePropertyType_stagedOrder)
+	stage.HoldingPatternTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternTimeSlicePropertyType_stagedOrder)
 
-	stage.HoldingPatternTimeSliceTypeOrder = __gong__recomputeOrder(stage.HoldingPatternTimeSliceType_stagedOrder)
+	stage.HoldingPatternTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternTimeSliceType_stagedOrder)
 
-	stage.HoldingPatternTypeOrder = __gong__recomputeOrder(stage.HoldingPatternType_stagedOrder)
+	stage.HoldingPatternTypeOrder = __gong__recomputeOrder(stage, stage.HoldingPatternType_stagedOrder)
 
-	stage.HoldingUsePropertyTypeOrder = __gong__recomputeOrder(stage.HoldingUsePropertyType_stagedOrder)
+	stage.HoldingUsePropertyTypeOrder = __gong__recomputeOrder(stage, stage.HoldingUsePropertyType_stagedOrder)
 
-	stage.HoldingUseTypeOrder = __gong__recomputeOrder(stage.HoldingUseType_stagedOrder)
+	stage.HoldingUseTypeOrder = __gong__recomputeOrder(stage, stage.HoldingUseType_stagedOrder)
 
-	stage.InitialLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.InitialLegTimeSlicePropertyType_stagedOrder)
+	stage.InitialLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.InitialLegTimeSlicePropertyType_stagedOrder)
 
-	stage.InitialLegTimeSliceTypeOrder = __gong__recomputeOrder(stage.InitialLegTimeSliceType_stagedOrder)
+	stage.InitialLegTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.InitialLegTimeSliceType_stagedOrder)
 
-	stage.InitialLegTypeOrder = __gong__recomputeOrder(stage.InitialLegType_stagedOrder)
+	stage.InitialLegTypeOrder = __gong__recomputeOrder(stage, stage.InitialLegType_stagedOrder)
 
-	stage.InstrumentApproachProcedurePropertyTypeOrder = __gong__recomputeOrder(stage.InstrumentApproachProcedurePropertyType_stagedOrder)
+	stage.InstrumentApproachProcedurePropertyTypeOrder = __gong__recomputeOrder(stage, stage.InstrumentApproachProcedurePropertyType_stagedOrder)
 
-	stage.InstrumentApproachProcedureTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.InstrumentApproachProcedureTimeSlicePropertyType_stagedOrder)
+	stage.InstrumentApproachProcedureTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.InstrumentApproachProcedureTimeSlicePropertyType_stagedOrder)
 
-	stage.InstrumentApproachProcedureTimeSliceTypeOrder = __gong__recomputeOrder(stage.InstrumentApproachProcedureTimeSliceType_stagedOrder)
+	stage.InstrumentApproachProcedureTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.InstrumentApproachProcedureTimeSliceType_stagedOrder)
 
-	stage.InstrumentApproachProcedureTypeOrder = __gong__recomputeOrder(stage.InstrumentApproachProcedureType_stagedOrder)
+	stage.InstrumentApproachProcedureTypeOrder = __gong__recomputeOrder(stage, stage.InstrumentApproachProcedureType_stagedOrder)
 
-	stage.IntermediateLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.IntermediateLegTimeSlicePropertyType_stagedOrder)
+	stage.IntermediateLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.IntermediateLegTimeSlicePropertyType_stagedOrder)
 
-	stage.IntermediateLegTimeSliceTypeOrder = __gong__recomputeOrder(stage.IntermediateLegTimeSliceType_stagedOrder)
+	stage.IntermediateLegTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.IntermediateLegTimeSliceType_stagedOrder)
 
-	stage.IntermediateLegTypeOrder = __gong__recomputeOrder(stage.IntermediateLegType_stagedOrder)
+	stage.IntermediateLegTypeOrder = __gong__recomputeOrder(stage, stage.IntermediateLegType_stagedOrder)
 
-	stage.LandingTakeoffAreaCollectionPropertyTypeOrder = __gong__recomputeOrder(stage.LandingTakeoffAreaCollectionPropertyType_stagedOrder)
+	stage.LandingTakeoffAreaCollectionPropertyTypeOrder = __gong__recomputeOrder(stage, stage.LandingTakeoffAreaCollectionPropertyType_stagedOrder)
 
-	stage.LandingTakeoffAreaCollectionTypeOrder = __gong__recomputeOrder(stage.LandingTakeoffAreaCollectionType_stagedOrder)
+	stage.LandingTakeoffAreaCollectionTypeOrder = __gong__recomputeOrder(stage, stage.LandingTakeoffAreaCollectionType_stagedOrder)
 
-	stage.LinguisticNotePropertyTypeOrder = __gong__recomputeOrder(stage.LinguisticNotePropertyType_stagedOrder)
+	stage.LinguisticNotePropertyTypeOrder = __gong__recomputeOrder(stage, stage.LinguisticNotePropertyType_stagedOrder)
 
-	stage.LinguisticNoteTypeOrder = __gong__recomputeOrder(stage.LinguisticNoteType_stagedOrder)
+	stage.LinguisticNoteTypeOrder = __gong__recomputeOrder(stage, stage.LinguisticNoteType_stagedOrder)
 
-	stage.MinimaPropertyTypeOrder = __gong__recomputeOrder(stage.MinimaPropertyType_stagedOrder)
+	stage.MinimaPropertyTypeOrder = __gong__recomputeOrder(stage, stage.MinimaPropertyType_stagedOrder)
 
-	stage.MinimaTypeOrder = __gong__recomputeOrder(stage.MinimaType_stagedOrder)
+	stage.MinimaTypeOrder = __gong__recomputeOrder(stage, stage.MinimaType_stagedOrder)
 
-	stage.MissedApproachGroupPropertyTypeOrder = __gong__recomputeOrder(stage.MissedApproachGroupPropertyType_stagedOrder)
+	stage.MissedApproachGroupPropertyTypeOrder = __gong__recomputeOrder(stage, stage.MissedApproachGroupPropertyType_stagedOrder)
 
-	stage.MissedApproachGroupTypeOrder = __gong__recomputeOrder(stage.MissedApproachGroupType_stagedOrder)
+	stage.MissedApproachGroupTypeOrder = __gong__recomputeOrder(stage, stage.MissedApproachGroupType_stagedOrder)
 
-	stage.MissedApproachLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.MissedApproachLegTimeSlicePropertyType_stagedOrder)
+	stage.MissedApproachLegTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.MissedApproachLegTimeSlicePropertyType_stagedOrder)
 
-	stage.MissedApproachLegTimeSliceTypeOrder = __gong__recomputeOrder(stage.MissedApproachLegTimeSliceType_stagedOrder)
+	stage.MissedApproachLegTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.MissedApproachLegTimeSliceType_stagedOrder)
 
-	stage.MissedApproachLegTypeOrder = __gong__recomputeOrder(stage.MissedApproachLegType_stagedOrder)
+	stage.MissedApproachLegTypeOrder = __gong__recomputeOrder(stage, stage.MissedApproachLegType_stagedOrder)
 
-	stage.NavaidPropertyTypeOrder = __gong__recomputeOrder(stage.NavaidPropertyType_stagedOrder)
+	stage.NavaidPropertyTypeOrder = __gong__recomputeOrder(stage, stage.NavaidPropertyType_stagedOrder)
 
-	stage.NavigationAreaRestrictionTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.NavigationAreaRestrictionTimeSlicePropertyType_stagedOrder)
+	stage.NavigationAreaRestrictionTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaRestrictionTimeSlicePropertyType_stagedOrder)
 
-	stage.NavigationAreaRestrictionTimeSliceTypeOrder = __gong__recomputeOrder(stage.NavigationAreaRestrictionTimeSliceType_stagedOrder)
+	stage.NavigationAreaRestrictionTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaRestrictionTimeSliceType_stagedOrder)
 
-	stage.NavigationAreaRestrictionTypeOrder = __gong__recomputeOrder(stage.NavigationAreaRestrictionType_stagedOrder)
+	stage.NavigationAreaRestrictionTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaRestrictionType_stagedOrder)
 
-	stage.NavigationAreaSectorPropertyTypeOrder = __gong__recomputeOrder(stage.NavigationAreaSectorPropertyType_stagedOrder)
+	stage.NavigationAreaSectorPropertyTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaSectorPropertyType_stagedOrder)
 
-	stage.NavigationAreaSectorTypeOrder = __gong__recomputeOrder(stage.NavigationAreaSectorType_stagedOrder)
+	stage.NavigationAreaSectorTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaSectorType_stagedOrder)
 
-	stage.NavigationAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.NavigationAreaTimeSlicePropertyType_stagedOrder)
+	stage.NavigationAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaTimeSlicePropertyType_stagedOrder)
 
-	stage.NavigationAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage.NavigationAreaTimeSliceType_stagedOrder)
+	stage.NavigationAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaTimeSliceType_stagedOrder)
 
-	stage.NavigationAreaTypeOrder = __gong__recomputeOrder(stage.NavigationAreaType_stagedOrder)
+	stage.NavigationAreaTypeOrder = __gong__recomputeOrder(stage, stage.NavigationAreaType_stagedOrder)
 
-	stage.NotePropertyTypeOrder = __gong__recomputeOrder(stage.NotePropertyType_stagedOrder)
+	stage.NotePropertyTypeOrder = __gong__recomputeOrder(stage, stage.NotePropertyType_stagedOrder)
 
-	stage.NoteTypeOrder = __gong__recomputeOrder(stage.NoteType_stagedOrder)
+	stage.NoteTypeOrder = __gong__recomputeOrder(stage, stage.NoteType_stagedOrder)
 
-	stage.ObstacleAssessmentAreaPropertyTypeOrder = __gong__recomputeOrder(stage.ObstacleAssessmentAreaPropertyType_stagedOrder)
+	stage.ObstacleAssessmentAreaPropertyTypeOrder = __gong__recomputeOrder(stage, stage.ObstacleAssessmentAreaPropertyType_stagedOrder)
 
-	stage.ObstacleAssessmentAreaTypeOrder = __gong__recomputeOrder(stage.ObstacleAssessmentAreaType_stagedOrder)
+	stage.ObstacleAssessmentAreaTypeOrder = __gong__recomputeOrder(stage, stage.ObstacleAssessmentAreaType_stagedOrder)
 
-	stage.ObstaclePlacementPropertyTypeOrder = __gong__recomputeOrder(stage.ObstaclePlacementPropertyType_stagedOrder)
+	stage.ObstaclePlacementPropertyTypeOrder = __gong__recomputeOrder(stage, stage.ObstaclePlacementPropertyType_stagedOrder)
 
-	stage.ObstaclePlacementTypeOrder = __gong__recomputeOrder(stage.ObstaclePlacementType_stagedOrder)
+	stage.ObstaclePlacementTypeOrder = __gong__recomputeOrder(stage, stage.ObstaclePlacementType_stagedOrder)
 
-	stage.ObstructionPropertyTypeOrder = __gong__recomputeOrder(stage.ObstructionPropertyType_stagedOrder)
+	stage.ObstructionPropertyTypeOrder = __gong__recomputeOrder(stage, stage.ObstructionPropertyType_stagedOrder)
 
-	stage.ObstructionTypeOrder = __gong__recomputeOrder(stage.ObstructionType_stagedOrder)
+	stage.ObstructionTypeOrder = __gong__recomputeOrder(stage, stage.ObstructionType_stagedOrder)
 
-	stage.OrganisationAuthorityPropertyTypeOrder = __gong__recomputeOrder(stage.OrganisationAuthorityPropertyType_stagedOrder)
+	stage.OrganisationAuthorityPropertyTypeOrder = __gong__recomputeOrder(stage, stage.OrganisationAuthorityPropertyType_stagedOrder)
 
-	stage.PointPropertyTypeOrder = __gong__recomputeOrder(stage.PointPropertyType_stagedOrder)
+	stage.PointPropertyTypeOrder = __gong__recomputeOrder(stage, stage.PointPropertyType_stagedOrder)
 
-	stage.PointReferencePropertyTypeOrder = __gong__recomputeOrder(stage.PointReferencePropertyType_stagedOrder)
+	stage.PointReferencePropertyTypeOrder = __gong__recomputeOrder(stage, stage.PointReferencePropertyType_stagedOrder)
 
-	stage.PointReferenceTypeOrder = __gong__recomputeOrder(stage.PointReferenceType_stagedOrder)
+	stage.PointReferenceTypeOrder = __gong__recomputeOrder(stage, stage.PointReferenceType_stagedOrder)
 
-	stage.PointTypeOrder = __gong__recomputeOrder(stage.PointType_stagedOrder)
+	stage.PointTypeOrder = __gong__recomputeOrder(stage, stage.PointType_stagedOrder)
 
-	stage.ProcedureAvailabilityPropertyTypeOrder = __gong__recomputeOrder(stage.ProcedureAvailabilityPropertyType_stagedOrder)
+	stage.ProcedureAvailabilityPropertyTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureAvailabilityPropertyType_stagedOrder)
 
-	stage.ProcedureAvailabilityTypeOrder = __gong__recomputeOrder(stage.ProcedureAvailabilityType_stagedOrder)
+	stage.ProcedureAvailabilityTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureAvailabilityType_stagedOrder)
 
-	stage.ProcedureDMETimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.ProcedureDMETimeSlicePropertyType_stagedOrder)
+	stage.ProcedureDMETimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureDMETimeSlicePropertyType_stagedOrder)
 
-	stage.ProcedureDMETimeSliceTypeOrder = __gong__recomputeOrder(stage.ProcedureDMETimeSliceType_stagedOrder)
+	stage.ProcedureDMETimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureDMETimeSliceType_stagedOrder)
 
-	stage.ProcedureDMETypeOrder = __gong__recomputeOrder(stage.ProcedureDMEType_stagedOrder)
+	stage.ProcedureDMETypeOrder = __gong__recomputeOrder(stage, stage.ProcedureDMEType_stagedOrder)
 
-	stage.ProcedurePropertyTypeOrder = __gong__recomputeOrder(stage.ProcedurePropertyType_stagedOrder)
+	stage.ProcedurePropertyTypeOrder = __gong__recomputeOrder(stage, stage.ProcedurePropertyType_stagedOrder)
 
-	stage.ProcedureTransitionLegPropertyTypeOrder = __gong__recomputeOrder(stage.ProcedureTransitionLegPropertyType_stagedOrder)
+	stage.ProcedureTransitionLegPropertyTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureTransitionLegPropertyType_stagedOrder)
 
-	stage.ProcedureTransitionLegTypeOrder = __gong__recomputeOrder(stage.ProcedureTransitionLegType_stagedOrder)
+	stage.ProcedureTransitionLegTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureTransitionLegType_stagedOrder)
 
-	stage.ProcedureTransitionPropertyTypeOrder = __gong__recomputeOrder(stage.ProcedureTransitionPropertyType_stagedOrder)
+	stage.ProcedureTransitionPropertyTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureTransitionPropertyType_stagedOrder)
 
-	stage.ProcedureTransitionTypeOrder = __gong__recomputeOrder(stage.ProcedureTransitionType_stagedOrder)
+	stage.ProcedureTransitionTypeOrder = __gong__recomputeOrder(stage, stage.ProcedureTransitionType_stagedOrder)
 
-	stage.RadarSystemPropertyTypeOrder = __gong__recomputeOrder(stage.RadarSystemPropertyType_stagedOrder)
+	stage.RadarSystemPropertyTypeOrder = __gong__recomputeOrder(stage, stage.RadarSystemPropertyType_stagedOrder)
 
-	stage.RadioFrequencyAreaPropertyTypeOrder = __gong__recomputeOrder(stage.RadioFrequencyAreaPropertyType_stagedOrder)
+	stage.RadioFrequencyAreaPropertyTypeOrder = __gong__recomputeOrder(stage, stage.RadioFrequencyAreaPropertyType_stagedOrder)
 
-	stage.RunwayCentrelinePointPropertyTypeOrder = __gong__recomputeOrder(stage.RunwayCentrelinePointPropertyType_stagedOrder)
+	stage.RunwayCentrelinePointPropertyTypeOrder = __gong__recomputeOrder(stage, stage.RunwayCentrelinePointPropertyType_stagedOrder)
 
-	stage.RunwayDirectionPropertyTypeOrder = __gong__recomputeOrder(stage.RunwayDirectionPropertyType_stagedOrder)
+	stage.RunwayDirectionPropertyTypeOrder = __gong__recomputeOrder(stage, stage.RunwayDirectionPropertyType_stagedOrder)
 
-	stage.SafeAltitudeAreaPropertyTypeOrder = __gong__recomputeOrder(stage.SafeAltitudeAreaPropertyType_stagedOrder)
+	stage.SafeAltitudeAreaPropertyTypeOrder = __gong__recomputeOrder(stage, stage.SafeAltitudeAreaPropertyType_stagedOrder)
 
-	stage.SafeAltitudeAreaSectorPropertyTypeOrder = __gong__recomputeOrder(stage.SafeAltitudeAreaSectorPropertyType_stagedOrder)
+	stage.SafeAltitudeAreaSectorPropertyTypeOrder = __gong__recomputeOrder(stage, stage.SafeAltitudeAreaSectorPropertyType_stagedOrder)
 
-	stage.SafeAltitudeAreaSectorTypeOrder = __gong__recomputeOrder(stage.SafeAltitudeAreaSectorType_stagedOrder)
+	stage.SafeAltitudeAreaSectorTypeOrder = __gong__recomputeOrder(stage, stage.SafeAltitudeAreaSectorType_stagedOrder)
 
-	stage.SafeAltitudeAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.SafeAltitudeAreaTimeSlicePropertyType_stagedOrder)
+	stage.SafeAltitudeAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.SafeAltitudeAreaTimeSlicePropertyType_stagedOrder)
 
-	stage.SafeAltitudeAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage.SafeAltitudeAreaTimeSliceType_stagedOrder)
+	stage.SafeAltitudeAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.SafeAltitudeAreaTimeSliceType_stagedOrder)
 
-	stage.SafeAltitudeAreaTypeOrder = __gong__recomputeOrder(stage.SafeAltitudeAreaType_stagedOrder)
+	stage.SafeAltitudeAreaTypeOrder = __gong__recomputeOrder(stage, stage.SafeAltitudeAreaType_stagedOrder)
 
-	stage.SectorDesignPropertyTypeOrder = __gong__recomputeOrder(stage.SectorDesignPropertyType_stagedOrder)
+	stage.SectorDesignPropertyTypeOrder = __gong__recomputeOrder(stage, stage.SectorDesignPropertyType_stagedOrder)
 
-	stage.SectorDesignTypeOrder = __gong__recomputeOrder(stage.SectorDesignType_stagedOrder)
+	stage.SectorDesignTypeOrder = __gong__recomputeOrder(stage, stage.SectorDesignType_stagedOrder)
 
-	stage.SegmentLegPropertyTypeOrder = __gong__recomputeOrder(stage.SegmentLegPropertyType_stagedOrder)
+	stage.SegmentLegPropertyTypeOrder = __gong__recomputeOrder(stage, stage.SegmentLegPropertyType_stagedOrder)
 
-	stage.SegmentPointPropertyTypeOrder = __gong__recomputeOrder(stage.SegmentPointPropertyType_stagedOrder)
+	stage.SegmentPointPropertyTypeOrder = __gong__recomputeOrder(stage, stage.SegmentPointPropertyType_stagedOrder)
 
-	stage.SpecialNavigationSystemPropertyTypeOrder = __gong__recomputeOrder(stage.SpecialNavigationSystemPropertyType_stagedOrder)
+	stage.SpecialNavigationSystemPropertyTypeOrder = __gong__recomputeOrder(stage, stage.SpecialNavigationSystemPropertyType_stagedOrder)
 
-	stage.StandardInstrumentArrivalPropertyTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentArrivalPropertyType_stagedOrder)
+	stage.StandardInstrumentArrivalPropertyTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentArrivalPropertyType_stagedOrder)
 
-	stage.StandardInstrumentArrivalTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentArrivalTimeSlicePropertyType_stagedOrder)
+	stage.StandardInstrumentArrivalTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentArrivalTimeSlicePropertyType_stagedOrder)
 
-	stage.StandardInstrumentArrivalTimeSliceTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentArrivalTimeSliceType_stagedOrder)
+	stage.StandardInstrumentArrivalTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentArrivalTimeSliceType_stagedOrder)
 
-	stage.StandardInstrumentArrivalTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentArrivalType_stagedOrder)
+	stage.StandardInstrumentArrivalTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentArrivalType_stagedOrder)
 
-	stage.StandardInstrumentDeparturePropertyTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentDeparturePropertyType_stagedOrder)
+	stage.StandardInstrumentDeparturePropertyTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentDeparturePropertyType_stagedOrder)
 
-	stage.StandardInstrumentDepartureTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentDepartureTimeSlicePropertyType_stagedOrder)
+	stage.StandardInstrumentDepartureTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentDepartureTimeSlicePropertyType_stagedOrder)
 
-	stage.StandardInstrumentDepartureTimeSliceTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentDepartureTimeSliceType_stagedOrder)
+	stage.StandardInstrumentDepartureTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentDepartureTimeSliceType_stagedOrder)
 
-	stage.StandardInstrumentDepartureTypeOrder = __gong__recomputeOrder(stage.StandardInstrumentDepartureType_stagedOrder)
+	stage.StandardInstrumentDepartureTypeOrder = __gong__recomputeOrder(stage, stage.StandardInstrumentDepartureType_stagedOrder)
 
-	stage.SurfacePropertyTypeOrder = __gong__recomputeOrder(stage.SurfacePropertyType_stagedOrder)
+	stage.SurfacePropertyTypeOrder = __gong__recomputeOrder(stage, stage.SurfacePropertyType_stagedOrder)
 
-	stage.SurfaceTypeOrder = __gong__recomputeOrder(stage.SurfaceType_stagedOrder)
+	stage.SurfaceTypeOrder = __gong__recomputeOrder(stage, stage.SurfaceType_stagedOrder)
 
-	stage.TerminalArrivalAreaSectorPropertyTypeOrder = __gong__recomputeOrder(stage.TerminalArrivalAreaSectorPropertyType_stagedOrder)
+	stage.TerminalArrivalAreaSectorPropertyTypeOrder = __gong__recomputeOrder(stage, stage.TerminalArrivalAreaSectorPropertyType_stagedOrder)
 
-	stage.TerminalArrivalAreaSectorTypeOrder = __gong__recomputeOrder(stage.TerminalArrivalAreaSectorType_stagedOrder)
+	stage.TerminalArrivalAreaSectorTypeOrder = __gong__recomputeOrder(stage, stage.TerminalArrivalAreaSectorType_stagedOrder)
 
-	stage.TerminalArrivalAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.TerminalArrivalAreaTimeSlicePropertyType_stagedOrder)
+	stage.TerminalArrivalAreaTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.TerminalArrivalAreaTimeSlicePropertyType_stagedOrder)
 
-	stage.TerminalArrivalAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage.TerminalArrivalAreaTimeSliceType_stagedOrder)
+	stage.TerminalArrivalAreaTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.TerminalArrivalAreaTimeSliceType_stagedOrder)
 
-	stage.TerminalArrivalAreaTypeOrder = __gong__recomputeOrder(stage.TerminalArrivalAreaType_stagedOrder)
+	stage.TerminalArrivalAreaTypeOrder = __gong__recomputeOrder(stage, stage.TerminalArrivalAreaType_stagedOrder)
 
-	stage.TerminalSegmentPointPropertyTypeOrder = __gong__recomputeOrder(stage.TerminalSegmentPointPropertyType_stagedOrder)
+	stage.TerminalSegmentPointPropertyTypeOrder = __gong__recomputeOrder(stage, stage.TerminalSegmentPointPropertyType_stagedOrder)
 
-	stage.TerminalSegmentPointTypeOrder = __gong__recomputeOrder(stage.TerminalSegmentPointType_stagedOrder)
+	stage.TerminalSegmentPointTypeOrder = __gong__recomputeOrder(stage, stage.TerminalSegmentPointType_stagedOrder)
 
-	stage.TimesheetPropertyTypeOrder = __gong__recomputeOrder(stage.TimesheetPropertyType_stagedOrder)
+	stage.TimesheetPropertyTypeOrder = __gong__recomputeOrder(stage, stage.TimesheetPropertyType_stagedOrder)
 
-	stage.TimesheetTypeOrder = __gong__recomputeOrder(stage.TimesheetType_stagedOrder)
+	stage.TimesheetTypeOrder = __gong__recomputeOrder(stage, stage.TimesheetType_stagedOrder)
 
-	stage.TouchDownLiftOffPropertyTypeOrder = __gong__recomputeOrder(stage.TouchDownLiftOffPropertyType_stagedOrder)
+	stage.TouchDownLiftOffPropertyTypeOrder = __gong__recomputeOrder(stage, stage.TouchDownLiftOffPropertyType_stagedOrder)
 
-	stage.UnplannedHoldingPropertyTypeOrder = __gong__recomputeOrder(stage.UnplannedHoldingPropertyType_stagedOrder)
+	stage.UnplannedHoldingPropertyTypeOrder = __gong__recomputeOrder(stage, stage.UnplannedHoldingPropertyType_stagedOrder)
 
-	stage.UnplannedHoldingTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage.UnplannedHoldingTimeSlicePropertyType_stagedOrder)
+	stage.UnplannedHoldingTimeSlicePropertyTypeOrder = __gong__recomputeOrder(stage, stage.UnplannedHoldingTimeSlicePropertyType_stagedOrder)
 
-	stage.UnplannedHoldingTimeSliceTypeOrder = __gong__recomputeOrder(stage.UnplannedHoldingTimeSliceType_stagedOrder)
+	stage.UnplannedHoldingTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.UnplannedHoldingTimeSliceType_stagedOrder)
 
-	stage.UnplannedHoldingTypeOrder = __gong__recomputeOrder(stage.UnplannedHoldingType_stagedOrder)
+	stage.UnplannedHoldingTypeOrder = __gong__recomputeOrder(stage, stage.UnplannedHoldingType_stagedOrder)
 
-	stage.VerticalStructurePropertyTypeOrder = __gong__recomputeOrder(stage.VerticalStructurePropertyType_stagedOrder)
+	stage.VerticalStructurePropertyTypeOrder = __gong__recomputeOrder(stage, stage.VerticalStructurePropertyType_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -9329,10 +10350,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -9342,6 +10366,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -9358,6 +10387,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -11469,6 +12591,29 @@ func NewStage(name string) (stage *Stage) {
 	}
 	stage.StageCore.SetName(name)
 	stage.StageCore.SetNavigationMode(GongNavigationModeNormal)
+	subPath_XlinkStage := "xlink"
+	if name != "" {
+		subPath_XlinkStage = name + "_xlink"
+	}
+	stage.XlinkStage = xlink.NewStage(subPath_XlinkStage)
+	subPath_GmlStage := "gml"
+	if name != "" {
+		subPath_GmlStage = name + "_gml"
+	}
+	stage.GmlStage = gml.NewStage(subPath_GmlStage)
+	stage.GmlStage.XlinkStage = stage.XlinkStage
+	subPath_AixmabstractgmlobjecttypesStage := "aixmabstractgmlobjecttypes"
+	if name != "" {
+		subPath_AixmabstractgmlobjecttypesStage = name + "_aixmabstractgmlobjecttypes"
+	}
+	stage.AixmabstractgmlobjecttypesStage = aixmabstractgmlobjecttypes.NewStage(subPath_AixmabstractgmlobjecttypesStage)
+	stage.AixmabstractgmlobjecttypesStage.GmlStage = stage.GmlStage
+	stage.AixmabstractgmlobjecttypesStage.XlinkStage = stage.XlinkStage
+	subPath_AixmdatatypesStage := "aixmdatatypes"
+	if name != "" {
+		subPath_AixmdatatypesStage = name + "_aixmdatatypes"
+	}
+	stage.AixmdatatypesStage = aixmdatatypes.NewStage(subPath_AixmdatatypesStage)
 
 	return
 }
@@ -11501,13 +12646,51 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.XlinkStage.Commit()
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.GmlStage.Commit()
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.AixmabstractgmlobjecttypesStage.Commit()
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.AixmdatatypesStage.Commit()
+		}
+	}
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -11519,6 +12702,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -11539,12 +12723,50 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
 
 func (stage *Stage) ComputeInstancesNb() {
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.ComputeInstancesNb()
+	}
+	if stage.GmlStage != nil {
+		stage.GmlStage.ComputeInstancesNb()
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		stage.AixmabstractgmlobjecttypesStage.ComputeInstancesNb()
+	}
+	if stage.AixmdatatypesStage != nil {
+		stage.AixmdatatypesStage.ComputeInstancesNb()
+	}
 	// insertion point for computing the map of number of instances per gongstruct
 	stage.Map_GongStructName_InstancesNb["A_extension"] = len(stage.A_extensions)
 	stage.Map_GongStructName_InstancesNb["A_extension_1"] = len(stage.A_extension_1s)
@@ -11775,6 +12997,42 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.XlinkStage.Checkout()
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.GmlStage.Checkout()
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.AixmabstractgmlobjecttypesStage.Checkout()
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.AixmdatatypesStage.Checkout()
+		}
+	}
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -11844,6 +13102,9 @@ func (a_extension *A_extension) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension *A_extension) GetName() (res string) {
+	if a_extension == nil {
+		return ""
+	}
 	return a_extension.Name
 }
 
@@ -11884,6 +13145,9 @@ func (a_extension_1 *A_extension_1) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_1 *A_extension_1) GetName() (res string) {
+	if a_extension_1 == nil {
+		return ""
+	}
 	return a_extension_1.Name
 }
 
@@ -11924,6 +13188,9 @@ func (a_extension_10 *A_extension_10) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_10 *A_extension_10) GetName() (res string) {
+	if a_extension_10 == nil {
+		return ""
+	}
 	return a_extension_10.Name
 }
 
@@ -11964,6 +13231,9 @@ func (a_extension_11 *A_extension_11) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_11 *A_extension_11) GetName() (res string) {
+	if a_extension_11 == nil {
+		return ""
+	}
 	return a_extension_11.Name
 }
 
@@ -12004,6 +13274,9 @@ func (a_extension_12 *A_extension_12) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_12 *A_extension_12) GetName() (res string) {
+	if a_extension_12 == nil {
+		return ""
+	}
 	return a_extension_12.Name
 }
 
@@ -12044,6 +13317,9 @@ func (a_extension_13 *A_extension_13) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_13 *A_extension_13) GetName() (res string) {
+	if a_extension_13 == nil {
+		return ""
+	}
 	return a_extension_13.Name
 }
 
@@ -12084,6 +13360,9 @@ func (a_extension_14 *A_extension_14) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_14 *A_extension_14) GetName() (res string) {
+	if a_extension_14 == nil {
+		return ""
+	}
 	return a_extension_14.Name
 }
 
@@ -12124,6 +13403,9 @@ func (a_extension_15 *A_extension_15) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_15 *A_extension_15) GetName() (res string) {
+	if a_extension_15 == nil {
+		return ""
+	}
 	return a_extension_15.Name
 }
 
@@ -12164,6 +13446,9 @@ func (a_extension_16 *A_extension_16) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_16 *A_extension_16) GetName() (res string) {
+	if a_extension_16 == nil {
+		return ""
+	}
 	return a_extension_16.Name
 }
 
@@ -12204,6 +13489,9 @@ func (a_extension_17 *A_extension_17) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_17 *A_extension_17) GetName() (res string) {
+	if a_extension_17 == nil {
+		return ""
+	}
 	return a_extension_17.Name
 }
 
@@ -12244,6 +13532,9 @@ func (a_extension_18 *A_extension_18) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_18 *A_extension_18) GetName() (res string) {
+	if a_extension_18 == nil {
+		return ""
+	}
 	return a_extension_18.Name
 }
 
@@ -12284,6 +13575,9 @@ func (a_extension_19 *A_extension_19) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_19 *A_extension_19) GetName() (res string) {
+	if a_extension_19 == nil {
+		return ""
+	}
 	return a_extension_19.Name
 }
 
@@ -12324,6 +13618,9 @@ func (a_extension_2 *A_extension_2) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_2 *A_extension_2) GetName() (res string) {
+	if a_extension_2 == nil {
+		return ""
+	}
 	return a_extension_2.Name
 }
 
@@ -12364,6 +13661,9 @@ func (a_extension_20 *A_extension_20) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_20 *A_extension_20) GetName() (res string) {
+	if a_extension_20 == nil {
+		return ""
+	}
 	return a_extension_20.Name
 }
 
@@ -12404,6 +13704,9 @@ func (a_extension_21 *A_extension_21) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_21 *A_extension_21) GetName() (res string) {
+	if a_extension_21 == nil {
+		return ""
+	}
 	return a_extension_21.Name
 }
 
@@ -12444,6 +13747,9 @@ func (a_extension_22 *A_extension_22) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_22 *A_extension_22) GetName() (res string) {
+	if a_extension_22 == nil {
+		return ""
+	}
 	return a_extension_22.Name
 }
 
@@ -12484,6 +13790,9 @@ func (a_extension_23 *A_extension_23) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_23 *A_extension_23) GetName() (res string) {
+	if a_extension_23 == nil {
+		return ""
+	}
 	return a_extension_23.Name
 }
 
@@ -12524,6 +13833,9 @@ func (a_extension_24 *A_extension_24) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_24 *A_extension_24) GetName() (res string) {
+	if a_extension_24 == nil {
+		return ""
+	}
 	return a_extension_24.Name
 }
 
@@ -12564,6 +13876,9 @@ func (a_extension_25 *A_extension_25) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_25 *A_extension_25) GetName() (res string) {
+	if a_extension_25 == nil {
+		return ""
+	}
 	return a_extension_25.Name
 }
 
@@ -12604,6 +13919,9 @@ func (a_extension_26 *A_extension_26) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_26 *A_extension_26) GetName() (res string) {
+	if a_extension_26 == nil {
+		return ""
+	}
 	return a_extension_26.Name
 }
 
@@ -12644,6 +13962,9 @@ func (a_extension_27 *A_extension_27) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_27 *A_extension_27) GetName() (res string) {
+	if a_extension_27 == nil {
+		return ""
+	}
 	return a_extension_27.Name
 }
 
@@ -12684,6 +14005,9 @@ func (a_extension_28 *A_extension_28) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_28 *A_extension_28) GetName() (res string) {
+	if a_extension_28 == nil {
+		return ""
+	}
 	return a_extension_28.Name
 }
 
@@ -12724,6 +14048,9 @@ func (a_extension_29 *A_extension_29) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_29 *A_extension_29) GetName() (res string) {
+	if a_extension_29 == nil {
+		return ""
+	}
 	return a_extension_29.Name
 }
 
@@ -12764,6 +14091,9 @@ func (a_extension_3 *A_extension_3) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_3 *A_extension_3) GetName() (res string) {
+	if a_extension_3 == nil {
+		return ""
+	}
 	return a_extension_3.Name
 }
 
@@ -12804,6 +14134,9 @@ func (a_extension_30 *A_extension_30) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_30 *A_extension_30) GetName() (res string) {
+	if a_extension_30 == nil {
+		return ""
+	}
 	return a_extension_30.Name
 }
 
@@ -12844,6 +14177,9 @@ func (a_extension_31 *A_extension_31) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_31 *A_extension_31) GetName() (res string) {
+	if a_extension_31 == nil {
+		return ""
+	}
 	return a_extension_31.Name
 }
 
@@ -12884,6 +14220,9 @@ func (a_extension_32 *A_extension_32) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_32 *A_extension_32) GetName() (res string) {
+	if a_extension_32 == nil {
+		return ""
+	}
 	return a_extension_32.Name
 }
 
@@ -12924,6 +14263,9 @@ func (a_extension_33 *A_extension_33) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_33 *A_extension_33) GetName() (res string) {
+	if a_extension_33 == nil {
+		return ""
+	}
 	return a_extension_33.Name
 }
 
@@ -12964,6 +14306,9 @@ func (a_extension_34 *A_extension_34) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_34 *A_extension_34) GetName() (res string) {
+	if a_extension_34 == nil {
+		return ""
+	}
 	return a_extension_34.Name
 }
 
@@ -13004,6 +14349,9 @@ func (a_extension_35 *A_extension_35) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_35 *A_extension_35) GetName() (res string) {
+	if a_extension_35 == nil {
+		return ""
+	}
 	return a_extension_35.Name
 }
 
@@ -13044,6 +14392,9 @@ func (a_extension_36 *A_extension_36) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_36 *A_extension_36) GetName() (res string) {
+	if a_extension_36 == nil {
+		return ""
+	}
 	return a_extension_36.Name
 }
 
@@ -13084,6 +14435,9 @@ func (a_extension_37 *A_extension_37) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_37 *A_extension_37) GetName() (res string) {
+	if a_extension_37 == nil {
+		return ""
+	}
 	return a_extension_37.Name
 }
 
@@ -13124,6 +14478,9 @@ func (a_extension_38 *A_extension_38) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_38 *A_extension_38) GetName() (res string) {
+	if a_extension_38 == nil {
+		return ""
+	}
 	return a_extension_38.Name
 }
 
@@ -13164,6 +14521,9 @@ func (a_extension_39 *A_extension_39) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_39 *A_extension_39) GetName() (res string) {
+	if a_extension_39 == nil {
+		return ""
+	}
 	return a_extension_39.Name
 }
 
@@ -13204,6 +14564,9 @@ func (a_extension_4 *A_extension_4) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_4 *A_extension_4) GetName() (res string) {
+	if a_extension_4 == nil {
+		return ""
+	}
 	return a_extension_4.Name
 }
 
@@ -13244,6 +14607,9 @@ func (a_extension_40 *A_extension_40) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_40 *A_extension_40) GetName() (res string) {
+	if a_extension_40 == nil {
+		return ""
+	}
 	return a_extension_40.Name
 }
 
@@ -13284,6 +14650,9 @@ func (a_extension_41 *A_extension_41) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_41 *A_extension_41) GetName() (res string) {
+	if a_extension_41 == nil {
+		return ""
+	}
 	return a_extension_41.Name
 }
 
@@ -13324,6 +14693,9 @@ func (a_extension_42 *A_extension_42) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_42 *A_extension_42) GetName() (res string) {
+	if a_extension_42 == nil {
+		return ""
+	}
 	return a_extension_42.Name
 }
 
@@ -13364,6 +14736,9 @@ func (a_extension_43 *A_extension_43) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_43 *A_extension_43) GetName() (res string) {
+	if a_extension_43 == nil {
+		return ""
+	}
 	return a_extension_43.Name
 }
 
@@ -13404,6 +14779,9 @@ func (a_extension_44 *A_extension_44) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_44 *A_extension_44) GetName() (res string) {
+	if a_extension_44 == nil {
+		return ""
+	}
 	return a_extension_44.Name
 }
 
@@ -13444,6 +14822,9 @@ func (a_extension_45 *A_extension_45) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_45 *A_extension_45) GetName() (res string) {
+	if a_extension_45 == nil {
+		return ""
+	}
 	return a_extension_45.Name
 }
 
@@ -13484,6 +14865,9 @@ func (a_extension_46 *A_extension_46) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_46 *A_extension_46) GetName() (res string) {
+	if a_extension_46 == nil {
+		return ""
+	}
 	return a_extension_46.Name
 }
 
@@ -13524,6 +14908,9 @@ func (a_extension_47 *A_extension_47) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_47 *A_extension_47) GetName() (res string) {
+	if a_extension_47 == nil {
+		return ""
+	}
 	return a_extension_47.Name
 }
 
@@ -13564,6 +14951,9 @@ func (a_extension_48 *A_extension_48) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_48 *A_extension_48) GetName() (res string) {
+	if a_extension_48 == nil {
+		return ""
+	}
 	return a_extension_48.Name
 }
 
@@ -13604,6 +14994,9 @@ func (a_extension_49 *A_extension_49) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_49 *A_extension_49) GetName() (res string) {
+	if a_extension_49 == nil {
+		return ""
+	}
 	return a_extension_49.Name
 }
 
@@ -13644,6 +15037,9 @@ func (a_extension_5 *A_extension_5) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_5 *A_extension_5) GetName() (res string) {
+	if a_extension_5 == nil {
+		return ""
+	}
 	return a_extension_5.Name
 }
 
@@ -13684,6 +15080,9 @@ func (a_extension_50 *A_extension_50) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_50 *A_extension_50) GetName() (res string) {
+	if a_extension_50 == nil {
+		return ""
+	}
 	return a_extension_50.Name
 }
 
@@ -13724,6 +15123,9 @@ func (a_extension_51 *A_extension_51) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_51 *A_extension_51) GetName() (res string) {
+	if a_extension_51 == nil {
+		return ""
+	}
 	return a_extension_51.Name
 }
 
@@ -13764,6 +15166,9 @@ func (a_extension_52 *A_extension_52) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_52 *A_extension_52) GetName() (res string) {
+	if a_extension_52 == nil {
+		return ""
+	}
 	return a_extension_52.Name
 }
 
@@ -13804,6 +15209,9 @@ func (a_extension_53 *A_extension_53) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_53 *A_extension_53) GetName() (res string) {
+	if a_extension_53 == nil {
+		return ""
+	}
 	return a_extension_53.Name
 }
 
@@ -13844,6 +15252,9 @@ func (a_extension_54 *A_extension_54) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_54 *A_extension_54) GetName() (res string) {
+	if a_extension_54 == nil {
+		return ""
+	}
 	return a_extension_54.Name
 }
 
@@ -13884,6 +15295,9 @@ func (a_extension_55 *A_extension_55) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_55 *A_extension_55) GetName() (res string) {
+	if a_extension_55 == nil {
+		return ""
+	}
 	return a_extension_55.Name
 }
 
@@ -13924,6 +15338,9 @@ func (a_extension_56 *A_extension_56) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_56 *A_extension_56) GetName() (res string) {
+	if a_extension_56 == nil {
+		return ""
+	}
 	return a_extension_56.Name
 }
 
@@ -13964,6 +15381,9 @@ func (a_extension_57 *A_extension_57) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_57 *A_extension_57) GetName() (res string) {
+	if a_extension_57 == nil {
+		return ""
+	}
 	return a_extension_57.Name
 }
 
@@ -14004,6 +15424,9 @@ func (a_extension_58 *A_extension_58) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_58 *A_extension_58) GetName() (res string) {
+	if a_extension_58 == nil {
+		return ""
+	}
 	return a_extension_58.Name
 }
 
@@ -14044,6 +15467,9 @@ func (a_extension_6 *A_extension_6) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_6 *A_extension_6) GetName() (res string) {
+	if a_extension_6 == nil {
+		return ""
+	}
 	return a_extension_6.Name
 }
 
@@ -14084,6 +15510,9 @@ func (a_extension_7 *A_extension_7) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_7 *A_extension_7) GetName() (res string) {
+	if a_extension_7 == nil {
+		return ""
+	}
 	return a_extension_7.Name
 }
 
@@ -14124,6 +15553,9 @@ func (a_extension_8 *A_extension_8) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_8 *A_extension_8) GetName() (res string) {
+	if a_extension_8 == nil {
+		return ""
+	}
 	return a_extension_8.Name
 }
 
@@ -14164,6 +15596,9 @@ func (a_extension_9 *A_extension_9) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_extension_9 *A_extension_9) GetName() (res string) {
+	if a_extension_9 == nil {
+		return ""
+	}
 	return a_extension_9.Name
 }
 
@@ -14204,6 +15639,9 @@ func (abstractapproachlegtype *AbstractApproachLegType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (abstractapproachlegtype *AbstractApproachLegType) GetName() (res string) {
+	if abstractapproachlegtype == nil {
+		return ""
+	}
 	return abstractapproachlegtype.Name
 }
 
@@ -14244,6 +15682,9 @@ func (abstractproceduretype *AbstractProcedureType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstractproceduretype *AbstractProcedureType) GetName() (res string) {
+	if abstractproceduretype == nil {
+		return ""
+	}
 	return abstractproceduretype.Name
 }
 
@@ -14284,6 +15725,9 @@ func (abstractpropertieswithscheduletype *AbstractPropertiesWithScheduleType) St
 
 // for satisfaction of GongStruct interface
 func (abstractpropertieswithscheduletype *AbstractPropertiesWithScheduleType) GetName() (res string) {
+	if abstractpropertieswithscheduletype == nil {
+		return ""
+	}
 	return abstractpropertieswithscheduletype.Name
 }
 
@@ -14324,6 +15768,9 @@ func (abstractsegmentlegtype *AbstractSegmentLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstractsegmentlegtype *AbstractSegmentLegType) GetName() (res string) {
+	if abstractsegmentlegtype == nil {
+		return ""
+	}
 	return abstractsegmentlegtype.Name
 }
 
@@ -14364,6 +15811,9 @@ func (abstractsegmentpointtype *AbstractSegmentPointType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (abstractsegmentpointtype *AbstractSegmentPointType) GetName() (res string) {
+	if abstractsegmentpointtype == nil {
+		return ""
+	}
 	return abstractsegmentpointtype.Name
 }
 
@@ -14404,6 +15854,9 @@ func (aerialrefuellingpointtype *AerialRefuellingPointType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (aerialrefuellingpointtype *AerialRefuellingPointType) GetName() (res string) {
+	if aerialrefuellingpointtype == nil {
+		return ""
+	}
 	return aerialrefuellingpointtype.Name
 }
 
@@ -14444,6 +15897,9 @@ func (aircraftcharacteristicpropertytype *AircraftCharacteristicPropertyType) St
 
 // for satisfaction of GongStruct interface
 func (aircraftcharacteristicpropertytype *AircraftCharacteristicPropertyType) GetName() (res string) {
+	if aircraftcharacteristicpropertytype == nil {
+		return ""
+	}
 	return aircraftcharacteristicpropertytype.Name
 }
 
@@ -14484,6 +15940,9 @@ func (aircraftcharacteristictype *AircraftCharacteristicType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (aircraftcharacteristictype *AircraftCharacteristicType) GetName() (res string) {
+	if aircraftcharacteristictype == nil {
+		return ""
+	}
 	return aircraftcharacteristictype.Name
 }
 
@@ -14524,6 +15983,9 @@ func (airportheliportpropertytype *AirportHeliportPropertyType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (airportheliportpropertytype *AirportHeliportPropertyType) GetName() (res string) {
+	if airportheliportpropertytype == nil {
+		return ""
+	}
 	return airportheliportpropertytype.Name
 }
 
@@ -14564,6 +16026,9 @@ func (altimetersourcepropertytype *AltimeterSourcePropertyType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (altimetersourcepropertytype *AltimeterSourcePropertyType) GetName() (res string) {
+	if altimetersourcepropertytype == nil {
+		return ""
+	}
 	return altimetersourcepropertytype.Name
 }
 
@@ -14604,6 +16069,9 @@ func (altitudeadjustmentpropertytype *AltitudeAdjustmentPropertyType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (altitudeadjustmentpropertytype *AltitudeAdjustmentPropertyType) GetName() (res string) {
+	if altitudeadjustmentpropertytype == nil {
+		return ""
+	}
 	return altitudeadjustmentpropertytype.Name
 }
 
@@ -14644,6 +16112,9 @@ func (altitudeadjustmenttype *AltitudeAdjustmentType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (altitudeadjustmenttype *AltitudeAdjustmentType) GetName() (res string) {
+	if altitudeadjustmenttype == nil {
+		return ""
+	}
 	return altitudeadjustmenttype.Name
 }
 
@@ -14684,6 +16155,9 @@ func (angleindicationpropertytype *AngleIndicationPropertyType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (angleindicationpropertytype *AngleIndicationPropertyType) GetName() (res string) {
+	if angleindicationpropertytype == nil {
+		return ""
+	}
 	return angleindicationpropertytype.Name
 }
 
@@ -14724,6 +16198,9 @@ func (angleusepropertytype *AngleUsePropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (angleusepropertytype *AngleUsePropertyType) GetName() (res string) {
+	if angleusepropertytype == nil {
+		return ""
+	}
 	return angleusepropertytype.Name
 }
 
@@ -14764,6 +16241,9 @@ func (angleusetype *AngleUseType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (angleusetype *AngleUseType) GetName() (res string) {
+	if angleusetype == nil {
+		return ""
+	}
 	return angleusetype.Name
 }
 
@@ -14804,6 +16284,9 @@ func (approachaltitudetablepropertytype *ApproachAltitudeTablePropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (approachaltitudetablepropertytype *ApproachAltitudeTablePropertyType) GetName() (res string) {
+	if approachaltitudetablepropertytype == nil {
+		return ""
+	}
 	return approachaltitudetablepropertytype.Name
 }
 
@@ -14844,6 +16327,9 @@ func (approachaltitudetabletype *ApproachAltitudeTableType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (approachaltitudetabletype *ApproachAltitudeTableType) GetName() (res string) {
+	if approachaltitudetabletype == nil {
+		return ""
+	}
 	return approachaltitudetabletype.Name
 }
 
@@ -14884,6 +16370,9 @@ func (approachconditionpropertytype *ApproachConditionPropertyType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (approachconditionpropertytype *ApproachConditionPropertyType) GetName() (res string) {
+	if approachconditionpropertytype == nil {
+		return ""
+	}
 	return approachconditionpropertytype.Name
 }
 
@@ -14924,6 +16413,9 @@ func (approachconditiontype *ApproachConditionType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (approachconditiontype *ApproachConditionType) GetName() (res string) {
+	if approachconditiontype == nil {
+		return ""
+	}
 	return approachconditiontype.Name
 }
 
@@ -14964,6 +16456,9 @@ func (approachdistancetablepropertytype *ApproachDistanceTablePropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (approachdistancetablepropertytype *ApproachDistanceTablePropertyType) GetName() (res string) {
+	if approachdistancetablepropertytype == nil {
+		return ""
+	}
 	return approachdistancetablepropertytype.Name
 }
 
@@ -15004,6 +16499,9 @@ func (approachdistancetabletype *ApproachDistanceTableType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (approachdistancetabletype *ApproachDistanceTableType) GetName() (res string) {
+	if approachdistancetabletype == nil {
+		return ""
+	}
 	return approachdistancetabletype.Name
 }
 
@@ -15044,6 +16542,9 @@ func (approachtimingtablepropertytype *ApproachTimingTablePropertyType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (approachtimingtablepropertytype *ApproachTimingTablePropertyType) GetName() (res string) {
+	if approachtimingtablepropertytype == nil {
+		return ""
+	}
 	return approachtimingtablepropertytype.Name
 }
 
@@ -15084,6 +16585,9 @@ func (approachtimingtabletype *ApproachTimingTableType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (approachtimingtabletype *ApproachTimingTableType) GetName() (res string) {
+	if approachtimingtabletype == nil {
+		return ""
+	}
 	return approachtimingtabletype.Name
 }
 
@@ -15124,6 +16628,9 @@ func (arrivalfeederlegtimeslicepropertytype *ArrivalFeederLegTimeSlicePropertyTy
 
 // for satisfaction of GongStruct interface
 func (arrivalfeederlegtimeslicepropertytype *ArrivalFeederLegTimeSlicePropertyType) GetName() (res string) {
+	if arrivalfeederlegtimeslicepropertytype == nil {
+		return ""
+	}
 	return arrivalfeederlegtimeslicepropertytype.Name
 }
 
@@ -15164,6 +16671,9 @@ func (arrivalfeederlegtimeslicetype *ArrivalFeederLegTimeSliceType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (arrivalfeederlegtimeslicetype *ArrivalFeederLegTimeSliceType) GetName() (res string) {
+	if arrivalfeederlegtimeslicetype == nil {
+		return ""
+	}
 	return arrivalfeederlegtimeslicetype.Name
 }
 
@@ -15204,6 +16714,9 @@ func (arrivalfeederlegtype *ArrivalFeederLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (arrivalfeederlegtype *ArrivalFeederLegType) GetName() (res string) {
+	if arrivalfeederlegtype == nil {
+		return ""
+	}
 	return arrivalfeederlegtype.Name
 }
 
@@ -15244,6 +16757,9 @@ func (arrivallegtimeslicepropertytype *ArrivalLegTimeSlicePropertyType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (arrivallegtimeslicepropertytype *ArrivalLegTimeSlicePropertyType) GetName() (res string) {
+	if arrivallegtimeslicepropertytype == nil {
+		return ""
+	}
 	return arrivallegtimeslicepropertytype.Name
 }
 
@@ -15284,6 +16800,9 @@ func (arrivallegtimeslicetype *ArrivalLegTimeSliceType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (arrivallegtimeslicetype *ArrivalLegTimeSliceType) GetName() (res string) {
+	if arrivallegtimeslicetype == nil {
+		return ""
+	}
 	return arrivallegtimeslicetype.Name
 }
 
@@ -15324,6 +16843,9 @@ func (arrivallegtype *ArrivalLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (arrivallegtype *ArrivalLegType) GetName() (res string) {
+	if arrivallegtype == nil {
+		return ""
+	}
 	return arrivallegtype.Name
 }
 
@@ -15364,6 +16886,9 @@ func (circlesectorpropertytype *CircleSectorPropertyType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (circlesectorpropertytype *CircleSectorPropertyType) GetName() (res string) {
+	if circlesectorpropertytype == nil {
+		return ""
+	}
 	return circlesectorpropertytype.Name
 }
 
@@ -15404,6 +16929,9 @@ func (circlesectortype *CircleSectorType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (circlesectortype *CircleSectorType) GetName() (res string) {
+	if circlesectortype == nil {
+		return ""
+	}
 	return circlesectortype.Name
 }
 
@@ -15444,6 +16972,9 @@ func (circlingareatimeslicepropertytype *CirclingAreaTimeSlicePropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (circlingareatimeslicepropertytype *CirclingAreaTimeSlicePropertyType) GetName() (res string) {
+	if circlingareatimeslicepropertytype == nil {
+		return ""
+	}
 	return circlingareatimeslicepropertytype.Name
 }
 
@@ -15484,6 +17015,9 @@ func (circlingareatimeslicetype *CirclingAreaTimeSliceType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (circlingareatimeslicetype *CirclingAreaTimeSliceType) GetName() (res string) {
+	if circlingareatimeslicetype == nil {
+		return ""
+	}
 	return circlingareatimeslicetype.Name
 }
 
@@ -15524,6 +17058,9 @@ func (circlingareatype *CirclingAreaType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (circlingareatype *CirclingAreaType) GetName() (res string) {
+	if circlingareatype == nil {
+		return ""
+	}
 	return circlingareatype.Name
 }
 
@@ -15564,6 +17101,9 @@ func (circlingrestrictionpropertytype *CirclingRestrictionPropertyType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (circlingrestrictionpropertytype *CirclingRestrictionPropertyType) GetName() (res string) {
+	if circlingrestrictionpropertytype == nil {
+		return ""
+	}
 	return circlingrestrictionpropertytype.Name
 }
 
@@ -15604,6 +17144,9 @@ func (circlingrestrictiontype *CirclingRestrictionType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (circlingrestrictiontype *CirclingRestrictionType) GetName() (res string) {
+	if circlingrestrictiontype == nil {
+		return ""
+	}
 	return circlingrestrictiontype.Name
 }
 
@@ -15644,6 +17187,9 @@ func (curvepropertytype *CurvePropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (curvepropertytype *CurvePropertyType) GetName() (res string) {
+	if curvepropertytype == nil {
+		return ""
+	}
 	return curvepropertytype.Name
 }
 
@@ -15684,6 +17230,9 @@ func (curvetype *CurveType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (curvetype *CurveType) GetName() (res string) {
+	if curvetype == nil {
+		return ""
+	}
 	return curvetype.Name
 }
 
@@ -15724,6 +17273,9 @@ func (dmepropertytype *DMEPropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (dmepropertytype *DMEPropertyType) GetName() (res string) {
+	if dmepropertytype == nil {
+		return ""
+	}
 	return dmepropertytype.Name
 }
 
@@ -15764,6 +17316,9 @@ func (departurearrivalconditionpropertytype *DepartureArrivalConditionPropertyTy
 
 // for satisfaction of GongStruct interface
 func (departurearrivalconditionpropertytype *DepartureArrivalConditionPropertyType) GetName() (res string) {
+	if departurearrivalconditionpropertytype == nil {
+		return ""
+	}
 	return departurearrivalconditionpropertytype.Name
 }
 
@@ -15804,6 +17359,9 @@ func (departurearrivalconditiontype *DepartureArrivalConditionType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (departurearrivalconditiontype *DepartureArrivalConditionType) GetName() (res string) {
+	if departurearrivalconditiontype == nil {
+		return ""
+	}
 	return departurearrivalconditiontype.Name
 }
 
@@ -15844,6 +17402,9 @@ func (departurelegtimeslicepropertytype *DepartureLegTimeSlicePropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (departurelegtimeslicepropertytype *DepartureLegTimeSlicePropertyType) GetName() (res string) {
+	if departurelegtimeslicepropertytype == nil {
+		return ""
+	}
 	return departurelegtimeslicepropertytype.Name
 }
 
@@ -15884,6 +17445,9 @@ func (departurelegtimeslicetype *DepartureLegTimeSliceType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (departurelegtimeslicetype *DepartureLegTimeSliceType) GetName() (res string) {
+	if departurelegtimeslicetype == nil {
+		return ""
+	}
 	return departurelegtimeslicetype.Name
 }
 
@@ -15924,6 +17488,9 @@ func (departurelegtype *DepartureLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (departurelegtype *DepartureLegType) GetName() (res string) {
+	if departurelegtype == nil {
+		return ""
+	}
 	return departurelegtype.Name
 }
 
@@ -15964,6 +17531,9 @@ func (designatedpointpropertytype *DesignatedPointPropertyType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (designatedpointpropertytype *DesignatedPointPropertyType) GetName() (res string) {
+	if designatedpointpropertytype == nil {
+		return ""
+	}
 	return designatedpointpropertytype.Name
 }
 
@@ -16004,6 +17574,9 @@ func (distanceindicationpropertytype *DistanceIndicationPropertyType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (distanceindicationpropertytype *DistanceIndicationPropertyType) GetName() (res string) {
+	if distanceindicationpropertytype == nil {
+		return ""
+	}
 	return distanceindicationpropertytype.Name
 }
 
@@ -16044,6 +17617,9 @@ func (elevatedcurvetype *ElevatedCurveType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (elevatedcurvetype *ElevatedCurveType) GetName() (res string) {
+	if elevatedcurvetype == nil {
+		return ""
+	}
 	return elevatedcurvetype.Name
 }
 
@@ -16084,6 +17660,9 @@ func (elevatedpointtype *ElevatedPointType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (elevatedpointtype *ElevatedPointType) GetName() (res string) {
+	if elevatedpointtype == nil {
+		return ""
+	}
 	return elevatedpointtype.Name
 }
 
@@ -16124,6 +17703,9 @@ func (elevatedsurfacetype *ElevatedSurfaceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (elevatedsurfacetype *ElevatedSurfaceType) GetName() (res string) {
+	if elevatedsurfacetype == nil {
+		return ""
+	}
 	return elevatedsurfacetype.Name
 }
 
@@ -16164,6 +17746,9 @@ func (enroutesegmentpointtype *EnRouteSegmentPointType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (enroutesegmentpointtype *EnRouteSegmentPointType) GetName() (res string) {
+	if enroutesegmentpointtype == nil {
+		return ""
+	}
 	return enroutesegmentpointtype.Name
 }
 
@@ -16204,6 +17789,9 @@ func (equipmentunavailableadjustmentcolumnpropertytype *EquipmentUnavailableAdju
 
 // for satisfaction of GongStruct interface
 func (equipmentunavailableadjustmentcolumnpropertytype *EquipmentUnavailableAdjustmentColumnPropertyType) GetName() (res string) {
+	if equipmentunavailableadjustmentcolumnpropertytype == nil {
+		return ""
+	}
 	return equipmentunavailableadjustmentcolumnpropertytype.Name
 }
 
@@ -16244,6 +17832,9 @@ func (equipmentunavailableadjustmentcolumntype *EquipmentUnavailableAdjustmentCo
 
 // for satisfaction of GongStruct interface
 func (equipmentunavailableadjustmentcolumntype *EquipmentUnavailableAdjustmentColumnType) GetName() (res string) {
+	if equipmentunavailableadjustmentcolumntype == nil {
+		return ""
+	}
 	return equipmentunavailableadjustmentcolumntype.Name
 }
 
@@ -16284,6 +17875,9 @@ func (equipmentunavailableadjustmentpropertytype *EquipmentUnavailableAdjustment
 
 // for satisfaction of GongStruct interface
 func (equipmentunavailableadjustmentpropertytype *EquipmentUnavailableAdjustmentPropertyType) GetName() (res string) {
+	if equipmentunavailableadjustmentpropertytype == nil {
+		return ""
+	}
 	return equipmentunavailableadjustmentpropertytype.Name
 }
 
@@ -16324,6 +17918,9 @@ func (equipmentunavailableadjustmenttype *EquipmentUnavailableAdjustmentType) St
 
 // for satisfaction of GongStruct interface
 func (equipmentunavailableadjustmenttype *EquipmentUnavailableAdjustmentType) GetName() (res string) {
+	if equipmentunavailableadjustmenttype == nil {
+		return ""
+	}
 	return equipmentunavailableadjustmenttype.Name
 }
 
@@ -16364,6 +17961,9 @@ func (fasdatablockpropertytype *FASDataBlockPropertyType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (fasdatablockpropertytype *FASDataBlockPropertyType) GetName() (res string) {
+	if fasdatablockpropertytype == nil {
+		return ""
+	}
 	return fasdatablockpropertytype.Name
 }
 
@@ -16404,6 +18004,9 @@ func (fasdatablocktype *FASDataBlockType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (fasdatablocktype *FASDataBlockType) GetName() (res string) {
+	if fasdatablocktype == nil {
+		return ""
+	}
 	return fasdatablocktype.Name
 }
 
@@ -16444,6 +18047,9 @@ func (finallegtimeslicepropertytype *FinalLegTimeSlicePropertyType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (finallegtimeslicepropertytype *FinalLegTimeSlicePropertyType) GetName() (res string) {
+	if finallegtimeslicepropertytype == nil {
+		return ""
+	}
 	return finallegtimeslicepropertytype.Name
 }
 
@@ -16484,6 +18090,9 @@ func (finallegtimeslicetype *FinalLegTimeSliceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (finallegtimeslicetype *FinalLegTimeSliceType) GetName() (res string) {
+	if finallegtimeslicetype == nil {
+		return ""
+	}
 	return finallegtimeslicetype.Name
 }
 
@@ -16524,6 +18133,9 @@ func (finallegtype *FinalLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (finallegtype *FinalLegType) GetName() (res string) {
+	if finallegtype == nil {
+		return ""
+	}
 	return finallegtype.Name
 }
 
@@ -16564,6 +18176,9 @@ func (finalprofilepropertytype *FinalProfilePropertyType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (finalprofilepropertytype *FinalProfilePropertyType) GetName() (res string) {
+	if finalprofilepropertytype == nil {
+		return ""
+	}
 	return finalprofilepropertytype.Name
 }
 
@@ -16604,6 +18219,9 @@ func (finalprofiletype *FinalProfileType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (finalprofiletype *FinalProfileType) GetName() (res string) {
+	if finalprofiletype == nil {
+		return ""
+	}
 	return finalprofiletype.Name
 }
 
@@ -16644,6 +18262,9 @@ func (holdingassessmenttimeslicepropertytype *HoldingAssessmentTimeSliceProperty
 
 // for satisfaction of GongStruct interface
 func (holdingassessmenttimeslicepropertytype *HoldingAssessmentTimeSlicePropertyType) GetName() (res string) {
+	if holdingassessmenttimeslicepropertytype == nil {
+		return ""
+	}
 	return holdingassessmenttimeslicepropertytype.Name
 }
 
@@ -16684,6 +18305,9 @@ func (holdingassessmenttimeslicetype *HoldingAssessmentTimeSliceType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (holdingassessmenttimeslicetype *HoldingAssessmentTimeSliceType) GetName() (res string) {
+	if holdingassessmenttimeslicetype == nil {
+		return ""
+	}
 	return holdingassessmenttimeslicetype.Name
 }
 
@@ -16724,6 +18348,9 @@ func (holdingassessmenttype *HoldingAssessmentType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (holdingassessmenttype *HoldingAssessmentType) GetName() (res string) {
+	if holdingassessmenttype == nil {
+		return ""
+	}
 	return holdingassessmenttype.Name
 }
 
@@ -16764,6 +18391,9 @@ func (holdingpatterndistancepropertytype *HoldingPatternDistancePropertyType) St
 
 // for satisfaction of GongStruct interface
 func (holdingpatterndistancepropertytype *HoldingPatternDistancePropertyType) GetName() (res string) {
+	if holdingpatterndistancepropertytype == nil {
+		return ""
+	}
 	return holdingpatterndistancepropertytype.Name
 }
 
@@ -16804,6 +18434,9 @@ func (holdingpatterndistancetype *HoldingPatternDistanceType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (holdingpatterndistancetype *HoldingPatternDistanceType) GetName() (res string) {
+	if holdingpatterndistancetype == nil {
+		return ""
+	}
 	return holdingpatterndistancetype.Name
 }
 
@@ -16844,6 +18477,9 @@ func (holdingpatterndurationpropertytype *HoldingPatternDurationPropertyType) St
 
 // for satisfaction of GongStruct interface
 func (holdingpatterndurationpropertytype *HoldingPatternDurationPropertyType) GetName() (res string) {
+	if holdingpatterndurationpropertytype == nil {
+		return ""
+	}
 	return holdingpatterndurationpropertytype.Name
 }
 
@@ -16884,6 +18520,9 @@ func (holdingpatterndurationtype *HoldingPatternDurationType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (holdingpatterndurationtype *HoldingPatternDurationType) GetName() (res string) {
+	if holdingpatterndurationtype == nil {
+		return ""
+	}
 	return holdingpatterndurationtype.Name
 }
 
@@ -16924,6 +18563,9 @@ func (holdingpatternpropertytype *HoldingPatternPropertyType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (holdingpatternpropertytype *HoldingPatternPropertyType) GetName() (res string) {
+	if holdingpatternpropertytype == nil {
+		return ""
+	}
 	return holdingpatternpropertytype.Name
 }
 
@@ -16964,6 +18606,9 @@ func (holdingpatterntimeslicepropertytype *HoldingPatternTimeSlicePropertyType) 
 
 // for satisfaction of GongStruct interface
 func (holdingpatterntimeslicepropertytype *HoldingPatternTimeSlicePropertyType) GetName() (res string) {
+	if holdingpatterntimeslicepropertytype == nil {
+		return ""
+	}
 	return holdingpatterntimeslicepropertytype.Name
 }
 
@@ -17004,6 +18649,9 @@ func (holdingpatterntimeslicetype *HoldingPatternTimeSliceType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (holdingpatterntimeslicetype *HoldingPatternTimeSliceType) GetName() (res string) {
+	if holdingpatterntimeslicetype == nil {
+		return ""
+	}
 	return holdingpatterntimeslicetype.Name
 }
 
@@ -17044,6 +18692,9 @@ func (holdingpatterntype *HoldingPatternType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (holdingpatterntype *HoldingPatternType) GetName() (res string) {
+	if holdingpatterntype == nil {
+		return ""
+	}
 	return holdingpatterntype.Name
 }
 
@@ -17084,6 +18735,9 @@ func (holdingusepropertytype *HoldingUsePropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (holdingusepropertytype *HoldingUsePropertyType) GetName() (res string) {
+	if holdingusepropertytype == nil {
+		return ""
+	}
 	return holdingusepropertytype.Name
 }
 
@@ -17124,6 +18778,9 @@ func (holdingusetype *HoldingUseType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (holdingusetype *HoldingUseType) GetName() (res string) {
+	if holdingusetype == nil {
+		return ""
+	}
 	return holdingusetype.Name
 }
 
@@ -17164,6 +18821,9 @@ func (initiallegtimeslicepropertytype *InitialLegTimeSlicePropertyType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (initiallegtimeslicepropertytype *InitialLegTimeSlicePropertyType) GetName() (res string) {
+	if initiallegtimeslicepropertytype == nil {
+		return ""
+	}
 	return initiallegtimeslicepropertytype.Name
 }
 
@@ -17204,6 +18864,9 @@ func (initiallegtimeslicetype *InitialLegTimeSliceType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (initiallegtimeslicetype *InitialLegTimeSliceType) GetName() (res string) {
+	if initiallegtimeslicetype == nil {
+		return ""
+	}
 	return initiallegtimeslicetype.Name
 }
 
@@ -17244,6 +18907,9 @@ func (initiallegtype *InitialLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (initiallegtype *InitialLegType) GetName() (res string) {
+	if initiallegtype == nil {
+		return ""
+	}
 	return initiallegtype.Name
 }
 
@@ -17284,6 +18950,9 @@ func (instrumentapproachprocedurepropertytype *InstrumentApproachProcedureProper
 
 // for satisfaction of GongStruct interface
 func (instrumentapproachprocedurepropertytype *InstrumentApproachProcedurePropertyType) GetName() (res string) {
+	if instrumentapproachprocedurepropertytype == nil {
+		return ""
+	}
 	return instrumentapproachprocedurepropertytype.Name
 }
 
@@ -17324,6 +18993,9 @@ func (instrumentapproachproceduretimeslicepropertytype *InstrumentApproachProced
 
 // for satisfaction of GongStruct interface
 func (instrumentapproachproceduretimeslicepropertytype *InstrumentApproachProcedureTimeSlicePropertyType) GetName() (res string) {
+	if instrumentapproachproceduretimeslicepropertytype == nil {
+		return ""
+	}
 	return instrumentapproachproceduretimeslicepropertytype.Name
 }
 
@@ -17364,6 +19036,9 @@ func (instrumentapproachproceduretimeslicetype *InstrumentApproachProcedureTimeS
 
 // for satisfaction of GongStruct interface
 func (instrumentapproachproceduretimeslicetype *InstrumentApproachProcedureTimeSliceType) GetName() (res string) {
+	if instrumentapproachproceduretimeslicetype == nil {
+		return ""
+	}
 	return instrumentapproachproceduretimeslicetype.Name
 }
 
@@ -17404,6 +19079,9 @@ func (instrumentapproachproceduretype *InstrumentApproachProcedureType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (instrumentapproachproceduretype *InstrumentApproachProcedureType) GetName() (res string) {
+	if instrumentapproachproceduretype == nil {
+		return ""
+	}
 	return instrumentapproachproceduretype.Name
 }
 
@@ -17444,6 +19122,9 @@ func (intermediatelegtimeslicepropertytype *IntermediateLegTimeSlicePropertyType
 
 // for satisfaction of GongStruct interface
 func (intermediatelegtimeslicepropertytype *IntermediateLegTimeSlicePropertyType) GetName() (res string) {
+	if intermediatelegtimeslicepropertytype == nil {
+		return ""
+	}
 	return intermediatelegtimeslicepropertytype.Name
 }
 
@@ -17484,6 +19165,9 @@ func (intermediatelegtimeslicetype *IntermediateLegTimeSliceType) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (intermediatelegtimeslicetype *IntermediateLegTimeSliceType) GetName() (res string) {
+	if intermediatelegtimeslicetype == nil {
+		return ""
+	}
 	return intermediatelegtimeslicetype.Name
 }
 
@@ -17524,6 +19208,9 @@ func (intermediatelegtype *IntermediateLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (intermediatelegtype *IntermediateLegType) GetName() (res string) {
+	if intermediatelegtype == nil {
+		return ""
+	}
 	return intermediatelegtype.Name
 }
 
@@ -17564,6 +19251,9 @@ func (landingtakeoffareacollectionpropertytype *LandingTakeoffAreaCollectionProp
 
 // for satisfaction of GongStruct interface
 func (landingtakeoffareacollectionpropertytype *LandingTakeoffAreaCollectionPropertyType) GetName() (res string) {
+	if landingtakeoffareacollectionpropertytype == nil {
+		return ""
+	}
 	return landingtakeoffareacollectionpropertytype.Name
 }
 
@@ -17604,6 +19294,9 @@ func (landingtakeoffareacollectiontype *LandingTakeoffAreaCollectionType) StageV
 
 // for satisfaction of GongStruct interface
 func (landingtakeoffareacollectiontype *LandingTakeoffAreaCollectionType) GetName() (res string) {
+	if landingtakeoffareacollectiontype == nil {
+		return ""
+	}
 	return landingtakeoffareacollectiontype.Name
 }
 
@@ -17644,6 +19337,9 @@ func (linguisticnotepropertytype *LinguisticNotePropertyType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (linguisticnotepropertytype *LinguisticNotePropertyType) GetName() (res string) {
+	if linguisticnotepropertytype == nil {
+		return ""
+	}
 	return linguisticnotepropertytype.Name
 }
 
@@ -17684,6 +19380,9 @@ func (linguisticnotetype *LinguisticNoteType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (linguisticnotetype *LinguisticNoteType) GetName() (res string) {
+	if linguisticnotetype == nil {
+		return ""
+	}
 	return linguisticnotetype.Name
 }
 
@@ -17724,6 +19423,9 @@ func (minimapropertytype *MinimaPropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (minimapropertytype *MinimaPropertyType) GetName() (res string) {
+	if minimapropertytype == nil {
+		return ""
+	}
 	return minimapropertytype.Name
 }
 
@@ -17764,6 +19466,9 @@ func (minimatype *MinimaType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (minimatype *MinimaType) GetName() (res string) {
+	if minimatype == nil {
+		return ""
+	}
 	return minimatype.Name
 }
 
@@ -17804,6 +19509,9 @@ func (missedapproachgrouppropertytype *MissedApproachGroupPropertyType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (missedapproachgrouppropertytype *MissedApproachGroupPropertyType) GetName() (res string) {
+	if missedapproachgrouppropertytype == nil {
+		return ""
+	}
 	return missedapproachgrouppropertytype.Name
 }
 
@@ -17844,6 +19552,9 @@ func (missedapproachgrouptype *MissedApproachGroupType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (missedapproachgrouptype *MissedApproachGroupType) GetName() (res string) {
+	if missedapproachgrouptype == nil {
+		return ""
+	}
 	return missedapproachgrouptype.Name
 }
 
@@ -17884,6 +19595,9 @@ func (missedapproachlegtimeslicepropertytype *MissedApproachLegTimeSliceProperty
 
 // for satisfaction of GongStruct interface
 func (missedapproachlegtimeslicepropertytype *MissedApproachLegTimeSlicePropertyType) GetName() (res string) {
+	if missedapproachlegtimeslicepropertytype == nil {
+		return ""
+	}
 	return missedapproachlegtimeslicepropertytype.Name
 }
 
@@ -17924,6 +19638,9 @@ func (missedapproachlegtimeslicetype *MissedApproachLegTimeSliceType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (missedapproachlegtimeslicetype *MissedApproachLegTimeSliceType) GetName() (res string) {
+	if missedapproachlegtimeslicetype == nil {
+		return ""
+	}
 	return missedapproachlegtimeslicetype.Name
 }
 
@@ -17964,6 +19681,9 @@ func (missedapproachlegtype *MissedApproachLegType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (missedapproachlegtype *MissedApproachLegType) GetName() (res string) {
+	if missedapproachlegtype == nil {
+		return ""
+	}
 	return missedapproachlegtype.Name
 }
 
@@ -18004,6 +19724,9 @@ func (navaidpropertytype *NavaidPropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (navaidpropertytype *NavaidPropertyType) GetName() (res string) {
+	if navaidpropertytype == nil {
+		return ""
+	}
 	return navaidpropertytype.Name
 }
 
@@ -18044,6 +19767,9 @@ func (navigationarearestrictiontimeslicepropertytype *NavigationAreaRestrictionT
 
 // for satisfaction of GongStruct interface
 func (navigationarearestrictiontimeslicepropertytype *NavigationAreaRestrictionTimeSlicePropertyType) GetName() (res string) {
+	if navigationarearestrictiontimeslicepropertytype == nil {
+		return ""
+	}
 	return navigationarearestrictiontimeslicepropertytype.Name
 }
 
@@ -18084,6 +19810,9 @@ func (navigationarearestrictiontimeslicetype *NavigationAreaRestrictionTimeSlice
 
 // for satisfaction of GongStruct interface
 func (navigationarearestrictiontimeslicetype *NavigationAreaRestrictionTimeSliceType) GetName() (res string) {
+	if navigationarearestrictiontimeslicetype == nil {
+		return ""
+	}
 	return navigationarearestrictiontimeslicetype.Name
 }
 
@@ -18124,6 +19853,9 @@ func (navigationarearestrictiontype *NavigationAreaRestrictionType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (navigationarearestrictiontype *NavigationAreaRestrictionType) GetName() (res string) {
+	if navigationarearestrictiontype == nil {
+		return ""
+	}
 	return navigationarearestrictiontype.Name
 }
 
@@ -18164,6 +19896,9 @@ func (navigationareasectorpropertytype *NavigationAreaSectorPropertyType) StageV
 
 // for satisfaction of GongStruct interface
 func (navigationareasectorpropertytype *NavigationAreaSectorPropertyType) GetName() (res string) {
+	if navigationareasectorpropertytype == nil {
+		return ""
+	}
 	return navigationareasectorpropertytype.Name
 }
 
@@ -18204,6 +19939,9 @@ func (navigationareasectortype *NavigationAreaSectorType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (navigationareasectortype *NavigationAreaSectorType) GetName() (res string) {
+	if navigationareasectortype == nil {
+		return ""
+	}
 	return navigationareasectortype.Name
 }
 
@@ -18244,6 +19982,9 @@ func (navigationareatimeslicepropertytype *NavigationAreaTimeSlicePropertyType) 
 
 // for satisfaction of GongStruct interface
 func (navigationareatimeslicepropertytype *NavigationAreaTimeSlicePropertyType) GetName() (res string) {
+	if navigationareatimeslicepropertytype == nil {
+		return ""
+	}
 	return navigationareatimeslicepropertytype.Name
 }
 
@@ -18284,6 +20025,9 @@ func (navigationareatimeslicetype *NavigationAreaTimeSliceType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (navigationareatimeslicetype *NavigationAreaTimeSliceType) GetName() (res string) {
+	if navigationareatimeslicetype == nil {
+		return ""
+	}
 	return navigationareatimeslicetype.Name
 }
 
@@ -18324,6 +20068,9 @@ func (navigationareatype *NavigationAreaType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (navigationareatype *NavigationAreaType) GetName() (res string) {
+	if navigationareatype == nil {
+		return ""
+	}
 	return navigationareatype.Name
 }
 
@@ -18364,6 +20111,9 @@ func (notepropertytype *NotePropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (notepropertytype *NotePropertyType) GetName() (res string) {
+	if notepropertytype == nil {
+		return ""
+	}
 	return notepropertytype.Name
 }
 
@@ -18404,6 +20154,9 @@ func (notetype *NoteType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (notetype *NoteType) GetName() (res string) {
+	if notetype == nil {
+		return ""
+	}
 	return notetype.Name
 }
 
@@ -18444,6 +20197,9 @@ func (obstacleassessmentareapropertytype *ObstacleAssessmentAreaPropertyType) St
 
 // for satisfaction of GongStruct interface
 func (obstacleassessmentareapropertytype *ObstacleAssessmentAreaPropertyType) GetName() (res string) {
+	if obstacleassessmentareapropertytype == nil {
+		return ""
+	}
 	return obstacleassessmentareapropertytype.Name
 }
 
@@ -18484,6 +20240,9 @@ func (obstacleassessmentareatype *ObstacleAssessmentAreaType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (obstacleassessmentareatype *ObstacleAssessmentAreaType) GetName() (res string) {
+	if obstacleassessmentareatype == nil {
+		return ""
+	}
 	return obstacleassessmentareatype.Name
 }
 
@@ -18524,6 +20283,9 @@ func (obstacleplacementpropertytype *ObstaclePlacementPropertyType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (obstacleplacementpropertytype *ObstaclePlacementPropertyType) GetName() (res string) {
+	if obstacleplacementpropertytype == nil {
+		return ""
+	}
 	return obstacleplacementpropertytype.Name
 }
 
@@ -18564,6 +20326,9 @@ func (obstacleplacementtype *ObstaclePlacementType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (obstacleplacementtype *ObstaclePlacementType) GetName() (res string) {
+	if obstacleplacementtype == nil {
+		return ""
+	}
 	return obstacleplacementtype.Name
 }
 
@@ -18604,6 +20369,9 @@ func (obstructionpropertytype *ObstructionPropertyType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (obstructionpropertytype *ObstructionPropertyType) GetName() (res string) {
+	if obstructionpropertytype == nil {
+		return ""
+	}
 	return obstructionpropertytype.Name
 }
 
@@ -18644,6 +20412,9 @@ func (obstructiontype *ObstructionType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (obstructiontype *ObstructionType) GetName() (res string) {
+	if obstructiontype == nil {
+		return ""
+	}
 	return obstructiontype.Name
 }
 
@@ -18684,6 +20455,9 @@ func (organisationauthoritypropertytype *OrganisationAuthorityPropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (organisationauthoritypropertytype *OrganisationAuthorityPropertyType) GetName() (res string) {
+	if organisationauthoritypropertytype == nil {
+		return ""
+	}
 	return organisationauthoritypropertytype.Name
 }
 
@@ -18724,6 +20498,9 @@ func (pointpropertytype *PointPropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pointpropertytype *PointPropertyType) GetName() (res string) {
+	if pointpropertytype == nil {
+		return ""
+	}
 	return pointpropertytype.Name
 }
 
@@ -18764,6 +20541,9 @@ func (pointreferencepropertytype *PointReferencePropertyType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (pointreferencepropertytype *PointReferencePropertyType) GetName() (res string) {
+	if pointreferencepropertytype == nil {
+		return ""
+	}
 	return pointreferencepropertytype.Name
 }
 
@@ -18804,6 +20584,9 @@ func (pointreferencetype *PointReferenceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pointreferencetype *PointReferenceType) GetName() (res string) {
+	if pointreferencetype == nil {
+		return ""
+	}
 	return pointreferencetype.Name
 }
 
@@ -18844,6 +20627,9 @@ func (pointtype *PointType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pointtype *PointType) GetName() (res string) {
+	if pointtype == nil {
+		return ""
+	}
 	return pointtype.Name
 }
 
@@ -18884,6 +20670,9 @@ func (procedureavailabilitypropertytype *ProcedureAvailabilityPropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (procedureavailabilitypropertytype *ProcedureAvailabilityPropertyType) GetName() (res string) {
+	if procedureavailabilitypropertytype == nil {
+		return ""
+	}
 	return procedureavailabilitypropertytype.Name
 }
 
@@ -18924,6 +20713,9 @@ func (procedureavailabilitytype *ProcedureAvailabilityType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (procedureavailabilitytype *ProcedureAvailabilityType) GetName() (res string) {
+	if procedureavailabilitytype == nil {
+		return ""
+	}
 	return procedureavailabilitytype.Name
 }
 
@@ -18964,6 +20756,9 @@ func (proceduredmetimeslicepropertytype *ProcedureDMETimeSlicePropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (proceduredmetimeslicepropertytype *ProcedureDMETimeSlicePropertyType) GetName() (res string) {
+	if proceduredmetimeslicepropertytype == nil {
+		return ""
+	}
 	return proceduredmetimeslicepropertytype.Name
 }
 
@@ -19004,6 +20799,9 @@ func (proceduredmetimeslicetype *ProcedureDMETimeSliceType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (proceduredmetimeslicetype *ProcedureDMETimeSliceType) GetName() (res string) {
+	if proceduredmetimeslicetype == nil {
+		return ""
+	}
 	return proceduredmetimeslicetype.Name
 }
 
@@ -19044,6 +20842,9 @@ func (proceduredmetype *ProcedureDMEType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (proceduredmetype *ProcedureDMEType) GetName() (res string) {
+	if proceduredmetype == nil {
+		return ""
+	}
 	return proceduredmetype.Name
 }
 
@@ -19084,6 +20885,9 @@ func (procedurepropertytype *ProcedurePropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (procedurepropertytype *ProcedurePropertyType) GetName() (res string) {
+	if procedurepropertytype == nil {
+		return ""
+	}
 	return procedurepropertytype.Name
 }
 
@@ -19124,6 +20928,9 @@ func (proceduretransitionlegpropertytype *ProcedureTransitionLegPropertyType) St
 
 // for satisfaction of GongStruct interface
 func (proceduretransitionlegpropertytype *ProcedureTransitionLegPropertyType) GetName() (res string) {
+	if proceduretransitionlegpropertytype == nil {
+		return ""
+	}
 	return proceduretransitionlegpropertytype.Name
 }
 
@@ -19164,6 +20971,9 @@ func (proceduretransitionlegtype *ProcedureTransitionLegType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (proceduretransitionlegtype *ProcedureTransitionLegType) GetName() (res string) {
+	if proceduretransitionlegtype == nil {
+		return ""
+	}
 	return proceduretransitionlegtype.Name
 }
 
@@ -19204,6 +21014,9 @@ func (proceduretransitionpropertytype *ProcedureTransitionPropertyType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (proceduretransitionpropertytype *ProcedureTransitionPropertyType) GetName() (res string) {
+	if proceduretransitionpropertytype == nil {
+		return ""
+	}
 	return proceduretransitionpropertytype.Name
 }
 
@@ -19244,6 +21057,9 @@ func (proceduretransitiontype *ProcedureTransitionType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (proceduretransitiontype *ProcedureTransitionType) GetName() (res string) {
+	if proceduretransitiontype == nil {
+		return ""
+	}
 	return proceduretransitiontype.Name
 }
 
@@ -19284,6 +21100,9 @@ func (radarsystempropertytype *RadarSystemPropertyType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (radarsystempropertytype *RadarSystemPropertyType) GetName() (res string) {
+	if radarsystempropertytype == nil {
+		return ""
+	}
 	return radarsystempropertytype.Name
 }
 
@@ -19324,6 +21143,9 @@ func (radiofrequencyareapropertytype *RadioFrequencyAreaPropertyType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (radiofrequencyareapropertytype *RadioFrequencyAreaPropertyType) GetName() (res string) {
+	if radiofrequencyareapropertytype == nil {
+		return ""
+	}
 	return radiofrequencyareapropertytype.Name
 }
 
@@ -19364,6 +21186,9 @@ func (runwaycentrelinepointpropertytype *RunwayCentrelinePointPropertyType) Stag
 
 // for satisfaction of GongStruct interface
 func (runwaycentrelinepointpropertytype *RunwayCentrelinePointPropertyType) GetName() (res string) {
+	if runwaycentrelinepointpropertytype == nil {
+		return ""
+	}
 	return runwaycentrelinepointpropertytype.Name
 }
 
@@ -19404,6 +21229,9 @@ func (runwaydirectionpropertytype *RunwayDirectionPropertyType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (runwaydirectionpropertytype *RunwayDirectionPropertyType) GetName() (res string) {
+	if runwaydirectionpropertytype == nil {
+		return ""
+	}
 	return runwaydirectionpropertytype.Name
 }
 
@@ -19444,6 +21272,9 @@ func (safealtitudeareapropertytype *SafeAltitudeAreaPropertyType) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (safealtitudeareapropertytype *SafeAltitudeAreaPropertyType) GetName() (res string) {
+	if safealtitudeareapropertytype == nil {
+		return ""
+	}
 	return safealtitudeareapropertytype.Name
 }
 
@@ -19484,6 +21315,9 @@ func (safealtitudeareasectorpropertytype *SafeAltitudeAreaSectorPropertyType) St
 
 // for satisfaction of GongStruct interface
 func (safealtitudeareasectorpropertytype *SafeAltitudeAreaSectorPropertyType) GetName() (res string) {
+	if safealtitudeareasectorpropertytype == nil {
+		return ""
+	}
 	return safealtitudeareasectorpropertytype.Name
 }
 
@@ -19524,6 +21358,9 @@ func (safealtitudeareasectortype *SafeAltitudeAreaSectorType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (safealtitudeareasectortype *SafeAltitudeAreaSectorType) GetName() (res string) {
+	if safealtitudeareasectortype == nil {
+		return ""
+	}
 	return safealtitudeareasectortype.Name
 }
 
@@ -19564,6 +21401,9 @@ func (safealtitudeareatimeslicepropertytype *SafeAltitudeAreaTimeSlicePropertyTy
 
 // for satisfaction of GongStruct interface
 func (safealtitudeareatimeslicepropertytype *SafeAltitudeAreaTimeSlicePropertyType) GetName() (res string) {
+	if safealtitudeareatimeslicepropertytype == nil {
+		return ""
+	}
 	return safealtitudeareatimeslicepropertytype.Name
 }
 
@@ -19604,6 +21444,9 @@ func (safealtitudeareatimeslicetype *SafeAltitudeAreaTimeSliceType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (safealtitudeareatimeslicetype *SafeAltitudeAreaTimeSliceType) GetName() (res string) {
+	if safealtitudeareatimeslicetype == nil {
+		return ""
+	}
 	return safealtitudeareatimeslicetype.Name
 }
 
@@ -19644,6 +21487,9 @@ func (safealtitudeareatype *SafeAltitudeAreaType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (safealtitudeareatype *SafeAltitudeAreaType) GetName() (res string) {
+	if safealtitudeareatype == nil {
+		return ""
+	}
 	return safealtitudeareatype.Name
 }
 
@@ -19684,6 +21530,9 @@ func (sectordesignpropertytype *SectorDesignPropertyType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (sectordesignpropertytype *SectorDesignPropertyType) GetName() (res string) {
+	if sectordesignpropertytype == nil {
+		return ""
+	}
 	return sectordesignpropertytype.Name
 }
 
@@ -19724,6 +21573,9 @@ func (sectordesigntype *SectorDesignType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (sectordesigntype *SectorDesignType) GetName() (res string) {
+	if sectordesigntype == nil {
+		return ""
+	}
 	return sectordesigntype.Name
 }
 
@@ -19764,6 +21616,9 @@ func (segmentlegpropertytype *SegmentLegPropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (segmentlegpropertytype *SegmentLegPropertyType) GetName() (res string) {
+	if segmentlegpropertytype == nil {
+		return ""
+	}
 	return segmentlegpropertytype.Name
 }
 
@@ -19804,6 +21659,9 @@ func (segmentpointpropertytype *SegmentPointPropertyType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (segmentpointpropertytype *SegmentPointPropertyType) GetName() (res string) {
+	if segmentpointpropertytype == nil {
+		return ""
+	}
 	return segmentpointpropertytype.Name
 }
 
@@ -19844,6 +21702,9 @@ func (specialnavigationsystempropertytype *SpecialNavigationSystemPropertyType) 
 
 // for satisfaction of GongStruct interface
 func (specialnavigationsystempropertytype *SpecialNavigationSystemPropertyType) GetName() (res string) {
+	if specialnavigationsystempropertytype == nil {
+		return ""
+	}
 	return specialnavigationsystempropertytype.Name
 }
 
@@ -19884,6 +21745,9 @@ func (standardinstrumentarrivalpropertytype *StandardInstrumentArrivalPropertyTy
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentarrivalpropertytype *StandardInstrumentArrivalPropertyType) GetName() (res string) {
+	if standardinstrumentarrivalpropertytype == nil {
+		return ""
+	}
 	return standardinstrumentarrivalpropertytype.Name
 }
 
@@ -19924,6 +21788,9 @@ func (standardinstrumentarrivaltimeslicepropertytype *StandardInstrumentArrivalT
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentarrivaltimeslicepropertytype *StandardInstrumentArrivalTimeSlicePropertyType) GetName() (res string) {
+	if standardinstrumentarrivaltimeslicepropertytype == nil {
+		return ""
+	}
 	return standardinstrumentarrivaltimeslicepropertytype.Name
 }
 
@@ -19964,6 +21831,9 @@ func (standardinstrumentarrivaltimeslicetype *StandardInstrumentArrivalTimeSlice
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentarrivaltimeslicetype *StandardInstrumentArrivalTimeSliceType) GetName() (res string) {
+	if standardinstrumentarrivaltimeslicetype == nil {
+		return ""
+	}
 	return standardinstrumentarrivaltimeslicetype.Name
 }
 
@@ -20004,6 +21874,9 @@ func (standardinstrumentarrivaltype *StandardInstrumentArrivalType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentarrivaltype *StandardInstrumentArrivalType) GetName() (res string) {
+	if standardinstrumentarrivaltype == nil {
+		return ""
+	}
 	return standardinstrumentarrivaltype.Name
 }
 
@@ -20044,6 +21917,9 @@ func (standardinstrumentdeparturepropertytype *StandardInstrumentDepartureProper
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentdeparturepropertytype *StandardInstrumentDeparturePropertyType) GetName() (res string) {
+	if standardinstrumentdeparturepropertytype == nil {
+		return ""
+	}
 	return standardinstrumentdeparturepropertytype.Name
 }
 
@@ -20084,6 +21960,9 @@ func (standardinstrumentdeparturetimeslicepropertytype *StandardInstrumentDepart
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentdeparturetimeslicepropertytype *StandardInstrumentDepartureTimeSlicePropertyType) GetName() (res string) {
+	if standardinstrumentdeparturetimeslicepropertytype == nil {
+		return ""
+	}
 	return standardinstrumentdeparturetimeslicepropertytype.Name
 }
 
@@ -20124,6 +22003,9 @@ func (standardinstrumentdeparturetimeslicetype *StandardInstrumentDepartureTimeS
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentdeparturetimeslicetype *StandardInstrumentDepartureTimeSliceType) GetName() (res string) {
+	if standardinstrumentdeparturetimeslicetype == nil {
+		return ""
+	}
 	return standardinstrumentdeparturetimeslicetype.Name
 }
 
@@ -20164,6 +22046,9 @@ func (standardinstrumentdeparturetype *StandardInstrumentDepartureType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (standardinstrumentdeparturetype *StandardInstrumentDepartureType) GetName() (res string) {
+	if standardinstrumentdeparturetype == nil {
+		return ""
+	}
 	return standardinstrumentdeparturetype.Name
 }
 
@@ -20204,6 +22089,9 @@ func (surfacepropertytype *SurfacePropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (surfacepropertytype *SurfacePropertyType) GetName() (res string) {
+	if surfacepropertytype == nil {
+		return ""
+	}
 	return surfacepropertytype.Name
 }
 
@@ -20244,6 +22132,9 @@ func (surfacetype *SurfaceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (surfacetype *SurfaceType) GetName() (res string) {
+	if surfacetype == nil {
+		return ""
+	}
 	return surfacetype.Name
 }
 
@@ -20284,6 +22175,9 @@ func (terminalarrivalareasectorpropertytype *TerminalArrivalAreaSectorPropertyTy
 
 // for satisfaction of GongStruct interface
 func (terminalarrivalareasectorpropertytype *TerminalArrivalAreaSectorPropertyType) GetName() (res string) {
+	if terminalarrivalareasectorpropertytype == nil {
+		return ""
+	}
 	return terminalarrivalareasectorpropertytype.Name
 }
 
@@ -20324,6 +22218,9 @@ func (terminalarrivalareasectortype *TerminalArrivalAreaSectorType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (terminalarrivalareasectortype *TerminalArrivalAreaSectorType) GetName() (res string) {
+	if terminalarrivalareasectortype == nil {
+		return ""
+	}
 	return terminalarrivalareasectortype.Name
 }
 
@@ -20364,6 +22261,9 @@ func (terminalarrivalareatimeslicepropertytype *TerminalArrivalAreaTimeSliceProp
 
 // for satisfaction of GongStruct interface
 func (terminalarrivalareatimeslicepropertytype *TerminalArrivalAreaTimeSlicePropertyType) GetName() (res string) {
+	if terminalarrivalareatimeslicepropertytype == nil {
+		return ""
+	}
 	return terminalarrivalareatimeslicepropertytype.Name
 }
 
@@ -20404,6 +22304,9 @@ func (terminalarrivalareatimeslicetype *TerminalArrivalAreaTimeSliceType) StageV
 
 // for satisfaction of GongStruct interface
 func (terminalarrivalareatimeslicetype *TerminalArrivalAreaTimeSliceType) GetName() (res string) {
+	if terminalarrivalareatimeslicetype == nil {
+		return ""
+	}
 	return terminalarrivalareatimeslicetype.Name
 }
 
@@ -20444,6 +22347,9 @@ func (terminalarrivalareatype *TerminalArrivalAreaType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (terminalarrivalareatype *TerminalArrivalAreaType) GetName() (res string) {
+	if terminalarrivalareatype == nil {
+		return ""
+	}
 	return terminalarrivalareatype.Name
 }
 
@@ -20484,6 +22390,9 @@ func (terminalsegmentpointpropertytype *TerminalSegmentPointPropertyType) StageV
 
 // for satisfaction of GongStruct interface
 func (terminalsegmentpointpropertytype *TerminalSegmentPointPropertyType) GetName() (res string) {
+	if terminalsegmentpointpropertytype == nil {
+		return ""
+	}
 	return terminalsegmentpointpropertytype.Name
 }
 
@@ -20524,6 +22433,9 @@ func (terminalsegmentpointtype *TerminalSegmentPointType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (terminalsegmentpointtype *TerminalSegmentPointType) GetName() (res string) {
+	if terminalsegmentpointtype == nil {
+		return ""
+	}
 	return terminalsegmentpointtype.Name
 }
 
@@ -20564,6 +22476,9 @@ func (timesheetpropertytype *TimesheetPropertyType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (timesheetpropertytype *TimesheetPropertyType) GetName() (res string) {
+	if timesheetpropertytype == nil {
+		return ""
+	}
 	return timesheetpropertytype.Name
 }
 
@@ -20604,6 +22519,9 @@ func (timesheettype *TimesheetType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (timesheettype *TimesheetType) GetName() (res string) {
+	if timesheettype == nil {
+		return ""
+	}
 	return timesheettype.Name
 }
 
@@ -20644,6 +22562,9 @@ func (touchdownliftoffpropertytype *TouchDownLiftOffPropertyType) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (touchdownliftoffpropertytype *TouchDownLiftOffPropertyType) GetName() (res string) {
+	if touchdownliftoffpropertytype == nil {
+		return ""
+	}
 	return touchdownliftoffpropertytype.Name
 }
 
@@ -20684,6 +22605,9 @@ func (unplannedholdingpropertytype *UnplannedHoldingPropertyType) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (unplannedholdingpropertytype *UnplannedHoldingPropertyType) GetName() (res string) {
+	if unplannedholdingpropertytype == nil {
+		return ""
+	}
 	return unplannedholdingpropertytype.Name
 }
 
@@ -20724,6 +22648,9 @@ func (unplannedholdingtimeslicepropertytype *UnplannedHoldingTimeSlicePropertyTy
 
 // for satisfaction of GongStruct interface
 func (unplannedholdingtimeslicepropertytype *UnplannedHoldingTimeSlicePropertyType) GetName() (res string) {
+	if unplannedholdingtimeslicepropertytype == nil {
+		return ""
+	}
 	return unplannedholdingtimeslicepropertytype.Name
 }
 
@@ -20764,6 +22691,9 @@ func (unplannedholdingtimeslicetype *UnplannedHoldingTimeSliceType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (unplannedholdingtimeslicetype *UnplannedHoldingTimeSliceType) GetName() (res string) {
+	if unplannedholdingtimeslicetype == nil {
+		return ""
+	}
 	return unplannedholdingtimeslicetype.Name
 }
 
@@ -20804,6 +22734,9 @@ func (unplannedholdingtype *UnplannedHoldingType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (unplannedholdingtype *UnplannedHoldingType) GetName() (res string) {
+	if unplannedholdingtype == nil {
+		return ""
+	}
 	return unplannedholdingtype.Name
 }
 
@@ -20844,6 +22777,9 @@ func (verticalstructurepropertytype *VerticalStructurePropertyType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (verticalstructurepropertytype *VerticalStructurePropertyType) GetName() (res string) {
+	if verticalstructurepropertytype == nil {
+		return ""
+	}
 	return verticalstructurepropertytype.Name
 }
 
@@ -20852,7 +22788,11 @@ func (verticalstructurepropertytype *VerticalStructurePropertyType) SetName(name
 	verticalstructurepropertytype.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.A_extensions, &stage.A_extensions_mapString, &stage.A_extension_stagedOrder, &stage.A_extensionOrder)
 
 	__gong__resetStageType(&stage.A_extension_1s, &stage.A_extension_1s_mapString, &stage.A_extension_1_stagedOrder, &stage.A_extension_1Order)
@@ -21305,6 +23245,39 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.VerticalStructurePropertyTypes, &stage.VerticalStructurePropertyTypes_mapString, &stage.VerticalStructurePropertyType_stagedOrder, &stage.VerticalStructurePropertyTypeOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.XlinkStage.Reset()
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.GmlStage.Reset()
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.AixmabstractgmlobjecttypesStage.Reset()
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.AixmdatatypesStage.Reset()
+		}
+	}
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -21365,6 +23338,1163 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *A_extension:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_1:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_10:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_11:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_12:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_13:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_14:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_15:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_16:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_17:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_18:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_19:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_2:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_20:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_21:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_22:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_23:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_24:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_25:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_26:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_27:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_28:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_29:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_3:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_30:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_31:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_32:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_33:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_34:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_35:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_36:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_37:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_38:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_39:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_4:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_40:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_41:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_42:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_43:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_44:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_45:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_46:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_47:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_48:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_49:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_5:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_50:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_51:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_52:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_53:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_54:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_55:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_56:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_57:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_58:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_6:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_7:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_8:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_extension_9:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractApproachLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractProcedureType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractPropertiesWithScheduleType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractSegmentLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractSegmentPointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AerialRefuellingPointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AircraftCharacteristicPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AircraftCharacteristicType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AirportHeliportPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AltimeterSourcePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AltitudeAdjustmentPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AltitudeAdjustmentType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AngleIndicationPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AngleUsePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AngleUseType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachAltitudeTablePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachAltitudeTableType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachConditionPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachConditionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachDistanceTablePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachDistanceTableType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachTimingTablePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ApproachTimingTableType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArrivalFeederLegTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArrivalFeederLegTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArrivalFeederLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArrivalLegTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArrivalLegTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ArrivalLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CircleSectorPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CircleSectorType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CirclingAreaTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CirclingAreaTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CirclingAreaType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CirclingRestrictionPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CirclingRestrictionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CurvePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CurveType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DMEPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DepartureArrivalConditionPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DepartureArrivalConditionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DepartureLegTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DepartureLegTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DepartureLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DesignatedPointPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DistanceIndicationPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ElevatedCurveType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ElevatedPointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ElevatedSurfaceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EnRouteSegmentPointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EquipmentUnavailableAdjustmentColumnPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EquipmentUnavailableAdjustmentColumnType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EquipmentUnavailableAdjustmentPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EquipmentUnavailableAdjustmentType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FASDataBlockPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FASDataBlockType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FinalLegTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FinalLegTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FinalLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FinalProfilePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FinalProfileType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingAssessmentTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingAssessmentTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingAssessmentType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternDistancePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternDistanceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternDurationPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternDurationType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingPatternType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingUsePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *HoldingUseType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InitialLegTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InitialLegTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InitialLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InstrumentApproachProcedurePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InstrumentApproachProcedureTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InstrumentApproachProcedureTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *InstrumentApproachProcedureType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *IntermediateLegTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *IntermediateLegTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *IntermediateLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *LandingTakeoffAreaCollectionPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *LandingTakeoffAreaCollectionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *LinguisticNotePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *LinguisticNoteType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MinimaPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MinimaType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MissedApproachGroupPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MissedApproachGroupType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MissedApproachLegTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MissedApproachLegTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MissedApproachLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavaidPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaRestrictionTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaRestrictionTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaRestrictionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaSectorPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaSectorType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NavigationAreaType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NotePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoteType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ObstacleAssessmentAreaPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ObstacleAssessmentAreaType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ObstaclePlacementPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ObstaclePlacementType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ObstructionPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ObstructionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *OrganisationAuthorityPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *PointPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *PointReferencePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *PointReferenceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *PointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureAvailabilityPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureAvailabilityType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureDMETimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureDMETimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureDMEType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedurePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureTransitionLegPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureTransitionLegType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureTransitionPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcedureTransitionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RadarSystemPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RadioFrequencyAreaPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RunwayCentrelinePointPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RunwayDirectionPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SafeAltitudeAreaPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SafeAltitudeAreaSectorPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SafeAltitudeAreaSectorType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SafeAltitudeAreaTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SafeAltitudeAreaTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SafeAltitudeAreaType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SectorDesignPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SectorDesignType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SegmentLegPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SegmentPointPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SpecialNavigationSystemPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentArrivalPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentArrivalTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentArrivalTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentArrivalType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentDeparturePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentDepartureTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentDepartureTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StandardInstrumentDepartureType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SurfacePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SurfaceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TerminalArrivalAreaSectorPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TerminalArrivalAreaSectorType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TerminalArrivalAreaTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TerminalArrivalAreaTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TerminalArrivalAreaType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TerminalSegmentPointPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TerminalSegmentPointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TimesheetPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TimesheetType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TouchDownLiftOffPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *UnplannedHoldingPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *UnplannedHoldingTimeSlicePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *UnplannedHoldingTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *UnplannedHoldingType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *VerticalStructurePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

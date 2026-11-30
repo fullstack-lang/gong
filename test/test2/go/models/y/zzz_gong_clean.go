@@ -85,16 +85,16 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 		return false
 	}
 	visited[stage] = true
-	if stage.Test2Stage != nil {
-		if cs, ok := any(stage.Test2Stage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+	if stage.XModelsStage != nil {
+		if cs, ok := any(stage.XModelsStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
 			modified = cs.GongCleanOnce(visited) || modified
 		} else {
-			modified = stage.Test2Stage.Clean() || modified
+			modified = stage.XModelsStage.Clean() || modified
 		}
 	}
 	for inst := range stage.Ys {
-		if stage.Test2Stage != nil {
-			modified = stage.Test2Stage.CleanPointer(&inst.SubModel) || modified
+		if stage.XModelsStage != nil {
+			modified = stage.XModelsStage.CleanPointer(&inst.SubModel) || modified
 		}
 	}
 	for _, instance := range stage.GetInstances() {
@@ -102,6 +102,7 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 			modified = cleaner.GongClean(stage) || modified
 		}
 	}
+	stage.SyncReverseInterfaces()
 	if modified {
 		if stage.probeIF != nil {
 			stage.probeIF.AddNotification(time.Now(), "Stage clean generated a modification")

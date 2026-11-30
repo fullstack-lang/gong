@@ -2323,3 +2323,317 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *AmbiantLight:
+		if inst != nil {
+			return stage.AmbiantLights_reference[inst]
+		}
+	case *BoxGeometry:
+		if inst != nil {
+			return stage.BoxGeometrys_reference[inst]
+		}
+	case *BufferGeometry:
+		if inst != nil {
+			return stage.BufferGeometrys_reference[inst]
+		}
+	case *Camera:
+		if inst != nil {
+			return stage.Cameras_reference[inst]
+		}
+	case *Canvas:
+		if inst != nil {
+			return stage.Canvass_reference[inst]
+		}
+	case *ClippingPlane:
+		if inst != nil {
+			return stage.ClippingPlanes_reference[inst]
+		}
+	case *Curve:
+		if inst != nil {
+			return stage.Curves_reference[inst]
+		}
+	case *CylinderGeometry:
+		if inst != nil {
+			return stage.CylinderGeometrys_reference[inst]
+		}
+	case *DirectionalLight:
+		if inst != nil {
+			return stage.DirectionalLights_reference[inst]
+		}
+	case *ExtrudeGeometry:
+		if inst != nil {
+			return stage.ExtrudeGeometrys_reference[inst]
+		}
+	case *Mesh:
+		if inst != nil {
+			return stage.Meshs_reference[inst]
+		}
+	case *MeshMaterialBasic:
+		if inst != nil {
+			return stage.MeshMaterialBasics_reference[inst]
+		}
+	case *MeshPhysicalMaterial:
+		if inst != nil {
+			return stage.MeshPhysicalMaterials_reference[inst]
+		}
+	case *PlaneGeometry:
+		if inst != nil {
+			return stage.PlaneGeometrys_reference[inst]
+		}
+	case *Shape:
+		if inst != nil {
+			return stage.Shapes_reference[inst]
+		}
+	case *SphereGeometry:
+		if inst != nil {
+			return stage.SphereGeometrys_reference[inst]
+		}
+	case *TorusGeometry:
+		if inst != nil {
+			return stage.TorusGeometrys_reference[inst]
+		}
+	case *Triangle:
+		if inst != nil {
+			return stage.Triangles_reference[inst]
+		}
+	case *TubeGeometry:
+		if inst != nil {
+			return stage.TubeGeometrys_reference[inst]
+		}
+	case *Vector2:
+		if inst != nil {
+			return stage.Vector2s_reference[inst]
+		}
+	case *Vector3:
+		if inst != nil {
+			return stage.Vector3s_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *AmbiantLight:
+		if ref != nil {
+			if inst, ok := stage.AmbiantLights_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *BoxGeometry:
+		if ref != nil {
+			if inst, ok := stage.BoxGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *BufferGeometry:
+		if ref != nil {
+			if inst, ok := stage.BufferGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Camera:
+		if ref != nil {
+			if inst, ok := stage.Cameras_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Canvas:
+		if ref != nil {
+			if inst, ok := stage.Canvass_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ClippingPlane:
+		if ref != nil {
+			if inst, ok := stage.ClippingPlanes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Curve:
+		if ref != nil {
+			if inst, ok := stage.Curves_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CylinderGeometry:
+		if ref != nil {
+			if inst, ok := stage.CylinderGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DirectionalLight:
+		if ref != nil {
+			if inst, ok := stage.DirectionalLights_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ExtrudeGeometry:
+		if ref != nil {
+			if inst, ok := stage.ExtrudeGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Mesh:
+		if ref != nil {
+			if inst, ok := stage.Meshs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MeshMaterialBasic:
+		if ref != nil {
+			if inst, ok := stage.MeshMaterialBasics_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MeshPhysicalMaterial:
+		if ref != nil {
+			if inst, ok := stage.MeshPhysicalMaterials_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PlaneGeometry:
+		if ref != nil {
+			if inst, ok := stage.PlaneGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Shape:
+		if ref != nil {
+			if inst, ok := stage.Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SphereGeometry:
+		if ref != nil {
+			if inst, ok := stage.SphereGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TorusGeometry:
+		if ref != nil {
+			if inst, ok := stage.TorusGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Triangle:
+		if ref != nil {
+			if inst, ok := stage.Triangles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TubeGeometry:
+		if ref != nil {
+			if inst, ok := stage.TubeGeometrys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Vector2:
+		if ref != nil {
+			if inst, ok := stage.Vector2s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Vector3:
+		if ref != nil {
+			if inst, ok := stage.Vector3s_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

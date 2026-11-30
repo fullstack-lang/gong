@@ -70,7 +70,7 @@
         {
             "label": "gong generate --dsm go/models in all dsm projects but project",
             "type": "shell",
-            "command": "for p in barrgraph capture floss phylla process reqif scenario statemachines structure; do cd ${workspaceFolder}/dsm/$p && gong generate --dsm go/models; done",
+            "command": "for p in barrgraph capture floss phylla process procstruct reqif scenario statemachines structure; do cd ${workspaceFolder}/dsm/$p/go/models && gong generate --dsm --skipGoModCommands; done",
             "windows": {
                 "options": {
                     "shell": {
@@ -418,6 +418,78 @@
             "group": "build"
         },
         {
+            "label": "dsm - process: go run . edit --dir --skip-go-mod ../../procstruct/go/cmd/procstruct/data/atcc",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/process/go/cmd/process"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "--dir",
+                "--skip-go-mod",
+                "../../procstruct/go/cmd/procstruct/data/atcc"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "dsm - procstruct: gong generate --dsm",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/procstruct/go/models"
+            },
+            "command": "gong",
+            "group": "build",
+            "args": [
+                "generate",
+                "--skipGoModCommands",
+                "--dsm"
+            ]
+        },
+        {
+            "label": "dsm - procstruct: gong portable",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/procstruct"
+            },
+            "command": "gong portable go/cmd/procstruct",
+            "group": "build"
+        },
+        {
+            "label": "dsm - procstruct: go run . edit --dir --skip-go-mod data/atcc",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/procstruct/go/cmd/procstruct"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "--dir",
+                "--skip-go-mod",
+                "data/atcc"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "dsm - procstruct: go run . edit data/stage.go",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/procstruct/go/cmd/procstruct"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "data/stage.go"
+            ],
+            "group": "build"
+        },
+        {
             "label": "dsm - project: gong generate project",
             "type": "shell",
             "options": {
@@ -739,6 +811,23 @@
                 ".",
                 "edit",
                 "data/stage.go"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "dsm - structure: go run . edit --dir --skip-go-mod ../../procstruct/go/cmd/procstruct/data/atcc",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/structure/go/cmd/structure"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "--dir",
+                "--skip-go-mod",
+                "../../procstruct/go/cmd/procstruct/data/atcc"
             ],
             "group": "build"
         },

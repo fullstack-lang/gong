@@ -90,6 +90,7 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 			modified = cleaner.GongClean(stage) || modified
 		}
 	}
+	stage.SyncReverseInterfaces()
 	if modified {
 		if stage.probeIF != nil {
 			stage.probeIF.AddNotification(time.Now(), "Stage clean generated a modification")

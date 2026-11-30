@@ -19,6 +19,9 @@ var (
 // ComputeReverseMaps computes the reverse map, for all intances, for all slice to pointers field
 // Its complexity is in O(n)O(p) where p is the number of pointers
 func (stage *Stage) ComputeReverseMaps() {
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.ComputeReverseMaps()
+	}
 	// insertion point per named struct
 	// Compute reverse map for named struct ArcType
 	// insertion point per field
@@ -358,6 +361,9 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 
 // ComputeReferenceAndOrders will creates a deep copy of each of the staged elements
 func (stage *Stage) ComputeReferenceAndOrders() {
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.ComputeReferenceAndOrders()
+	}
 	// insertion point per named struct
 	__gong__computeReferencePass1(stage, stage.ArcTypes, &stage.ArcTypes_reference, &stage.ArcTypes_referenceOrder, &stage.ArcTypes_instance)
 

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/service/go/models/xlink"
 )
 
 // can be used for
@@ -466,6 +467,7 @@ type Stage struct {
 	// probeIF is the interface to the probe that allows log
 	// commit event to the probe
 	probeIF GongProbeIF
+	XlinkStage *xlink.Stage
 }
 
 type GongStage = Stage
@@ -513,6 +515,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -575,53 +579,199 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.AbstractFeatureMemberTypes_reference, &stage.AbstractFeatureMemberTypes_instance, &stage.AbstractFeatureMemberTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractFeatureTypes_reference, &stage.AbstractFeatureTypes_instance, &stage.AbstractFeatureTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractGMLTypes_reference, &stage.AbstractGMLTypes_instance, &stage.AbstractGMLTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractGeometricPrimitiveTypes_reference, &stage.AbstractGeometricPrimitiveTypes_instance, &stage.AbstractGeometricPrimitiveTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractGeometryTypes_reference, &stage.AbstractGeometryTypes_instance, &stage.AbstractGeometryTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractMetadataPropertyTypes_reference, &stage.AbstractMetadataPropertyTypes_instance, &stage.AbstractMetadataPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractTimeGeometricPrimitiveTypes_reference, &stage.AbstractTimeGeometricPrimitiveTypes_instance, &stage.AbstractTimeGeometricPrimitiveTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractTimeObjectTypes_reference, &stage.AbstractTimeObjectTypes_instance, &stage.AbstractTimeObjectTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractTimePrimitiveTypes_reference, &stage.AbstractTimePrimitiveTypes_instance, &stage.AbstractTimePrimitiveTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractTimeSliceTypes_reference, &stage.AbstractTimeSliceTypes_instance, &stage.AbstractTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.BoundingShapeTypes_reference, &stage.BoundingShapeTypes_instance, &stage.BoundingShapeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeTypes_reference, &stage.CodeTypes_instance, &stage.CodeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeWithAuthorityTypes_reference, &stage.CodeWithAuthorityTypes_instance, &stage.CodeWithAuthorityTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DirectPositionTypes_reference, &stage.DirectPositionTypes_instance, &stage.DirectPositionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DynamicFeatureTypes_reference, &stage.DynamicFeatureTypes_instance, &stage.DynamicFeatureTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.EnvelopeTypes_reference, &stage.EnvelopeTypes_instance, &stage.EnvelopeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.PointTypes_reference, &stage.PointTypes_instance, &stage.PointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TimeInstantTypes_reference, &stage.TimeInstantTypes_instance, &stage.TimeInstantTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TimePeriodTypes_reference, &stage.TimePeriodTypes_instance, &stage.TimePeriodTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TimePositionTypes_reference, &stage.TimePositionTypes_instance, &stage.TimePositionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TimePrimitivePropertyTypes_reference, &stage.TimePrimitivePropertyTypes_instance, &stage.TimePrimitivePropertyTypes_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.AbstractFeatureMemberTypes, stage.AbstractFeatureMemberType_stagedOrder, stage.AbstractFeatureMemberType_orderStaged, &stage.AbstractFeatureMemberTypeOrder, "gml", "AbstractFeatureMemberType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractFeatureTypes, stage.AbstractFeatureType_stagedOrder, stage.AbstractFeatureType_orderStaged, &stage.AbstractFeatureTypeOrder, "gml", "AbstractFeatureType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractGMLTypes, stage.AbstractGMLType_stagedOrder, stage.AbstractGMLType_orderStaged, &stage.AbstractGMLTypeOrder, "gml", "AbstractGMLType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractGeometricPrimitiveTypes, stage.AbstractGeometricPrimitiveType_stagedOrder, stage.AbstractGeometricPrimitiveType_orderStaged, &stage.AbstractGeometricPrimitiveTypeOrder, "gml", "AbstractGeometricPrimitiveType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractGeometryTypes, stage.AbstractGeometryType_stagedOrder, stage.AbstractGeometryType_orderStaged, &stage.AbstractGeometryTypeOrder, "gml", "AbstractGeometryType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractMetadataPropertyTypes, stage.AbstractMetadataPropertyType_stagedOrder, stage.AbstractMetadataPropertyType_orderStaged, &stage.AbstractMetadataPropertyTypeOrder, "gml", "AbstractMetadataPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractTimeGeometricPrimitiveTypes, stage.AbstractTimeGeometricPrimitiveType_stagedOrder, stage.AbstractTimeGeometricPrimitiveType_orderStaged, &stage.AbstractTimeGeometricPrimitiveTypeOrder, "gml", "AbstractTimeGeometricPrimitiveType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractTimeObjectTypes, stage.AbstractTimeObjectType_stagedOrder, stage.AbstractTimeObjectType_orderStaged, &stage.AbstractTimeObjectTypeOrder, "gml", "AbstractTimeObjectType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractTimePrimitiveTypes, stage.AbstractTimePrimitiveType_stagedOrder, stage.AbstractTimePrimitiveType_orderStaged, &stage.AbstractTimePrimitiveTypeOrder, "gml", "AbstractTimePrimitiveType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractTimeSliceTypes, stage.AbstractTimeSliceType_stagedOrder, stage.AbstractTimeSliceType_orderStaged, &stage.AbstractTimeSliceTypeOrder, "gml", "AbstractTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.BoundingShapeTypes, stage.BoundingShapeType_stagedOrder, stage.BoundingShapeType_orderStaged, &stage.BoundingShapeTypeOrder, "gml", "BoundingShapeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeTypes, stage.CodeType_stagedOrder, stage.CodeType_orderStaged, &stage.CodeTypeOrder, "gml", "CodeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeWithAuthorityTypes, stage.CodeWithAuthorityType_stagedOrder, stage.CodeWithAuthorityType_orderStaged, &stage.CodeWithAuthorityTypeOrder, "gml", "CodeWithAuthorityType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DirectPositionTypes, stage.DirectPositionType_stagedOrder, stage.DirectPositionType_orderStaged, &stage.DirectPositionTypeOrder, "gml", "DirectPositionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DynamicFeatureTypes, stage.DynamicFeatureType_stagedOrder, stage.DynamicFeatureType_orderStaged, &stage.DynamicFeatureTypeOrder, "gml", "DynamicFeatureType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EnvelopeTypes, stage.EnvelopeType_stagedOrder, stage.EnvelopeType_orderStaged, &stage.EnvelopeTypeOrder, "gml", "EnvelopeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PointTypes, stage.PointType_stagedOrder, stage.PointType_orderStaged, &stage.PointTypeOrder, "gml", "PointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TimeInstantTypes, stage.TimeInstantType_stagedOrder, stage.TimeInstantType_orderStaged, &stage.TimeInstantTypeOrder, "gml", "TimeInstantType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TimePeriodTypes, stage.TimePeriodType_stagedOrder, stage.TimePeriodType_orderStaged, &stage.TimePeriodTypeOrder, "gml", "TimePeriodType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TimePositionTypes, stage.TimePositionType_stagedOrder, stage.TimePositionType_orderStaged, &stage.TimePositionTypeOrder, "gml", "TimePositionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TimePrimitivePropertyTypes, stage.TimePrimitivePropertyType_stagedOrder, stage.TimePrimitivePropertyType_orderStaged, &stage.TimePrimitivePropertyTypeOrder, "gml", "TimePrimitivePropertyType", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.AbstractFeatureMemberTypeOrder = __gong__recomputeOrder(stage.AbstractFeatureMemberType_stagedOrder)
+	stage.AbstractFeatureMemberTypeOrder = __gong__recomputeOrder(stage, stage.AbstractFeatureMemberType_stagedOrder)
 
-	stage.AbstractFeatureTypeOrder = __gong__recomputeOrder(stage.AbstractFeatureType_stagedOrder)
+	stage.AbstractFeatureTypeOrder = __gong__recomputeOrder(stage, stage.AbstractFeatureType_stagedOrder)
 
-	stage.AbstractGMLTypeOrder = __gong__recomputeOrder(stage.AbstractGMLType_stagedOrder)
+	stage.AbstractGMLTypeOrder = __gong__recomputeOrder(stage, stage.AbstractGMLType_stagedOrder)
 
-	stage.AbstractGeometricPrimitiveTypeOrder = __gong__recomputeOrder(stage.AbstractGeometricPrimitiveType_stagedOrder)
+	stage.AbstractGeometricPrimitiveTypeOrder = __gong__recomputeOrder(stage, stage.AbstractGeometricPrimitiveType_stagedOrder)
 
-	stage.AbstractGeometryTypeOrder = __gong__recomputeOrder(stage.AbstractGeometryType_stagedOrder)
+	stage.AbstractGeometryTypeOrder = __gong__recomputeOrder(stage, stage.AbstractGeometryType_stagedOrder)
 
-	stage.AbstractMetadataPropertyTypeOrder = __gong__recomputeOrder(stage.AbstractMetadataPropertyType_stagedOrder)
+	stage.AbstractMetadataPropertyTypeOrder = __gong__recomputeOrder(stage, stage.AbstractMetadataPropertyType_stagedOrder)
 
-	stage.AbstractTimeGeometricPrimitiveTypeOrder = __gong__recomputeOrder(stage.AbstractTimeGeometricPrimitiveType_stagedOrder)
+	stage.AbstractTimeGeometricPrimitiveTypeOrder = __gong__recomputeOrder(stage, stage.AbstractTimeGeometricPrimitiveType_stagedOrder)
 
-	stage.AbstractTimeObjectTypeOrder = __gong__recomputeOrder(stage.AbstractTimeObjectType_stagedOrder)
+	stage.AbstractTimeObjectTypeOrder = __gong__recomputeOrder(stage, stage.AbstractTimeObjectType_stagedOrder)
 
-	stage.AbstractTimePrimitiveTypeOrder = __gong__recomputeOrder(stage.AbstractTimePrimitiveType_stagedOrder)
+	stage.AbstractTimePrimitiveTypeOrder = __gong__recomputeOrder(stage, stage.AbstractTimePrimitiveType_stagedOrder)
 
-	stage.AbstractTimeSliceTypeOrder = __gong__recomputeOrder(stage.AbstractTimeSliceType_stagedOrder)
+	stage.AbstractTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.AbstractTimeSliceType_stagedOrder)
 
-	stage.BoundingShapeTypeOrder = __gong__recomputeOrder(stage.BoundingShapeType_stagedOrder)
+	stage.BoundingShapeTypeOrder = __gong__recomputeOrder(stage, stage.BoundingShapeType_stagedOrder)
 
-	stage.CodeTypeOrder = __gong__recomputeOrder(stage.CodeType_stagedOrder)
+	stage.CodeTypeOrder = __gong__recomputeOrder(stage, stage.CodeType_stagedOrder)
 
-	stage.CodeWithAuthorityTypeOrder = __gong__recomputeOrder(stage.CodeWithAuthorityType_stagedOrder)
+	stage.CodeWithAuthorityTypeOrder = __gong__recomputeOrder(stage, stage.CodeWithAuthorityType_stagedOrder)
 
-	stage.DirectPositionTypeOrder = __gong__recomputeOrder(stage.DirectPositionType_stagedOrder)
+	stage.DirectPositionTypeOrder = __gong__recomputeOrder(stage, stage.DirectPositionType_stagedOrder)
 
-	stage.DynamicFeatureTypeOrder = __gong__recomputeOrder(stage.DynamicFeatureType_stagedOrder)
+	stage.DynamicFeatureTypeOrder = __gong__recomputeOrder(stage, stage.DynamicFeatureType_stagedOrder)
 
-	stage.EnvelopeTypeOrder = __gong__recomputeOrder(stage.EnvelopeType_stagedOrder)
+	stage.EnvelopeTypeOrder = __gong__recomputeOrder(stage, stage.EnvelopeType_stagedOrder)
 
-	stage.PointTypeOrder = __gong__recomputeOrder(stage.PointType_stagedOrder)
+	stage.PointTypeOrder = __gong__recomputeOrder(stage, stage.PointType_stagedOrder)
 
-	stage.TimeInstantTypeOrder = __gong__recomputeOrder(stage.TimeInstantType_stagedOrder)
+	stage.TimeInstantTypeOrder = __gong__recomputeOrder(stage, stage.TimeInstantType_stagedOrder)
 
-	stage.TimePeriodTypeOrder = __gong__recomputeOrder(stage.TimePeriodType_stagedOrder)
+	stage.TimePeriodTypeOrder = __gong__recomputeOrder(stage, stage.TimePeriodType_stagedOrder)
 
-	stage.TimePositionTypeOrder = __gong__recomputeOrder(stage.TimePositionType_stagedOrder)
+	stage.TimePositionTypeOrder = __gong__recomputeOrder(stage, stage.TimePositionType_stagedOrder)
 
-	stage.TimePrimitivePropertyTypeOrder = __gong__recomputeOrder(stage.TimePrimitivePropertyType_stagedOrder)
+	stage.TimePrimitivePropertyTypeOrder = __gong__recomputeOrder(stage, stage.TimePrimitivePropertyType_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -1149,10 +1299,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -1162,6 +1315,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -1178,6 +1336,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -1444,6 +1695,11 @@ func NewStage(name string) (stage *Stage) {
 	}
 	stage.StageCore.SetName(name)
 	stage.StageCore.SetNavigationMode(GongNavigationModeNormal)
+	subPath_XlinkStage := "xlink"
+	if name != "" {
+		subPath_XlinkStage = name + "_xlink"
+	}
+	stage.XlinkStage = xlink.NewStage(subPath_XlinkStage)
 
 	return
 }
@@ -1476,13 +1732,30 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.XlinkStage.Commit()
+		}
+	}
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -1494,6 +1767,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -1514,12 +1788,26 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
 
 func (stage *Stage) ComputeInstancesNb() {
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.ComputeInstancesNb()
+	}
 	// insertion point for computing the map of number of instances per gongstruct
 	stage.Map_GongStructName_InstancesNb["AbstractFeatureMemberType"] = len(stage.AbstractFeatureMemberTypes)
 	stage.Map_GongStructName_InstancesNb["AbstractFeatureType"] = len(stage.AbstractFeatureTypes)
@@ -1545,6 +1833,21 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.XlinkStage.Checkout()
+		}
+	}
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -1614,6 +1917,9 @@ func (abstractfeaturemembertype *AbstractFeatureMemberType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (abstractfeaturemembertype *AbstractFeatureMemberType) GetName() (res string) {
+	if abstractfeaturemembertype == nil {
+		return ""
+	}
 	return abstractfeaturemembertype.Name
 }
 
@@ -1654,6 +1960,9 @@ func (abstractfeaturetype *AbstractFeatureType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstractfeaturetype *AbstractFeatureType) GetName() (res string) {
+	if abstractfeaturetype == nil {
+		return ""
+	}
 	return abstractfeaturetype.Name
 }
 
@@ -1694,6 +2003,9 @@ func (abstractgmltype *AbstractGMLType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstractgmltype *AbstractGMLType) GetName() (res string) {
+	if abstractgmltype == nil {
+		return ""
+	}
 	return abstractgmltype.Name
 }
 
@@ -1734,6 +2046,9 @@ func (abstractgeometricprimitivetype *AbstractGeometricPrimitiveType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (abstractgeometricprimitivetype *AbstractGeometricPrimitiveType) GetName() (res string) {
+	if abstractgeometricprimitivetype == nil {
+		return ""
+	}
 	return abstractgeometricprimitivetype.Name
 }
 
@@ -1774,6 +2089,9 @@ func (abstractgeometrytype *AbstractGeometryType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstractgeometrytype *AbstractGeometryType) GetName() (res string) {
+	if abstractgeometrytype == nil {
+		return ""
+	}
 	return abstractgeometrytype.Name
 }
 
@@ -1814,6 +2132,9 @@ func (abstractmetadatapropertytype *AbstractMetadataPropertyType) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (abstractmetadatapropertytype *AbstractMetadataPropertyType) GetName() (res string) {
+	if abstractmetadatapropertytype == nil {
+		return ""
+	}
 	return abstractmetadatapropertytype.Name
 }
 
@@ -1854,6 +2175,9 @@ func (abstracttimegeometricprimitivetype *AbstractTimeGeometricPrimitiveType) St
 
 // for satisfaction of GongStruct interface
 func (abstracttimegeometricprimitivetype *AbstractTimeGeometricPrimitiveType) GetName() (res string) {
+	if abstracttimegeometricprimitivetype == nil {
+		return ""
+	}
 	return abstracttimegeometricprimitivetype.Name
 }
 
@@ -1894,6 +2218,9 @@ func (abstracttimeobjecttype *AbstractTimeObjectType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstracttimeobjecttype *AbstractTimeObjectType) GetName() (res string) {
+	if abstracttimeobjecttype == nil {
+		return ""
+	}
 	return abstracttimeobjecttype.Name
 }
 
@@ -1934,6 +2261,9 @@ func (abstracttimeprimitivetype *AbstractTimePrimitiveType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (abstracttimeprimitivetype *AbstractTimePrimitiveType) GetName() (res string) {
+	if abstracttimeprimitivetype == nil {
+		return ""
+	}
 	return abstracttimeprimitivetype.Name
 }
 
@@ -1974,6 +2304,9 @@ func (abstracttimeslicetype *AbstractTimeSliceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstracttimeslicetype *AbstractTimeSliceType) GetName() (res string) {
+	if abstracttimeslicetype == nil {
+		return ""
+	}
 	return abstracttimeslicetype.Name
 }
 
@@ -2014,6 +2347,9 @@ func (boundingshapetype *BoundingShapeType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (boundingshapetype *BoundingShapeType) GetName() (res string) {
+	if boundingshapetype == nil {
+		return ""
+	}
 	return boundingshapetype.Name
 }
 
@@ -2054,6 +2390,9 @@ func (codetype *CodeType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codetype *CodeType) GetName() (res string) {
+	if codetype == nil {
+		return ""
+	}
 	return codetype.Name
 }
 
@@ -2094,6 +2433,9 @@ func (codewithauthoritytype *CodeWithAuthorityType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codewithauthoritytype *CodeWithAuthorityType) GetName() (res string) {
+	if codewithauthoritytype == nil {
+		return ""
+	}
 	return codewithauthoritytype.Name
 }
 
@@ -2134,6 +2476,9 @@ func (directpositiontype *DirectPositionType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (directpositiontype *DirectPositionType) GetName() (res string) {
+	if directpositiontype == nil {
+		return ""
+	}
 	return directpositiontype.Name
 }
 
@@ -2174,6 +2519,9 @@ func (dynamicfeaturetype *DynamicFeatureType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (dynamicfeaturetype *DynamicFeatureType) GetName() (res string) {
+	if dynamicfeaturetype == nil {
+		return ""
+	}
 	return dynamicfeaturetype.Name
 }
 
@@ -2214,6 +2562,9 @@ func (envelopetype *EnvelopeType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (envelopetype *EnvelopeType) GetName() (res string) {
+	if envelopetype == nil {
+		return ""
+	}
 	return envelopetype.Name
 }
 
@@ -2254,6 +2605,9 @@ func (pointtype *PointType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pointtype *PointType) GetName() (res string) {
+	if pointtype == nil {
+		return ""
+	}
 	return pointtype.Name
 }
 
@@ -2294,6 +2648,9 @@ func (timeinstanttype *TimeInstantType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (timeinstanttype *TimeInstantType) GetName() (res string) {
+	if timeinstanttype == nil {
+		return ""
+	}
 	return timeinstanttype.Name
 }
 
@@ -2334,6 +2691,9 @@ func (timeperiodtype *TimePeriodType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (timeperiodtype *TimePeriodType) GetName() (res string) {
+	if timeperiodtype == nil {
+		return ""
+	}
 	return timeperiodtype.Name
 }
 
@@ -2374,6 +2734,9 @@ func (timepositiontype *TimePositionType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (timepositiontype *TimePositionType) GetName() (res string) {
+	if timepositiontype == nil {
+		return ""
+	}
 	return timepositiontype.Name
 }
 
@@ -2414,6 +2777,9 @@ func (timeprimitivepropertytype *TimePrimitivePropertyType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (timeprimitivepropertytype *TimePrimitivePropertyType) GetName() (res string) {
+	if timeprimitivepropertytype == nil {
+		return ""
+	}
 	return timeprimitivepropertytype.Name
 }
 
@@ -2422,7 +2788,11 @@ func (timeprimitivepropertytype *TimePrimitivePropertyType) SetName(name string)
 	timeprimitivepropertytype.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.AbstractFeatureMemberTypes, &stage.AbstractFeatureMemberTypes_mapString, &stage.AbstractFeatureMemberType_stagedOrder, &stage.AbstractFeatureMemberTypeOrder)
 
 	__gong__resetStageType(&stage.AbstractFeatureTypes, &stage.AbstractFeatureTypes_mapString, &stage.AbstractFeatureType_stagedOrder, &stage.AbstractFeatureTypeOrder)
@@ -2465,6 +2835,18 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.TimePrimitivePropertyTypes, &stage.TimePrimitivePropertyTypes_mapString, &stage.TimePrimitivePropertyType_stagedOrder, &stage.TimePrimitivePropertyTypeOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.XlinkStage.Reset()
+		}
+	}
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -2525,6 +2907,138 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *AbstractFeatureMemberType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractFeatureType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractGMLType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractGeometricPrimitiveType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractGeometryType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractMetadataPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractTimeGeometricPrimitiveType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractTimeObjectType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractTimePrimitiveType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *BoundingShapeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeWithAuthorityType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DirectPositionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DynamicFeatureType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EnvelopeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *PointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TimeInstantType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TimePeriodType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TimePositionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TimePrimitivePropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

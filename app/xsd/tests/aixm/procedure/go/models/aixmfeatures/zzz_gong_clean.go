@@ -37,6 +37,39 @@ func (stage *Stage) CleanPointer[T GongstructPtr](element *T) (modified bool) {
 	return
 }
 
+// CleanInterface is the Stage method that sets the interface field to nil if the referenced element is nil, typed-nil, or not staged.
+func (stage *Stage) CleanInterface[T any](element *T) (modified bool) {
+	if any(*element) == nil {
+		return false
+	}
+	inst, ok := GongUnwrapInterface(*element)
+	if !ok || !stage.IsStaged(inst) {
+		var zero T
+		*element = zero
+		return true
+	}
+	return false
+}
+
+// CleanInterfaceSlice is the Stage method that removes nil, typed-nil, and unstaged elements from a slice of interfaces.
+func (stage *Stage) CleanInterfaceSlice[T any](slice *[]T) (modified bool) {
+	if *slice == nil {
+		return false
+	}
+
+	var cleanedSlice []T
+	for _, element := range *slice {
+		if inst, ok := GongUnwrapInterface(element); ok && stage.IsStaged(inst) {
+			cleanedSlice = append(cleanedSlice, element)
+		}
+	}
+	modified = len(cleanedSlice) != len(*slice)
+	if modified {
+		*slice = cleanedSlice
+	}
+	return
+}
+
 type GongCleaner interface {
 	GongClean(stage *Stage) (modified bool)
 }
@@ -1452,11 +1485,2693 @@ func (unplannedholdingtype *UnplannedHoldingType) GongClean(stage *Stage) (modif
 
 // Clean garbage collect unstaged instances that are referenced by staged elements
 func (stage *Stage) Clean() (modified bool) {
+	return stage.GongCleanOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
+	if visited[stage] {
+		return false
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.XlinkStage.Clean() || modified
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.GmlStage.Clean() || modified
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if cs, ok := any(stage.AixmabstractgmlobjecttypesStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.AixmabstractgmlobjecttypesStage.Clean() || modified
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if cs, ok := any(stage.AixmdatatypesStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.AixmdatatypesStage.Clean() || modified
+		}
+	}
+	for inst := range stage.A_extensions {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentPointExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractAerialRefuellingPointExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_1s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractElevatedCurveExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_10s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractPointReferenceExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_11s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentPointExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractTerminalSegmentPointExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_12s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractLinguisticNoteExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_13s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractNoteExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_14s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachAltitudeTableExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_15s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachConditionExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_16s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachDistanceTableExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_17s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachTimingTableExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_18s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractFinalProfileExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_19s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractInstrumentApproachProcedureExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractProcedureExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_2s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractElevatedPointExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_20s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractMissedApproachGroupExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_21s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractTerminalArrivalAreaExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_22s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractTerminalArrivalAreaSectorExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_23s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractFASDataBlockExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_24s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractCirclingAreaExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_25s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractPropertiesWithScheduleExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractCirclingRestrictionExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_26s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractEquipmentUnavailableAdjustmentExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_27s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractEquipmentUnavailableAdjustmentColumnExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_28s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractMinimaExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_29s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractStandardInstrumentArrivalExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractProcedureExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_3s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractElevatedSurfaceExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_30s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractDepartureArrivalConditionExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_31s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractNavigationAreaExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_32s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractNavigationAreaSectorExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_33s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSectorDesignExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_34s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractStandardInstrumentDepartureExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractProcedureExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_35s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSafeAltitudeAreaExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_36s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSafeAltitudeAreaSectorExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_37s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractArrivalFeederLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_38s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractArrivalLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_39s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractDepartureLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_4s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractHoldingPatternExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_40s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractFinalLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_41s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractHoldingUseExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_42s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractInitialLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_43s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractIntermediateLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_44s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractLandingTakeoffAreaCollectionExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_45s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractMissedApproachLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractApproachLegExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_46s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractNavigationAreaRestrictionExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_47s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractProcedureDMEExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_48s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractProcedureTransitionExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_49s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractProcedureTransitionLegExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_5s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractHoldingPatternDistanceExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_50s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractPropertiesWithScheduleExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractProcedureAvailabilityExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_51s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractAircraftCharacteristicExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_52s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractCircleSectorExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_53s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractTimesheetExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_54s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractAltitudeAdjustmentExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_55s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractHoldingAssessmentExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_56s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractObstacleAssessmentAreaExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_57s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractObstaclePlacementExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_58s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractObstructionExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_6s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractHoldingPatternDurationExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_7s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractUnplannedHoldingExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_8s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractAngleUseExtension) || modified
+		}
+	}
+	for inst := range stage.A_extension_9s {
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractSegmentPointExtension) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanSlice(&inst.AbstractEnRouteSegmentPointExtension) || modified
+		}
+	}
+	for inst := range stage.AbstractApproachLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.AbstractProcedureTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.AbstractPropertiesWithScheduleTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+	}
+	for inst := range stage.AbstractSegmentLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.AbstractSegmentPointTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+	}
+	for inst := range stage.AerialRefuellingPointTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ReportingATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FlyOver) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Waypoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RadarGuidance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Sequence) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UsageType) || modified
+		}
+	}
+	for inst := range stage.AircraftCharacteristicTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Type_XSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Engine) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.NumberEngine) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TypeAircraftICAO) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AircraftLandingCategory) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.WingSpan) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.WingSpanInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ClassWingSpan) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Weight) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.WeightInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Passengers) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.PassengersInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Speed) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.WakeTurbulence) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.NavigationEquipment) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.NavigationSpecification) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalSeparationCapability) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AntiCollisionAndSeparationEquipment) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CommunicationEquipment) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SurveillanceEquipment) || modified
+		}
+	}
+	for inst := range stage.AltitudeAdjustmentTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeAdjustmentType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.PrimaryAlternateMinimum) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeAdjustment) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LocalRemoteCode) || modified
+		}
+	}
+	for inst := range stage.AngleUseTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AlongCourseGuidance) || modified
+		}
+	}
+	for inst := range stage.ApproachAltitudeTableTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MeasurementPoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Altitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeReference) || modified
+		}
+	}
+	for inst := range stage.ApproachConditionTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FinalApproachPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredNavigationPerformance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ClimbGradient) || modified
+		}
+	}
+	for inst := range stage.ApproachDistanceTableTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.StartingMeasurementPoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ValueHAT) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndingMeasurementPoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Distance) || modified
+		}
+	}
+	for inst := range stage.ApproachTimingTableTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.StartingMeasurementPoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndingMeasurementPoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Time) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Speed) || modified
+		}
+	}
+	for inst := range stage.ArrivalFeederLegTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndConditionDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegTypeARINC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Course) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BankAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredNavigationPerformance) || modified
+		}
+	}
+	for inst := range stage.ArrivalFeederLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.ArrivalLegTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndConditionDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegTypeARINC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Course) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BankAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredNavigationPerformance) || modified
+		}
+	}
+	for inst := range stage.ArrivalLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.CircleSectorTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ArcDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FromAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ToAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AngleType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AngleDirectionReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.InnerDistance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.OuterDistance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+	}
+	for inst := range stage.CirclingAreaTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+	}
+	for inst := range stage.CirclingAreaTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.CirclingRestrictionTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+	}
+	for inst := range stage.CurveTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Segments) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HorizontalAccuracy) || modified
+		}
+	}
+	for inst := range stage.DepartureArrivalConditionTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumEnrouteAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumCrossingAtEnd) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumCrossingAtEndReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MaximumCrossingAtEnd) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MaximumCrossingAtEndReference) || modified
+		}
+	}
+	for inst := range stage.DepartureLegTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndConditionDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegTypeARINC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Course) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BankAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredNavigationPerformance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumObstacleClearanceAltitude) || modified
+		}
+	}
+	for inst := range stage.DepartureLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.ElevatedCurveTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Segments) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HorizontalAccuracy) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Elevation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.GeoidUndulation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalDatum) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAccuracy) || modified
+		}
+	}
+	for inst := range stage.ElevatedPointTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Pos) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HorizontalAccuracy) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Elevation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.GeoidUndulation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalDatum) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAccuracy) || modified
+		}
+	}
+	for inst := range stage.ElevatedSurfaceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Patches) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HorizontalAccuracy) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Elevation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.GeoidUndulation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalDatum) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAccuracy) || modified
+		}
+	}
+	for inst := range stage.EnRouteSegmentPointTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ReportingATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FlyOver) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Waypoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RadarGuidance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RoleFreeFlight) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RoleRVSM) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnRadius) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RoleMilitaryTraining) || modified
+		}
+	}
+	for inst := range stage.EquipmentUnavailableAdjustmentColumnTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.GuidanceEquipment) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LandingSystemLights) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EquipmentRVR) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VisibilityAdjustment) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ApproachLightingInoperative) || modified
+		}
+	}
+	for inst := range stage.EquipmentUnavailableAdjustmentTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Type_XSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ApproachLightingInoperative) || modified
+		}
+	}
+	for inst := range stage.FASDataBlockTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HorizontalAlarmLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAlarmLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ThresholdCourseWidth) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LengthOffset) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CRCRemainder) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.OperationType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ServiceProviderSBAS) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ApproachPerformanceDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RouteIndicator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ReferencePathDataSelector) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ReferencePathIdentifier) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CodeICAO) || modified
+		}
+	}
+	for inst := range stage.FinalLegTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndConditionDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegTypeARINC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Course) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BankAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.GuidanceSystem) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LandingSystemCategory) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumBaroVnavTemperature) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RnpDMEAuthorized) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseOffsetAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseOffsetSide) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseCentrelineDistance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseOffsetDistance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseCentrelineIntersect) || modified
+		}
+	}
+	for inst := range stage.FinalLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.FinalProfileTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+	}
+	for inst := range stage.HoldingAssessmentTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.PatternTemplate) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurbulentAir) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegLengthToward) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegLengthAway) || modified
+		}
+	}
+	for inst := range stage.HoldingAssessmentTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.HoldingPatternDistanceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+	}
+	for inst := range stage.HoldingPatternDurationTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+	}
+	for inst := range stage.HoldingPatternTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Type_XSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.OutboundCourse) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.OutboundCourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.InboundCourse) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Instruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.NonStandardHolding) || modified
+		}
+	}
+	for inst := range stage.HoldingPatternTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.HoldingUseTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HoldingUse) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Instruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.InstructedAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.InstructionAltitudeReference) || modified
+		}
+	}
+	for inst := range stage.InitialLegTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndConditionDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegTypeARINC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Course) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BankAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredNavigationPerformance) || modified
+		}
+	}
+	for inst := range stage.InitialLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.InstrumentApproachProcedureTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CommunicationFailureInstruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Instruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.DesignCriteria) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CodingStandard) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FlightChecked) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RNAV) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ApproachPrefix) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ApproachType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MultipleIdentification) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CopterTrack) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CirclingIdentification) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseReversalInstruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AdditionalEquipment) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ChannelGNSS) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.WAASReliable) || modified
+		}
+	}
+	for inst := range stage.InstrumentApproachProcedureTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.IntermediateLegTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndConditionDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegTypeARINC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Course) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BankAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredNavigationPerformance) || modified
+		}
+	}
+	for inst := range stage.IntermediateLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.LandingTakeoffAreaCollectionTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+	}
+	for inst := range stage.LinguisticNoteTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Note) || modified
+		}
+	}
+	for inst := range stage.MinimaTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Altitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeCode) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Height) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MilitaryHeight) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RadioHeight) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HeightCode) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HeightReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Visibility) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MilitaryVisibility) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MandatoryRVR) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RemoteAltimeterMinima) || modified
+		}
+	}
+	for inst := range stage.MissedApproachGroupTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Instruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AlternateClimbInstruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AlternateClimbAltitude) || modified
+		}
+	}
+	for inst := range stage.MissedApproachLegTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndConditionDesignator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegPath) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LegTypeARINC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Course) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CourseDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedLimit) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SpeedInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BankAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Length) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Duration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UpperLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LowerLimitReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeOverrideReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VerticalAngle) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Type_XSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ThresholdAfterMAPT) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HeightMAPT) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredNavigationPerformance) || modified
+		}
+	}
+	for inst := range stage.MissedApproachLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.NavigationAreaRestrictionTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Type_XSD) || modified
+		}
+	}
+	for inst := range stage.NavigationAreaRestrictionTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.NavigationAreaSectorTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+	}
+	for inst := range stage.NavigationAreaTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.NavigationAreaType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumCeiling) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumVisibility) || modified
+		}
+	}
+	for inst := range stage.NavigationAreaTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.NoteTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.PropertyName) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Purpose) || modified
+		}
+	}
+	for inst := range stage.ObstacleAssessmentAreaTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Type_XSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SectionNumber) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Slope) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AssessedAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SlopeLowerAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.GradientLowHigh) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SurfaceZone) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SafetyRegulation) || modified
+		}
+	}
+	for inst := range stage.ObstaclePlacementTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ObstacleBearing) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ObstacleDistance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.PointType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ObstaclePlacement) || modified
+		}
+	}
+	for inst := range stage.ObstructionTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RequiredClearance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.MinimumAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SurfacePenetration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SlopePenetration) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Controlling) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CloseIn) || modified
+		}
+	}
+	for inst := range stage.PointReferenceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Role) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.PriorFixTolerance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.PostFixTolerance) || modified
+		}
+	}
+	for inst := range stage.PointTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Pos) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HorizontalAccuracy) || modified
+		}
+	}
+	for inst := range stage.ProcedureAvailabilityTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Status) || modified
+		}
+	}
+	for inst := range stage.ProcedureDMETimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CriticalDME) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Satisfactory) || modified
+		}
+	}
+	for inst := range stage.ProcedureDMETypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.ProcedureTransitionLegTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SeqNumberARINC) || modified
+		}
+	}
+	for inst := range stage.ProcedureTransitionTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TransitionId) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Type_XSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Instruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.VectorHeading) || modified
+		}
+	}
+	for inst := range stage.SafeAltitudeAreaSectorTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.BufferWidth) || modified
+		}
+	}
+	for inst := range stage.SafeAltitudeAreaTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.SafeAreaType) || modified
+		}
+	}
+	for inst := range stage.SafeAltitudeAreaTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.SectorDesignTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnDirection) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.DesignGradient) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TerminationAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TurnPermitted) || modified
+		}
+	}
+	for inst := range stage.StandardInstrumentArrivalTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CommunicationFailureInstruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Instruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.DesignCriteria) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CodingStandard) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FlightChecked) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RNAV) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Designator) || modified
+		}
+	}
+	for inst := range stage.StandardInstrumentArrivalTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.StandardInstrumentDepartureTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CommunicationFailureInstruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Instruction) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.DesignCriteria) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.CodingStandard) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FlightChecked) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RNAV) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Designator) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ContingencyRoute) || modified
+		}
+	}
+	for inst := range stage.StandardInstrumentDepartureTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.SurfaceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Patches) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.HorizontalAccuracy) || modified
+		}
+	}
+	for inst := range stage.TerminalArrivalAreaSectorTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FlyByCode) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ProcedureTurnRequired) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeDescription) || modified
+		}
+	}
+	for inst := range stage.TerminalArrivalAreaTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ArrivalAreaType) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.OuterBufferWidth) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LateralBufferWidth) || modified
+		}
+	}
+	for inst := range stage.TerminalArrivalAreaTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
+	for inst := range stage.TerminalSegmentPointTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ReportingATC) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.FlyOver) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Waypoint) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.RadarGuidance) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Role) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LeadRadial) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.LeadDME) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.IndicatorFACF) || modified
+		}
+	}
+	for inst := range stage.TimesheetTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.TimeReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.StartDate) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndDate) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Day) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.DayTil) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.StartTime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.StartEvent) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.StartTimeRelativeEvent) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.StartEventInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndTime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndEvent) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndTimeRelativeEvent) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.EndEventInterpretation) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.DaylightSavingAdjust) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.Excluded) || modified
+		}
+	}
+	for inst := range stage.UnplannedHoldingTimeSliceTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.ValidTime) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.TimeSliceMetadata) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.FeatureLifetime) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.UnplannedHolding) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AuthorizedAltitude) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.AltitudeReference) || modified
+		}
+		if stage.AixmdatatypesStage != nil {
+			modified = stage.AixmdatatypesStage.CleanPointer(&inst.ControlledAirspace) || modified
+		}
+	}
+	for inst := range stage.UnplannedHoldingTypes {
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.Identifier) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanSlice(&inst.NameXSD) || modified
+		}
+		if stage.GmlStage != nil {
+			modified = stage.GmlStage.CleanPointer(&inst.BoundedBy) || modified
+		}
+		if stage.AixmabstractgmlobjecttypesStage != nil {
+			modified = stage.AixmabstractgmlobjecttypesStage.CleanPointer(&inst.FeatureMetadata) || modified
+		}
+	}
 	for _, instance := range stage.GetInstances() {
 		if cleaner, ok := any(instance).(GongCleaner); ok {
 			modified = cleaner.GongClean(stage) || modified
 		}
 	}
+	stage.SyncReverseInterfaces()
 	if modified {
 		if stage.probeIF != nil {
 			stage.probeIF.AddNotification(time.Now(), "Stage clean generated a modification")

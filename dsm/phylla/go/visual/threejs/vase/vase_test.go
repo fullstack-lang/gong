@@ -2206,3 +2206,96 @@ func assertWatertightASCIISTL(t *testing.T, label, stl string, strictSingleManif
 		}
 	}
 }
+
+func TestTubeVase3DVoidLampsAndIntensity(t *testing.T) {
+	stage := models.NewStage("test_tube_vase_void_lamps")
+	lib := (&models.Library{
+		Name:              "Herbarium",
+		NbPixPerCharacter: 8.0,
+		IsRootLibrary:     true,
+	}).Stage(stage)
+
+	plant := (&models.PlantAbstract{
+		Name:               "Tube Vase Lamps",
+		PlantType:          models.TubeVase,
+		CurrentView:        models.VIEW_TUBE_VASE_3D,
+		N:                  8,
+		M:                  13,
+		StackHeight:        20,
+		RhombusInsideAngle: 172.0,
+		RhombusSideLength:  95.0,
+		IsSelected:         true,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, plant)
+
+	vase := (&models.TubeVaseAbstract{
+		Name:                      "Tube Vase Lamps-TubeVaseAbstract",
+		RibbonVerticalScale:       1.0,
+		RelativeVerticalThickness: 0.01,
+		RelativeRadialThickness:   0.04,
+		RotationRatio:             1.0,
+		RadialRepetitions:         1,
+		ColorCombination:          1,
+		VoidLampIntensity:         0.20,
+	}).Stage(stage)
+	plant.TubeVaseAbstract = vase
+
+	diag := (&models.TubeVase3DDiagram{
+		Name:                                      "Tube Vase Lamps-TubeVase3DDiagram",
+		IsChecked:                                 true,
+		IsHiddenTorusStackShape:                   true,
+		IsHiddenStackOfPartiallyRotatedTorusShape: false,
+		IsHiddenVoidLamps3DShape:                  false,
+	}).Stage(stage)
+	plant.TubeVase3DDiagrams = append(plant.TubeVase3DDiagrams, diag)
+
+	stager := models.NewStagerForTest(stage)
+	stager.SetCurrentPlant(plant)
+	stager.EnforceSemanticForTest()
+
+	threejsStage := threejs.NewStage("threejs_void_lamps_test")
+	stager.SetThreejsStage(threejsStage)
+	updater := new(ThreeJSStageUpdater)
+	stager.SetThreeJSUpdater(updater)
+
+	updater.UpdateThreeJSStage(stager)
+
+	findMesh := func(name string) *threejs.Mesh {
+		for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
+			if m.Name == name {
+				return m
+			}
+		}
+		return nil
+	}
+
+	glassMeshLow := findMesh("Tube Vase Lamps Void Lamps Glass Mesh")
+	housingMesh := findMesh("Tube Vase Lamps Void Lamps Housing Mesh")
+	if glassMeshLow == nil || housingMesh == nil {
+		t.Fatalf("expected both Void Lamps Glass Mesh and Housing Mesh in ThreeJS scene, got glass=%v housing=%v",
+			glassMeshLow != nil, housingMesh != nil)
+	}
+	if len(glassMeshLow.BufferGeometry.Faces) == 0 || len(housingMesh.BufferGeometry.Faces) == 0 {
+		t.Fatalf("expected non-empty faces on void lamp meshes")
+	}
+	lowColor := glassMeshLow.MeshMaterialBasic.Color
+
+	// Increasing VoidLampIntensity must brighten the self-luminous glass material color
+	vase.VoidLampIntensity = 2.50
+	updater.UpdateThreeJSStage(stager)
+	glassMeshHigh := findMesh("Tube Vase Lamps Void Lamps Glass Mesh")
+	if glassMeshHigh == nil {
+		t.Fatalf("expected Void Lamps Glass Mesh after intensity update")
+	}
+	if glassMeshHigh.MeshMaterialBasic.Color == lowColor {
+		t.Errorf("expected glass color to change when VoidLampIntensity changes from 0.20 (%s) to 2.50 (%s)",
+			lowColor, glassMeshHigh.MeshMaterialBasic.Color)
+	}
+
+	// Hiding VoidLamps3DShape must remove void lamp meshes cleanly
+	diag.IsHiddenVoidLamps3DShape = true
+	updater.UpdateThreeJSStage(stager)
+	if findMesh("Tube Vase Lamps Void Lamps Glass Mesh") != nil {
+		t.Errorf("expected Void Lamps Glass Mesh to be hidden when IsHiddenVoidLamps3DShape=true")
+	}
+}

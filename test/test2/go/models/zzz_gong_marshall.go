@@ -558,42 +558,283 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_test2.go exposing StageTest2
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("test2", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_test2.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_test2.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_ModelStage := make(map[any]bool)
+	forced_YStage := make(map[any]bool)
+	forced_XStage := make(map[any]bool)
+	if stage.YStage != nil && stage.ModelStage != nil {
+		for inst := range stage.YStage.Ys {
+			if inst.SubModel != nil && !stage.ModelStage.IsExternalInstance(inst.SubModel) {
+				forced_ModelStage[inst.SubModel] = true
+			}
+		}
+	}
+	if stage.XStage != nil && stage.YStage != nil {
+		for inst := range stage.XStage.Xs {
+			if inst.Y != nil && !stage.YStage.IsExternalInstance(inst.Y) {
+				forced_YStage[inst.Y] = true
+			}
+		}
+	}
+	if stage != nil && stage.XStage != nil {
+		for inst := range stage.As {
+			if inst.X != nil && !stage.XStage.IsExternalInstance(inst.X) {
+				forced_XStage[inst.X] = true
+			}
+		}
+	}
+	if stage.ModelStage != nil {
+		stage.ModelStage.SetForcedExportInstances(forced_ModelStage)
+		defer stage.ModelStage.SetForcedExportInstances(nil)
+	}
+	if stage.YStage != nil {
+		stage.YStage.SetForcedExportInstances(forced_YStage)
+		defer stage.YStage.SetForcedExportInstances(nil)
+	}
+	if stage.XStage != nil {
+		stage.XStage.SetForcedExportInstances(forced_XStage)
+		defer stage.XStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.ModelStage != nil {
+		subFile := filepath.Join(dirPath, stage.ModelStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.ModelStage.HasLocalInstances() || len(stage.ModelStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.ModelStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.YStage != nil {
+		subFile := filepath.Join(dirPath, stage.YStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.YStage.HasLocalInstances() || len(stage.YStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.YStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.XStage != nil {
+		subFile := filepath.Join(dirPath, stage.XStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.XStage.HasLocalInstances() || len(stage.XStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.XStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_test2.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
+}
+
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_test2.go"] = true
+	if stage.ModelStage != nil {
+		managedFiles[stage.ModelStage.GetDirStageFileName()] = true
+	}
+	if stage.YStage != nil {
+		managedFiles[stage.YStage.GetDirStageFileName()] = true
+	}
+	if stage.XStage != nil {
+		managedFiles[stage.XStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.ModelStage != nil {
+		stage.ModelStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.ModelStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.YStage != nil {
+		stage.YStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.YStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.XStage != nil {
+		stage.XStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
+}
+
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_test2.go"] = true
+	if stage.ModelStage != nil {
+		managedFiles[stage.ModelStage.GetDirStageFileName()] = true
+	}
+	if stage.YStage != nil {
+		managedFiles[stage.YStage.GetDirStageFileName()] = true
+	}
+	if stage.XStage != nil {
+		managedFiles[stage.XStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.ModelStage != nil {
+		stage.ModelStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.ModelStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.YStage != nil {
+		stage.YStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.YStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.XStage != nil {
+		stage.XStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
 }
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
@@ -601,20 +842,123 @@ func (stage *Stage) GetDirStageFileName() string {
 	return "stage_test2.go"
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_test2.go and optionally go.mod), suitable for both native and WASM bridges.
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_test2.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_ModelStage := make(map[any]bool)
+	forced_YStage := make(map[any]bool)
+	forced_XStage := make(map[any]bool)
+	if stage.YStage != nil && stage.ModelStage != nil {
+		for inst := range stage.YStage.Ys {
+			if inst.SubModel != nil && !stage.ModelStage.IsExternalInstance(inst.SubModel) {
+				forced_ModelStage[inst.SubModel] = true
+			}
+		}
+	}
+	if stage.XStage != nil && stage.YStage != nil {
+		for inst := range stage.XStage.Xs {
+			if inst.Y != nil && !stage.YStage.IsExternalInstance(inst.Y) {
+				forced_YStage[inst.Y] = true
+			}
+		}
+	}
+	if stage != nil && stage.XStage != nil {
+		for inst := range stage.As {
+			if inst.X != nil && !stage.XStage.IsExternalInstance(inst.X) {
+				forced_XStage[inst.X] = true
+			}
+		}
+	}
+	if stage.ModelStage != nil {
+		stage.ModelStage.SetForcedExportInstances(forced_ModelStage)
+		defer stage.ModelStage.SetForcedExportInstances(nil)
+	}
+	if stage.YStage != nil {
+		stage.YStage.SetForcedExportInstances(forced_YStage)
+		defer stage.YStage.SetForcedExportInstances(nil)
+	}
+	if stage.XStage != nil {
+		stage.XStage.SetForcedExportInstances(forced_XStage)
+		defer stage.XStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.ModelStage != nil {
+		if stage.ModelStage.HasLocalInstances() || len(stage.ModelStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.ModelStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.ModelStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.YStage != nil {
+		if stage.YStage.HasLocalInstances() || len(stage.YStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.YStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.YStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.XStage != nil {
+		if stage.XStage.HasLocalInstances() || len(stage.XStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.XStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.XStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_test2.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -623,124 +967,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_test2.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
 // suitable for directory-based module persistence (exposing StageTest2).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_test2.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
-	if stage.ModelStage != nil {
-		for _, submodel := range __gong__sortStageSetInstances(stage.ModelStage.SubModels, stage.ModelStage.SubModel_stagedOrder) {
-			if lastStageDecl != "ModelStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "ModelStage"
-			}
-			submodelIdent := strings.Replace(submodel.GongGetIdentifier(stage.ModelStage), "__models__", "__model__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&model.SubModel{Name: %s}).Stage(stage.ModelStage)", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
-			if lastStageVal != "ModelStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "ModelStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))
-		}
-	}
-	if stage.YStage != nil {
-		for _, y := range __gong__sortStageSetInstances(stage.YStage.Ys, stage.YStage.Y_stagedOrder) {
-			if lastStageDecl != "YStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "YStage"
-			}
-			yIdent := y.GongGetIdentifier(stage.YStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&y.Y{Name: %s}).Stage(stage.YStage)", yIdent, __gong__toRawStringLiteral(y.Name)))
-			if lastStageVal != "YStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "YStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", yIdent, __gong__toRawStringLiteral(y.Name)))
-			if y.SubModel != nil {
-				if lastStagePtr != "YStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "YStage"
-				}
-				targetIdent := strings.Replace(y.SubModel.GongGetIdentifier(stage.ModelStage), "__models__", "__model__", 1)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.SubModel = %s", yIdent, targetIdent))
-			}
-		}
-	}
-	if stage.XStage != nil {
-		for _, x := range __gong__sortStageSetInstances(stage.XStage.Xs, stage.XStage.X_stagedOrder) {
-			if lastStageDecl != "XStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XStage"
-			}
-			xIdent := x.GongGetIdentifier(stage.XStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&x.X{Name: %s}).Stage(stage.XStage)", xIdent, __gong__toRawStringLiteral(x.Name)))
-			if lastStageVal != "XStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xIdent, __gong__toRawStringLiteral(x.Name)))
-			if x.Y != nil {
-				if lastStagePtr != "XStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "XStage"
-				}
-				targetIdent := x.Y.GongGetIdentifier(stage.YStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Y = %s", xIdent, targetIdent))
-			}
-		}
-	}
 	if stage != nil {
 		for _, a := range __gong__sortStageSetInstances(stage.As, stage.A_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a) {
+				continue
 			}
 			aIdent := strings.Replace(a.GongGetIdentifier(stage), "__models__", "__test2__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2.A{Name: %s}).Stage(stage)", aIdent, __gong__toRawStringLiteral(a.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a)
+				stage.RecordKnownExport(expIdent, "A", a.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &test2.A{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", aIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2.A{Name: %s}).Stage(stage)", aIdent, __gong__toRawStringLiteral(a.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", aIdent, __gong__toRawStringLiteral(a.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumberField = %d", aIdent, a.NumberField))
@@ -748,55 +1026,105 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Bar = %f", aIdent, a.Bar))
 			values.WriteString(fmt.Sprintf("\n\t%s.Zorgh = %s", aIdent, __gong__toRawStringLiteral(a.Zorgh)))
 			if a.B != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(a.B); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(a.B)
+				} else {
+					targetIdent = strings.Replace(a.B.GongGetIdentifier(stage), "__models__", "__test2__", 1)
 				}
-				targetIdent := strings.Replace(a.B.GongGetIdentifier(stage), "__models__", "__test2__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.B = %s", aIdent, targetIdent))
 			}
 			for _, elem := range a.Bs {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__test2__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__test2__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bs = append(%s.Bs, %s)", aIdent, aIdent, targetIdent))
 			}
 			if a.X != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
+				if stage.XStage != nil {
+					if extRef, isExt := stage.XStage.GetExternalExport(a.X); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
 					}
-					lastStagePtr = "Stage"
+					targetIdent := stage.XStage.GongGetExportIdentifier(a.X)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.X = %s", aIdent, targetIdent))
 				}
-				targetIdent := a.X.GongGetIdentifier(stage.XStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.X = %s", aIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, b := range __gong__sortStageSetInstances(stage.Bs, stage.B_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(b) {
+				continue
 			}
 			bIdent := strings.Replace(b.GongGetIdentifier(stage), "__models__", "__test2__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2.B{Name: %s}).Stage(stage)", bIdent, __gong__toRawStringLiteral(b.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(b)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(b)
+				stage.RecordKnownExport(expIdent, "B", b.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &test2.B{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&test2.B{Name: %s}).Stage(stage)", bIdent, __gong__toRawStringLiteral(b.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bIdent, __gong__toRawStringLiteral(b.Name)))
 		}
+	}
+	validLocalStructs := map[string]bool{"A": true, "B": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *test2.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -827,7 +1155,7 @@ import (
 	test2 "github.com/fullstack-lang/gong/test/test2/go/models"
 	"github.com/fullstack-lang/gong/test/test2/go/models/x"
 	"github.com/fullstack-lang/gong/test/test2/go/models/y"
-	model "github.com/fullstack-lang/gong/test/test2/go/models/x/models"%s
+	model "github.com/fullstack-lang/gong/test/test2/go/models/x/models"%s%s
 )
 
 var (
@@ -838,7 +1166,7 @@ var (
 	_ *x.Stage
 	_ *y.Stage
 	_ *model.Stage
-)%s
+)%s%s
 
 // StageTest2 stages objects into stage
 func StageTest2(stage *test2.Stage) {
@@ -853,11 +1181,11 @@ func StageTest2(stage *test2.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

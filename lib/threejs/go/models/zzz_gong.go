@@ -503,6 +503,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -565,53 +567,184 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.AmbiantLights_reference, &stage.AmbiantLights_instance, &stage.AmbiantLights_referenceOrder)
+
+	__gong__clearReferences(&stage.BoxGeometrys_reference, &stage.BoxGeometrys_instance, &stage.BoxGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.BufferGeometrys_reference, &stage.BufferGeometrys_instance, &stage.BufferGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.Cameras_reference, &stage.Cameras_instance, &stage.Cameras_referenceOrder)
+
+	__gong__clearReferences(&stage.Canvass_reference, &stage.Canvass_instance, &stage.Canvass_referenceOrder)
+
+	__gong__clearReferences(&stage.ClippingPlanes_reference, &stage.ClippingPlanes_instance, &stage.ClippingPlanes_referenceOrder)
+
+	__gong__clearReferences(&stage.Curves_reference, &stage.Curves_instance, &stage.Curves_referenceOrder)
+
+	__gong__clearReferences(&stage.CylinderGeometrys_reference, &stage.CylinderGeometrys_instance, &stage.CylinderGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.DirectionalLights_reference, &stage.DirectionalLights_instance, &stage.DirectionalLights_referenceOrder)
+
+	__gong__clearReferences(&stage.ExtrudeGeometrys_reference, &stage.ExtrudeGeometrys_instance, &stage.ExtrudeGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.Meshs_reference, &stage.Meshs_instance, &stage.Meshs_referenceOrder)
+
+	__gong__clearReferences(&stage.MeshMaterialBasics_reference, &stage.MeshMaterialBasics_instance, &stage.MeshMaterialBasics_referenceOrder)
+
+	__gong__clearReferences(&stage.MeshPhysicalMaterials_reference, &stage.MeshPhysicalMaterials_instance, &stage.MeshPhysicalMaterials_referenceOrder)
+
+	__gong__clearReferences(&stage.PlaneGeometrys_reference, &stage.PlaneGeometrys_instance, &stage.PlaneGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.Shapes_reference, &stage.Shapes_instance, &stage.Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SphereGeometrys_reference, &stage.SphereGeometrys_instance, &stage.SphereGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.TorusGeometrys_reference, &stage.TorusGeometrys_instance, &stage.TorusGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.Triangles_reference, &stage.Triangles_instance, &stage.Triangles_referenceOrder)
+
+	__gong__clearReferences(&stage.TubeGeometrys_reference, &stage.TubeGeometrys_instance, &stage.TubeGeometrys_referenceOrder)
+
+	__gong__clearReferences(&stage.Vector2s_reference, &stage.Vector2s_instance, &stage.Vector2s_referenceOrder)
+
+	__gong__clearReferences(&stage.Vector3s_reference, &stage.Vector3s_instance, &stage.Vector3s_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.AmbiantLights, stage.AmbiantLight_stagedOrder, stage.AmbiantLight_orderStaged, &stage.AmbiantLightOrder, "threejs", "AmbiantLight", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.BoxGeometrys, stage.BoxGeometry_stagedOrder, stage.BoxGeometry_orderStaged, &stage.BoxGeometryOrder, "threejs", "BoxGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.BufferGeometrys, stage.BufferGeometry_stagedOrder, stage.BufferGeometry_orderStaged, &stage.BufferGeometryOrder, "threejs", "BufferGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Cameras, stage.Camera_stagedOrder, stage.Camera_orderStaged, &stage.CameraOrder, "threejs", "Camera", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Canvass, stage.Canvas_stagedOrder, stage.Canvas_orderStaged, &stage.CanvasOrder, "threejs", "Canvas", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ClippingPlanes, stage.ClippingPlane_stagedOrder, stage.ClippingPlane_orderStaged, &stage.ClippingPlaneOrder, "threejs", "ClippingPlane", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Curves, stage.Curve_stagedOrder, stage.Curve_orderStaged, &stage.CurveOrder, "threejs", "Curve", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CylinderGeometrys, stage.CylinderGeometry_stagedOrder, stage.CylinderGeometry_orderStaged, &stage.CylinderGeometryOrder, "threejs", "CylinderGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DirectionalLights, stage.DirectionalLight_stagedOrder, stage.DirectionalLight_orderStaged, &stage.DirectionalLightOrder, "threejs", "DirectionalLight", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ExtrudeGeometrys, stage.ExtrudeGeometry_stagedOrder, stage.ExtrudeGeometry_orderStaged, &stage.ExtrudeGeometryOrder, "threejs", "ExtrudeGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Meshs, stage.Mesh_stagedOrder, stage.Mesh_orderStaged, &stage.MeshOrder, "threejs", "Mesh", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MeshMaterialBasics, stage.MeshMaterialBasic_stagedOrder, stage.MeshMaterialBasic_orderStaged, &stage.MeshMaterialBasicOrder, "threejs", "MeshMaterialBasic", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MeshPhysicalMaterials, stage.MeshPhysicalMaterial_stagedOrder, stage.MeshPhysicalMaterial_orderStaged, &stage.MeshPhysicalMaterialOrder, "threejs", "MeshPhysicalMaterial", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PlaneGeometrys, stage.PlaneGeometry_stagedOrder, stage.PlaneGeometry_orderStaged, &stage.PlaneGeometryOrder, "threejs", "PlaneGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Shapes, stage.Shape_stagedOrder, stage.Shape_orderStaged, &stage.ShapeOrder, "threejs", "Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SphereGeometrys, stage.SphereGeometry_stagedOrder, stage.SphereGeometry_orderStaged, &stage.SphereGeometryOrder, "threejs", "SphereGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TorusGeometrys, stage.TorusGeometry_stagedOrder, stage.TorusGeometry_orderStaged, &stage.TorusGeometryOrder, "threejs", "TorusGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Triangles, stage.Triangle_stagedOrder, stage.Triangle_orderStaged, &stage.TriangleOrder, "threejs", "Triangle", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TubeGeometrys, stage.TubeGeometry_stagedOrder, stage.TubeGeometry_orderStaged, &stage.TubeGeometryOrder, "threejs", "TubeGeometry", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Vector2s, stage.Vector2_stagedOrder, stage.Vector2_orderStaged, &stage.Vector2Order, "threejs", "Vector2", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Vector3s, stage.Vector3_stagedOrder, stage.Vector3_orderStaged, &stage.Vector3Order, "threejs", "Vector3", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.AmbiantLightOrder = __gong__recomputeOrder(stage.AmbiantLight_stagedOrder)
+	stage.AmbiantLightOrder = __gong__recomputeOrder(stage, stage.AmbiantLight_stagedOrder)
 
-	stage.BoxGeometryOrder = __gong__recomputeOrder(stage.BoxGeometry_stagedOrder)
+	stage.BoxGeometryOrder = __gong__recomputeOrder(stage, stage.BoxGeometry_stagedOrder)
 
-	stage.BufferGeometryOrder = __gong__recomputeOrder(stage.BufferGeometry_stagedOrder)
+	stage.BufferGeometryOrder = __gong__recomputeOrder(stage, stage.BufferGeometry_stagedOrder)
 
-	stage.CameraOrder = __gong__recomputeOrder(stage.Camera_stagedOrder)
+	stage.CameraOrder = __gong__recomputeOrder(stage, stage.Camera_stagedOrder)
 
-	stage.CanvasOrder = __gong__recomputeOrder(stage.Canvas_stagedOrder)
+	stage.CanvasOrder = __gong__recomputeOrder(stage, stage.Canvas_stagedOrder)
 
-	stage.ClippingPlaneOrder = __gong__recomputeOrder(stage.ClippingPlane_stagedOrder)
+	stage.ClippingPlaneOrder = __gong__recomputeOrder(stage, stage.ClippingPlane_stagedOrder)
 
-	stage.CurveOrder = __gong__recomputeOrder(stage.Curve_stagedOrder)
+	stage.CurveOrder = __gong__recomputeOrder(stage, stage.Curve_stagedOrder)
 
-	stage.CylinderGeometryOrder = __gong__recomputeOrder(stage.CylinderGeometry_stagedOrder)
+	stage.CylinderGeometryOrder = __gong__recomputeOrder(stage, stage.CylinderGeometry_stagedOrder)
 
-	stage.DirectionalLightOrder = __gong__recomputeOrder(stage.DirectionalLight_stagedOrder)
+	stage.DirectionalLightOrder = __gong__recomputeOrder(stage, stage.DirectionalLight_stagedOrder)
 
-	stage.ExtrudeGeometryOrder = __gong__recomputeOrder(stage.ExtrudeGeometry_stagedOrder)
+	stage.ExtrudeGeometryOrder = __gong__recomputeOrder(stage, stage.ExtrudeGeometry_stagedOrder)
 
-	stage.MeshOrder = __gong__recomputeOrder(stage.Mesh_stagedOrder)
+	stage.MeshOrder = __gong__recomputeOrder(stage, stage.Mesh_stagedOrder)
 
-	stage.MeshMaterialBasicOrder = __gong__recomputeOrder(stage.MeshMaterialBasic_stagedOrder)
+	stage.MeshMaterialBasicOrder = __gong__recomputeOrder(stage, stage.MeshMaterialBasic_stagedOrder)
 
-	stage.MeshPhysicalMaterialOrder = __gong__recomputeOrder(stage.MeshPhysicalMaterial_stagedOrder)
+	stage.MeshPhysicalMaterialOrder = __gong__recomputeOrder(stage, stage.MeshPhysicalMaterial_stagedOrder)
 
-	stage.PlaneGeometryOrder = __gong__recomputeOrder(stage.PlaneGeometry_stagedOrder)
+	stage.PlaneGeometryOrder = __gong__recomputeOrder(stage, stage.PlaneGeometry_stagedOrder)
 
-	stage.ShapeOrder = __gong__recomputeOrder(stage.Shape_stagedOrder)
+	stage.ShapeOrder = __gong__recomputeOrder(stage, stage.Shape_stagedOrder)
 
-	stage.SphereGeometryOrder = __gong__recomputeOrder(stage.SphereGeometry_stagedOrder)
+	stage.SphereGeometryOrder = __gong__recomputeOrder(stage, stage.SphereGeometry_stagedOrder)
 
-	stage.TorusGeometryOrder = __gong__recomputeOrder(stage.TorusGeometry_stagedOrder)
+	stage.TorusGeometryOrder = __gong__recomputeOrder(stage, stage.TorusGeometry_stagedOrder)
 
-	stage.TriangleOrder = __gong__recomputeOrder(stage.Triangle_stagedOrder)
+	stage.TriangleOrder = __gong__recomputeOrder(stage, stage.Triangle_stagedOrder)
 
-	stage.TubeGeometryOrder = __gong__recomputeOrder(stage.TubeGeometry_stagedOrder)
+	stage.TubeGeometryOrder = __gong__recomputeOrder(stage, stage.TubeGeometry_stagedOrder)
 
-	stage.Vector2Order = __gong__recomputeOrder(stage.Vector2_stagedOrder)
+	stage.Vector2Order = __gong__recomputeOrder(stage, stage.Vector2_stagedOrder)
 
-	stage.Vector3Order = __gong__recomputeOrder(stage.Vector3_stagedOrder)
+	stage.Vector3Order = __gong__recomputeOrder(stage, stage.Vector3_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -1139,10 +1272,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -1152,6 +1288,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -1168,6 +1309,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -1466,13 +1700,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -1484,6 +1728,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -1504,7 +1749,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -1535,6 +1786,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -1604,6 +1863,9 @@ func (ambiantlight *AmbiantLight) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (ambiantlight *AmbiantLight) GetName() (res string) {
+	if ambiantlight == nil {
+		return ""
+	}
 	return ambiantlight.Name
 }
 
@@ -1644,6 +1906,9 @@ func (boxgeometry *BoxGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (boxgeometry *BoxGeometry) GetName() (res string) {
+	if boxgeometry == nil {
+		return ""
+	}
 	return boxgeometry.Name
 }
 
@@ -1684,6 +1949,9 @@ func (buffergeometry *BufferGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (buffergeometry *BufferGeometry) GetName() (res string) {
+	if buffergeometry == nil {
+		return ""
+	}
 	return buffergeometry.Name
 }
 
@@ -1724,6 +1992,9 @@ func (camera *Camera) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (camera *Camera) GetName() (res string) {
+	if camera == nil {
+		return ""
+	}
 	return camera.Name
 }
 
@@ -1764,6 +2035,9 @@ func (canvas *Canvas) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (canvas *Canvas) GetName() (res string) {
+	if canvas == nil {
+		return ""
+	}
 	return canvas.Name
 }
 
@@ -1804,6 +2078,9 @@ func (clippingplane *ClippingPlane) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clippingplane *ClippingPlane) GetName() (res string) {
+	if clippingplane == nil {
+		return ""
+	}
 	return clippingplane.Name
 }
 
@@ -1844,6 +2121,9 @@ func (curve *Curve) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (curve *Curve) GetName() (res string) {
+	if curve == nil {
+		return ""
+	}
 	return curve.Name
 }
 
@@ -1884,6 +2164,9 @@ func (cylindergeometry *CylinderGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cylindergeometry *CylinderGeometry) GetName() (res string) {
+	if cylindergeometry == nil {
+		return ""
+	}
 	return cylindergeometry.Name
 }
 
@@ -1924,6 +2207,9 @@ func (directionallight *DirectionalLight) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (directionallight *DirectionalLight) GetName() (res string) {
+	if directionallight == nil {
+		return ""
+	}
 	return directionallight.Name
 }
 
@@ -1964,6 +2250,9 @@ func (extrudegeometry *ExtrudeGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (extrudegeometry *ExtrudeGeometry) GetName() (res string) {
+	if extrudegeometry == nil {
+		return ""
+	}
 	return extrudegeometry.Name
 }
 
@@ -2004,6 +2293,9 @@ func (mesh *Mesh) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (mesh *Mesh) GetName() (res string) {
+	if mesh == nil {
+		return ""
+	}
 	return mesh.Name
 }
 
@@ -2044,6 +2336,9 @@ func (meshmaterialbasic *MeshMaterialBasic) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (meshmaterialbasic *MeshMaterialBasic) GetName() (res string) {
+	if meshmaterialbasic == nil {
+		return ""
+	}
 	return meshmaterialbasic.Name
 }
 
@@ -2084,6 +2379,9 @@ func (meshphysicalmaterial *MeshPhysicalMaterial) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (meshphysicalmaterial *MeshPhysicalMaterial) GetName() (res string) {
+	if meshphysicalmaterial == nil {
+		return ""
+	}
 	return meshphysicalmaterial.Name
 }
 
@@ -2124,6 +2422,9 @@ func (planegeometry *PlaneGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (planegeometry *PlaneGeometry) GetName() (res string) {
+	if planegeometry == nil {
+		return ""
+	}
 	return planegeometry.Name
 }
 
@@ -2164,6 +2465,9 @@ func (shape *Shape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (shape *Shape) GetName() (res string) {
+	if shape == nil {
+		return ""
+	}
 	return shape.Name
 }
 
@@ -2204,6 +2508,9 @@ func (spheregeometry *SphereGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (spheregeometry *SphereGeometry) GetName() (res string) {
+	if spheregeometry == nil {
+		return ""
+	}
 	return spheregeometry.Name
 }
 
@@ -2244,6 +2551,9 @@ func (torusgeometry *TorusGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (torusgeometry *TorusGeometry) GetName() (res string) {
+	if torusgeometry == nil {
+		return ""
+	}
 	return torusgeometry.Name
 }
 
@@ -2284,6 +2594,9 @@ func (triangle *Triangle) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (triangle *Triangle) GetName() (res string) {
+	if triangle == nil {
+		return ""
+	}
 	return triangle.Name
 }
 
@@ -2324,6 +2637,9 @@ func (tubegeometry *TubeGeometry) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tubegeometry *TubeGeometry) GetName() (res string) {
+	if tubegeometry == nil {
+		return ""
+	}
 	return tubegeometry.Name
 }
 
@@ -2364,6 +2680,9 @@ func (vector2 *Vector2) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (vector2 *Vector2) GetName() (res string) {
+	if vector2 == nil {
+		return ""
+	}
 	return vector2.Name
 }
 
@@ -2404,6 +2723,9 @@ func (vector3 *Vector3) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (vector3 *Vector3) GetName() (res string) {
+	if vector3 == nil {
+		return ""
+	}
 	return vector3.Name
 }
 
@@ -2412,7 +2734,11 @@ func (vector3 *Vector3) SetName(name string) {
 	vector3.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.AmbiantLights, &stage.AmbiantLights_mapString, &stage.AmbiantLight_stagedOrder, &stage.AmbiantLightOrder)
 
 	__gong__resetStageType(&stage.BoxGeometrys, &stage.BoxGeometrys_mapString, &stage.BoxGeometry_stagedOrder, &stage.BoxGeometryOrder)
@@ -2455,6 +2781,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.Vector3s, &stage.Vector3s_mapString, &stage.Vector3_stagedOrder, &stage.Vector3Order)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -2515,6 +2846,138 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *AmbiantLight:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *BoxGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *BufferGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Camera:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Canvas:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ClippingPlane:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Curve:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CylinderGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DirectionalLight:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ExtrudeGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Mesh:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MeshMaterialBasic:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MeshPhysicalMaterial:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *PlaneGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Shape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SphereGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TorusGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Triangle:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TubeGeometry:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Vector2:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Vector3:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

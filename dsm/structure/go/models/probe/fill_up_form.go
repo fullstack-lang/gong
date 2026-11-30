@@ -197,6 +197,32 @@ func FillUpForm(
 			false, true, 600, true, 300, false)
 		BasicFieldtoForm("InverseAppliedScaling", instanceWithInferedType.InverseAppliedScaling, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		if len(instanceWithInferedType.IF_to_data_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_data_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_data_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_data_correspondences",
+					Label:      "IF_to_data_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_data_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -966,6 +992,32 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsTypeDataFlowsNodeExpanded", instanceWithInferedType.IsTypeDataFlowsNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		if len(instanceWithInferedType.IF_to_allocations) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_allocations {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_allocations"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_allocations",
+					Label:      "IF_to_allocations",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_allocations",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1624,6 +1676,32 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("ExternalParts", instanceWithInferedType, &instanceWithInferedType.ExternalParts, formGroup, probe)
 		AssociationSliceToForm("ExternalPartWhoseNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ExternalPartWhoseNodeIsExpanded, formGroup, probe)
+		if len(instanceWithInferedType.IF_to_allocations) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_allocations {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_allocations"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_allocations",
+					Label:      "IF_to_allocations",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_allocations",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,

@@ -54,8 +54,8 @@ type GongModelUnmarshaller interface {
 
 type ModelUnmarshaller = GongModelUnmarshaller
 
-// ParseAstDirectory parses the stage file for this model inside dirPath
-func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
+// ParseAstOwnDirectory parses only this stage's own file (stage_xsd.go) inside dirPath
+func (stage *Stage) ParseAstOwnDirectory(dirPath string, preserveOrder bool) error {
 	stageFilePath := filepath.Join(dirPath, "stage_xsd.go")
 	if _, err := os.Stat(stageFilePath); os.IsNotExist(err) {
 		return nil
@@ -67,8 +67,8 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
 }
 
-// ParseAstDirectoryFiles parses the stage file for this model from an in-memory directory map
-func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+// ParseAstOwnDirectoryFiles parses only this stage's own file (stage_xsd.go) from an in-memory directory map
+func (stage *Stage) ParseAstOwnDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
 	raw, ok := files["stage_xsd.go"]
 	if !ok {
 		return nil
@@ -79,6 +79,315 @@ func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrde
 		return err
 	}
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
+}
+
+// LoadExternalDataDirectory loads exported E__ instances from an upstream persistence data directory
+// and registers them on this stage (and matching sub-stages) as external cross-module references.
+func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string, alias string) error {
+	if alias == "" {
+		alias = gong_runtime.SanitizeModuleName(importPath)
+	}
+	tmpStage := NewStage("")
+	if err := tmpStage.ParseAstDirectory(dirPath, true); err != nil {
+		return err
+	}
+	_ = tmpStage
+	if tmpStage != nil && stage != nil {
+		for _, inst := range tmpStage.GetInstancesByOrder[*All]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Annotation]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Attribute]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AttributeGroup]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Choice]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ComplexContent]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ComplexType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Documentation]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Element]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Enumeration]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Extension]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FieldXPath]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FractionDigit]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Group]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Key]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*KeyRef]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Length]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*List]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MaxExclusive]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MaxInclusive]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MaxLength]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MinExclusive]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MinInclusive]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MinLength]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Pattern]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Restriction]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Schema]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Selector]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Sequence]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SimpleContent]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SimpleType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TotalDigit]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Union]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Unique]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*WhiteSpace]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*XSDImport]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*XSDInclude]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.RecomputeOrders()
+		stage.ResetMapStrings()
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectory parses the stage file(s) for this model and its coordinated sub-stages inside dirPath,
+// resolving any cross-module persistence data imports in topological order (enforcing Dataset DAG acyclicity).
+func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
+	nonDataPaths := map[string]bool{
+		"github.com/fullstack-lang/gong/app/xsd/go/models": true,
+	}
+	extImports, err := gong_runtime.ResolveDataModuleImports(dirPath, nonDataPaths)
+	if err != nil {
+		return err
+	}
+	for _, ext := range extImports {
+		if errLoad := stage.LoadExternalDataDirectory(ext.Dir, ext.ImportPath, ext.Alias); errLoad != nil {
+			return errLoad
+		}
+	}
+	if err := stage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectoryFiles parses the stage file(s) for this model and its sub-stages from an in-memory directory map
+func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+	if err := stage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
 }
 
 // ParseAstFile Parse pathToFile and stages all instances declared in the file (or directory)
@@ -126,14 +435,7 @@ func (stage *Stage) ParseAstString(blob string, preserveOrder bool) error {
 func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, preserveOrder bool) error {
 	gong_runtime.CheckModuleVersion(stage.GetProbeIF(), inFile)
 
-	identifierMap := make(map[string]any)
-
-	if stage != nil {
-		for _, instance := range stage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage)] = instance
-		}
-	}
-
+	importPathToFileAlias := make(map[string]string)
 	aliasToCanonical := make(map[string]string)
 	for _, imp := range inFile.Imports {
 		p := strings.Trim(imp.Path.Value, "\"`")
@@ -141,10 +443,913 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		if imp.Name != nil {
 			alias = imp.Name.Name
 		}
+		importPathToFileAlias[p] = alias
 		switch p {
 		case "github.com/fullstack-lang/gong/app/xsd/go/models":
 			aliasToCanonical[alias] = "models"
 		}
+	}
+	_ = importPathToFileAlias
+
+	identifierMap := make(map[string]any)
+
+	if stage != nil {
+		for _, instance := range stage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage)] = instance
+			identifierMap[strings.Replace(instance.GongGetIdentifier(stage), "__models__", "__xsd__", 1)] = instance
+			if expIdent := stage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+
+	for _, ev := range gong_runtime.ParseFileExportedVars(inFile) {
+		pkgAlias := ev.PkgAlias
+		if canonical, ok := aliasToCanonical[pkgAlias]; ok {
+			pkgAlias = canonical
+		} else if pkgAlias == "" || pkgAlias == "models" || pkgAlias == "xsd" || len(inFile.Imports) == 0 {
+			pkgAlias = "models"
+		}
+		switch pkgAlias {
+		case "models":
+			switch ev.StructName {
+			case "All":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AllOrder {
+							stage.AllOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(All)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Annotation":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AnnotationOrder {
+							stage.AnnotationOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Annotation)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Attribute":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AttributeOrder {
+							stage.AttributeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Attribute)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AttributeGroup":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AttributeGroupOrder {
+							stage.AttributeGroupOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AttributeGroup)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Choice":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ChoiceOrder {
+							stage.ChoiceOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Choice)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ComplexContent":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ComplexContentOrder {
+							stage.ComplexContentOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ComplexContent)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ComplexType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ComplexTypeOrder {
+							stage.ComplexTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ComplexType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Documentation":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DocumentationOrder {
+							stage.DocumentationOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Documentation)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Element":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ElementOrder {
+							stage.ElementOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Element)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Enumeration":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.EnumerationOrder {
+							stage.EnumerationOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Enumeration)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Extension":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ExtensionOrder {
+							stage.ExtensionOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Extension)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FieldXPath":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FieldXPathOrder {
+							stage.FieldXPathOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FieldXPath)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FractionDigit":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FractionDigitOrder {
+							stage.FractionDigitOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FractionDigit)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Group":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GroupOrder {
+							stage.GroupOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Group)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Key":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.KeyOrder {
+							stage.KeyOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Key)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "KeyRef":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.KeyRefOrder {
+							stage.KeyRefOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(KeyRef)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Length":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LengthOrder {
+							stage.LengthOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Length)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "List":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ListOrder {
+							stage.ListOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(List)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MaxExclusive":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MaxExclusiveOrder {
+							stage.MaxExclusiveOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MaxExclusive)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MaxInclusive":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MaxInclusiveOrder {
+							stage.MaxInclusiveOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MaxInclusive)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MaxLength":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MaxLengthOrder {
+							stage.MaxLengthOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MaxLength)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MinExclusive":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MinExclusiveOrder {
+							stage.MinExclusiveOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MinExclusive)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MinInclusive":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MinInclusiveOrder {
+							stage.MinInclusiveOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MinInclusive)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MinLength":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MinLengthOrder {
+							stage.MinLengthOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MinLength)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Pattern":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.PatternOrder {
+							stage.PatternOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Pattern)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Restriction":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RestrictionOrder {
+							stage.RestrictionOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Restriction)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Schema":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SchemaOrder {
+							stage.SchemaOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Schema)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Selector":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SelectorOrder {
+							stage.SelectorOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Selector)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Sequence":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SequenceOrder {
+							stage.SequenceOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Sequence)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SimpleContent":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SimpleContentOrder {
+							stage.SimpleContentOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SimpleContent)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SimpleType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SimpleTypeOrder {
+							stage.SimpleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SimpleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TotalDigit":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TotalDigitOrder {
+							stage.TotalDigitOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TotalDigit)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Union":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.UnionOrder {
+							stage.UnionOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Union)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Unique":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.UniqueOrder {
+							stage.UniqueOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Unique)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "WhiteSpace":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.WhiteSpaceOrder {
+							stage.WhiteSpaceOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(WhiteSpace)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "XSDImport":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.XSDImportOrder {
+							stage.XSDImportOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(XSDImport)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "XSDInclude":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.XSDIncludeOrder {
+							stage.XSDIncludeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(XSDInclude)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		}
+	}
+
+	stagePreAllocated := func(localIdent string, expIdent string) bool {
+		preObj, exists := identifierMap[expIdent]
+		if !exists || preObj == nil {
+			return false
+		}
+		switch preInst := preObj.(type) {
+		case *All:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Annotation:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Attribute:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AttributeGroup:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Choice:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ComplexContent:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ComplexType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Documentation:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Element:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Enumeration:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Extension:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FieldXPath:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FractionDigit:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Group:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Key:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *KeyRef:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Length:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *List:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MaxExclusive:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MaxInclusive:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MaxLength:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MinExclusive:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MinInclusive:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MinLength:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Pattern:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Restriction:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Schema:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Selector:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Sequence:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SimpleContent:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SimpleType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TotalDigit:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Union:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Unique:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *WhiteSpace:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *XSDImport:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *XSDInclude:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		default:
+			_ = preInst
+			return false
+		}
+		if localIdent != "" {
+			identifierMap[localIdent] = preObj
+		}
+		return true
 	}
 
 	ast.Inspect(inFile, func(n ast.Node) bool {
@@ -157,6 +1362,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 1: Initialization ( := )
 			if node.Tok == token.DEFINE {
 				if ident, ok := node.Lhs[0].(*ast.Ident); ok {
+					if call, isCall := node.Rhs[0].(*ast.CallExpr); isCall {
+						if sel, isSel := call.Fun.(*ast.SelectorExpr); isSel && sel.Sel.Name == "Stage" {
+							if recvId, isId := sel.X.(*ast.Ident); isId {
+								if stagePreAllocated(ident.Name, recvId.Name) {
+									return false
+								}
+							}
+						}
+					}
+
 					var pkgAlias string
 					var typeName string
 					var instanceName string
@@ -185,7 +1400,7 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 
 					if canonical, ok := aliasToCanonical[pkgAlias]; ok {
 						pkgAlias = canonical
-					} else if pkgAlias == "" || pkgAlias == "models" || len(inFile.Imports) == 0 {
+					} else if pkgAlias == "" || pkgAlias == "models" || pkgAlias == "xsd" || len(inFile.Imports) == 0 {
 						pkgAlias = "models"
 					}
 
@@ -275,8 +1490,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 2: Assignment ( = )
 			if node.Tok == token.ASSIGN {
 				if selExpr, ok := node.Lhs[0].(*ast.SelectorExpr); ok {
-					if ident, ok := selExpr.X.(*ast.Ident); ok {
-						if instance, exists := identifierMap[ident.Name]; exists {
+					if lhsKey, isNil, okKey := gong_runtime.ExtractIdentOrSelector(selExpr.X); okKey && !isNil {
+						if instance, exists := identifierMap[lhsKey]; exists {
 							fieldName := selExpr.Sel.Name
 							rhs := node.Rhs[0]
 							switch inst := instance.(type) {
@@ -302,6 +1517,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "MinOccurs":
 						inst.MinOccurs = GongExtractString(rhs)
 					case "MaxOccurs":
@@ -350,6 +1569,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					}
 				case *AttributeGroup:
 					switch fieldName {
@@ -373,6 +1596,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					}
 				case *Choice:
 					switch fieldName {
@@ -396,12 +1623,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "MinOccurs":
 						inst.MinOccurs = GongExtractString(rhs)
 					case "MaxOccurs":
 						inst.MaxOccurs = GongExtractString(rhs)
 					case "IsDuplicatedInXSD":
 						inst.IsDuplicatedInXSD = GongExtractBool(rhs)
+					case "OuterParticle":
+						GongUnmarshallInterface(&inst.OuterParticle, rhs, identifierMap)
 					}
 				case *ComplexContent:
 					switch fieldName {
@@ -448,6 +1681,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "MinOccurs":
 						inst.MinOccurs = GongExtractString(rhs)
 					case "MaxOccurs":
@@ -464,6 +1701,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.AttributeGroups, rhs, identifierMap)
 					case "IsDuplicatedInXSD":
 						inst.IsDuplicatedInXSD = GongExtractBool(rhs)
+					case "OuterParticle":
+						GongUnmarshallInterface(&inst.OuterParticle, rhs, identifierMap)
 					}
 				case *Documentation:
 					switch fieldName {
@@ -484,6 +1723,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "HasNameConflict":
 						inst.HasNameConflict = GongExtractBool(rhs)
 					case "GoIdentifier":
@@ -528,6 +1771,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Uniques, rhs, identifierMap)
 					case "KeyRefs":
 						__gong__assignSliceOfPointers(&inst.KeyRefs, rhs, identifierMap)
+					case "OuterParticle":
+						GongUnmarshallInterface(&inst.OuterParticle, rhs, identifierMap)
 					case "IsDuplicatedInXSD":
 						inst.IsDuplicatedInXSD = GongExtractBool(rhs)
 					}
@@ -560,6 +1805,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "MinOccurs":
 						inst.MinOccurs = GongExtractString(rhs)
 					case "MaxOccurs":
@@ -623,6 +1872,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "MinOccurs":
 						inst.MinOccurs = GongExtractString(rhs)
 					case "MaxOccurs":
@@ -789,6 +2042,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "MinOccurs":
 						inst.MinOccurs = GongExtractString(rhs)
 					case "MaxOccurs":
@@ -848,6 +2105,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					}
 				case *Selector:
 					switch fieldName {
@@ -878,10 +2139,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					case "MinOccurs":
 						inst.MinOccurs = GongExtractString(rhs)
 					case "MaxOccurs":
 						inst.MaxOccurs = GongExtractString(rhs)
+					case "OuterParticle":
+						GongUnmarshallInterface(&inst.OuterParticle, rhs, identifierMap)
 					}
 				case *SimpleContent:
 					switch fieldName {
@@ -914,6 +2181,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Order = GongExtractInt(rhs)
 					case "Depth":
 						inst.Depth = GongExtractInt(rhs)
+					case "Parent":
+						GongUnmarshallInterface(&inst.Parent, rhs, identifierMap)
+					case "Children":
+						GongUnmarshallSliceOfInterfaces(&inst.Children, rhs, identifierMap)
 					}
 				case *TotalDigit:
 					switch fieldName {
@@ -985,6 +2256,11 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		case *ast.ExprStmt:
 			if call, ok := node.X.(*ast.CallExpr); ok {
 				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+					if sel.Sel.Name == "Stage" {
+						if recvId, ok := sel.X.(*ast.Ident); ok {
+							stagePreAllocated("", recvId.Name)
+						}
+					}
 					if sel.Sel.Name == "Unstage" {
 						if ident, ok := sel.X.(*ast.Ident); ok {
 							if instance, ok := identifierMap[ident.Name]; ok {
@@ -1017,6 +2293,9 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		}
 		return true
 	})
+
+	stage.ResetMapStrings()
+	stage.SyncReverseInterfaces()
 
 	return nil
 }
@@ -1053,64 +2332,33 @@ func __gong__stageSetInit[P interface {
 	return instance
 }
 
-func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
-	if rIdent, ok := rhs.(*ast.Ident); ok {
-		if rIdent.Name == "nil" {
-			*targetPtr = nil
+func __gong__stageExportedInit[P interface {
+	StageVoid(S)
+	StagePreserveOrder(S, uint)
+}, S any](instance P, stage S, localIdent string, expIdent string, preserveOrder bool) {
+	if !preserveOrder {
+		instance.StageVoid(stage)
+		return
+	}
+	if localIdent != "" {
+		if order, err := __gong__extractMiddleUint(localIdent); err == nil {
+			instance.StagePreserveOrder(stage, order)
 			return
 		}
-		if target, ok := identifierMap[rIdent.Name]; ok {
-			if typedTarget, ok := target.(*T); ok {
-				*targetPtr = typedTarget
-			}
-		}
 	}
+	if order, err := __gong__extractMiddleUint(expIdent); err == nil {
+		instance.StagePreserveOrder(stage, order)
+		return
+	}
+	instance.StageVoid(stage)
+}
+
+func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
+	gong_runtime.UnmarshallPointer(targetPtr, rhs, identifierMap)
 }
 
 func __gong__assignSliceOfPointers[T any](slice *[]*T, rhs ast.Expr, identifierMap map[string]any) {
-	if call, ok := rhs.(*ast.CallExpr); ok {
-		funcName := ""
-		var isSlices bool
-		if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-			if ident, ok := sel.X.(*ast.Ident); ok && ident.Name == "slices" {
-				isSlices = true
-				funcName = sel.Sel.Name
-			}
-		} else if ident, ok := call.Fun.(*ast.Ident); ok {
-			funcName = ident.Name
-		}
-
-		if isSlices {
-			if funcName == "Delete" && len(call.Args) == 3 {
-				start := GongExtractInt(call.Args[1])
-				end := GongExtractInt(call.Args[2])
-				if end <= len(*slice) {
-					*slice = slices.Delete(*slice, start, end)
-				}
-			} else if funcName == "Insert" && len(call.Args) == 3 {
-				index := GongExtractInt(call.Args[1])
-				if index <= len(*slice) {
-					if rIdent, ok := call.Args[2].(*ast.Ident); ok {
-						if target, ok := identifierMap[rIdent.Name]; ok {
-							if typedTarget, ok := target.(*T); ok {
-								*slice = slices.Insert(*slice, index, typedTarget)
-							}
-						}
-					}
-				}
-			}
-		} else if funcName == "append" && len(call.Args) >= 2 {
-			for i := 1; i < len(call.Args); i++ {
-				if rIdent, ok := call.Args[i].(*ast.Ident); ok {
-					if target, ok := identifierMap[rIdent.Name]; ok {
-						if typedTarget, ok := target.(*T); ok {
-							*slice = append(*slice, typedTarget)
-						}
-					}
-				}
-			}
-		}
-	}
+	_ = gong_runtime.UnmarshallSliceOfPointers(slice, rhs, identifierMap)
 }
 
 // GongUnmarshallSliceOfPointers handles append, slices.Delete, and slices.Insert for slice fields
@@ -1127,6 +2375,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	valueExpr ast.Expr,
 	identifierMap map[string]GongstructIF) {
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
 }
 
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)
@@ -1187,6 +2451,10 @@ func (u *AllUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNam
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "MinOccurs":
 		instance.MinOccurs = GongExtractString(valueExpr)
 	case "MaxOccurs":
@@ -1259,6 +2527,10 @@ func (u *AttributeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fi
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -1294,6 +2566,10 @@ func (u *AttributeGroupUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -1329,12 +2605,18 @@ func (u *ChoiceUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, field
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "MinOccurs":
 		instance.MinOccurs = GongExtractString(valueExpr)
 	case "MaxOccurs":
 		instance.MaxOccurs = GongExtractString(valueExpr)
 	case "IsDuplicatedInXSD":
 		instance.IsDuplicatedInXSD = GongExtractBool(valueExpr)
+	case "OuterParticle":
+		GongUnmarshallInterface(&instance.OuterParticle, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -1405,6 +2687,10 @@ func (u *ComplexTypeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, 
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "MinOccurs":
 		instance.MinOccurs = GongExtractString(valueExpr)
 	case "MaxOccurs":
@@ -1421,6 +2707,8 @@ func (u *ComplexTypeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, 
 		GongUnmarshallSliceOfPointers(&instance.AttributeGroups, valueExpr, identifierMap)
 	case "IsDuplicatedInXSD":
 		instance.IsDuplicatedInXSD = GongExtractBool(valueExpr)
+	case "OuterParticle":
+		GongUnmarshallInterface(&instance.OuterParticle, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -1465,6 +2753,10 @@ func (u *ElementUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "HasNameConflict":
 		instance.HasNameConflict = GongExtractBool(valueExpr)
 	case "GoIdentifier":
@@ -1509,6 +2801,8 @@ func (u *ElementUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		GongUnmarshallSliceOfPointers(&instance.Uniques, valueExpr, identifierMap)
 	case "KeyRefs":
 		GongUnmarshallSliceOfPointers(&instance.KeyRefs, valueExpr, identifierMap)
+	case "OuterParticle":
+		GongUnmarshallInterface(&instance.OuterParticle, valueExpr, identifierMap)
 	case "IsDuplicatedInXSD":
 		instance.IsDuplicatedInXSD = GongExtractBool(valueExpr)
 	}
@@ -1565,6 +2859,10 @@ func (u *ExtensionUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fi
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "MinOccurs":
 		instance.MinOccurs = GongExtractString(valueExpr)
 	case "MaxOccurs":
@@ -1664,6 +2962,10 @@ func (u *GroupUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldN
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "MinOccurs":
 		instance.MinOccurs = GongExtractString(valueExpr)
 	case "MaxOccurs":
@@ -1974,6 +3276,10 @@ func (u *RestrictionUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, 
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "MinOccurs":
 		instance.MinOccurs = GongExtractString(valueExpr)
 	case "MaxOccurs":
@@ -2045,6 +3351,10 @@ func (u *SchemaUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, field
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -2099,10 +3409,16 @@ func (u *SequenceUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fie
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	case "MinOccurs":
 		instance.MinOccurs = GongExtractString(valueExpr)
 	case "MaxOccurs":
 		instance.MaxOccurs = GongExtractString(valueExpr)
+	case "OuterParticle":
+		GongUnmarshallInterface(&instance.OuterParticle, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -2159,6 +3475,10 @@ func (u *SimpleTypeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, f
 		instance.Order = GongExtractInt(valueExpr)
 	case "Depth":
 		instance.Depth = GongExtractInt(valueExpr)
+	case "Parent":
+		GongUnmarshallInterface(&instance.Parent, valueExpr, identifierMap)
+	case "Children":
+		GongUnmarshallSliceOfInterfaces(&instance.Children, valueExpr, identifierMap)
 	}
 	return nil
 }

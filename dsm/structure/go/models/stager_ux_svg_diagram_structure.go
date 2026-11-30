@@ -119,6 +119,24 @@ func (stager *Stager) drawSystemShapes(diagramStructure *DiagramStructure, layer
 			title.FontWeight = "500"
 			title.FontSize = "18px"
 		}
+		if systemShape.System != nil {
+			if hook := formatAllocationHooks(systemShape.System.IF_to_allocations); hook != "" {
+				rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, &svg.RectAnchoredText{
+					Name:           systemShape.System.GetName() + "-allocations",
+					Content:        hook,
+					Color:          "#1565C0",
+					FillOpacity:    1.0,
+					StrokeWidth:    0,
+					StrokeOpacity:  1.0,
+					FontSize:       "12px",
+					FontStyle:      "italic",
+					X_Offset:       0,
+					Y_Offset:       48,
+					RectAnchorType: svg.RECT_TOP,
+					TextAnchorType: svg.TEXT_ANCHOR_CENTER,
+				})
+			}
+		}
 		syncRectPresentation(systemShape, rect)
 
 		// override default behavior, we need to commit when the rect is moved
@@ -211,6 +229,11 @@ func (stager *Stager) drawPartShapes(diagramStructure *DiagramStructure, layer *
 			content := partDisplayLabel(partShape.Part)
 			if diagramStructure.GetIsShowPrefix() {
 				content = partShape.GetAbstractElement().GetComputedPrefix() + " " + content
+			}
+			if partShape.Part != nil {
+				if hook := formatAllocationHooks(partShape.Part.IF_to_allocations); hook != "" {
+					content += "\n" + hook
+				}
 			}
 
 			if partRect.Width > 0 {
@@ -317,6 +340,9 @@ func (stager *Stager) drawExternalPartShapes(diagramStructure *DiagramStructure,
 			content := partDisplayLabel(externalPartShape.Part)
 			if diagramStructure.GetIsShowPrefix() && externalPartShape.GetAbstractElement().GetComputedPrefix() != "" {
 				content = externalPartShape.GetAbstractElement().GetComputedPrefix() + " " + content
+			}
+			if hook := formatAllocationHooks(externalPartShape.Part.IF_to_allocations); hook != "" {
+				content += "\n" + hook
 			}
 
 			if rect.Width > 0 && root != nil && root.NbPixPerCharacter > 0 {
@@ -895,6 +921,9 @@ func (stager *Stager) drawDataFlowShapes(diagramStructure *DiagramStructure, lay
 			}
 			if diagramStructure.GetIsShowPrefix() && data.GetComputedPrefix() != "" {
 				content = data.GetComputedPrefix() + " " + content
+			}
+			if hook := formatDataCorrespondenceHooks(data.IF_to_data_correspondences); hook != "" {
+				content += "\n" + hook
 			}
 
 			availableWidth := width - (leftMargin + rightMargin)

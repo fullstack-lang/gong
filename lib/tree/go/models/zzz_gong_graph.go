@@ -94,6 +94,9 @@ func (node *Node) GongStageBranch(stage *Stage) {
 	node.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
+	if __inst__, ok := GongUnwrapInterface(node.Impl); ok {
+		stage.StageBranch(__inst__)
+	}
 	if node.PreceedingSVGIcon != nil {
 		stage.StageBranch(node.PreceedingSVGIcon)
 	}
@@ -227,6 +230,12 @@ func GongCopyBranchNode(mapOrigCopy map[any]any, nodeFrom *Node) (nodeTo *Node) 
 	nodeFrom.GongCopyBasicFields(nodeTo)
 
 	//insertion point for the staging of instances referenced by pointers
+	switch __from__ := nodeFrom.Impl.(type) {
+	case *Node:
+		if __from__ != nil {
+			nodeTo.Impl = GongCopyBranchNode(mapOrigCopy, __from__)
+		}
+	}
 	if nodeFrom.PreceedingSVGIcon != nil {
 		nodeTo.PreceedingSVGIcon = GongCopyBranchSVGIcon(mapOrigCopy, nodeFrom.PreceedingSVGIcon)
 	}
@@ -336,6 +345,9 @@ func (node *Node) GongUnstageBranch(stage *Stage) {
 	node.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
+	if __inst__, ok := GongUnwrapInterface(node.Impl); ok {
+		stage.UnstageBranch(__inst__)
+	}
 	if node.PreceedingSVGIcon != nil {
 		stage.UnstageBranch(node.PreceedingSVGIcon)
 	}
@@ -401,6 +413,7 @@ func (reference *Menu) GongReconstructPointersFromReferences(stage *Stage, insta
 
 func (reference *Node) GongReconstructPointersFromReferences(stage *Stage, instance *Node) {
 	// insertion point for pointers field
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Impl, instance.Impl)
 	__gong__reconstructPointer(&reference.PreceedingSVGIcon, stage.SVGIcons_reference, instance.PreceedingSVGIcon)
 	__gong__reconstructPointer(&reference.Menu, stage.Menus_reference, instance.Menu)
 	// insertion point for slice of pointers field
@@ -434,6 +447,7 @@ func (reference *Menu) GongReconstructPointersFromInstances(stage *Stage) {
 
 func (reference *Node) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Impl)
 	__gong__reconstructPointerFromInstance(&reference.PreceedingSVGIcon, stage.SVGIcons_instance)
 	__gong__reconstructPointerFromInstance(&reference.Menu, stage.Menus_instance)
 	// insertion point for slice of pointers fields
@@ -517,6 +531,9 @@ func (node *Node) GongDiff(stage *Stage, nodeOther *Node) (diffs []string) {
 	}
 	if node.FontStyle != nodeOther.FontStyle {
 		diffs = append(diffs, node.GongMarshallField(stage, "FontStyle"))
+	}
+	if !GongEqualInterface(node.Impl, nodeOther.Impl) {
+		diffs = append(diffs, node.GongMarshallField(stage, "Impl"))
 	}
 	if node.BackgroundColor != nodeOther.BackgroundColor {
 		diffs = append(diffs, node.GongMarshallField(stage, "BackgroundColor"))
@@ -778,6 +795,160 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *Button:
+		if inst != nil {
+			return stage.Buttons_reference[inst]
+		}
+	case *Menu:
+		if inst != nil {
+			return stage.Menus_reference[inst]
+		}
+	case *Node:
+		if inst != nil {
+			return stage.Nodes_reference[inst]
+		}
+	case *SVGIcon:
+		if inst != nil {
+			return stage.SVGIcons_reference[inst]
+		}
+	case *Tree:
+		if inst != nil {
+			return stage.Trees_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *Button:
+		if ref != nil {
+			if inst, ok := stage.Buttons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Menu:
+		if ref != nil {
+			if inst, ok := stage.Menus_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Node:
+		if ref != nil {
+			if inst, ok := stage.Nodes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SVGIcon:
+		if ref != nil {
+			if inst, ok := stage.SVGIcons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tree:
+		if ref != nil {
+			if inst, ok := stage.Trees_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

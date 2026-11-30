@@ -33,26 +33,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("MessageMetadata", inst.MessageMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.MessageMetadataPropertyType](), probe.formStage)
@@ -63,26 +44,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("MessageMetadata", inst.MessageMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.MessageMetadataPropertyType](), probe.formStage)
@@ -137,26 +99,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAerialRefuellingExtension
-			div := (&form.FormDiv{Name: "AbstractAerialRefuellingExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAerialRefuellingExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAerialRefuellingExtension",
-				Label: "AbstractAerialRefuellingExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAerialRefuellingExtension", &inst.AbstractAerialRefuellingExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -174,26 +117,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_1:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAerialRefuellingAnchorExtension
-			div := (&form.FormDiv{Name: "AbstractAerialRefuellingAnchorExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAerialRefuellingAnchorExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAerialRefuellingAnchorExtension",
-				Label: "AbstractAerialRefuellingAnchorExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAerialRefuellingAnchorExtension", &inst.AbstractAerialRefuellingAnchorExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -211,26 +135,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_10:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractPointReferenceExtension
-			div := (&form.FormDiv{Name: "AbstractPointReferenceExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractPointReferenceExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractPointReferenceExtension",
-				Label: "AbstractPointReferenceExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractPointReferenceExtension", &inst.AbstractPointReferenceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -248,26 +153,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_11:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractLinguisticNoteExtension
-			div := (&form.FormDiv{Name: "AbstractLinguisticNoteExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractLinguisticNoteExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractLinguisticNoteExtension",
-				Label: "AbstractLinguisticNoteExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractLinguisticNoteExtension", &inst.AbstractLinguisticNoteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -285,26 +171,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_12:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractNoteExtension
-			div := (&form.FormDiv{Name: "AbstractNoteExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractNoteExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractNoteExtension",
-				Label: "AbstractNoteExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractNoteExtension", &inst.AbstractNoteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -322,26 +189,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_13:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractChangeOverPointExtension
-			div := (&form.FormDiv{Name: "AbstractChangeOverPointExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractChangeOverPointExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractChangeOverPointExtension",
-				Label: "AbstractChangeOverPointExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractChangeOverPointExtension", &inst.AbstractChangeOverPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -359,26 +207,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_14:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractRouteExtension
-			div := (&form.FormDiv{Name: "AbstractRouteExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractRouteExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractRouteExtension",
-				Label: "AbstractRouteExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractRouteExtension", &inst.AbstractRouteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -396,46 +225,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_15:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractPropertiesWithScheduleExtension
-			div := (&form.FormDiv{Name: "AbstractPropertiesWithScheduleExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractPropertiesWithScheduleExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractPropertiesWithScheduleExtension",
-				Label: "AbstractPropertiesWithScheduleExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractRouteAvailabilityExtension
-			div := (&form.FormDiv{Name: "AbstractRouteAvailabilityExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractRouteAvailabilityExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractRouteAvailabilityExtension",
-				Label: "AbstractRouteAvailabilityExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractRouteAvailabilityExtension", &inst.AbstractRouteAvailabilityExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -453,26 +244,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_16:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractRouteDMEExtension
-			div := (&form.FormDiv{Name: "AbstractRouteDMEExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractRouteDMEExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractRouteDMEExtension",
-				Label: "AbstractRouteDMEExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractRouteDMEExtension", &inst.AbstractRouteDMEExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -490,26 +262,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_17:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractRoutePortionExtension
-			div := (&form.FormDiv{Name: "AbstractRoutePortionExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractRoutePortionExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractRoutePortionExtension",
-				Label: "AbstractRoutePortionExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractRoutePortionExtension", &inst.AbstractRoutePortionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -527,26 +280,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_18:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractRouteSegmentExtension
-			div := (&form.FormDiv{Name: "AbstractRouteSegmentExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractRouteSegmentExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractRouteSegmentExtension",
-				Label: "AbstractRouteSegmentExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractRouteSegmentExtension", &inst.AbstractRouteSegmentExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -564,26 +298,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_19:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAirspaceBorderCrossingExtension
-			div := (&form.FormDiv{Name: "AbstractAirspaceBorderCrossingExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAirspaceBorderCrossingExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAirspaceBorderCrossingExtension",
-				Label: "AbstractAirspaceBorderCrossingExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAirspaceBorderCrossingExtension", &inst.AbstractAirspaceBorderCrossingExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -601,46 +316,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_2:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractSegmentPointExtension
-			div := (&form.FormDiv{Name: "AbstractSegmentPointExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractSegmentPointExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractSegmentPointExtension",
-				Label: "AbstractSegmentPointExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractAerialRefuellingPointExtension
-			div := (&form.FormDiv{Name: "AbstractAerialRefuellingPointExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAerialRefuellingPointExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAerialRefuellingPointExtension",
-				Label: "AbstractAerialRefuellingPointExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractSegmentPointExtension", &inst.AbstractSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractAerialRefuellingPointExtension", &inst.AbstractAerialRefuellingPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -658,46 +335,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_20:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractDirectFlightExtension
-			div := (&form.FormDiv{Name: "AbstractDirectFlightExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractDirectFlightExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractDirectFlightExtension",
-				Label: "AbstractDirectFlightExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractDirectFlightClassExtension
-			div := (&form.FormDiv{Name: "AbstractDirectFlightClassExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractDirectFlightClassExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractDirectFlightClassExtension",
-				Label: "AbstractDirectFlightClassExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractDirectFlightExtension", &inst.AbstractDirectFlightExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractDirectFlightClassExtension", &inst.AbstractDirectFlightClassExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -715,46 +354,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_21:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractDirectFlightExtension
-			div := (&form.FormDiv{Name: "AbstractDirectFlightExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractDirectFlightExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractDirectFlightExtension",
-				Label: "AbstractDirectFlightExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractDirectFlightSegmentExtension
-			div := (&form.FormDiv{Name: "AbstractDirectFlightSegmentExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractDirectFlightSegmentExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractDirectFlightSegmentExtension",
-				Label: "AbstractDirectFlightSegmentExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractDirectFlightExtension", &inst.AbstractDirectFlightExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractDirectFlightSegmentExtension", &inst.AbstractDirectFlightSegmentExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -772,26 +373,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_22:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractFlightConditionCircumstanceExtension
-			div := (&form.FormDiv{Name: "AbstractFlightConditionCircumstanceExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightConditionCircumstanceExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightConditionCircumstanceExtension",
-				Label: "AbstractFlightConditionCircumstanceExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractFlightConditionCircumstanceExtension", &inst.AbstractFlightConditionCircumstanceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -809,46 +391,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_23:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractPropertiesWithScheduleExtension
-			div := (&form.FormDiv{Name: "AbstractPropertiesWithScheduleExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractPropertiesWithScheduleExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractPropertiesWithScheduleExtension",
-				Label: "AbstractPropertiesWithScheduleExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractFlightConditionCombinationExtension
-			div := (&form.FormDiv{Name: "AbstractFlightConditionCombinationExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightConditionCombinationExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightConditionCombinationExtension",
-				Label: "AbstractFlightConditionCombinationExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractFlightConditionCombinationExtension", &inst.AbstractFlightConditionCombinationExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -866,26 +410,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_24:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractFlightConditionElementExtension
-			div := (&form.FormDiv{Name: "AbstractFlightConditionElementExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightConditionElementExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightConditionElementExtension",
-				Label: "AbstractFlightConditionElementExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractFlightConditionElementExtension", &inst.AbstractFlightConditionElementExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -903,26 +428,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_25:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractFlightRestrictionExtension
-			div := (&form.FormDiv{Name: "AbstractFlightRestrictionExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightRestrictionExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightRestrictionExtension",
-				Label: "AbstractFlightRestrictionExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractFlightRestrictionExtension", &inst.AbstractFlightRestrictionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -940,26 +446,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_26:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractFlightRestrictionLevelExtension
-			div := (&form.FormDiv{Name: "AbstractFlightRestrictionLevelExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightRestrictionLevelExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightRestrictionLevelExtension",
-				Label: "AbstractFlightRestrictionLevelExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractFlightRestrictionLevelExtension", &inst.AbstractFlightRestrictionLevelExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -977,26 +464,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_27:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractFlightRestrictionRouteExtension
-			div := (&form.FormDiv{Name: "AbstractFlightRestrictionRouteExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightRestrictionRouteExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightRestrictionRouteExtension",
-				Label: "AbstractFlightRestrictionRouteExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractFlightRestrictionRouteExtension", &inst.AbstractFlightRestrictionRouteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1014,26 +482,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_28:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractFlightRoutingElementExtension
-			div := (&form.FormDiv{Name: "AbstractFlightRoutingElementExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightRoutingElementExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightRoutingElementExtension",
-				Label: "AbstractFlightRoutingElementExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractFlightRoutingElementExtension", &inst.AbstractFlightRoutingElementExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1051,26 +500,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_29:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractRulesProceduresExtension
-			div := (&form.FormDiv{Name: "AbstractRulesProceduresExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractRulesProceduresExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractRulesProceduresExtension",
-				Label: "AbstractRulesProceduresExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractRulesProceduresExtension", &inst.AbstractRulesProceduresExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1088,26 +518,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_3:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAerialRefuellingTrackExtension
-			div := (&form.FormDiv{Name: "AbstractAerialRefuellingTrackExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAerialRefuellingTrackExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAerialRefuellingTrackExtension",
-				Label: "AbstractAerialRefuellingTrackExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAerialRefuellingTrackExtension", &inst.AbstractAerialRefuellingTrackExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1125,26 +536,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_30:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractContactInformationExtension
-			div := (&form.FormDiv{Name: "AbstractContactInformationExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractContactInformationExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractContactInformationExtension",
-				Label: "AbstractContactInformationExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractContactInformationExtension", &inst.AbstractContactInformationExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1162,46 +554,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_31:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractPropertiesWithScheduleExtension
-			div := (&form.FormDiv{Name: "AbstractPropertiesWithScheduleExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractPropertiesWithScheduleExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractPropertiesWithScheduleExtension",
-				Label: "AbstractPropertiesWithScheduleExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractOnlineContactExtension
-			div := (&form.FormDiv{Name: "AbstractOnlineContactExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractOnlineContactExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractOnlineContactExtension",
-				Label: "AbstractOnlineContactExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractOnlineContactExtension", &inst.AbstractOnlineContactExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1219,46 +573,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_32:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractPropertiesWithScheduleExtension
-			div := (&form.FormDiv{Name: "AbstractPropertiesWithScheduleExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractPropertiesWithScheduleExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractPropertiesWithScheduleExtension",
-				Label: "AbstractPropertiesWithScheduleExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractPostalAddressExtension
-			div := (&form.FormDiv{Name: "AbstractPostalAddressExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractPostalAddressExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractPostalAddressExtension",
-				Label: "AbstractPostalAddressExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractPostalAddressExtension", &inst.AbstractPostalAddressExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1276,46 +592,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_33:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractPropertiesWithScheduleExtension
-			div := (&form.FormDiv{Name: "AbstractPropertiesWithScheduleExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractPropertiesWithScheduleExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractPropertiesWithScheduleExtension",
-				Label: "AbstractPropertiesWithScheduleExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractTelephoneContactExtension
-			div := (&form.FormDiv{Name: "AbstractTelephoneContactExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractTelephoneContactExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractTelephoneContactExtension",
-				Label: "AbstractTelephoneContactExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractTelephoneContactExtension", &inst.AbstractTelephoneContactExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1333,26 +611,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_34:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAircraftCharacteristicExtension
-			div := (&form.FormDiv{Name: "AbstractAircraftCharacteristicExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAircraftCharacteristicExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAircraftCharacteristicExtension",
-				Label: "AbstractAircraftCharacteristicExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAircraftCharacteristicExtension", &inst.AbstractAircraftCharacteristicExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1370,26 +629,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_35:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractFlightCharacteristicExtension
-			div := (&form.FormDiv{Name: "AbstractFlightCharacteristicExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractFlightCharacteristicExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractFlightCharacteristicExtension",
-				Label: "AbstractFlightCharacteristicExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractFlightCharacteristicExtension", &inst.AbstractFlightCharacteristicExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1407,26 +647,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_36:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAirspaceLayerExtension
-			div := (&form.FormDiv{Name: "AbstractAirspaceLayerExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAirspaceLayerExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAirspaceLayerExtension",
-				Label: "AbstractAirspaceLayerExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAirspaceLayerExtension", &inst.AbstractAirspaceLayerExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1444,26 +665,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_37:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractMeteorologyExtension
-			div := (&form.FormDiv{Name: "AbstractMeteorologyExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractMeteorologyExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractMeteorologyExtension",
-				Label: "AbstractMeteorologyExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractMeteorologyExtension", &inst.AbstractMeteorologyExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1481,26 +683,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_38:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractTimesheetExtension
-			div := (&form.FormDiv{Name: "AbstractTimesheetExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractTimesheetExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractTimesheetExtension",
-				Label: "AbstractTimesheetExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractTimesheetExtension", &inst.AbstractTimesheetExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1518,26 +701,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_39:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAltitudeAdjustmentExtension
-			div := (&form.FormDiv{Name: "AbstractAltitudeAdjustmentExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAltitudeAdjustmentExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAltitudeAdjustmentExtension",
-				Label: "AbstractAltitudeAdjustmentExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAltitudeAdjustmentExtension", &inst.AbstractAltitudeAdjustmentExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1555,26 +719,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_4:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAuthorityForAerialRefuellingExtension
-			div := (&form.FormDiv{Name: "AbstractAuthorityForAerialRefuellingExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAuthorityForAerialRefuellingExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAuthorityForAerialRefuellingExtension",
-				Label: "AbstractAuthorityForAerialRefuellingExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAuthorityForAerialRefuellingExtension", &inst.AbstractAuthorityForAerialRefuellingExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1592,26 +737,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_40:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractObstacleAssessmentAreaExtension
-			div := (&form.FormDiv{Name: "AbstractObstacleAssessmentAreaExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractObstacleAssessmentAreaExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractObstacleAssessmentAreaExtension",
-				Label: "AbstractObstacleAssessmentAreaExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractObstacleAssessmentAreaExtension", &inst.AbstractObstacleAssessmentAreaExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1629,26 +755,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_41:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractObstaclePlacementExtension
-			div := (&form.FormDiv{Name: "AbstractObstaclePlacementExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractObstaclePlacementExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractObstaclePlacementExtension",
-				Label: "AbstractObstaclePlacementExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractObstaclePlacementExtension", &inst.AbstractObstaclePlacementExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1666,26 +773,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_42:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractObstructionExtension
-			div := (&form.FormDiv{Name: "AbstractObstructionExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractObstructionExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractObstructionExtension",
-				Label: "AbstractObstructionExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractObstructionExtension", &inst.AbstractObstructionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1703,26 +791,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_5:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractElevatedCurveExtension
-			div := (&form.FormDiv{Name: "AbstractElevatedCurveExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractElevatedCurveExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractElevatedCurveExtension",
-				Label: "AbstractElevatedCurveExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractElevatedCurveExtension", &inst.AbstractElevatedCurveExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1740,26 +809,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_6:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractElevatedPointExtension
-			div := (&form.FormDiv{Name: "AbstractElevatedPointExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractElevatedPointExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractElevatedPointExtension",
-				Label: "AbstractElevatedPointExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractElevatedPointExtension", &inst.AbstractElevatedPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1777,26 +827,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_7:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractElevatedSurfaceExtension
-			div := (&form.FormDiv{Name: "AbstractElevatedSurfaceExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractElevatedSurfaceExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractElevatedSurfaceExtension",
-				Label: "AbstractElevatedSurfaceExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractElevatedSurfaceExtension", &inst.AbstractElevatedSurfaceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1814,26 +845,7 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_8:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractAngleUseExtension
-			div := (&form.FormDiv{Name: "AbstractAngleUseExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractAngleUseExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractAngleUseExtension",
-				Label: "AbstractAngleUseExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractAngleUseExtension", &inst.AbstractAngleUseExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1851,46 +863,8 @@ func FillUpForm(
 	case *aixmfeatures.A_extension_9:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: AbstractSegmentPointExtension
-			div := (&form.FormDiv{Name: "AbstractSegmentPointExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractSegmentPointExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractSegmentPointExtension",
-				Label: "AbstractSegmentPointExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AbstractEnRouteSegmentPointExtension
-			div := (&form.FormDiv{Name: "AbstractEnRouteSegmentPointExtension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AbstractEnRouteSegmentPointExtension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AbstractEnRouteSegmentPointExtension",
-				Label: "AbstractEnRouteSegmentPointExtension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AbstractSegmentPointExtension", &inst.AbstractSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
+		StageSetAssociationSliceToForm("AbstractEnRouteSegmentPointExtension", &inst.AbstractEnRouteSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -1910,76 +884,19 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 	case *aixmfeatures.AbstractPropertiesWithScheduleType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 	case *aixmfeatures.AbstractSegmentPointType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 	case *aixmfeatures.AerialRefuellingAnchorPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
@@ -2003,26 +920,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("OutboundCourse", inst.OutboundCourse, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValBearingType](), probe.formStage)
 		StageSetAssociationFieldToForm("OutboundCourseType", inst.OutboundCourseType, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeCourseType](), probe.formStage)
 		StageSetAssociationFieldToForm("InboundCourse", inst.InboundCourse, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValBearingType](), probe.formStage)
@@ -2033,86 +931,10 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("RefuellingBaseLevel", inst.RefuellingBaseLevel, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("RefuellingBaseLevelReference", inst.RefuellingBaseLevelReference, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalReferenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("Extent", inst.Extent, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.SurfacePropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: VerticalExtent
-			div := (&form.FormDiv{Name: "VerticalExtent"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.VerticalExtent {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "VerticalExtent",
-				Label: "VerticalExtent",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Point
-			div := (&form.FormDiv{Name: "Point"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Point {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Point",
-				Label: "Point",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("VerticalExtent", &inst.VerticalExtent, func() []*aixmfeatures.AirspaceLayerPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspaceLayerPropertyType]() }, "aixmfeatures.AirspaceLayerPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Point", &inst.Point, func() []*aixmfeatures.AerialRefuellingPointPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPointPropertyType]() }, "aixmfeatures.AerialRefuellingPointPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_1 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_1]() }, "aixmfeatures.A_extension_1", formGroup, probe)
 
 		{
 			var refNames []string
@@ -2161,50 +983,12 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ReportingATC", inst.ReportingATC, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeATCReportingType](), probe.formStage)
 		StageSetAssociationFieldToForm("FlyOver", inst.FlyOver, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("Waypoint", inst.Waypoint, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("RadarGuidance", inst.RadarGuidance, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
-
-		{
-			// Slice of pointers: FacilityMakeup
-			div := (&form.FormDiv{Name: "FacilityMakeup"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.FacilityMakeup {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "FacilityMakeup",
-				Label: "FacilityMakeup",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("FacilityMakeup", &inst.FacilityMakeup, func() []*aixmfeatures.PointReferencePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointReferencePropertyType]() }, "aixmfeatures.PointReferencePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PointChoice_fixDesignatedPoint", inst.PointChoice_fixDesignatedPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DesignatedPointPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointChoice_navaidSystem", inst.PointChoice_navaidSystem, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NavaidPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointChoice_position", inst.PointChoice_position, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.PointPropertyType](), probe.formStage)
@@ -2212,48 +996,10 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("PointChoice_aimingPoint", inst.PointChoice_aimingPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TouchDownLiftOffPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointChoice_airportReferencePoint", inst.PointChoice_airportReferencePoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("ExtendedServiceVolume", inst.ExtendedServiceVolume, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.RadioFrequencyAreaPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Sequence", inst.Sequence, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.NoSequenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("UsageType", inst.UsageType, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAerialRefuellingPointType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_2 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_2]() }, "aixmfeatures.A_extension_2", formGroup, probe)
 
 		{
 			var refNames []string
@@ -2332,26 +1078,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -2371,147 +1098,14 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("SpecialRefuelling", inst.SpecialRefuelling, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("BidirectionalUse", inst.BidirectionalUse, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("ReverseDirectionTurn", inst.ReverseDirectionTurn, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeDirectionTurnType](), probe.formStage)
-
-		{
-			// Slice of pointers: Availability
-			div := (&form.FormDiv{Name: "Availability"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Availability {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Availability",
-				Label: "Availability",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: ProtectingAirspace
-			div := (&form.FormDiv{Name: "ProtectingAirspace"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.ProtectingAirspace {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "ProtectingAirspace",
-				Label: "ProtectingAirspace",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Track
-			div := (&form.FormDiv{Name: "Track"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Track {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Track",
-				Label: "Track",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Anchor
-			div := (&form.FormDiv{Name: "Anchor"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Anchor {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Anchor",
-				Label: "Anchor",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Availability", &inst.Availability, func() []*aixmfeatures.RouteAvailabilityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RouteAvailabilityPropertyType]() }, "aixmfeatures.RouteAvailabilityPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("ProtectingAirspace", &inst.ProtectingAirspace, func() []*aixmfeatures.AirspacePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() }, "aixmfeatures.AirspacePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Track", &inst.Track, func() []*aixmfeatures.AerialRefuellingTrackPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingTrackPropertyType]() }, "aixmfeatures.AerialRefuellingTrackPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Anchor", &inst.Anchor, func() []*aixmfeatures.AerialRefuellingAnchorPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingAnchorPropertyType]() }, "aixmfeatures.AerialRefuellingAnchorPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("OppositeTrack", inst.OppositeTrack, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AerialRefuellingPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: ManagingOrganisation
-			div := (&form.FormDiv{Name: "ManagingOrganisation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.ManagingOrganisation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "ManagingOrganisation",
-				Label: "ManagingOrganisation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("ManagingOrganisation", &inst.ManagingOrganisation, func() []*aixmfeatures.AuthorityForAerialRefuellingPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AuthorityForAerialRefuellingPropertyType]() }, "aixmfeatures.AuthorityForAerialRefuellingPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension]() }, "aixmfeatures.A_extension", formGroup, probe)
 
 		{
 			var refNames []string
@@ -2546,107 +1140,12 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Extent", inst.Extent, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.CurvePropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Point
-			div := (&form.FormDiv{Name: "Point"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Point {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Point",
-				Label: "Point",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: VerticalExtent
-			div := (&form.FormDiv{Name: "VerticalExtent"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.VerticalExtent {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "VerticalExtent",
-				Label: "VerticalExtent",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Point", &inst.Point, func() []*aixmfeatures.AerialRefuellingPointPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPointPropertyType]() }, "aixmfeatures.AerialRefuellingPointPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("VerticalExtent", &inst.VerticalExtent, func() []*aixmfeatures.AirspaceLayerPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspaceLayerPropertyType]() }, "aixmfeatures.AirspaceLayerPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_3 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_3]() }, "aixmfeatures.A_extension_3", formGroup, probe)
 
 		{
 			var refNames []string
@@ -2663,48 +1162,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.AerialRefuellingTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingTimeSlicePropertyType]() }, "aixmfeatures.AerialRefuellingTimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -2750,26 +1211,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Type_XSD", inst.Type_XSD, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAircraftType](), probe.formStage)
 		StageSetAssociationFieldToForm("Engine", inst.Engine, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAircraftEngineType](), probe.formStage)
 		StageSetAssociationFieldToForm("NumberEngine", inst.NumberEngine, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAircraftEngineNumberType](), probe.formStage)
@@ -2791,46 +1233,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("AntiCollisionAndSeparationEquipment", inst.AntiCollisionAndSeparationEquipment, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeEquipmentAntiCollisionType](), probe.formStage)
 		StageSetAssociationFieldToForm("CommunicationEquipment", inst.CommunicationEquipment, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeCommunicationModeType](), probe.formStage)
 		StageSetAssociationFieldToForm("SurveillanceEquipment", inst.SurveillanceEquipment, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeTransponderType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_34 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_34]() }, "aixmfeatures.A_extension_34", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3044,26 +1448,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -3072,46 +1457,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("FeatureLifetime", inst.FeatureLifetime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("ExitedAirspace", inst.ExitedAirspace, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirspacePropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("EnteredAirspace", inst.EnteredAirspace, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirspacePropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_19 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_19]() }, "aixmfeatures.A_extension_19", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3128,48 +1475,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.AirspaceBorderCrossingTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspaceBorderCrossingTimeSlicePropertyType]() }, "aixmfeatures.AirspaceBorderCrossingTimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3232,72 +1541,15 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("UpperLimit", inst.UpperLimit, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("UpperLimitReference", inst.UpperLimitReference, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalReferenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("LowerLimit", inst.LowerLimit, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("LowerLimitReference", inst.LowerLimitReference, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalReferenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("AltitudeInterpretation", inst.AltitudeInterpretation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAltitudeUseType](), probe.formStage)
 		StageSetAssociationFieldToForm("DiscreteLevelSeries", inst.DiscreteLevelSeries, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.StandardLevelColumnPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_36 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_36]() }, "aixmfeatures.A_extension_36", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3415,70 +1667,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("AltitudeAdjustmentType", inst.AltitudeAdjustmentType, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAltitudeAdjustmentType](), probe.formStage)
 		StageSetAssociationFieldToForm("PrimaryAlternateMinimum", inst.PrimaryAlternateMinimum, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("AltitudeAdjustment", inst.AltitudeAdjustment, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("LocalRemoteCode", inst.LocalRemoteCode, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_39 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_39]() }, "aixmfeatures.A_extension_39", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3535,68 +1730,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("AlongCourseGuidance", inst.AlongCourseGuidance, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("TheAngleIndication", inst.TheAngleIndication, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AngleIndicationPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_8 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_8]() }, "aixmfeatures.A_extension_8", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3631,68 +1769,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Type_XSD", inst.Type_XSD, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("TheOrganisationAuthority", inst.TheOrganisationAuthority, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.OrganisationAuthorityPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_4 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_4]() }, "aixmfeatures.A_extension_4", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3727,26 +1808,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -3761,46 +1823,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Location_aimingPoint", inst.Location_aimingPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TouchDownLiftOffPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Location_airportReferencePoint", inst.Location_airportReferencePoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("ApplicableRoutePortion", inst.ApplicableRoutePortion, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.RoutePortionPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_13 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_13]() }, "aixmfeatures.A_extension_13", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3817,48 +1841,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.ChangeOverPointTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ChangeOverPointTimeSlicePropertyType]() }, "aixmfeatures.ChangeOverPointTimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -3893,127 +1879,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Title", inst.Title, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
-
-		{
-			// Slice of pointers: Address
-			div := (&form.FormDiv{Name: "Address"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Address {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Address",
-				Label: "Address",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: NetworkNode
-			div := (&form.FormDiv{Name: "NetworkNode"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NetworkNode {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NetworkNode",
-				Label: "NetworkNode",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: PhoneFax
-			div := (&form.FormDiv{Name: "PhoneFax"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.PhoneFax {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "PhoneFax",
-				Label: "PhoneFax",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Address", &inst.Address, func() []*aixmfeatures.PostalAddressPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PostalAddressPropertyType]() }, "aixmfeatures.PostalAddressPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("NetworkNode", &inst.NetworkNode, func() []*aixmfeatures.OnlineContactPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OnlineContactPropertyType]() }, "aixmfeatures.OnlineContactPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("PhoneFax", &inst.PhoneFax, func() []*aixmfeatures.TelephoneContactPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TelephoneContactPropertyType]() }, "aixmfeatures.TelephoneContactPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_30 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_30]() }, "aixmfeatures.A_extension_30", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4068,49 +1940,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Segments", inst.Segments, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CurveSegmentArrayPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("HorizontalAccuracy", inst.HorizontalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4281,67 +2115,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("ExceedLength", inst.ExceedLength, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_20 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_20]() }, "aixmfeatures.A_extension_20", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4389,46 +2166,8 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("End_fixDesignatedPoint", inst.End_fixDesignatedPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DesignatedPointPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("End_navaidSystem", inst.End_navaidSystem, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NavaidPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("End_position", inst.End_position, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.PointPropertyType](), probe.formStage)
@@ -4441,26 +2180,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Start_runwayPoint", inst.Start_runwayPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.RunwayCentrelinePointPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Start_aimingPoint", inst.Start_aimingPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TouchDownLiftOffPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Start_airportReferencePoint", inst.Start_airportReferencePoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_21 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_21]() }, "aixmfeatures.A_extension_21", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4513,73 +2233,16 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Segments", inst.Segments, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CurveSegmentArrayPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("HorizontalAccuracy", inst.HorizontalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Elevation", inst.Elevation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("GeoidUndulation", inst.GeoidUndulation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceSignedType](), probe.formStage)
 		StageSetAssociationFieldToForm("VerticalDatum", inst.VerticalDatum, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalDatumType](), probe.formStage)
 		StageSetAssociationFieldToForm("VerticalAccuracy", inst.VerticalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_5 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_5]() }, "aixmfeatures.A_extension_5", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4596,73 +2259,16 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Pos", inst.Pos, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionType](), probe.formStage)
 		StageSetAssociationFieldToForm("HorizontalAccuracy", inst.HorizontalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Elevation", inst.Elevation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("GeoidUndulation", inst.GeoidUndulation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceSignedType](), probe.formStage)
 		StageSetAssociationFieldToForm("VerticalDatum", inst.VerticalDatum, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalDatumType](), probe.formStage)
 		StageSetAssociationFieldToForm("VerticalAccuracy", inst.VerticalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_6 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_6]() }, "aixmfeatures.A_extension_6", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4679,73 +2285,16 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Patches", inst.Patches, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.SurfacePatchArrayPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("HorizontalAccuracy", inst.HorizontalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Elevation", inst.Elevation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("GeoidUndulation", inst.GeoidUndulation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceSignedType](), probe.formStage)
 		StageSetAssociationFieldToForm("VerticalDatum", inst.VerticalDatum, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalDatumType](), probe.formStage)
 		StageSetAssociationFieldToForm("VerticalAccuracy", inst.VerticalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_7 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_7]() }, "aixmfeatures.A_extension_7", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4788,50 +2337,12 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ReportingATC", inst.ReportingATC, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeATCReportingType](), probe.formStage)
 		StageSetAssociationFieldToForm("FlyOver", inst.FlyOver, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("Waypoint", inst.Waypoint, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("RadarGuidance", inst.RadarGuidance, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
-
-		{
-			// Slice of pointers: FacilityMakeup
-			div := (&form.FormDiv{Name: "FacilityMakeup"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.FacilityMakeup {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "FacilityMakeup",
-				Label: "FacilityMakeup",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("FacilityMakeup", &inst.FacilityMakeup, func() []*aixmfeatures.PointReferencePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointReferencePropertyType]() }, "aixmfeatures.PointReferencePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PointChoice_fixDesignatedPoint", inst.PointChoice_fixDesignatedPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DesignatedPointPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointChoice_navaidSystem", inst.PointChoice_navaidSystem, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NavaidPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointChoice_position", inst.PointChoice_position, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.PointPropertyType](), probe.formStage)
@@ -4839,50 +2350,12 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("PointChoice_aimingPoint", inst.PointChoice_aimingPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TouchDownLiftOffPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointChoice_airportReferencePoint", inst.PointChoice_airportReferencePoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("ExtendedServiceVolume", inst.ExtendedServiceVolume, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.RadioFrequencyAreaPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("RoleFreeFlight", inst.RoleFreeFlight, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFreeFlightType](), probe.formStage)
 		StageSetAssociationFieldToForm("RoleRVSM", inst.RoleRVSM, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeRVSMPointRoleType](), probe.formStage)
 		StageSetAssociationFieldToForm("TurnRadius", inst.TurnRadius, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
 		StageSetAssociationFieldToForm("RoleMilitaryTraining", inst.RoleMilitaryTraining, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeMilitaryRoutePointType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_9 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_9]() }, "aixmfeatures.A_extension_9", formGroup, probe)
 
 		{
 			var refNames []string
@@ -4914,72 +2387,15 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Type_XSD", inst.Type_XSD, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFlightType](), probe.formStage)
 		StageSetAssociationFieldToForm("Rule", inst.Rule, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFlightRuleType](), probe.formStage)
 		StageSetAssociationFieldToForm("Status", inst.Status, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFlightStatusType](), probe.formStage)
 		StageSetAssociationFieldToForm("Military", inst.Military, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeMilitaryStatusType](), probe.formStage)
 		StageSetAssociationFieldToForm("Origin", inst.Origin, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFlightOriginType](), probe.formStage)
 		StageSetAssociationFieldToForm("Purpose", inst.Purpose, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFlightPurposeType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_35 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_35]() }, "aixmfeatures.A_extension_35", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5011,68 +2427,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ReferenceLocation", inst.ReferenceLocation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("RelationWithLocation", inst.RelationWithLocation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeLocationQualifierType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_22 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_22]() }, "aixmfeatures.A_extension_22", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5115,127 +2474,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: TimeInterval
-			div := (&form.FormDiv{Name: "TimeInterval"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeInterval {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeInterval",
-				Label: "TimeInterval",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: SpecialDateAuthority
-			div := (&form.FormDiv{Name: "SpecialDateAuthority"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.SpecialDateAuthority {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "SpecialDateAuthority",
-				Label: "SpecialDateAuthority",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
+		StageSetAssociationSliceToForm("TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, "aixmfeatures.TimesheetPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, "aixmfeatures.OrganisationAuthorityPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("LogicalOperator", inst.LogicalOperator, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFlowConditionOperationType](), probe.formStage)
-
-		{
-			// Slice of pointers: Element
-			div := (&form.FormDiv{Name: "Element"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Element {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Element",
-				Label: "Element",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Element", &inst.Element, func() []*aixmfeatures.FlightConditionElementPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FlightConditionElementPropertyType]() }, "aixmfeatures.FlightConditionElementPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_23 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_23]() }, "aixmfeatures.A_extension_23", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5270,26 +2515,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Index", inst.Index, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.NoSequenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("FlightCondition_weather", inst.FlightCondition_weather, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.MeteorologyPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("FlightCondition_aircraft", inst.FlightCondition_aircraft, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AircraftCharacteristicPropertyType](), probe.formStage)
@@ -5311,66 +2537,9 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("FlightCondition_airportHeliportCondition", inst.FlightCondition_airportHeliportCondition, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("FlightCondition_aerialRefuellingCondition", inst.FlightCondition_aerialRefuellingCondition, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AerialRefuellingPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("OperationalCondition", inst.OperationalCondition, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.FlightConditionCircumstancePropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: FlightLevel
-			div := (&form.FormDiv{Name: "FlightLevel"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.FlightLevel {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "FlightLevel",
-				Label: "FlightLevel",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("FlightLevel", &inst.FlightLevel, func() []*aixmfeatures.FlightRestrictionLevelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FlightRestrictionLevelPropertyType]() }, "aixmfeatures.FlightRestrictionLevelPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_24 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_24]() }, "aixmfeatures.A_extension_24", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5419,70 +2588,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("UpperLevel", inst.UpperLevel, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("UpperLevelReference", inst.UpperLevelReference, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalReferenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("LowerLevel", inst.LowerLevel, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("LowerLevelReference", inst.LowerLevelReference, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalReferenceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_26 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_26]() }, "aixmfeatures.A_extension_26", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5517,107 +2629,12 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("PriorPermission", inst.PriorPermission, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
-
-		{
-			// Slice of pointers: RouteElement
-			div := (&form.FormDiv{Name: "RouteElement"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.RouteElement {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "RouteElement",
-				Label: "RouteElement",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Contact
-			div := (&form.FormDiv{Name: "Contact"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Contact {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Contact",
-				Label: "Contact",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("RouteElement", &inst.RouteElement, func() []*aixmfeatures.FlightRoutingElementPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FlightRoutingElementPropertyType]() }, "aixmfeatures.FlightRoutingElementPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Contact", &inst.Contact, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, "aixmfeatures.ContactInformationPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_27 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_27]() }, "aixmfeatures.A_extension_27", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5652,26 +2669,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -5682,66 +2680,9 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Type_XSD", inst.Type_XSD, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFlightRestrictionType](), probe.formStage)
 		StageSetAssociationFieldToForm("Instruction", inst.Instruction, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextInstructionType](), probe.formStage)
 		StageSetAssociationFieldToForm("Flight", inst.Flight, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.FlightConditionCombinationPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: RegulatedRoute
-			div := (&form.FormDiv{Name: "RegulatedRoute"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.RegulatedRoute {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "RegulatedRoute",
-				Label: "RegulatedRoute",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("RegulatedRoute", &inst.RegulatedRoute, func() []*aixmfeatures.FlightRestrictionRoutePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FlightRestrictionRoutePropertyType]() }, "aixmfeatures.FlightRestrictionRoutePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_25 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_25]() }, "aixmfeatures.A_extension_25", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5758,48 +2699,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.FlightRestrictionTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FlightRestrictionTimeSlicePropertyType]() }, "aixmfeatures.FlightRestrictionTimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5834,50 +2737,12 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("OrderNumber", inst.OrderNumber, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.NoSequenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("Speed", inst.Speed, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValSpeedType](), probe.formStage)
 		StageSetAssociationFieldToForm("SpeedReference", inst.SpeedReference, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeSpeedReferenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("SpeedCriteria", inst.SpeedCriteria, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeComparisonType](), probe.formStage)
-
-		{
-			// Slice of pointers: FlightLevel
-			div := (&form.FormDiv{Name: "FlightLevel"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.FlightLevel {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "FlightLevel",
-				Label: "FlightLevel",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("FlightLevel", &inst.FlightLevel, func() []*aixmfeatures.FlightRestrictionLevelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FlightRestrictionLevelPropertyType]() }, "aixmfeatures.FlightRestrictionLevelPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Element_directFlightElement", inst.Element_directFlightElement, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DirectFlightSegmentPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Element_routePortionElement", inst.Element_routePortionElement, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.RoutePortionPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Element_standardInstrumentDepartureElement", inst.Element_standardInstrumentDepartureElement, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.StandardInstrumentDeparturePropertyType](), probe.formStage)
@@ -5891,46 +2756,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Element_airspaceElement", inst.Element_airspaceElement, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirspacePropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Element_airportHeliportElement", inst.Element_airportHeliportElement, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Element_aerialRefuellingElement", inst.Element_aerialRefuellingElement, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AerialRefuellingPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_28 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_28]() }, "aixmfeatures.A_extension_28", formGroup, probe)
 
 		{
 			var refNames []string
@@ -5965,47 +2792,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNoteType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_11 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_11]() }, "aixmfeatures.A_extension_11", formGroup, probe)
 
 		{
 			var refNames []string
@@ -6037,71 +2826,14 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("FlightConditions", inst.FlightConditions, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeMeteoConditionsType](), probe.formStage)
 		StageSetAssociationFieldToForm("Visibility", inst.Visibility, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
 		StageSetAssociationFieldToForm("VisibilityInterpretation", inst.VisibilityInterpretation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeValueInterpretationType](), probe.formStage)
 		StageSetAssociationFieldToForm("RunwayVisualRange", inst.RunwayVisualRange, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
 		StageSetAssociationFieldToForm("RunwayVisualRangeInterpretation", inst.RunwayVisualRangeInterpretation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeValueInterpretationType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_37 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_37]() }, "aixmfeatures.A_extension_37", formGroup, probe)
 
 		{
 			var refNames []string
@@ -6859,68 +3591,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("PropertyName", inst.PropertyName, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextPropertyNameType](), probe.formStage)
 		StageSetAssociationFieldToForm("Purpose", inst.Purpose, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeNotePurposeType](), probe.formStage)
-
-		{
-			// Slice of pointers: TranslatedNote
-			div := (&form.FormDiv{Name: "TranslatedNote"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TranslatedNote {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TranslatedNote",
-				Label: "TranslatedNote",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TranslatedNote", &inst.TranslatedNote, func() []*aixmfeatures.LinguisticNotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LinguisticNotePropertyType]() }, "aixmfeatures.LinguisticNotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_12 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_12]() }, "aixmfeatures.A_extension_12", formGroup, probe)
 
 		{
 			var refNames []string
@@ -6952,26 +3627,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Type_XSD", inst.Type_XSD, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeObstacleAssessmentSurfaceType](), probe.formStage)
 		StageSetAssociationFieldToForm("SectionNumber", inst.SectionNumber, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.NoNumberType](), probe.formStage)
 		StageSetAssociationFieldToForm("Slope", inst.Slope, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValSlopeType](), probe.formStage)
@@ -6980,88 +3636,12 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("GradientLowHigh", inst.GradientLowHigh, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValSlopeType](), probe.formStage)
 		StageSetAssociationFieldToForm("SurfaceZone", inst.SurfaceZone, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeObstructionIdSurfaceZoneType](), probe.formStage)
 		StageSetAssociationFieldToForm("SafetyRegulation", inst.SafetyRegulation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
-
-		{
-			// Slice of pointers: AircraftCategory
-			div := (&form.FormDiv{Name: "AircraftCategory"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AircraftCategory {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AircraftCategory",
-				Label: "AircraftCategory",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: SignificantObstacle
-			div := (&form.FormDiv{Name: "SignificantObstacle"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.SignificantObstacle {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "SignificantObstacle",
-				Label: "SignificantObstacle",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AircraftCategory", &inst.AircraftCategory, func() []*aixmfeatures.AircraftCharacteristicPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AircraftCharacteristicPropertyType]() }, "aixmfeatures.AircraftCharacteristicPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("SignificantObstacle", &inst.SignificantObstacle, func() []*aixmfeatures.ObstructionPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstructionPropertyType]() }, "aixmfeatures.ObstructionPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Surface", inst.Surface, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.SurfacePropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("StartingCurve", inst.StartingCurve, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.CurvePropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_40 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_40]() }, "aixmfeatures.A_extension_40", formGroup, probe)
 
 		{
 			var refNames []string
@@ -7096,70 +3676,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ObstacleBearing", inst.ObstacleBearing, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValBearingType](), probe.formStage)
 		StageSetAssociationFieldToForm("ObstacleDistance", inst.ObstacleDistance, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointType", inst.PointType, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
 		StageSetAssociationFieldToForm("ObstaclePlacement", inst.ObstaclePlacement, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeSideType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_41 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_41]() }, "aixmfeatures.A_extension_41", formGroup, probe)
 
 		{
 			var refNames []string
@@ -7194,26 +3717,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("RequiredClearance", inst.RequiredClearance, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
 		StageSetAssociationFieldToForm("MinimumAltitude", inst.MinimumAltitude, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), probe.formStage)
 		StageSetAssociationFieldToForm("SurfacePenetration", inst.SurfacePenetration, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
@@ -7221,86 +3725,10 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Controlling", inst.Controlling, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("CloseIn", inst.CloseIn, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("TheVerticalStructure", inst.TheVerticalStructure, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.VerticalStructurePropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Adjustment
-			div := (&form.FormDiv{Name: "Adjustment"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Adjustment {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Adjustment",
-				Label: "Adjustment",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: ObstaclePlacement
-			div := (&form.FormDiv{Name: "ObstaclePlacement"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.ObstaclePlacement {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "ObstaclePlacement",
-				Label: "ObstaclePlacement",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Adjustment", &inst.Adjustment, func() []*aixmfeatures.AltitudeAdjustmentPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AltitudeAdjustmentPropertyType]() }, "aixmfeatures.AltitudeAdjustmentPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("ObstaclePlacement", &inst.ObstaclePlacement, func() []*aixmfeatures.ObstaclePlacementPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstaclePlacementPropertyType]() }, "aixmfeatures.ObstaclePlacementPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_42 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_42]() }, "aixmfeatures.A_extension_42", formGroup, probe)
 
 		{
 			var refNames []string
@@ -7335,110 +3763,15 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: TimeInterval
-			div := (&form.FormDiv{Name: "TimeInterval"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeInterval {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeInterval",
-				Label: "TimeInterval",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: SpecialDateAuthority
-			div := (&form.FormDiv{Name: "SpecialDateAuthority"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.SpecialDateAuthority {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "SpecialDateAuthority",
-				Label: "SpecialDateAuthority",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
+		StageSetAssociationSliceToForm("TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, "aixmfeatures.TimesheetPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, "aixmfeatures.OrganisationAuthorityPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Network", inst.Network, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeTelecomNetworkType](), probe.formStage)
 		StageSetAssociationFieldToForm("Linkage", inst.Linkage, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextAddressType](), probe.formStage)
 		StageSetAssociationFieldToForm("Protocol", inst.Protocol, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
 		StageSetAssociationFieldToForm("EMail", inst.EMail, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextAddressType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_31 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_31]() }, "aixmfeatures.A_extension_31", formGroup, probe)
 
 		{
 			var refNames []string
@@ -7716,111 +4049,16 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Role", inst.Role, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeReferenceRoleType](), probe.formStage)
 		StageSetAssociationFieldToForm("PriorFixTolerance", inst.PriorFixTolerance, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceSignedType](), probe.formStage)
 		StageSetAssociationFieldToForm("PostFixTolerance", inst.PostFixTolerance, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceSignedType](), probe.formStage)
 		StageSetAssociationFieldToForm("Point", inst.Point, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DesignatedPointPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: FacilityAngle
-			div := (&form.FormDiv{Name: "FacilityAngle"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.FacilityAngle {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "FacilityAngle",
-				Label: "FacilityAngle",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: FacilityDistance
-			div := (&form.FormDiv{Name: "FacilityDistance"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.FacilityDistance {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "FacilityDistance",
-				Label: "FacilityDistance",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("FacilityAngle", &inst.FacilityAngle, func() []*aixmfeatures.AngleUsePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AngleUsePropertyType]() }, "aixmfeatures.AngleUsePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("FacilityDistance", &inst.FacilityDistance, func() []*aixmfeatures.DistanceIndicationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DistanceIndicationPropertyType]() }, "aixmfeatures.DistanceIndicationPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("FixToleranceArea", inst.FixToleranceArea, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.SurfacePropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_10 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_10]() }, "aixmfeatures.A_extension_10", formGroup, probe)
 
 		{
 			var refNames []string
@@ -7837,49 +4075,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Pos", inst.Pos, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionType](), probe.formStage)
 		StageSetAssociationFieldToForm("HorizontalAccuracy", inst.HorizontalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -7914,111 +4114,16 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: TimeInterval
-			div := (&form.FormDiv{Name: "TimeInterval"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeInterval {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeInterval",
-				Label: "TimeInterval",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: SpecialDateAuthority
-			div := (&form.FormDiv{Name: "SpecialDateAuthority"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.SpecialDateAuthority {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "SpecialDateAuthority",
-				Label: "SpecialDateAuthority",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
+		StageSetAssociationSliceToForm("TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, "aixmfeatures.TimesheetPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, "aixmfeatures.OrganisationAuthorityPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("DeliveryPoint", inst.DeliveryPoint, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextAddressType](), probe.formStage)
 		StageSetAssociationFieldToForm("City", inst.City, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
 		StageSetAssociationFieldToForm("AdministrativeArea", inst.AdministrativeArea, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
 		StageSetAssociationFieldToForm("PostalCode", inst.PostalCode, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
 		StageSetAssociationFieldToForm("Country", inst.Country, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_32 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_32]() }, "aixmfeatures.A_extension_32", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8100,129 +4205,15 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: TimeInterval
-			div := (&form.FormDiv{Name: "TimeInterval"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeInterval {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeInterval",
-				Label: "TimeInterval",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: SpecialDateAuthority
-			div := (&form.FormDiv{Name: "SpecialDateAuthority"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.SpecialDateAuthority {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "SpecialDateAuthority",
-				Label: "SpecialDateAuthority",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
+		StageSetAssociationSliceToForm("TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, "aixmfeatures.TimesheetPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, "aixmfeatures.OrganisationAuthorityPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Direction", inst.Direction, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeDirectionType](), probe.formStage)
 		StageSetAssociationFieldToForm("CardinalDirection", inst.CardinalDirection, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeCardinalDirectionType](), probe.formStage)
 		StageSetAssociationFieldToForm("Status", inst.Status, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeRouteAvailabilityType](), probe.formStage)
-
-		{
-			// Slice of pointers: Levels
-			div := (&form.FormDiv{Name: "Levels"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Levels {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Levels",
-				Label: "Levels",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Levels", &inst.Levels, func() []*aixmfeatures.AirspaceLayerPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspaceLayerPropertyType]() }, "aixmfeatures.AirspaceLayerPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_15 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_15]() }, "aixmfeatures.A_extension_15", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8257,26 +4248,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -8287,46 +4259,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Satisfactory", inst.Satisfactory, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("ReferencedDME", inst.ReferencedDME, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DMEPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("ApplicableRoutePortion", inst.ApplicableRoutePortion, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.RoutePortionPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_16 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_16]() }, "aixmfeatures.A_extension_16", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8343,48 +4277,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.RouteDMETimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RouteDMETimeSlicePropertyType]() }, "aixmfeatures.RouteDMETimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8449,26 +4345,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("Start_fixDesignatedPoint", inst.Start_fixDesignatedPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DesignatedPointPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Start_navaidSystem", inst.Start_navaidSystem, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NavaidPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("Start_position", inst.Start_position, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.PointPropertyType](), probe.formStage)
@@ -8488,46 +4365,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("End_runwayPoint", inst.End_runwayPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.RunwayCentrelinePointPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("End_aimingPoint", inst.End_aimingPoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TouchDownLiftOffPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("End_airportReferencePoint", inst.End_airportReferencePoint, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_17 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_17]() }, "aixmfeatures.A_extension_17", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8595,26 +4434,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -8650,66 +4470,9 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("EvaluationArea", inst.EvaluationArea, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ObstacleAssessmentAreaPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("CurveExtent", inst.CurveExtent, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.CurvePropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("End", inst.End, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.EnRouteSegmentPointPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Availability
-			div := (&form.FormDiv{Name: "Availability"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Availability {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Availability",
-				Label: "Availability",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Availability", &inst.Availability, func() []*aixmfeatures.RouteAvailabilityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RouteAvailabilityPropertyType]() }, "aixmfeatures.RouteAvailabilityPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_18 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_18]() }, "aixmfeatures.A_extension_18", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8726,48 +4489,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.RouteSegmentTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RouteSegmentTimeSlicePropertyType]() }, "aixmfeatures.RouteSegmentTimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8802,26 +4527,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -8839,46 +4545,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("MilitaryUse", inst.MilitaryUse, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeMilitaryStatusType](), probe.formStage)
 		StageSetAssociationFieldToForm("MilitaryTrainingType", inst.MilitaryTrainingType, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeMilitaryTrainingType](), probe.formStage)
 		StageSetAssociationFieldToForm("UserOrganisation", inst.UserOrganisation, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.OrganisationAuthorityPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_14 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_14]() }, "aixmfeatures.A_extension_14", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8895,48 +4563,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.RouteTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RouteTimeSlicePropertyType]() }, "aixmfeatures.RouteTimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -8971,26 +4601,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetBasicFieldtoForm("Interpretation", inst.Interpretation, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -9000,86 +4611,10 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Category", inst.Category, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeRuleProcedureType](), probe.formStage)
 		StageSetAssociationFieldToForm("Title", inst.Title, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeRuleProcedureTitleType](), probe.formStage)
 		StageSetAssociationFieldToForm("Content", inst.Content, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.XHTMLType](), probe.formStage)
-
-		{
-			// Slice of pointers: AffectedLocation
-			div := (&form.FormDiv{Name: "AffectedLocation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AffectedLocation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AffectedLocation",
-				Label: "AffectedLocation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: AffectedArea
-			div := (&form.FormDiv{Name: "AffectedArea"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.AffectedArea {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "AffectedArea",
-				Label: "AffectedArea",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("AffectedLocation", &inst.AffectedLocation, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, "aixmfeatures.AirportHeliportPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("AffectedArea", &inst.AffectedArea, func() []*aixmfeatures.AirspacePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() }, "aixmfeatures.AirspacePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_29 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_29]() }, "aixmfeatures.A_extension_29", formGroup, probe)
 
 		{
 			var refNames []string
@@ -9096,48 +4631,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
-
-		{
-			// Slice of pointers: TimeSlice
-			div := (&form.FormDiv{Name: "TimeSlice"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeSlice {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeSlice",
-				Label: "TimeSlice",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.RulesProceduresTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RulesProceduresTimeSlicePropertyType]() }, "aixmfeatures.RulesProceduresTimeSlicePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -9401,49 +4898,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Patches", inst.Patches, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.SurfacePatchArrayPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("HorizontalAccuracy", inst.HorizontalAccuracy, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -9478,108 +4937,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: TimeInterval
-			div := (&form.FormDiv{Name: "TimeInterval"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.TimeInterval {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "TimeInterval",
-				Label: "TimeInterval",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: SpecialDateAuthority
-			div := (&form.FormDiv{Name: "SpecialDateAuthority"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.SpecialDateAuthority {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "SpecialDateAuthority",
-				Label: "SpecialDateAuthority",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
+		StageSetAssociationSliceToForm("TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, "aixmfeatures.TimesheetPropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, "aixmfeatures.OrganisationAuthorityPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("Voice", inst.Voice, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextPhoneType](), probe.formStage)
 		StageSetAssociationFieldToForm("Facsimile", inst.Facsimile, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextPhoneType](), probe.formStage)
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_33 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_33]() }, "aixmfeatures.A_extension_33", formGroup, probe)
 
 		{
 			var refNames []string
@@ -9670,26 +5034,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("TimeReference", inst.TimeReference, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeTimeReferenceType](), probe.formStage)
 		StageSetAssociationFieldToForm("StartDate", inst.StartDate, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.DateMonthDayType](), probe.formStage)
 		StageSetAssociationFieldToForm("EndDate", inst.EndDate, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.DateMonthDayType](), probe.formStage)
@@ -9705,46 +5050,8 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("EndEventInterpretation", inst.EndEventInterpretation, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeTimeEventCombinationType](), probe.formStage)
 		StageSetAssociationFieldToForm("DaylightSavingAdjust", inst.DaylightSavingAdjust, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
 		StageSetAssociationFieldToForm("Excluded", inst.Excluded, formGroup, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), probe.formStage)
-
-		{
-			// Slice of pointers: Annotation
-			div := (&form.FormDiv{Name: "Annotation"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Annotation {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Annotation",
-				Label: "Annotation",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Extension
-			div := (&form.FormDiv{Name: "Extension"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Extension {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Extension",
-				Label: "Extension",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, "aixmfeatures.NotePropertyType", formGroup, probe)
+		StageSetAssociationSliceToForm("Extension", &inst.Extension, func() []*aixmfeatures.A_extension_38 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_38]() }, "aixmfeatures.A_extension_38", formGroup, probe)
 
 		{
 			var refNames []string
@@ -12558,52 +7865,14 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetAssociationFieldToForm("FeatureMetadata", inst.FeatureMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), probe.formStage)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType:
@@ -12611,26 +7880,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("MessageMetadata", inst.MessageMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.MessageMetadataPropertyType](), probe.formStage)
@@ -12639,26 +7889,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("MessageMetadata", inst.MessageMetadata, formGroup, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.MessageMetadataPropertyType](), probe.formStage)
@@ -12678,26 +7909,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 		StageSetEnumStringFieldToForm("Interpretation", inst.Interpretation, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("SequenceNumber", inst.SequenceNumber, probe.formStage, formGroup)
@@ -12709,26 +7921,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -13718,26 +8911,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 	case *gml.AbstractFeatureMemberType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -13746,103 +8920,27 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 	case *gml.AbstractGMLType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 	case *gml.AbstractGeometricPrimitiveType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 	case *gml.AbstractGeometryType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 	case *gml.AbstractMetadataPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -13870,128 +8968,33 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 	case *gml.AbstractTimeGeometricPrimitiveType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("Frame", inst.Frame, probe.formStage, formGroup)
 	case *gml.AbstractTimeObjectType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 	case *gml.AbstractTimePrimitiveType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 	case *gml.AbstractTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("ValidTime", inst.ValidTime, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), probe.formStage)
 	case *gml.AngleType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -14052,46 +9055,8 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NumDerivativeInterior", inst.NumDerivativeInterior, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Interpolation", inst.Interpolation, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("NumArc", inst.NumArc, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: Pos
-			div := (&form.FormDiv{Name: "Pos"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Pos {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Pos",
-				Label: "Pos",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: PointProperty
-			div := (&form.FormDiv{Name: "PointProperty"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.PointProperty {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "PointProperty",
-				Label: "PointProperty",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Pos", &inst.Pos, func() []*gml.DirectPositionType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.DirectPositionType]() }, "gml.DirectPositionType", formGroup, probe)
+		StageSetAssociationSliceToForm("PointProperty", &inst.PointProperty, func() []*gml.PointPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PointPropertyType]() }, "gml.PointPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 
 		{
@@ -14343,46 +9308,8 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NumDerivativeInterior", inst.NumDerivativeInterior, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Interpolation", inst.Interpolation, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("NumArc", inst.NumArc, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: Pos
-			div := (&form.FormDiv{Name: "Pos"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Pos {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Pos",
-				Label: "Pos",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: PointProperty
-			div := (&form.FormDiv{Name: "PointProperty"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.PointProperty {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "PointProperty",
-				Label: "PointProperty",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Pos", &inst.Pos, func() []*gml.DirectPositionType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.DirectPositionType]() }, "gml.DirectPositionType", formGroup, probe)
+		StageSetAssociationSliceToForm("PointProperty", &inst.PointProperty, func() []*gml.PointPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PointPropertyType]() }, "gml.PointPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 
 		{
@@ -16486,48 +11413,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("AggregationType", inst.AggregationType, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: CurveMember
-			div := (&form.FormDiv{Name: "CurveMember"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.CurveMember {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "CurveMember",
-				Label: "CurveMember",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("CurveMember", &inst.CurveMember, func() []*gml.CurvePropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurvePropertyType]() }, "gml.CurvePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -16593,166 +11482,14 @@ func FillUpForm(
 		}
 	case *gml.CurveSegmentArrayPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: LineStringSegment
-			div := (&form.FormDiv{Name: "LineStringSegment"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.LineStringSegment {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "LineStringSegment",
-				Label: "LineStringSegment",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: ArcString
-			div := (&form.FormDiv{Name: "ArcString"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.ArcString {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "ArcString",
-				Label: "ArcString",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Arc
-			div := (&form.FormDiv{Name: "Arc"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Arc {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Arc",
-				Label: "Arc",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Circle
-			div := (&form.FormDiv{Name: "Circle"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Circle {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Circle",
-				Label: "Circle",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: ArcByCenterPoint
-			div := (&form.FormDiv{Name: "ArcByCenterPoint"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.ArcByCenterPoint {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "ArcByCenterPoint",
-				Label: "ArcByCenterPoint",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: CircleByCenterPoint
-			div := (&form.FormDiv{Name: "CircleByCenterPoint"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.CircleByCenterPoint {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "CircleByCenterPoint",
-				Label: "CircleByCenterPoint",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: GeodesicString
-			div := (&form.FormDiv{Name: "GeodesicString"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.GeodesicString {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "GeodesicString",
-				Label: "GeodesicString",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: Geodesic
-			div := (&form.FormDiv{Name: "Geodesic"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Geodesic {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Geodesic",
-				Label: "Geodesic",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("LineStringSegment", &inst.LineStringSegment, func() []*gml.LineStringSegmentType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.LineStringSegmentType]() }, "gml.LineStringSegmentType", formGroup, probe)
+		StageSetAssociationSliceToForm("ArcString", &inst.ArcString, func() []*gml.ArcStringType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.ArcStringType]() }, "gml.ArcStringType", formGroup, probe)
+		StageSetAssociationSliceToForm("Arc", &inst.Arc, func() []*gml.ArcType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.ArcType]() }, "gml.ArcType", formGroup, probe)
+		StageSetAssociationSliceToForm("Circle", &inst.Circle, func() []*gml.CircleType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CircleType]() }, "gml.CircleType", formGroup, probe)
+		StageSetAssociationSliceToForm("ArcByCenterPoint", &inst.ArcByCenterPoint, func() []*gml.ArcByCenterPointType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.ArcByCenterPointType]() }, "gml.ArcByCenterPointType", formGroup, probe)
+		StageSetAssociationSliceToForm("CircleByCenterPoint", &inst.CircleByCenterPoint, func() []*gml.CircleByCenterPointType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CircleByCenterPointType]() }, "gml.CircleByCenterPointType", formGroup, probe)
+		StageSetAssociationSliceToForm("GeodesicString", &inst.GeodesicString, func() []*gml.GeodesicStringType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.GeodesicStringType]() }, "gml.GeodesicStringType", formGroup, probe)
+		StageSetAssociationSliceToForm("Geodesic", &inst.Geodesic, func() []*gml.GeodesicType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.GeodesicType]() }, "gml.GeodesicType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -16791,26 +11528,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Segments", inst.Segments, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CurveSegmentArrayPropertyType](), probe.formStage)
 
@@ -17077,26 +11795,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetAssociationFieldToForm("BoundedBy", inst.BoundedBy, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), probe.formStage)
 	case *gml.EnvelopeType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -17191,46 +11890,8 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NumDerivativesAtEnd", inst.NumDerivativesAtEnd, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NumDerivativeInterior", inst.NumDerivativeInterior, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Interpolation", inst.Interpolation, formGroup, probe.formStage)
-
-		{
-			// Slice of pointers: Pos
-			div := (&form.FormDiv{Name: "Pos"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Pos {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Pos",
-				Label: "Pos",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
-
-		{
-			// Slice of pointers: PointProperty
-			div := (&form.FormDiv{Name: "PointProperty"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.PointProperty {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "PointProperty",
-				Label: "PointProperty",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Pos", &inst.Pos, func() []*gml.DirectPositionType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.DirectPositionType]() }, "gml.DirectPositionType", formGroup, probe)
+		StageSetAssociationSliceToForm("PointProperty", &inst.PointProperty, func() []*gml.PointPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PointPropertyType]() }, "gml.PointPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 
 		{
@@ -17255,26 +11916,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Orientation", inst.Orientation, formGroup, probe.formStage)
 		StageSetAssociationFieldToForm("BaseCurve", inst.BaseCurve, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CurvePropertyType](), probe.formStage)
@@ -17402,26 +12044,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Pos", inst.Pos, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionType](), probe.formStage)
 
@@ -17456,26 +12079,7 @@ func FillUpForm(
 	case *gml.RingType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("AggregationType", inst.AggregationType, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: CurveMember
-			div := (&form.FormDiv{Name: "CurveMember"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.CurveMember {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "CurveMember",
-				Label: "CurveMember",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("CurveMember", &inst.CurveMember, func() []*gml.CurvePropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurvePropertyType]() }, "gml.CurvePropertyType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -17489,26 +12093,7 @@ func FillUpForm(
 		}
 	case *gml.SurfacePatchArrayPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: PolygonPatch
-			div := (&form.FormDiv{Name: "PolygonPatch"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.PolygonPatch {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "PolygonPatch",
-				Label: "PolygonPatch",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("PolygonPatch", &inst.PolygonPatch, func() []*gml.PolygonPatchType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PolygonPatchType]() }, "gml.PolygonPatchType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -17547,26 +12132,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("SrsName", inst.SrsName, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Patches", inst.Patches, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.SurfacePatchArrayPropertyType](), probe.formStage)
 	case *gml.TimeInstantType:
@@ -17574,26 +12140,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("Frame", inst.Frame, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("TimePosition", inst.TimePosition, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePositionType](), probe.formStage)
 
@@ -17612,26 +12159,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
-
-		{
-			// Slice of pointers: NameXSD
-			div := (&form.FormDiv{Name: "NameXSD"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.NameXSD {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "NameXSD",
-				Label: "NameXSD",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 		StageSetBasicFieldtoForm("Frame", inst.Frame, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("BeginPosition", inst.BeginPosition, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePositionType](), probe.formStage)
 		StageSetAssociationFieldToForm("EndPosition", inst.EndPosition, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePositionType](), probe.formStage)

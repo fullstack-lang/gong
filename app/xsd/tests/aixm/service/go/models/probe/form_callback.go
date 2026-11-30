@@ -40,6 +40,8 @@ func saveStageSet_AIXMBasicMessage_Stage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "SequenceNumber":
@@ -69,6 +71,8 @@ func saveStageSet_AIXMBasicMessageType_Stage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "SequenceNumber":
@@ -161,6 +165,8 @@ func saveStageSet_A_extension_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractLightActivationExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractLightActivationExtension", &inst.AbstractLightActivationExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -176,6 +182,8 @@ func saveStageSet_A_extension_1_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractElevatedPointExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractElevatedPointExtension", &inst.AbstractElevatedPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -191,6 +199,12 @@ func saveStageSet_A_extension_10_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractAircraftGroundServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAircraftGroundServiceExtension", &inst.AbstractAircraftGroundServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractAirportGroundServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirportGroundServiceExtension", &inst.AbstractAirportGroundServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -206,6 +220,12 @@ func saveStageSet_A_extension_11_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractAirportClearanceServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirportClearanceServiceExtension", &inst.AbstractAirportClearanceServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractAirportGroundServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirportGroundServiceExtension", &inst.AbstractAirportGroundServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -221,6 +241,12 @@ func saveStageSet_A_extension_12_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractAirportSuppliesServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirportSuppliesServiceExtension", &inst.AbstractAirportSuppliesServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractAirportGroundServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirportGroundServiceExtension", &inst.AbstractAirportGroundServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -236,6 +262,12 @@ func saveStageSet_A_extension_13_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractAirTrafficControlServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirTrafficControlServiceExtension", &inst.AbstractAirTrafficControlServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractTrafficSeparationServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractTrafficSeparationServiceExtension", &inst.AbstractTrafficSeparationServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -251,6 +283,10 @@ func saveStageSet_A_extension_14_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractAirTrafficManagementServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirTrafficManagementServiceExtension", &inst.AbstractAirTrafficManagementServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -266,6 +302,8 @@ func saveStageSet_A_extension_15_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractCallsignDetailExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractCallsignDetailExtension", &inst.AbstractCallsignDetailExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -281,6 +319,12 @@ func saveStageSet_A_extension_16_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractFireFightingServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractFireFightingServiceExtension", &inst.AbstractFireFightingServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractAirportGroundServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirportGroundServiceExtension", &inst.AbstractAirportGroundServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -296,6 +340,8 @@ func saveStageSet_A_extension_17_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractFuelExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractFuelExtension", &inst.AbstractFuelExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -311,6 +357,12 @@ func saveStageSet_A_extension_18_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractGroundTrafficControlServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractGroundTrafficControlServiceExtension", &inst.AbstractGroundTrafficControlServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractTrafficSeparationServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractTrafficSeparationServiceExtension", &inst.AbstractTrafficSeparationServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -326,6 +378,10 @@ func saveStageSet_A_extension_19_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractInformationServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractInformationServiceExtension", &inst.AbstractInformationServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -341,6 +397,8 @@ func saveStageSet_A_extension_2_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractLinguisticNoteExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractLinguisticNoteExtension", &inst.AbstractLinguisticNoteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -356,6 +414,8 @@ func saveStageSet_A_extension_20_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractNitrogenExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractNitrogenExtension", &inst.AbstractNitrogenExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -371,6 +431,8 @@ func saveStageSet_A_extension_21_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractOilExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractOilExtension", &inst.AbstractOilExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -386,6 +448,8 @@ func saveStageSet_A_extension_22_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractOxygenExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractOxygenExtension", &inst.AbstractOxygenExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -401,6 +465,12 @@ func saveStageSet_A_extension_23_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPassengerServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPassengerServiceExtension", &inst.AbstractPassengerServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractAirportGroundServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractAirportGroundServiceExtension", &inst.AbstractAirportGroundServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -416,6 +486,8 @@ func saveStageSet_A_extension_24_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPilotControlledLightingExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPilotControlledLightingExtension", &inst.AbstractPilotControlledLightingExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -431,6 +503,8 @@ func saveStageSet_A_extension_25_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractRadioCommunicationChannelExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractRadioCommunicationChannelExtension", &inst.AbstractRadioCommunicationChannelExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -446,6 +520,10 @@ func saveStageSet_A_extension_26_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPropertiesWithScheduleExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractRadioCommunicationOperationalStatusExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractRadioCommunicationOperationalStatusExtension", &inst.AbstractRadioCommunicationOperationalStatusExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -461,6 +539,10 @@ func saveStageSet_A_extension_27_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractSearchRescueServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractSearchRescueServiceExtension", &inst.AbstractSearchRescueServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceExtension", &inst.AbstractServiceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -476,6 +558,10 @@ func saveStageSet_A_extension_28_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPropertiesWithScheduleExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractServiceOperationalStatusExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractServiceOperationalStatusExtension", &inst.AbstractServiceOperationalStatusExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -491,6 +577,8 @@ func saveStageSet_A_extension_29_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractContactInformationExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractContactInformationExtension", &inst.AbstractContactInformationExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -506,6 +594,8 @@ func saveStageSet_A_extension_3_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractNoteExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractNoteExtension", &inst.AbstractNoteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -521,6 +611,10 @@ func saveStageSet_A_extension_30_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPropertiesWithScheduleExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractOnlineContactExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractOnlineContactExtension", &inst.AbstractOnlineContactExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -536,6 +630,10 @@ func saveStageSet_A_extension_31_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPropertiesWithScheduleExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractPostalAddressExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPostalAddressExtension", &inst.AbstractPostalAddressExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -551,6 +649,10 @@ func saveStageSet_A_extension_32_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPropertiesWithScheduleExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractTelephoneContactExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractTelephoneContactExtension", &inst.AbstractTelephoneContactExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -566,6 +668,8 @@ func saveStageSet_A_extension_33_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractSpecialDateExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractSpecialDateExtension", &inst.AbstractSpecialDateExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -581,6 +685,8 @@ func saveStageSet_A_extension_34_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractTimesheetExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractTimesheetExtension", &inst.AbstractTimesheetExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -596,6 +702,8 @@ func saveStageSet_A_extension_35_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractStandardLevelExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractStandardLevelExtension", &inst.AbstractStandardLevelExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -611,6 +719,8 @@ func saveStageSet_A_extension_36_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractStandardLevelColumnExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractStandardLevelColumnExtension", &inst.AbstractStandardLevelColumnExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -626,6 +736,8 @@ func saveStageSet_A_extension_37_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractStandardLevelSectorExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractStandardLevelSectorExtension", &inst.AbstractStandardLevelSectorExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -641,6 +753,8 @@ func saveStageSet_A_extension_38_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractStandardLevelTableExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractStandardLevelTableExtension", &inst.AbstractStandardLevelTableExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -656,6 +770,8 @@ func saveStageSet_A_extension_4_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractOrganisationAuthorityExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractOrganisationAuthorityExtension", &inst.AbstractOrganisationAuthorityExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -671,6 +787,8 @@ func saveStageSet_A_extension_5_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractOrganisationAuthorityAssociationExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractOrganisationAuthorityAssociationExtension", &inst.AbstractOrganisationAuthorityAssociationExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -686,6 +804,8 @@ func saveStageSet_A_extension_6_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractUnitExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractUnitExtension", &inst.AbstractUnitExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -701,6 +821,10 @@ func saveStageSet_A_extension_7_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractPropertiesWithScheduleExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
+		case "AbstractUnitAvailabilityExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractUnitAvailabilityExtension", &inst.AbstractUnitAvailabilityExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -716,6 +840,8 @@ func saveStageSet_A_extension_8_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractUnitDependencyExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractUnitDependencyExtension", &inst.AbstractUnitDependencyExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -731,6 +857,8 @@ func saveStageSet_A_extension_9_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Owns":
 			FormDivBasicFieldToField(&inst.Owns, formDiv)
+		case "AbstractRoutePortionExtension":
+			StageSetFormDivSliceOfPointersToField(inst, "AbstractRoutePortionExtension", &inst.AbstractRoutePortionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, formDiv, probe)
 		}
 	}
 }
@@ -750,6 +878,8 @@ func saveStageSet_AbstractAirportGroundServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
@@ -773,6 +903,8 @@ func saveStageSet_AbstractPropertiesWithScheduleType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		}
 	}
 }
@@ -792,6 +924,8 @@ func saveStageSet_AbstractServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
@@ -815,6 +949,8 @@ func saveStageSet_AbstractTrafficSeparationServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
@@ -886,6 +1022,8 @@ func saveStageSet_AirTrafficControlServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -908,6 +1046,16 @@ func saveStageSet_AirTrafficControlServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "RadarAssisted":
 			StageSetFormDivSelectFieldToField(&inst.RadarAssisted, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
 		case "DataLinkEnabled":
@@ -916,8 +1064,22 @@ func saveStageSet_AirTrafficControlServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.DataLinkChannel, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeCommunicationChannelType](), formDiv)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeServiceATCType](), formDiv)
+		case "ClientAirport":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAirport", &inst.ClientAirport, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, formDiv, probe)
+		case "ClientAirspace":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAirspace", &inst.ClientAirspace, func() []*aixmfeatures.AirspacePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() }, formDiv, probe)
+		case "ClientRoute":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientRoute", &inst.ClientRoute, func() []*aixmfeatures.RoutePortionPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RoutePortionPropertyType]() }, formDiv, probe)
+		case "ClientProcedure":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientProcedure", &inst.ClientProcedure, func() []*aixmfeatures.ProcedurePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedurePropertyType]() }, formDiv, probe)
+		case "ClientHolding":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientHolding", &inst.ClientHolding, func() []*aixmfeatures.HoldingPatternPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternPropertyType]() }, formDiv, probe)
+		case "ClientAerialRefuelling":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAerialRefuelling", &inst.ClientAerialRefuelling, func() []*aixmfeatures.AerialRefuellingPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPropertyType]() }, formDiv, probe)
 		case "AircraftLocator":
 			StageSetFormDivSelectFieldToField(&inst.AircraftLocator, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DirectionFinderPropertyType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_13 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_13]() }, formDiv, probe)
 		}
 	}
 }
@@ -937,10 +1099,14 @@ func saveStageSet_AirTrafficControlServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.AirTrafficControlServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirTrafficControlServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -977,6 +1143,8 @@ func saveStageSet_AirTrafficManagementServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -999,8 +1167,26 @@ func saveStageSet_AirTrafficManagementServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeServiceATFMType](), formDiv)
+		case "ClientAirspace":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAirspace", &inst.ClientAirspace, func() []*aixmfeatures.AirspacePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() }, formDiv, probe)
+		case "ClientAerialRefuelling":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAerialRefuelling", &inst.ClientAerialRefuelling, func() []*aixmfeatures.AerialRefuellingPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPropertyType]() }, formDiv, probe)
+		case "ClientRoute":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientRoute", &inst.ClientRoute, func() []*aixmfeatures.RoutePortionPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RoutePortionPropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_14 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_14]() }, formDiv, probe)
 		}
 	}
 }
@@ -1020,10 +1206,14 @@ func saveStageSet_AirTrafficManagementServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.AirTrafficManagementServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirTrafficManagementServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -1060,6 +1250,8 @@ func saveStageSet_AircraftGroundServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -1082,8 +1274,22 @@ func saveStageSet_AircraftGroundServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "AirportHeliport":
+			StageSetFormDivSliceOfPointersToField(inst, "AirportHeliport", &inst.AirportHeliport, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAircraftGroundServiceType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_10 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_10]() }, formDiv, probe)
 		}
 	}
 }
@@ -1103,10 +1309,14 @@ func saveStageSet_AircraftGroundServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.AircraftGroundServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AircraftGroundServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -1143,6 +1353,8 @@ func saveStageSet_AirportClearanceServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -1165,8 +1377,22 @@ func saveStageSet_AirportClearanceServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "AirportHeliport":
+			StageSetFormDivSliceOfPointersToField(inst, "AirportHeliport", &inst.AirportHeliport, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, formDiv, probe)
 		case "SnowPlan":
 			StageSetFormDivSelectFieldToField(&inst.SnowPlan, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextInstructionType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_11 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_11]() }, formDiv, probe)
 		}
 	}
 }
@@ -1186,10 +1412,14 @@ func saveStageSet_AirportClearanceServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.AirportClearanceServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportClearanceServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -1257,6 +1487,8 @@ func saveStageSet_AirportSuppliesServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -1279,6 +1511,28 @@ func saveStageSet_AirportSuppliesServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "AirportHeliport":
+			StageSetFormDivSliceOfPointersToField(inst, "AirportHeliport", &inst.AirportHeliport, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, formDiv, probe)
+		case "FuelSupply":
+			StageSetFormDivSliceOfPointersToField(inst, "FuelSupply", &inst.FuelSupply, func() []*aixmfeatures.FuelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FuelPropertyType]() }, formDiv, probe)
+		case "OilSupply":
+			StageSetFormDivSliceOfPointersToField(inst, "OilSupply", &inst.OilSupply, func() []*aixmfeatures.OilPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OilPropertyType]() }, formDiv, probe)
+		case "NitrogenSupply":
+			StageSetFormDivSliceOfPointersToField(inst, "NitrogenSupply", &inst.NitrogenSupply, func() []*aixmfeatures.NitrogenPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NitrogenPropertyType]() }, formDiv, probe)
+		case "OxygenSupply":
+			StageSetFormDivSliceOfPointersToField(inst, "OxygenSupply", &inst.OxygenSupply, func() []*aixmfeatures.OxygenPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OxygenPropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_12 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_12]() }, formDiv, probe)
 		}
 	}
 }
@@ -1298,10 +1552,14 @@ func saveStageSet_AirportSuppliesServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.AirportSuppliesServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportSuppliesServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -1369,10 +1627,16 @@ func saveStageSet_CallsignDetailType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "CallSign":
 			StageSetFormDivSelectFieldToField(&inst.CallSign, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), formDiv)
 		case "Language":
 			StageSetFormDivSelectFieldToField(&inst.Language, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeLanguageType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_15 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_15]() }, formDiv, probe)
 		}
 	}
 }
@@ -1409,8 +1673,20 @@ func saveStageSet_ContactInformationType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Title":
 			StageSetFormDivSelectFieldToField(&inst.Title, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), formDiv)
+		case "Address":
+			StageSetFormDivSliceOfPointersToField(inst, "Address", &inst.Address, func() []*aixmfeatures.PostalAddressPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PostalAddressPropertyType]() }, formDiv, probe)
+		case "NetworkNode":
+			StageSetFormDivSliceOfPointersToField(inst, "NetworkNode", &inst.NetworkNode, func() []*aixmfeatures.OnlineContactPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OnlineContactPropertyType]() }, formDiv, probe)
+		case "PhoneFax":
+			StageSetFormDivSliceOfPointersToField(inst, "PhoneFax", &inst.PhoneFax, func() []*aixmfeatures.TelephoneContactPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TelephoneContactPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_29 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_29]() }, formDiv, probe)
 		}
 	}
 }
@@ -1509,12 +1785,16 @@ func saveStageSet_ElevatedPointType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "SrsName":
 			FormDivBasicFieldToField(&inst.SrsName, formDiv)
 		case "Pos":
 			StageSetFormDivSelectFieldToField(&inst.Pos, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionType](), formDiv)
 		case "HorizontalAccuracy":
 			StageSetFormDivSelectFieldToField(&inst.HorizontalAccuracy, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "Elevation":
 			StageSetFormDivSelectFieldToField(&inst.Elevation, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), formDiv)
 		case "GeoidUndulation":
@@ -1523,6 +1803,8 @@ func saveStageSet_ElevatedPointType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.VerticalDatum, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeVerticalDatumType](), formDiv)
 		case "VerticalAccuracy":
 			StageSetFormDivSelectFieldToField(&inst.VerticalAccuracy, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_1 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_1]() }, formDiv, probe)
 		}
 	}
 }
@@ -1559,6 +1841,8 @@ func saveStageSet_FireFightingServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -1581,10 +1865,24 @@ func saveStageSet_FireFightingServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "AirportHeliport":
+			StageSetFormDivSliceOfPointersToField(inst, "AirportHeliport", &inst.AirportHeliport, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, formDiv, probe)
 		case "Category":
 			StageSetFormDivSelectFieldToField(&inst.Category, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFireFightingType](), formDiv)
 		case "Standard":
 			StageSetFormDivSelectFieldToField(&inst.Standard, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeAviationStandardsType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_16 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_16]() }, formDiv, probe)
 		}
 	}
 }
@@ -1604,10 +1902,14 @@ func saveStageSet_FireFightingServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.FireFightingServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FireFightingServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -1644,8 +1946,14 @@ func saveStageSet_FuelType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Category":
 			StageSetFormDivSelectFieldToField(&inst.Category, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeFuelType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_17 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_17]() }, formDiv, probe)
 		}
 	}
 }
@@ -1713,6 +2021,8 @@ func saveStageSet_GroundTrafficControlServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -1735,6 +2045,16 @@ func saveStageSet_GroundTrafficControlServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "RadarAssisted":
 			StageSetFormDivSelectFieldToField(&inst.RadarAssisted, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
 		case "DataLinkEnabled":
@@ -1745,6 +2065,8 @@ func saveStageSet_GroundTrafficControlServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeServiceGroundControlType](), formDiv)
 		case "ClientAirport":
 			StageSetFormDivSelectFieldToField(&inst.ClientAirport, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_18 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_18]() }, formDiv, probe)
 		}
 	}
 }
@@ -1764,10 +2086,14 @@ func saveStageSet_GroundTrafficControlServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.GroundTrafficControlServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.GroundTrafficControlServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -1835,6 +2161,8 @@ func saveStageSet_InformationServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -1857,6 +2185,16 @@ func saveStageSet_InformationServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeServiceInformationType](), formDiv)
 		case "Voice":
@@ -1865,6 +2203,22 @@ func saveStageSet_InformationServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.DataLink, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
 		case "Recorded":
 			StageSetFormDivSelectFieldToField(&inst.Recorded, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
+		case "NavaidBroadcast":
+			StageSetFormDivSliceOfPointersToField(inst, "NavaidBroadcast", &inst.NavaidBroadcast, func() []*aixmfeatures.VORPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.VORPropertyType]() }, formDiv, probe)
+		case "ClientAirspace":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAirspace", &inst.ClientAirspace, func() []*aixmfeatures.AirspacePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() }, formDiv, probe)
+		case "ClientAirport":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAirport", &inst.ClientAirport, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, formDiv, probe)
+		case "ClientRoute":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientRoute", &inst.ClientRoute, func() []*aixmfeatures.RoutePortionPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RoutePortionPropertyType]() }, formDiv, probe)
+		case "ClientProcedure":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientProcedure", &inst.ClientProcedure, func() []*aixmfeatures.ProcedurePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedurePropertyType]() }, formDiv, probe)
+		case "ClientHolding":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientHolding", &inst.ClientHolding, func() []*aixmfeatures.HoldingPatternPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternPropertyType]() }, formDiv, probe)
+		case "ClientAerialRefuelling":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAerialRefuelling", &inst.ClientAerialRefuelling, func() []*aixmfeatures.AerialRefuellingPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_19 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_19]() }, formDiv, probe)
 		}
 	}
 }
@@ -1884,10 +2238,14 @@ func saveStageSet_InformationServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.InformationServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InformationServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -1924,12 +2282,18 @@ func saveStageSet_LightActivationType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Clicks":
 			StageSetFormDivSelectFieldToField(&inst.Clicks, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.NoNumberType](), formDiv)
 		case "IntensityLevel":
 			StageSetFormDivSelectFieldToField(&inst.IntensityLevel, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeLightIntensityType](), formDiv)
 		case "Activation":
 			StageSetFormDivSelectFieldToField(&inst.Activation, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeSystemActivationType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension]() }, formDiv, probe)
 		}
 	}
 }
@@ -1966,8 +2330,12 @@ func saveStageSet_LinguisticNoteType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Note":
 			StageSetFormDivSelectFieldToField(&inst.Note, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNoteType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_2 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_2]() }, formDiv, probe)
 		}
 	}
 }
@@ -2035,8 +2403,14 @@ func saveStageSet_NitrogenType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeNitrogenType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_20 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_20]() }, formDiv, probe)
 		}
 	}
 }
@@ -2073,10 +2447,16 @@ func saveStageSet_NoteType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "PropertyName":
 			StageSetFormDivSelectFieldToField(&inst.PropertyName, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextPropertyNameType](), formDiv)
 		case "Purpose":
 			StageSetFormDivSelectFieldToField(&inst.Purpose, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeNotePurposeType](), formDiv)
+		case "TranslatedNote":
+			StageSetFormDivSliceOfPointersToField(inst, "TranslatedNote", &inst.TranslatedNote, func() []*aixmfeatures.LinguisticNotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LinguisticNotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_3 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_3]() }, formDiv, probe)
 		}
 	}
 }
@@ -2113,8 +2493,14 @@ func saveStageSet_OilType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Category":
 			StageSetFormDivSelectFieldToField(&inst.Category, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeOilType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_21 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_21]() }, formDiv, probe)
 		}
 	}
 }
@@ -2151,6 +2537,14 @@ func saveStageSet_OnlineContactType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
+		case "TimeInterval":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "SpecialDateAuthority":
+			StageSetFormDivSliceOfPointersToField(inst, "SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, formDiv, probe)
 		case "Network":
 			StageSetFormDivSelectFieldToField(&inst.Network, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeTelecomNetworkType](), formDiv)
 		case "Linkage":
@@ -2159,6 +2553,8 @@ func saveStageSet_OnlineContactType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Protocol, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), formDiv)
 		case "EMail":
 			StageSetFormDivSelectFieldToField(&inst.EMail, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextAddressType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_30 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_30]() }, formDiv, probe)
 		}
 	}
 }
@@ -2195,10 +2591,16 @@ func saveStageSet_OrganisationAuthorityAssociationType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeOrganisationHierarchyType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "TheOrganisationAuthority":
 			StageSetFormDivSelectFieldToField(&inst.TheOrganisationAuthority, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.OrganisationAuthorityPropertyType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_5 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_5]() }, formDiv, probe)
 		}
 	}
 }
@@ -2266,6 +2668,8 @@ func saveStageSet_OrganisationAuthorityTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -2284,6 +2688,14 @@ func saveStageSet_OrganisationAuthorityTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeOrganisationType](), formDiv)
 		case "Military":
 			StageSetFormDivSelectFieldToField(&inst.Military, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeMilitaryOperationsType](), formDiv)
+		case "Contact":
+			StageSetFormDivSliceOfPointersToField(inst, "Contact", &inst.Contact, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "RelatedOrganisationAuthority":
+			StageSetFormDivSliceOfPointersToField(inst, "RelatedOrganisationAuthority", &inst.RelatedOrganisationAuthority, func() []*aixmfeatures.OrganisationAuthorityAssociationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityAssociationPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_4 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_4]() }, formDiv, probe)
 		}
 	}
 }
@@ -2303,10 +2715,14 @@ func saveStageSet_OrganisationAuthorityType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.OrganisationAuthorityTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -2343,8 +2759,14 @@ func saveStageSet_OxygenType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeOxygenType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_22 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_22]() }, formDiv, probe)
 		}
 	}
 }
@@ -2381,6 +2803,8 @@ func saveStageSet_PassengerServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -2403,8 +2827,22 @@ func saveStageSet_PassengerServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "AirportHeliport":
+			StageSetFormDivSliceOfPointersToField(inst, "AirportHeliport", &inst.AirportHeliport, func() []*aixmfeatures.AirportHeliportPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodePassengerServiceType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_23 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_23]() }, formDiv, probe)
 		}
 	}
 }
@@ -2424,10 +2862,14 @@ func saveStageSet_PassengerServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.PassengerServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PassengerServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -2464,6 +2906,8 @@ func saveStageSet_PilotControlledLightingTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -2488,6 +2932,14 @@ func saveStageSet_PilotControlledLightingTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.RadioFrequency, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValFrequencyType](), formDiv)
 		case "ActivationInstruction":
 			StageSetFormDivSelectFieldToField(&inst.ActivationInstruction, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextInstructionType](), formDiv)
+		case "ControlledLightIntensity":
+			StageSetFormDivSliceOfPointersToField(inst, "ControlledLightIntensity", &inst.ControlledLightIntensity, func() []*aixmfeatures.LightActivationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LightActivationPropertyType]() }, formDiv, probe)
+		case "ActivatedGroundLighting":
+			StageSetFormDivSliceOfPointersToField(inst, "ActivatedGroundLighting", &inst.ActivatedGroundLighting, func() []*aixmfeatures.GroundLightSystemPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.GroundLightSystemPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_24 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_24]() }, formDiv, probe)
 		}
 	}
 }
@@ -2507,10 +2959,14 @@ func saveStageSet_PilotControlledLightingType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.PilotControlledLightingTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PilotControlledLightingTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -2549,12 +3005,16 @@ func saveStageSet_PointType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "SrsName":
 			FormDivBasicFieldToField(&inst.SrsName, formDiv)
 		case "Pos":
 			StageSetFormDivSelectFieldToField(&inst.Pos, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionType](), formDiv)
 		case "HorizontalAccuracy":
 			StageSetFormDivSelectFieldToField(&inst.HorizontalAccuracy, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -2591,6 +3051,14 @@ func saveStageSet_PostalAddressType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
+		case "TimeInterval":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "SpecialDateAuthority":
+			StageSetFormDivSliceOfPointersToField(inst, "SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, formDiv, probe)
 		case "DeliveryPoint":
 			StageSetFormDivSelectFieldToField(&inst.DeliveryPoint, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextAddressType](), formDiv)
 		case "City":
@@ -2601,6 +3069,8 @@ func saveStageSet_PostalAddressType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.PostalCode, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), formDiv)
 		case "Country":
 			StageSetFormDivSelectFieldToField(&inst.Country, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextNameType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_31 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_31]() }, formDiv, probe)
 		}
 	}
 }
@@ -2699,6 +3169,8 @@ func saveStageSet_RadioCommunicationChannelTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -2731,6 +3203,14 @@ func saveStageSet_RadioCommunicationChannelTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.FlightChecked, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
 		case "TrafficDirection":
 			StageSetFormDivSelectFieldToField(&inst.TrafficDirection, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeCommunicationDirectionType](), formDiv)
+		case "Location":
+			StageSetFormDivSliceOfPointersToField(inst, "Location", &inst.Location, func() []*aixmfeatures.ElevatedPointPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedPointPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.RadioCommunicationOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_25 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_25]() }, formDiv, probe)
 		}
 	}
 }
@@ -2750,10 +3230,14 @@ func saveStageSet_RadioCommunicationChannelType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.RadioCommunicationChannelTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -2790,8 +3274,18 @@ func saveStageSet_RadioCommunicationOperationalStatusType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
+		case "TimeInterval":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "SpecialDateAuthority":
+			StageSetFormDivSliceOfPointersToField(inst, "SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, formDiv, probe)
 		case "OperationalStatus":
 			StageSetFormDivSelectFieldToField(&inst.OperationalStatus, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeStatusServiceType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_26 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_26]() }, formDiv, probe)
 		}
 	}
 }
@@ -2828,6 +3322,8 @@ func saveStageSet_RoutePortionType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Start_fixDesignatedPoint":
 			StageSetFormDivSelectFieldToField(&inst.Start_fixDesignatedPoint, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DesignatedPointPropertyType](), formDiv)
 		case "Start_navaidSystem":
@@ -2866,6 +3362,10 @@ func saveStageSet_RoutePortionType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.End_aimingPoint, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TouchDownLiftOffPropertyType](), formDiv)
 		case "End_airportReferencePoint":
 			StageSetFormDivSelectFieldToField(&inst.End_airportReferencePoint, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_9 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_9]() }, formDiv, probe)
 		}
 	}
 }
@@ -2964,6 +3464,8 @@ func saveStageSet_SearchRescueServiceTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -2986,8 +3488,24 @@ func saveStageSet_SearchRescueServiceTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.Location, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ElevatedPointPropertyType](), formDiv)
 		case "ServiceProvider":
 			StageSetFormDivSelectFieldToField(&inst.ServiceProvider, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Call_sign":
+			StageSetFormDivSliceOfPointersToField(inst, "Call_sign", &inst.Call_sign, func() []*aixmfeatures.CallsignDetailPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CallsignDetailPropertyType]() }, formDiv, probe)
+		case "RadioCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "RadioCommunication", &inst.RadioCommunication, func() []*aixmfeatures.RadioCommunicationChannelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadioCommunicationChannelPropertyType]() }, formDiv, probe)
+		case "GroundCommunication":
+			StageSetFormDivSliceOfPointersToField(inst, "GroundCommunication", &inst.GroundCommunication, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.ServiceOperationalStatusPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ServiceOperationalStatusPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeServiceSARType](), formDiv)
+		case "ClientAirspace":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientAirspace", &inst.ClientAirspace, func() []*aixmfeatures.AirspacePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() }, formDiv, probe)
+		case "ClientRoute":
+			StageSetFormDivSliceOfPointersToField(inst, "ClientRoute", &inst.ClientRoute, func() []*aixmfeatures.RoutePortionPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RoutePortionPropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_27 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_27]() }, formDiv, probe)
 		}
 	}
 }
@@ -3007,10 +3525,14 @@ func saveStageSet_SearchRescueServiceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.SearchRescueServiceTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SearchRescueServiceTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -3047,8 +3569,18 @@ func saveStageSet_ServiceOperationalStatusType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
+		case "TimeInterval":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "SpecialDateAuthority":
+			StageSetFormDivSliceOfPointersToField(inst, "SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, formDiv, probe)
 		case "OperationalStatus":
 			StageSetFormDivSelectFieldToField(&inst.OperationalStatus, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeStatusServiceType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_28 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_28]() }, formDiv, probe)
 		}
 	}
 }
@@ -3085,6 +3617,8 @@ func saveStageSet_SpecialDateTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -3103,8 +3637,12 @@ func saveStageSet_SpecialDateTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.DateDay, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.DateMonthDayType](), formDiv)
 		case "DateYear":
 			StageSetFormDivSelectFieldToField(&inst.DateYear, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.DateYearType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "Authority":
 			StageSetFormDivSelectFieldToField(&inst.Authority, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.OrganisationAuthorityPropertyType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_33 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_33]() }, formDiv, probe)
 		}
 	}
 }
@@ -3124,10 +3662,14 @@ func saveStageSet_SpecialDateType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.SpecialDateTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialDateTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -3195,6 +3737,8 @@ func saveStageSet_StandardLevelColumnTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -3213,8 +3757,14 @@ func saveStageSet_StandardLevelColumnTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.UnitOfMeasurement, formDiv)
 		case "Separation":
 			StageSetFormDivSelectFieldToField(&inst.Separation, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeRVSMType](), formDiv)
+		case "Level":
+			StageSetFormDivSliceOfPointersToField(inst, "Level", &inst.Level, func() []*aixmfeatures.StandardLevelPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardLevelPropertyType]() }, formDiv, probe)
 		case "LevelTable":
 			StageSetFormDivSelectFieldToField(&inst.LevelTable, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.StandardLevelTablePropertyType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_36 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_36]() }, formDiv, probe)
 		}
 	}
 }
@@ -3234,10 +3784,14 @@ func saveStageSet_StandardLevelColumnType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.StandardLevelColumnTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardLevelColumnTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -3291,6 +3845,8 @@ func saveStageSet_StandardLevelSectorTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -3311,8 +3867,14 @@ func saveStageSet_StandardLevelSectorTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.ToTrack, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValBearingType](), formDiv)
 		case "AngleType":
 			StageSetFormDivSelectFieldToField(&inst.AngleType, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeNorthReferenceType](), formDiv)
+		case "ApplicableAirspace":
+			StageSetFormDivSliceOfPointersToField(inst, "ApplicableAirspace", &inst.ApplicableAirspace, func() []*aixmfeatures.AirspacePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() }, formDiv, probe)
 		case "ApplicableLevelColumn":
 			StageSetFormDivSelectFieldToField(&inst.ApplicableLevelColumn, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.StandardLevelColumnPropertyType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_37 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_37]() }, formDiv, probe)
 		}
 	}
 }
@@ -3332,10 +3894,14 @@ func saveStageSet_StandardLevelSectorType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.StandardLevelSectorTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardLevelSectorTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -3403,6 +3969,8 @@ func saveStageSet_StandardLevelTableTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -3417,6 +3985,10 @@ func saveStageSet_StandardLevelTableTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.FeatureLifetime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "StandardICAO":
 			StageSetFormDivSelectFieldToField(&inst.StandardICAO, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_38 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_38]() }, formDiv, probe)
 		}
 	}
 }
@@ -3436,10 +4008,14 @@ func saveStageSet_StandardLevelTableType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.StandardLevelTableTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardLevelTableTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -3459,8 +4035,14 @@ func saveStageSet_StandardLevelType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "VerticalDistance":
 			StageSetFormDivSelectFieldToField(&inst.VerticalDistance, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.ValDistanceVerticalType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_35 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_35]() }, formDiv, probe)
 		}
 	}
 }
@@ -3497,10 +4079,20 @@ func saveStageSet_TelephoneContactType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
+		case "TimeInterval":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "SpecialDateAuthority":
+			StageSetFormDivSliceOfPointersToField(inst, "SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, formDiv, probe)
 		case "Voice":
 			StageSetFormDivSelectFieldToField(&inst.Voice, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextPhoneType](), formDiv)
 		case "Facsimile":
 			StageSetFormDivSelectFieldToField(&inst.Facsimile, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.TextPhoneType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_32 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_32]() }, formDiv, probe)
 		}
 	}
 }
@@ -3537,6 +4129,8 @@ func saveStageSet_TimesheetType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "TimeReference":
 			StageSetFormDivSelectFieldToField(&inst.TimeReference, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeTimeReferenceType](), formDiv)
 		case "StartDate":
@@ -3567,6 +4161,10 @@ func saveStageSet_TimesheetType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.DaylightSavingAdjust, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
 		case "Excluded":
 			StageSetFormDivSelectFieldToField(&inst.Excluded, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeYesNoType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_34 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_34]() }, formDiv, probe)
 		}
 	}
 }
@@ -3634,8 +4232,18 @@ func saveStageSet_UnitAvailabilityType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
+		case "TimeInterval":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeInterval", &inst.TimeInterval, func() []*aixmfeatures.TimesheetPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "SpecialDateAuthority":
+			StageSetFormDivSliceOfPointersToField(inst, "SpecialDateAuthority", &inst.SpecialDateAuthority, func() []*aixmfeatures.OrganisationAuthorityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() }, formDiv, probe)
 		case "OperationalStatus":
 			StageSetFormDivSelectFieldToField(&inst.OperationalStatus, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeStatusOperationsType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_7 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_7]() }, formDiv, probe)
 		}
 	}
 }
@@ -3672,10 +4280,16 @@ func saveStageSet_UnitDependencyType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Type_XSD":
 			StageSetFormDivSelectFieldToField(&inst.Type_XSD, probe.stageOfInterest.AixmdatatypesStage.GetInstancesSet[*aixmdatatypes.CodeUnitDependencyType](), formDiv)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
 		case "TheUnit":
 			StageSetFormDivSelectFieldToField(&inst.TheUnit, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnitPropertyType](), formDiv)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_8 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_8]() }, formDiv, probe)
 		}
 	}
 }
@@ -3743,6 +4357,8 @@ func saveStageSet_UnitTimeSliceType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -3769,6 +4385,16 @@ func saveStageSet_UnitTimeSliceType_AixmfeaturesStage(
 			StageSetFormDivSelectFieldToField(&inst.AirportLocation, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AirportHeliportPropertyType](), formDiv)
 		case "OwnerOrganisation":
 			StageSetFormDivSelectFieldToField(&inst.OwnerOrganisation, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.OrganisationAuthorityPropertyType](), formDiv)
+		case "Contact":
+			StageSetFormDivSliceOfPointersToField(inst, "Contact", &inst.Contact, func() []*aixmfeatures.ContactInformationPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() }, formDiv, probe)
+		case "RelatedUnit":
+			StageSetFormDivSliceOfPointersToField(inst, "RelatedUnit", &inst.RelatedUnit, func() []*aixmfeatures.UnitDependencyPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnitDependencyPropertyType]() }, formDiv, probe)
+		case "Availability":
+			StageSetFormDivSliceOfPointersToField(inst, "Availability", &inst.Availability, func() []*aixmfeatures.UnitAvailabilityPropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnitAvailabilityPropertyType]() }, formDiv, probe)
+		case "Annotation":
+			StageSetFormDivSliceOfPointersToField(inst, "Annotation", &inst.Annotation, func() []*aixmfeatures.NotePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() }, formDiv, probe)
+		case "Extension":
+			StageSetFormDivSliceOfPointersToField(inst, "Extension", &inst.Extension, func() []*aixmfeatures.A_extension_6 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_6]() }, formDiv, probe)
 		}
 	}
 }
@@ -3788,10 +4414,14 @@ func saveStageSet_UnitType_AixmfeaturesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
 			StageSetFormDivSelectFieldToField(&inst.FeatureMetadata, probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesSet[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType](), formDiv)
+		case "TimeSlice":
+			StageSetFormDivSliceOfPointersToField(inst, "TimeSlice", &inst.TimeSlice, func() []*aixmfeatures.UnitTimeSlicePropertyType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnitTimeSlicePropertyType]() }, formDiv, probe)
 		}
 	}
 }
@@ -4925,6 +5555,8 @@ func saveStageSet_AbstractAIXMFeatureBaseType_AixmabstractgmlobjecttypesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		}
@@ -4946,6 +5578,8 @@ func saveStageSet_AbstractAIXMFeatureType_AixmabstractgmlobjecttypesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "FeatureMetadata":
@@ -4969,6 +5603,8 @@ func saveStageSet_AbstractAIXMMessageBaseType_AixmabstractgmlobjecttypesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "SequenceNumber":
@@ -4994,6 +5630,8 @@ func saveStageSet_AbstractAIXMMessageType_AixmabstractgmlobjecttypesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		case "SequenceNumber":
@@ -5068,6 +5706,8 @@ func saveStageSet_AbstractAIXMTimeSliceType_AixmabstractgmlobjecttypesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		case "Interpretation":
@@ -5099,6 +5739,8 @@ func saveStageSet_AbstractExtensionType_AixmabstractgmlobjecttypesStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		}
 	}
 }
@@ -5176,6 +5818,8 @@ func saveStageSet_AbstractFeatureType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		}
@@ -5197,6 +5841,8 @@ func saveStageSet_AbstractGMLType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		}
 	}
 }
@@ -5216,6 +5862,8 @@ func saveStageSet_AbstractGeometricPrimitiveType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "SrsName":
 			FormDivBasicFieldToField(&inst.SrsName, formDiv)
 		}
@@ -5237,6 +5885,8 @@ func saveStageSet_AbstractGeometryType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "SrsName":
 			FormDivBasicFieldToField(&inst.SrsName, formDiv)
 		}
@@ -5273,6 +5923,8 @@ func saveStageSet_AbstractTimeGeometricPrimitiveType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Frame":
 			FormDivBasicFieldToField(&inst.Frame, formDiv)
 		}
@@ -5294,6 +5946,8 @@ func saveStageSet_AbstractTimeObjectType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		}
 	}
 }
@@ -5313,6 +5967,8 @@ func saveStageSet_AbstractTimePrimitiveType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		}
 	}
 }
@@ -5332,6 +5988,8 @@ func saveStageSet_AbstractTimeSliceType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "ValidTime":
 			StageSetFormDivSelectFieldToField(&inst.ValidTime, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.TimePrimitivePropertyType](), formDiv)
 		}
@@ -5421,6 +6079,8 @@ func saveStageSet_DynamicFeatureType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "BoundedBy":
 			StageSetFormDivSelectFieldToField(&inst.BoundedBy, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.BoundingShapeType](), formDiv)
 		}
@@ -5461,6 +6121,8 @@ func saveStageSet_PointType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "SrsName":
 			FormDivBasicFieldToField(&inst.SrsName, formDiv)
 		case "Pos":
@@ -5484,6 +6146,8 @@ func saveStageSet_TimeInstantType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Frame":
 			FormDivBasicFieldToField(&inst.Frame, formDiv)
 		case "TimePosition":
@@ -5507,6 +6171,8 @@ func saveStageSet_TimePeriodType_GmlStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "Identifier":
 			StageSetFormDivSelectFieldToField(&inst.Identifier, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), formDiv)
+		case "NameXSD":
+			StageSetFormDivSliceOfPointersToField(inst, "NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, formDiv, probe)
 		case "Frame":
 			FormDivBasicFieldToField(&inst.Frame, formDiv)
 		case "BeginPosition":

@@ -201,6 +201,8 @@ func saveNodeFields(
 			FormDivBasicFieldToField(&(_instance.Prefix), formDiv)
 		case "FontStyle":
 			FormDivEnumStringFieldToField(&(_instance.FontStyle), formDiv)
+		case "Impl":
+			FormDivInterfaceFieldToField(&(_instance.Impl), probe.stageOfInterest, __gong__getCandidates_NodeImplInterface, formDiv)
 		case "BackgroundColor":
 			FormDivBasicFieldToField(&(_instance.BackgroundColor), formDiv)
 		case "IsExpanded":

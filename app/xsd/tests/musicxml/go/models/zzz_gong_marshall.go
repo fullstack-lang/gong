@@ -12416,42 +12416,230 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_musicxml.go exposing StageMusicxml
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("musicxml", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_musicxml.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_musicxml.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_XmlxsdStage := make(map[any]bool)
+	forced_XlinkStage := make(map[any]bool)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetForcedExportInstances(forced_XmlxsdStage)
+		defer stage.XmlxsdStage.SetForcedExportInstances(nil)
+	}
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetForcedExportInstances(forced_XlinkStage)
+		defer stage.XlinkStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.XmlxsdStage != nil {
+		subFile := filepath.Join(dirPath, stage.XmlxsdStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.XmlxsdStage.HasLocalInstances() || len(stage.XmlxsdStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.XmlxsdStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.XlinkStage != nil {
+		subFile := filepath.Join(dirPath, stage.XlinkStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.XlinkStage.HasLocalInstances() || len(stage.XlinkStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.XlinkStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_musicxml.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
+}
+
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_musicxml.go"] = true
+	if stage.XmlxsdStage != nil {
+		managedFiles[stage.XmlxsdStage.GetDirStageFileName()] = true
+	}
+	if stage.XlinkStage != nil {
+		managedFiles[stage.XlinkStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XmlxsdStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XlinkStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
+}
+
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_musicxml.go"] = true
+	if stage.XmlxsdStage != nil {
+		managedFiles[stage.XmlxsdStage.GetDirStageFileName()] = true
+	}
+	if stage.XlinkStage != nil {
+		managedFiles[stage.XlinkStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XmlxsdStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XlinkStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
 }
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
@@ -12459,20 +12647,85 @@ func (stage *Stage) GetDirStageFileName() string {
 	return "stage_musicxml.go"
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_musicxml.go and optionally go.mod), suitable for both native and WASM bridges.
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_musicxml.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_XmlxsdStage := make(map[any]bool)
+	forced_XlinkStage := make(map[any]bool)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetForcedExportInstances(forced_XmlxsdStage)
+		defer stage.XmlxsdStage.SetForcedExportInstances(nil)
+	}
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetForcedExportInstances(forced_XlinkStage)
+		defer stage.XlinkStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.XmlxsdStage != nil {
+		if stage.XmlxsdStage.HasLocalInstances() || len(stage.XmlxsdStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.XmlxsdStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.XmlxsdStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.XlinkStage != nil {
+		if stage.XlinkStage.HasLocalInstances() || len(stage.XlinkStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.XlinkStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.XlinkStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_musicxml.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -12481,268 +12734,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_musicxml.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
 // suitable for directory-based module persistence (exposing StageMusicxml).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_musicxml.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
-	if stage.XmlxsdStage != nil {
-		for _, xmlxsd_schemaelement := range __gong__sortStageSetInstances(stage.XmlxsdStage.Xmlxsd_SchemaElements, stage.XmlxsdStage.Xmlxsd_SchemaElement_stagedOrder) {
-			if lastStageDecl != "XmlxsdStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XmlxsdStage"
-			}
-			xmlxsd_schemaelementIdent := xmlxsd_schemaelement.GongGetIdentifier(stage.XmlxsdStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xmlxsd.Xmlxsd_SchemaElement{Name: %s}).Stage(stage.XmlxsdStage)", xmlxsd_schemaelementIdent, __gong__toRawStringLiteral(xmlxsd_schemaelement.Name)))
-			if lastStageVal != "XmlxsdStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XmlxsdStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xmlxsd_schemaelementIdent, __gong__toRawStringLiteral(xmlxsd_schemaelement.Name)))
-		}
-	}
-	if stage.XlinkStage != nil {
-		for _, arctype := range __gong__sortStageSetInstances(stage.XlinkStage.ArcTypes, stage.XlinkStage.ArcType_stagedOrder) {
-			if lastStageDecl != "XlinkStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XlinkStage"
-			}
-			arctypeIdent := arctype.GongGetIdentifier(stage.XlinkStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.ArcType{Name: %s}).Stage(stage.XlinkStage)", arctypeIdent, __gong__toRawStringLiteral(arctype.Name)))
-			if lastStageVal != "XlinkStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XlinkStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.Type_XSD)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Arcrole = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.Arcrole)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Title = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.Title)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Show = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.Show)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Actuate = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.Actuate)))
-			values.WriteString(fmt.Sprintf("\n\t%s.From = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.From)))
-			values.WriteString(fmt.Sprintf("\n\t%s.To = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.To)))
-			for _, elem := range arctype.Title_1 {
-				if lastStagePtr != "XlinkStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "XlinkStage"
-				}
-				targetIdent := elem.GongGetIdentifier(stage.XlinkStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Title_1 = append(%s.Title_1, %s)", arctypeIdent, arctypeIdent, targetIdent))
-			}
-		}
-	}
-	if stage.XlinkStage != nil {
-		for _, extended := range __gong__sortStageSetInstances(stage.XlinkStage.Extendeds, stage.XlinkStage.Extended_stagedOrder) {
-			if lastStageDecl != "XlinkStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XlinkStage"
-			}
-			extendedIdent := extended.GongGetIdentifier(stage.XlinkStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.Extended{Name: %s}).Stage(stage.XlinkStage)", extendedIdent, __gong__toRawStringLiteral(extended.Name)))
-			if lastStageVal != "XlinkStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XlinkStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", extendedIdent, __gong__toRawStringLiteral(extended.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", extendedIdent, __gong__toRawStringLiteral(extended.Type_XSD)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Role = %s", extendedIdent, __gong__toRawStringLiteral(extended.Role)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Title = %s", extendedIdent, __gong__toRawStringLiteral(extended.Title)))
-			if extended.Title_1 != nil {
-				if lastStagePtr != "XlinkStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "XlinkStage"
-				}
-				targetIdent := extended.Title_1.GongGetIdentifier(stage.XlinkStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Title_1 = %s", extendedIdent, targetIdent))
-			}
-			if extended.Resource != nil {
-				if lastStagePtr != "XlinkStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "XlinkStage"
-				}
-				targetIdent := extended.Resource.GongGetIdentifier(stage.XlinkStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Resource = %s", extendedIdent, targetIdent))
-			}
-			if extended.Locator != nil {
-				if lastStagePtr != "XlinkStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "XlinkStage"
-				}
-				targetIdent := extended.Locator.GongGetIdentifier(stage.XlinkStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Locator = %s", extendedIdent, targetIdent))
-			}
-			if extended.Arc != nil {
-				if lastStagePtr != "XlinkStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "XlinkStage"
-				}
-				targetIdent := extended.Arc.GongGetIdentifier(stage.XlinkStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Arc = %s", extendedIdent, targetIdent))
-			}
-		}
-	}
-	if stage.XlinkStage != nil {
-		for _, locatortype := range __gong__sortStageSetInstances(stage.XlinkStage.LocatorTypes, stage.XlinkStage.LocatorType_stagedOrder) {
-			if lastStageDecl != "XlinkStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XlinkStage"
-			}
-			locatortypeIdent := locatortype.GongGetIdentifier(stage.XlinkStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.LocatorType{Name: %s}).Stage(stage.XlinkStage)", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Name)))
-			if lastStageVal != "XlinkStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XlinkStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Type_XSD)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Href = %s", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Href)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Role = %s", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Role)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Title = %s", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Title)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Label = %s", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Label)))
-			for _, elem := range locatortype.Title_1 {
-				if lastStagePtr != "XlinkStage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "XlinkStage"
-				}
-				targetIdent := elem.GongGetIdentifier(stage.XlinkStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Title_1 = append(%s.Title_1, %s)", locatortypeIdent, locatortypeIdent, targetIdent))
-			}
-		}
-	}
-	if stage.XlinkStage != nil {
-		for _, resourcetype := range __gong__sortStageSetInstances(stage.XlinkStage.ResourceTypes, stage.XlinkStage.ResourceType_stagedOrder) {
-			if lastStageDecl != "XlinkStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XlinkStage"
-			}
-			resourcetypeIdent := resourcetype.GongGetIdentifier(stage.XlinkStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.ResourceType{Name: %s}).Stage(stage.XlinkStage)", resourcetypeIdent, __gong__toRawStringLiteral(resourcetype.Name)))
-			if lastStageVal != "XlinkStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XlinkStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", resourcetypeIdent, __gong__toRawStringLiteral(resourcetype.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", resourcetypeIdent, __gong__toRawStringLiteral(resourcetype.Type_XSD)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Role = %s", resourcetypeIdent, __gong__toRawStringLiteral(resourcetype.Role)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Title = %s", resourcetypeIdent, __gong__toRawStringLiteral(resourcetype.Title)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Label = %s", resourcetypeIdent, __gong__toRawStringLiteral(resourcetype.Label)))
-		}
-	}
-	if stage.XlinkStage != nil {
-		for _, simple := range __gong__sortStageSetInstances(stage.XlinkStage.Simples, stage.XlinkStage.Simple_stagedOrder) {
-			if lastStageDecl != "XlinkStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XlinkStage"
-			}
-			simpleIdent := simple.GongGetIdentifier(stage.XlinkStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.Simple{Name: %s}).Stage(stage.XlinkStage)", simpleIdent, __gong__toRawStringLiteral(simple.Name)))
-			if lastStageVal != "XlinkStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XlinkStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", simpleIdent, __gong__toRawStringLiteral(simple.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", simpleIdent, __gong__toRawStringLiteral(simple.Type_XSD)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Href = %s", simpleIdent, __gong__toRawStringLiteral(simple.Href)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Role = %s", simpleIdent, __gong__toRawStringLiteral(simple.Role)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Arcrole = %s", simpleIdent, __gong__toRawStringLiteral(simple.Arcrole)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Title = %s", simpleIdent, __gong__toRawStringLiteral(simple.Title)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Show = %s", simpleIdent, __gong__toRawStringLiteral(simple.Show)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Actuate = %s", simpleIdent, __gong__toRawStringLiteral(simple.Actuate)))
-		}
-	}
-	if stage.XlinkStage != nil {
-		for _, titleelttype := range __gong__sortStageSetInstances(stage.XlinkStage.TitleEltTypes, stage.XlinkStage.TitleEltType_stagedOrder) {
-			if lastStageDecl != "XlinkStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XlinkStage"
-			}
-			titleelttypeIdent := titleelttype.GongGetIdentifier(stage.XlinkStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.TitleEltType{Name: %s}).Stage(stage.XlinkStage)", titleelttypeIdent, __gong__toRawStringLiteral(titleelttype.Name)))
-			if lastStageVal != "XlinkStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XlinkStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", titleelttypeIdent, __gong__toRawStringLiteral(titleelttype.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", titleelttypeIdent, __gong__toRawStringLiteral(titleelttype.Type_XSD)))
-			values.WriteString(fmt.Sprintf("\n\t%s.Lang = %s", titleelttypeIdent, __gong__toRawStringLiteral(titleelttype.Lang)))
-		}
-	}
 	if stage != nil {
 		for _, a_directive := range __gong__sortStageSetInstances(stage.A_directives, stage.A_directive_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_directive) {
+				continue
 			}
 			a_directiveIdent := strings.Replace(a_directive.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_directive{Name: %s}).Stage(stage)", a_directiveIdent, __gong__toRawStringLiteral(a_directive.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_directive)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_directive)
+				stage.RecordKnownExport(expIdent, "A_directive", a_directive.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_directive{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_directiveIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_directive{Name: %s}).Stage(stage)", a_directiveIdent, __gong__toRawStringLiteral(a_directive.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_directiveIdent, __gong__toRawStringLiteral(a_directive.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Lang = %s", a_directiveIdent, __gong__toRawStringLiteral(a_directive.Lang)))
@@ -12768,19 +12811,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_measure := range __gong__sortStageSetInstances(stage.A_measures, stage.A_measure_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_measure) {
+				continue
 			}
 			a_measureIdent := strings.Replace(a_measure.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_measure{Name: %s}).Stage(stage)", a_measureIdent, __gong__toRawStringLiteral(a_measure.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_measure)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_measure)
+				stage.RecordKnownExport(expIdent, "A_measure", a_measure.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_measure{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_measureIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_measure{Name: %s}).Stage(stage)", a_measureIdent, __gong__toRawStringLiteral(a_measure.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_measureIdent, __gong__toRawStringLiteral(a_measure.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %s", a_measureIdent, __gong__toRawStringLiteral(a_measure.Number)))
@@ -12798,162 +12842,219 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Width = %s", a_measureIdent, __gong__toRawStringLiteral(a_measure.Width)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", a_measureIdent, __gong__toRawStringLiteral(a_measure.Id)))
 			for _, elem := range a_measure.Note {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Note = append(%s.Note, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Backup {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Backup = append(%s.Backup, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Forward {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Forward = append(%s.Forward, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Direction {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Direction = append(%s.Direction, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Attributes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Attributes = append(%s.Attributes, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Harmony {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Harmony = append(%s.Harmony, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Figured_bass {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Figured_bass = append(%s.Figured_bass, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Print_XSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Print_XSD = append(%s.Print_XSD, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Sound {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Sound = append(%s.Sound, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Listening {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Listening = append(%s.Listening, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Barline {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Barline = append(%s.Barline, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Grouping {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Grouping = append(%s.Grouping, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Link {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Link = append(%s.Link, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 			for _, elem := range a_measure.Bookmark {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bookmark = append(%s.Bookmark, %s)", a_measureIdent, a_measureIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_measure_1 := range __gong__sortStageSetInstances(stage.A_measure_1s, stage.A_measure_1_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_measure_1) {
+				continue
 			}
 			a_measure_1Ident := strings.Replace(a_measure_1.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_measure_1{Name: %s}).Stage(stage)", a_measure_1Ident, __gong__toRawStringLiteral(a_measure_1.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_measure_1)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_measure_1)
+				stage.RecordKnownExport(expIdent, "A_measure_1", a_measure_1.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_measure_1{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_measure_1Ident, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_measure_1{Name: %s}).Stage(stage)", a_measure_1Ident, __gong__toRawStringLiteral(a_measure_1.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_measure_1Ident, __gong__toRawStringLiteral(a_measure_1.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %s", a_measure_1Ident, __gong__toRawStringLiteral(a_measure_1.Number)))
@@ -12971,222 +13072,289 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Width = %s", a_measure_1Ident, __gong__toRawStringLiteral(a_measure_1.Width)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", a_measure_1Ident, __gong__toRawStringLiteral(a_measure_1.Id)))
 			for _, elem := range a_measure_1.Part {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part = append(%s.Part, %s)", a_measure_1Ident, a_measure_1Ident, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_part := range __gong__sortStageSetInstances(stage.A_parts, stage.A_part_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_part) {
+				continue
 			}
 			a_partIdent := strings.Replace(a_part.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_part{Name: %s}).Stage(stage)", a_partIdent, __gong__toRawStringLiteral(a_part.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_part)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_part)
+				stage.RecordKnownExport(expIdent, "A_part", a_part.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_part{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_partIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_part{Name: %s}).Stage(stage)", a_partIdent, __gong__toRawStringLiteral(a_part.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_partIdent, __gong__toRawStringLiteral(a_part.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", a_partIdent, __gong__toRawStringLiteral(a_part.Id)))
 			for _, elem := range a_part.Measure {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Measure = append(%s.Measure, %s)", a_partIdent, a_partIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_part_1 := range __gong__sortStageSetInstances(stage.A_part_1s, stage.A_part_1_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_part_1) {
+				continue
 			}
 			a_part_1Ident := strings.Replace(a_part_1.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_part_1{Name: %s}).Stage(stage)", a_part_1Ident, __gong__toRawStringLiteral(a_part_1.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_part_1)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_part_1)
+				stage.RecordKnownExport(expIdent, "A_part_1", a_part_1.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_part_1{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_part_1Ident, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_part_1{Name: %s}).Stage(stage)", a_part_1Ident, __gong__toRawStringLiteral(a_part_1.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_part_1Ident, __gong__toRawStringLiteral(a_part_1.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", a_part_1Ident, __gong__toRawStringLiteral(a_part_1.Id)))
 			for _, elem := range a_part_1.Note {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Note = append(%s.Note, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Backup {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Backup = append(%s.Backup, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Forward {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Forward = append(%s.Forward, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Direction {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Direction = append(%s.Direction, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Attributes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Attributes = append(%s.Attributes, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Harmony {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Harmony = append(%s.Harmony, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Figured_bass {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Figured_bass = append(%s.Figured_bass, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Print_XSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Print_XSD = append(%s.Print_XSD, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Sound {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Sound = append(%s.Sound, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Listening {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Listening = append(%s.Listening, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Barline {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Barline = append(%s.Barline, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Grouping {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Grouping = append(%s.Grouping, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Link {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Link = append(%s.Link, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 			for _, elem := range a_part_1.Bookmark {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bookmark = append(%s.Bookmark, %s)", a_part_1Ident, a_part_1Ident, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, accidental := range __gong__sortStageSetInstances(stage.Accidentals, stage.Accidental_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(accidental) {
+				continue
 			}
 			accidentalIdent := strings.Replace(accidental.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental{Name: %s}).Stage(stage)", accidentalIdent, __gong__toRawStringLiteral(accidental.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(accidental)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(accidental)
+				stage.RecordKnownExport(expIdent, "Accidental", accidental.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accidentalIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental{Name: %s}).Stage(stage)", accidentalIdent, __gong__toRawStringLiteral(accidental.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", accidentalIdent, __gong__toRawStringLiteral(accidental.Name)))
 			if accidental.Cautionary.ToCodeString() != "" {
@@ -13241,19 +13409,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, accidental_mark := range __gong__sortStageSetInstances(stage.Accidental_marks, stage.Accidental_mark_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(accidental_mark) {
+				continue
 			}
 			accidental_markIdent := strings.Replace(accidental_mark.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental_mark{Name: %s}).Stage(stage)", accidental_markIdent, __gong__toRawStringLiteral(accidental_mark.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(accidental_mark)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(accidental_mark)
+				stage.RecordKnownExport(expIdent, "Accidental_mark", accidental_mark.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental_mark{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accidental_markIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental_mark{Name: %s}).Stage(stage)", accidental_markIdent, __gong__toRawStringLiteral(accidental_mark.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", accidental_markIdent, __gong__toRawStringLiteral(accidental_mark.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", accidental_markIdent, __gong__toRawStringLiteral(accidental_mark.Smufl)))
@@ -13304,19 +13473,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, accidental_text := range __gong__sortStageSetInstances(stage.Accidental_texts, stage.Accidental_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(accidental_text) {
+				continue
 			}
 			accidental_textIdent := strings.Replace(accidental_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental_text{Name: %s}).Stage(stage)", accidental_textIdent, __gong__toRawStringLiteral(accidental_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(accidental_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(accidental_text)
+				stage.RecordKnownExport(expIdent, "Accidental_text", accidental_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accidental_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental_text{Name: %s}).Stage(stage)", accidental_textIdent, __gong__toRawStringLiteral(accidental_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", accidental_textIdent, __gong__toRawStringLiteral(accidental_text.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", accidental_textIdent, __gong__toRawStringLiteral(accidental_text.Smufl)))
@@ -13379,19 +13549,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, accord := range __gong__sortStageSetInstances(stage.Accords, stage.Accord_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(accord) {
+				continue
 			}
 			accordIdent := strings.Replace(accord.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accord{Name: %s}).Stage(stage)", accordIdent, __gong__toRawStringLiteral(accord.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(accord)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(accord)
+				stage.RecordKnownExport(expIdent, "Accord", accord.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accord{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accordIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accord{Name: %s}).Stage(stage)", accordIdent, __gong__toRawStringLiteral(accord.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", accordIdent, __gong__toRawStringLiteral(accord.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.String_XSD = %d", accordIdent, accord.String_XSD))
@@ -13406,19 +13577,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, accordion_registration := range __gong__sortStageSetInstances(stage.Accordion_registrations, stage.Accordion_registration_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(accordion_registration) {
+				continue
 			}
 			accordion_registrationIdent := strings.Replace(accordion_registration.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accordion_registration{Name: %s}).Stage(stage)", accordion_registrationIdent, __gong__toRawStringLiteral(accordion_registration.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(accordion_registration)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(accordion_registration)
+				stage.RecordKnownExport(expIdent, "Accordion_registration", accordion_registration.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accordion_registration{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accordion_registrationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accordion_registration{Name: %s}).Stage(stage)", accordion_registrationIdent, __gong__toRawStringLiteral(accordion_registration.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", accordion_registrationIdent, __gong__toRawStringLiteral(accordion_registration.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", accordion_registrationIdent, __gong__toRawStringLiteral(accordion_registration.Default_x)))
@@ -13456,88 +13628,110 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, appearance := range __gong__sortStageSetInstances(stage.Appearances, stage.Appearance_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(appearance) {
+				continue
 			}
 			appearanceIdent := strings.Replace(appearance.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Appearance{Name: %s}).Stage(stage)", appearanceIdent, __gong__toRawStringLiteral(appearance.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(appearance)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(appearance)
+				stage.RecordKnownExport(expIdent, "Appearance", appearance.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Appearance{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", appearanceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Appearance{Name: %s}).Stage(stage)", appearanceIdent, __gong__toRawStringLiteral(appearance.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", appearanceIdent, __gong__toRawStringLiteral(appearance.Name)))
 			for _, elem := range appearance.Line_width {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Line_width = append(%s.Line_width, %s)", appearanceIdent, appearanceIdent, targetIdent))
 			}
 			for _, elem := range appearance.Note_size {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Note_size = append(%s.Note_size, %s)", appearanceIdent, appearanceIdent, targetIdent))
 			}
 			for _, elem := range appearance.Distance {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Distance = append(%s.Distance, %s)", appearanceIdent, appearanceIdent, targetIdent))
 			}
 			for _, elem := range appearance.Glyph {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Glyph = append(%s.Glyph, %s)", appearanceIdent, appearanceIdent, targetIdent))
 			}
 			for _, elem := range appearance.Other_appearance {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_appearance = append(%s.Other_appearance, %s)", appearanceIdent, appearanceIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, arpeggiate := range __gong__sortStageSetInstances(stage.Arpeggiates, stage.Arpeggiate_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(arpeggiate) {
+				continue
 			}
 			arpeggiateIdent := strings.Replace(arpeggiate.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Arpeggiate{Name: %s}).Stage(stage)", arpeggiateIdent, __gong__toRawStringLiteral(arpeggiate.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(arpeggiate)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(arpeggiate)
+				stage.RecordKnownExport(expIdent, "Arpeggiate", arpeggiate.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Arpeggiate{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arpeggiateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Arpeggiate{Name: %s}).Stage(stage)", arpeggiateIdent, __gong__toRawStringLiteral(arpeggiate.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", arpeggiateIdent, __gong__toRawStringLiteral(arpeggiate.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", arpeggiateIdent, arpeggiate.Number))
@@ -13566,19 +13760,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, arrow := range __gong__sortStageSetInstances(stage.Arrows, stage.Arrow_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(arrow) {
+				continue
 			}
 			arrowIdent := strings.Replace(arrow.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Arrow{Name: %s}).Stage(stage)", arrowIdent, __gong__toRawStringLiteral(arrow.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(arrow)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(arrow)
+				stage.RecordKnownExport(expIdent, "Arrow", arrow.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Arrow{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arrowIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Arrow{Name: %s}).Stage(stage)", arrowIdent, __gong__toRawStringLiteral(arrow.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", arrowIdent, __gong__toRawStringLiteral(arrow.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", arrowIdent, __gong__toRawStringLiteral(arrow.Default_x)))
@@ -13624,209 +13819,279 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, articulations := range __gong__sortStageSetInstances(stage.Articulationss, stage.Articulations_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(articulations) {
+				continue
 			}
 			articulationsIdent := strings.Replace(articulations.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Articulations{Name: %s}).Stage(stage)", articulationsIdent, __gong__toRawStringLiteral(articulations.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(articulations)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(articulations)
+				stage.RecordKnownExport(expIdent, "Articulations", articulations.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Articulations{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", articulationsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Articulations{Name: %s}).Stage(stage)", articulationsIdent, __gong__toRawStringLiteral(articulations.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", articulationsIdent, __gong__toRawStringLiteral(articulations.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", articulationsIdent, __gong__toRawStringLiteral(articulations.Id)))
 			for _, elem := range articulations.Accent {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accent = append(%s.Accent, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Strong_accent {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Strong_accent = append(%s.Strong_accent, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Staccato {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staccato = append(%s.Staccato, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Tenuto {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tenuto = append(%s.Tenuto, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Detached_legato {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Detached_legato = append(%s.Detached_legato, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Staccatissimo {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staccatissimo = append(%s.Staccatissimo, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Spiccato {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Spiccato = append(%s.Spiccato, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Scoop {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Scoop = append(%s.Scoop, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Plop {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Plop = append(%s.Plop, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Doit {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Doit = append(%s.Doit, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Falloff {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Falloff = append(%s.Falloff, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Breath_mark {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Breath_mark = append(%s.Breath_mark, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Caesura {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Caesura = append(%s.Caesura, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Stress {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stress = append(%s.Stress, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Unstress {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Unstress = append(%s.Unstress, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Soft_accent {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Soft_accent = append(%s.Soft_accent, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 			for _, elem := range articulations.Other_articulation {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_articulation = append(%s.Other_articulation, %s)", articulationsIdent, articulationsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, assess := range __gong__sortStageSetInstances(stage.Assesss, stage.Assess_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(assess) {
+				continue
 			}
 			assessIdent := strings.Replace(assess.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Assess{Name: %s}).Stage(stage)", assessIdent, __gong__toRawStringLiteral(assess.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(assess)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(assess)
+				stage.RecordKnownExport(expIdent, "Assess", assess.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Assess{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", assessIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Assess{Name: %s}).Stage(stage)", assessIdent, __gong__toRawStringLiteral(assess.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", assessIdent, __gong__toRawStringLiteral(assess.Name)))
 			if assess.Type_XSD.ToCodeString() != "" {
@@ -13840,19 +14105,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, attributes := range __gong__sortStageSetInstances(stage.Attributess, stage.Attributes_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attributes) {
+				continue
 			}
 			attributesIdent := strings.Replace(attributes.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Attributes{Name: %s}).Stage(stage)", attributesIdent, __gong__toRawStringLiteral(attributes.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attributes)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attributes)
+				stage.RecordKnownExport(expIdent, "Attributes", attributes.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Attributes{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attributesIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Attributes{Name: %s}).Stage(stage)", attributesIdent, __gong__toRawStringLiteral(attributes.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attributesIdent, __gong__toRawStringLiteral(attributes.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Divisions = %s", attributesIdent, __gong__toRawStringLiteral(attributes.Divisions)))
@@ -13860,161 +14126,196 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Staves = %d", attributesIdent, attributes.Staves))
 			values.WriteString(fmt.Sprintf("\n\t%s.Instruments = %d", attributesIdent, attributes.Instruments))
 			if attributes.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attributes.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attributes.Footnote)
+				} else {
+					targetIdent = strings.Replace(attributes.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(attributes.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", attributesIdent, targetIdent))
 			}
 			if attributes.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attributes.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attributes.Level)
+				} else {
+					targetIdent = strings.Replace(attributes.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(attributes.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", attributesIdent, targetIdent))
 			}
 			for _, elem := range attributes.Key {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Key = append(%s.Key, %s)", attributesIdent, attributesIdent, targetIdent))
 			}
 			if attributes.Part_symbol != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attributes.Part_symbol); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attributes.Part_symbol)
+				} else {
+					targetIdent = strings.Replace(attributes.Part_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(attributes.Part_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_symbol = %s", attributesIdent, targetIdent))
 			}
 			for _, elem := range attributes.Clef {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Clef = append(%s.Clef, %s)", attributesIdent, attributesIdent, targetIdent))
 			}
 			for _, elem := range attributes.Staff_details {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staff_details = append(%s.Staff_details, %s)", attributesIdent, attributesIdent, targetIdent))
 			}
 			for _, elem := range attributes.Transpose {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Transpose = append(%s.Transpose, %s)", attributesIdent, attributesIdent, targetIdent))
 			}
 			for _, elem := range attributes.For_part {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.For_part = append(%s.For_part, %s)", attributesIdent, attributesIdent, targetIdent))
 			}
 			for _, elem := range attributes.Directive {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Directive = append(%s.Directive, %s)", attributesIdent, attributesIdent, targetIdent))
 			}
 			for _, elem := range attributes.Measure_style {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Measure_style = append(%s.Measure_style, %s)", attributesIdent, attributesIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, backup := range __gong__sortStageSetInstances(stage.Backups, stage.Backup_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(backup) {
+				continue
 			}
 			backupIdent := strings.Replace(backup.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Backup{Name: %s}).Stage(stage)", backupIdent, __gong__toRawStringLiteral(backup.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(backup)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(backup)
+				stage.RecordKnownExport(expIdent, "Backup", backup.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Backup{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", backupIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Backup{Name: %s}).Stage(stage)", backupIdent, __gong__toRawStringLiteral(backup.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", backupIdent, __gong__toRawStringLiteral(backup.Name)))
 			if backup.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(backup.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(backup.Footnote)
+				} else {
+					targetIdent = strings.Replace(backup.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(backup.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", backupIdent, targetIdent))
 			}
 			if backup.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(backup.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(backup.Level)
+				} else {
+					targetIdent = strings.Replace(backup.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(backup.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", backupIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, bar_style_color := range __gong__sortStageSetInstances(stage.Bar_style_colors, stage.Bar_style_color_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bar_style_color) {
+				continue
 			}
 			bar_style_colorIdent := strings.Replace(bar_style_color.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bar_style_color{Name: %s}).Stage(stage)", bar_style_colorIdent, __gong__toRawStringLiteral(bar_style_color.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bar_style_color)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bar_style_color)
+				stage.RecordKnownExport(expIdent, "Bar_style_color", bar_style_color.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bar_style_color{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bar_style_colorIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bar_style_color{Name: %s}).Stage(stage)", bar_style_colorIdent, __gong__toRawStringLiteral(bar_style_color.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bar_style_colorIdent, __gong__toRawStringLiteral(bar_style_color.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", bar_style_colorIdent, __gong__toRawStringLiteral(bar_style_color.Color)))
@@ -14027,19 +14328,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, barline := range __gong__sortStageSetInstances(stage.Barlines, stage.Barline_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(barline) {
+				continue
 			}
 			barlineIdent := strings.Replace(barline.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Barline{Name: %s}).Stage(stage)", barlineIdent, __gong__toRawStringLiteral(barline.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(barline)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(barline)
+				stage.RecordKnownExport(expIdent, "Barline", barline.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Barline{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", barlineIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Barline{Name: %s}).Stage(stage)", barlineIdent, __gong__toRawStringLiteral(barline.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", barlineIdent, __gong__toRawStringLiteral(barline.Name)))
 			if barline.Location.ToCodeString() != "" {
@@ -14052,112 +14354,122 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Divisions = %s", barlineIdent, __gong__toRawStringLiteral(barline.Divisions)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", barlineIdent, __gong__toRawStringLiteral(barline.Id)))
 			if barline.Bar_style != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Bar_style); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Bar_style)
+				} else {
+					targetIdent = strings.Replace(barline.Bar_style.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Bar_style.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bar_style = %s", barlineIdent, targetIdent))
 			}
 			if barline.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Footnote)
+				} else {
+					targetIdent = strings.Replace(barline.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", barlineIdent, targetIdent))
 			}
 			if barline.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Level)
+				} else {
+					targetIdent = strings.Replace(barline.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", barlineIdent, targetIdent))
 			}
 			if barline.Wavy_line != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Wavy_line); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Wavy_line)
+				} else {
+					targetIdent = strings.Replace(barline.Wavy_line.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Wavy_line.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Wavy_line = %s", barlineIdent, targetIdent))
 			}
 			if barline.Segno_1 != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Segno_1); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Segno_1)
+				} else {
+					targetIdent = strings.Replace(barline.Segno_1.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Segno_1.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Segno_1 = %s", barlineIdent, targetIdent))
 			}
 			if barline.Coda_1 != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Coda_1); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Coda_1)
+				} else {
+					targetIdent = strings.Replace(barline.Coda_1.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Coda_1.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Coda_1 = %s", barlineIdent, targetIdent))
 			}
 			if barline.Fermata != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Fermata); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Fermata)
+				} else {
+					targetIdent = strings.Replace(barline.Fermata.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Fermata.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Fermata = %s", barlineIdent, targetIdent))
 			}
 			if barline.Ending != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Ending); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Ending)
+				} else {
+					targetIdent = strings.Replace(barline.Ending.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Ending.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Ending = %s", barlineIdent, targetIdent))
 			}
 			if barline.Repeat != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(barline.Repeat); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(barline.Repeat)
+				} else {
+					targetIdent = strings.Replace(barline.Repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(barline.Repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Repeat = %s", barlineIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, barre := range __gong__sortStageSetInstances(stage.Barres, stage.Barre_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(barre) {
+				continue
 			}
 			barreIdent := strings.Replace(barre.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Barre{Name: %s}).Stage(stage)", barreIdent, __gong__toRawStringLiteral(barre.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(barre)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(barre)
+				stage.RecordKnownExport(expIdent, "Barre", barre.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Barre{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", barreIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Barre{Name: %s}).Stage(stage)", barreIdent, __gong__toRawStringLiteral(barre.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", barreIdent, __gong__toRawStringLiteral(barre.Name)))
 			if barre.Type_XSD.ToCodeString() != "" {
@@ -14170,19 +14482,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, bass := range __gong__sortStageSetInstances(stage.Basss, stage.Bass_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bass) {
+				continue
 			}
 			bassIdent := strings.Replace(bass.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bass{Name: %s}).Stage(stage)", bassIdent, __gong__toRawStringLiteral(bass.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bass)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bass)
+				stage.RecordKnownExport(expIdent, "Bass", bass.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bass{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bassIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bass{Name: %s}).Stage(stage)", bassIdent, __gong__toRawStringLiteral(bass.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bassIdent, __gong__toRawStringLiteral(bass.Name)))
 			if bass.Arrangement.ToCodeString() != "" {
@@ -14191,52 +14504,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				values.WriteString(fmt.Sprintf("\n\t%s.Arrangement = \"\"", bassIdent))
 			}
 			if bass.Bass_separator != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(bass.Bass_separator); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(bass.Bass_separator)
+				} else {
+					targetIdent = strings.Replace(bass.Bass_separator.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(bass.Bass_separator.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bass_separator = %s", bassIdent, targetIdent))
 			}
 			if bass.Bass_step != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(bass.Bass_step); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(bass.Bass_step)
+				} else {
+					targetIdent = strings.Replace(bass.Bass_step.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(bass.Bass_step.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bass_step = %s", bassIdent, targetIdent))
 			}
 			if bass.Bass_alter != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(bass.Bass_alter); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(bass.Bass_alter)
+				} else {
+					targetIdent = strings.Replace(bass.Bass_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(bass.Bass_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bass_alter = %s", bassIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, bass_step := range __gong__sortStageSetInstances(stage.Bass_steps, stage.Bass_step_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bass_step) {
+				continue
 			}
 			bass_stepIdent := strings.Replace(bass_step.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bass_step{Name: %s}).Stage(stage)", bass_stepIdent, __gong__toRawStringLiteral(bass_step.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bass_step)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bass_step)
+				stage.RecordKnownExport(expIdent, "Bass_step", bass_step.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bass_step{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bass_stepIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bass_step{Name: %s}).Stage(stage)", bass_stepIdent, __gong__toRawStringLiteral(bass_step.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bass_stepIdent, __gong__toRawStringLiteral(bass_step.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", bass_stepIdent, __gong__toRawStringLiteral(bass_step.Text)))
@@ -14266,19 +14583,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, beam := range __gong__sortStageSetInstances(stage.Beams, stage.Beam_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(beam) {
+				continue
 			}
 			beamIdent := strings.Replace(beam.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beam{Name: %s}).Stage(stage)", beamIdent, __gong__toRawStringLiteral(beam.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(beam)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(beam)
+				stage.RecordKnownExport(expIdent, "Beam", beam.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beam{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beamIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beam{Name: %s}).Stage(stage)", beamIdent, __gong__toRawStringLiteral(beam.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", beamIdent, __gong__toRawStringLiteral(beam.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", beamIdent, beam.Number))
@@ -14303,19 +14621,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, beat_repeat := range __gong__sortStageSetInstances(stage.Beat_repeats, stage.Beat_repeat_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(beat_repeat) {
+				continue
 			}
 			beat_repeatIdent := strings.Replace(beat_repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beat_repeat{Name: %s}).Stage(stage)", beat_repeatIdent, __gong__toRawStringLiteral(beat_repeat.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(beat_repeat)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(beat_repeat)
+				stage.RecordKnownExport(expIdent, "Beat_repeat", beat_repeat.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beat_repeat{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beat_repeatIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beat_repeat{Name: %s}).Stage(stage)", beat_repeatIdent, __gong__toRawStringLiteral(beat_repeat.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", beat_repeatIdent, __gong__toRawStringLiteral(beat_repeat.Name)))
 			if beat_repeat.Type_XSD.ToCodeString() != "" {
@@ -14340,19 +14659,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, beat_unit_tied := range __gong__sortStageSetInstances(stage.Beat_unit_tieds, stage.Beat_unit_tied_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(beat_unit_tied) {
+				continue
 			}
 			beat_unit_tiedIdent := strings.Replace(beat_unit_tied.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beat_unit_tied{Name: %s}).Stage(stage)", beat_unit_tiedIdent, __gong__toRawStringLiteral(beat_unit_tied.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(beat_unit_tied)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(beat_unit_tied)
+				stage.RecordKnownExport(expIdent, "Beat_unit_tied", beat_unit_tied.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beat_unit_tied{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beat_unit_tiedIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beat_unit_tied{Name: %s}).Stage(stage)", beat_unit_tiedIdent, __gong__toRawStringLiteral(beat_unit_tied.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", beat_unit_tiedIdent, __gong__toRawStringLiteral(beat_unit_tied.Name)))
 			if beat_unit_tied.Beat_unit.ToCodeString() != "" {
@@ -14365,19 +14685,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, beater := range __gong__sortStageSetInstances(stage.Beaters, stage.Beater_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(beater) {
+				continue
 			}
 			beaterIdent := strings.Replace(beater.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beater{Name: %s}).Stage(stage)", beaterIdent, __gong__toRawStringLiteral(beater.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(beater)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(beater)
+				stage.RecordKnownExport(expIdent, "Beater", beater.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beater{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beaterIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beater{Name: %s}).Stage(stage)", beaterIdent, __gong__toRawStringLiteral(beater.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", beaterIdent, __gong__toRawStringLiteral(beater.Name)))
 			if beater.Tip.ToCodeString() != "" {
@@ -14394,19 +14715,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, bend := range __gong__sortStageSetInstances(stage.Bends, stage.Bend_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bend) {
+				continue
 			}
 			bendIdent := strings.Replace(bend.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bend{Name: %s}).Stage(stage)", bendIdent, __gong__toRawStringLiteral(bend.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bend)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bend)
+				stage.RecordKnownExport(expIdent, "Bend", bend.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bend{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bendIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bend{Name: %s}).Stage(stage)", bendIdent, __gong__toRawStringLiteral(bend.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bendIdent, __gong__toRawStringLiteral(bend.Name)))
 			if bend.Shape.ToCodeString() != "" {
@@ -14442,42 +14764,45 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Bend_alter = %s", bendIdent, __gong__toRawStringLiteral(bend.Bend_alter)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Pre_bend = %s", bendIdent, __gong__toRawStringLiteral(bend.Pre_bend)))
 			if bend.Release != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(bend.Release); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(bend.Release)
+				} else {
+					targetIdent = strings.Replace(bend.Release.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(bend.Release.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Release = %s", bendIdent, targetIdent))
 			}
 			if bend.With_bar != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(bend.With_bar); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(bend.With_bar)
+				} else {
+					targetIdent = strings.Replace(bend.With_bar.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(bend.With_bar.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.With_bar = %s", bendIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, bookmark := range __gong__sortStageSetInstances(stage.Bookmarks, stage.Bookmark_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bookmark) {
+				continue
 			}
 			bookmarkIdent := strings.Replace(bookmark.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bookmark{Name: %s}).Stage(stage)", bookmarkIdent, __gong__toRawStringLiteral(bookmark.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bookmark)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bookmark)
+				stage.RecordKnownExport(expIdent, "Bookmark", bookmark.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bookmark{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bookmarkIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bookmark{Name: %s}).Stage(stage)", bookmarkIdent, __gong__toRawStringLiteral(bookmark.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bookmarkIdent, __gong__toRawStringLiteral(bookmark.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", bookmarkIdent, __gong__toRawStringLiteral(bookmark.Id)))
@@ -14488,19 +14813,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, bracket := range __gong__sortStageSetInstances(stage.Brackets, stage.Bracket_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bracket) {
+				continue
 			}
 			bracketIdent := strings.Replace(bracket.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bracket{Name: %s}).Stage(stage)", bracketIdent, __gong__toRawStringLiteral(bracket.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bracket)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bracket)
+				stage.RecordKnownExport(expIdent, "Bracket", bracket.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bracket{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bracketIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bracket{Name: %s}).Stage(stage)", bracketIdent, __gong__toRawStringLiteral(bracket.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bracketIdent, __gong__toRawStringLiteral(bracket.Name)))
 			if bracket.Type_XSD.ToCodeString() != "" {
@@ -14532,19 +14858,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, breath_mark := range __gong__sortStageSetInstances(stage.Breath_marks, stage.Breath_mark_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(breath_mark) {
+				continue
 			}
 			breath_markIdent := strings.Replace(breath_mark.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Breath_mark{Name: %s}).Stage(stage)", breath_markIdent, __gong__toRawStringLiteral(breath_mark.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(breath_mark)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(breath_mark)
+				stage.RecordKnownExport(expIdent, "Breath_mark", breath_mark.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Breath_mark{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", breath_markIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Breath_mark{Name: %s}).Stage(stage)", breath_markIdent, __gong__toRawStringLiteral(breath_mark.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", breath_markIdent, __gong__toRawStringLiteral(breath_mark.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", breath_markIdent, __gong__toRawStringLiteral(breath_mark.Default_x)))
@@ -14578,19 +14905,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, caesura := range __gong__sortStageSetInstances(stage.Caesuras, stage.Caesura_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(caesura) {
+				continue
 			}
 			caesuraIdent := strings.Replace(caesura.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Caesura{Name: %s}).Stage(stage)", caesuraIdent, __gong__toRawStringLiteral(caesura.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(caesura)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(caesura)
+				stage.RecordKnownExport(expIdent, "Caesura", caesura.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Caesura{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", caesuraIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Caesura{Name: %s}).Stage(stage)", caesuraIdent, __gong__toRawStringLiteral(caesura.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", caesuraIdent, __gong__toRawStringLiteral(caesura.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", caesuraIdent, __gong__toRawStringLiteral(caesura.Default_x)))
@@ -14624,19 +14952,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, cancel := range __gong__sortStageSetInstances(stage.Cancels, stage.Cancel_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(cancel) {
+				continue
 			}
 			cancelIdent := strings.Replace(cancel.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Cancel{Name: %s}).Stage(stage)", cancelIdent, __gong__toRawStringLiteral(cancel.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(cancel)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(cancel)
+				stage.RecordKnownExport(expIdent, "Cancel", cancel.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Cancel{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", cancelIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Cancel{Name: %s}).Stage(stage)", cancelIdent, __gong__toRawStringLiteral(cancel.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", cancelIdent, __gong__toRawStringLiteral(cancel.Name)))
 			if cancel.Location.ToCodeString() != "" {
@@ -14649,19 +14978,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, clef := range __gong__sortStageSetInstances(stage.Clefs, stage.Clef_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(clef) {
+				continue
 			}
 			clefIdent := strings.Replace(clef.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Clef{Name: %s}).Stage(stage)", clefIdent, __gong__toRawStringLiteral(clef.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(clef)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(clef)
+				stage.RecordKnownExport(expIdent, "Clef", clef.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Clef{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clefIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Clef{Name: %s}).Stage(stage)", clefIdent, __gong__toRawStringLiteral(clef.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clefIdent, __gong__toRawStringLiteral(clef.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", clefIdent, clef.Number))
@@ -14714,19 +15044,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, coda := range __gong__sortStageSetInstances(stage.Codas, stage.Coda_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(coda) {
+				continue
 			}
 			codaIdent := strings.Replace(coda.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Coda{Name: %s}).Stage(stage)", codaIdent, __gong__toRawStringLiteral(coda.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(coda)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(coda)
+				stage.RecordKnownExport(expIdent, "Coda", coda.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Coda{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codaIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Coda{Name: %s}).Stage(stage)", codaIdent, __gong__toRawStringLiteral(coda.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codaIdent, __gong__toRawStringLiteral(coda.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", codaIdent, __gong__toRawStringLiteral(coda.Smufl)))
@@ -14762,91 +15093,104 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, credit := range __gong__sortStageSetInstances(stage.Credits, stage.Credit_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(credit) {
+				continue
 			}
 			creditIdent := strings.Replace(credit.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Credit{Name: %s}).Stage(stage)", creditIdent, __gong__toRawStringLiteral(credit.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(credit)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(credit)
+				stage.RecordKnownExport(expIdent, "Credit", credit.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Credit{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", creditIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Credit{Name: %s}).Stage(stage)", creditIdent, __gong__toRawStringLiteral(credit.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", creditIdent, __gong__toRawStringLiteral(credit.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Page = %d", creditIdent, credit.Page))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", creditIdent, __gong__toRawStringLiteral(credit.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Credit_type = %s", creditIdent, __gong__toRawStringLiteral(credit.Credit_type)))
 			for _, elem := range credit.Link {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Link = append(%s.Link, %s)", creditIdent, creditIdent, targetIdent))
 			}
 			for _, elem := range credit.Bookmark {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bookmark = append(%s.Bookmark, %s)", creditIdent, creditIdent, targetIdent))
 			}
 			if credit.Credit_image != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(credit.Credit_image); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(credit.Credit_image)
+				} else {
+					targetIdent = strings.Replace(credit.Credit_image.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(credit.Credit_image.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Credit_image = %s", creditIdent, targetIdent))
 			}
 			if credit.Credit_words != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(credit.Credit_words); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(credit.Credit_words)
+				} else {
+					targetIdent = strings.Replace(credit.Credit_words.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(credit.Credit_words.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Credit_words = %s", creditIdent, targetIdent))
 			}
 			if credit.Credit_symbol != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(credit.Credit_symbol); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(credit.Credit_symbol)
+				} else {
+					targetIdent = strings.Replace(credit.Credit_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(credit.Credit_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Credit_symbol = %s", creditIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, dashes := range __gong__sortStageSetInstances(stage.Dashess, stage.Dashes_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(dashes) {
+				continue
 			}
 			dashesIdent := strings.Replace(dashes.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Dashes{Name: %s}).Stage(stage)", dashesIdent, __gong__toRawStringLiteral(dashes.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(dashes)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(dashes)
+				stage.RecordKnownExport(expIdent, "Dashes", dashes.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Dashes{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dashesIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Dashes{Name: %s}).Stage(stage)", dashesIdent, __gong__toRawStringLiteral(dashes.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", dashesIdent, __gong__toRawStringLiteral(dashes.Name)))
 			if dashes.Type_XSD.ToCodeString() != "" {
@@ -14867,129 +15211,149 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, defaults := range __gong__sortStageSetInstances(stage.Defaultss, stage.Defaults_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(defaults) {
+				continue
 			}
 			defaultsIdent := strings.Replace(defaults.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Defaults{Name: %s}).Stage(stage)", defaultsIdent, __gong__toRawStringLiteral(defaults.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(defaults)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(defaults)
+				stage.RecordKnownExport(expIdent, "Defaults", defaults.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Defaults{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", defaultsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Defaults{Name: %s}).Stage(stage)", defaultsIdent, __gong__toRawStringLiteral(defaults.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", defaultsIdent, __gong__toRawStringLiteral(defaults.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Concert_score = %s", defaultsIdent, __gong__toRawStringLiteral(defaults.Concert_score)))
 			if defaults.Scaling != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(defaults.Scaling); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(defaults.Scaling)
+				} else {
+					targetIdent = strings.Replace(defaults.Scaling.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(defaults.Scaling.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Scaling = %s", defaultsIdent, targetIdent))
 			}
 			if defaults.Page_layout != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(defaults.Page_layout); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(defaults.Page_layout)
+				} else {
+					targetIdent = strings.Replace(defaults.Page_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(defaults.Page_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Page_layout = %s", defaultsIdent, targetIdent))
 			}
 			if defaults.System_layout != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(defaults.System_layout); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(defaults.System_layout)
+				} else {
+					targetIdent = strings.Replace(defaults.System_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(defaults.System_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.System_layout = %s", defaultsIdent, targetIdent))
 			}
 			for _, elem := range defaults.Staff_layout {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staff_layout = append(%s.Staff_layout, %s)", defaultsIdent, defaultsIdent, targetIdent))
 			}
 			if defaults.Appearance != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(defaults.Appearance); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(defaults.Appearance)
+				} else {
+					targetIdent = strings.Replace(defaults.Appearance.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(defaults.Appearance.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Appearance = %s", defaultsIdent, targetIdent))
 			}
 			if defaults.Music_font != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(defaults.Music_font); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(defaults.Music_font)
+				} else {
+					targetIdent = strings.Replace(defaults.Music_font.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(defaults.Music_font.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Music_font = %s", defaultsIdent, targetIdent))
 			}
 			if defaults.Word_font != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(defaults.Word_font); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(defaults.Word_font)
+				} else {
+					targetIdent = strings.Replace(defaults.Word_font.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(defaults.Word_font.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Word_font = %s", defaultsIdent, targetIdent))
 			}
 			for _, elem := range defaults.Lyric_font {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Lyric_font = append(%s.Lyric_font, %s)", defaultsIdent, defaultsIdent, targetIdent))
 			}
 			for _, elem := range defaults.Lyric_language {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Lyric_language = append(%s.Lyric_language, %s)", defaultsIdent, defaultsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, degree := range __gong__sortStageSetInstances(stage.Degrees, stage.Degree_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(degree) {
+				continue
 			}
 			degreeIdent := strings.Replace(degree.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree{Name: %s}).Stage(stage)", degreeIdent, __gong__toRawStringLiteral(degree.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(degree)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(degree)
+				stage.RecordKnownExport(expIdent, "Degree", degree.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degreeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree{Name: %s}).Stage(stage)", degreeIdent, __gong__toRawStringLiteral(degree.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", degreeIdent, __gong__toRawStringLiteral(degree.Name)))
 			if degree.Print_object.ToCodeString() != "" {
@@ -14998,52 +15362,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				values.WriteString(fmt.Sprintf("\n\t%s.Print_object = \"\"", degreeIdent))
 			}
 			if degree.Degree_value != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(degree.Degree_value); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(degree.Degree_value)
+				} else {
+					targetIdent = strings.Replace(degree.Degree_value.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(degree.Degree_value.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Degree_value = %s", degreeIdent, targetIdent))
 			}
 			if degree.Degree_alter != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(degree.Degree_alter); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(degree.Degree_alter)
+				} else {
+					targetIdent = strings.Replace(degree.Degree_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(degree.Degree_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Degree_alter = %s", degreeIdent, targetIdent))
 			}
 			if degree.Degree_type != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(degree.Degree_type); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(degree.Degree_type)
+				} else {
+					targetIdent = strings.Replace(degree.Degree_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(degree.Degree_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Degree_type = %s", degreeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, degree_alter := range __gong__sortStageSetInstances(stage.Degree_alters, stage.Degree_alter_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(degree_alter) {
+				continue
 			}
 			degree_alterIdent := strings.Replace(degree_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_alter{Name: %s}).Stage(stage)", degree_alterIdent, __gong__toRawStringLiteral(degree_alter.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(degree_alter)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(degree_alter)
+				stage.RecordKnownExport(expIdent, "Degree_alter", degree_alter.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_alter{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degree_alterIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_alter{Name: %s}).Stage(stage)", degree_alterIdent, __gong__toRawStringLiteral(degree_alter.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", degree_alterIdent, __gong__toRawStringLiteral(degree_alter.Name)))
 			if degree_alter.Plus_minus.ToCodeString() != "" {
@@ -15073,19 +15441,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, degree_type := range __gong__sortStageSetInstances(stage.Degree_types, stage.Degree_type_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(degree_type) {
+				continue
 			}
 			degree_typeIdent := strings.Replace(degree_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_type{Name: %s}).Stage(stage)", degree_typeIdent, __gong__toRawStringLiteral(degree_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(degree_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(degree_type)
+				stage.RecordKnownExport(expIdent, "Degree_type", degree_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_type{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degree_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_type{Name: %s}).Stage(stage)", degree_typeIdent, __gong__toRawStringLiteral(degree_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", degree_typeIdent, __gong__toRawStringLiteral(degree_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", degree_typeIdent, __gong__toRawStringLiteral(degree_type.Text)))
@@ -15115,19 +15484,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, degree_value := range __gong__sortStageSetInstances(stage.Degree_values, stage.Degree_value_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(degree_value) {
+				continue
 			}
 			degree_valueIdent := strings.Replace(degree_value.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_value{Name: %s}).Stage(stage)", degree_valueIdent, __gong__toRawStringLiteral(degree_value.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(degree_value)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(degree_value)
+				stage.RecordKnownExport(expIdent, "Degree_value", degree_value.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_value{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degree_valueIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_value{Name: %s}).Stage(stage)", degree_valueIdent, __gong__toRawStringLiteral(degree_value.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", degree_valueIdent, __gong__toRawStringLiteral(degree_value.Name)))
 			if degree_value.Symbol.ToCodeString() != "" {
@@ -15158,19 +15528,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, direction := range __gong__sortStageSetInstances(stage.Directions, stage.Direction_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(direction) {
+				continue
 			}
 			directionIdent := strings.Replace(direction.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Direction{Name: %s}).Stage(stage)", directionIdent, __gong__toRawStringLiteral(direction.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(direction)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(direction)
+				stage.RecordKnownExport(expIdent, "Direction", direction.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Direction{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Direction{Name: %s}).Stage(stage)", directionIdent, __gong__toRawStringLiteral(direction.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", directionIdent, __gong__toRawStringLiteral(direction.Name)))
 			if direction.Placement.ToCodeString() != "" {
@@ -15188,342 +15559,398 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Voice = %s", directionIdent, __gong__toRawStringLiteral(direction.Voice)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Staff = %d", directionIdent, direction.Staff))
 			for _, elem := range direction.Direction_type {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Direction_type = append(%s.Direction_type, %s)", directionIdent, directionIdent, targetIdent))
 			}
 			if direction.Offset != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction.Offset); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction.Offset)
+				} else {
+					targetIdent = strings.Replace(direction.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Offset = %s", directionIdent, targetIdent))
 			}
 			if direction.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction.Footnote)
+				} else {
+					targetIdent = strings.Replace(direction.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", directionIdent, targetIdent))
 			}
 			if direction.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction.Level)
+				} else {
+					targetIdent = strings.Replace(direction.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", directionIdent, targetIdent))
 			}
 			if direction.Sound != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction.Sound); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction.Sound)
+				} else {
+					targetIdent = strings.Replace(direction.Sound.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction.Sound.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Sound = %s", directionIdent, targetIdent))
 			}
 			if direction.Listening != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction.Listening); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction.Listening)
+				} else {
+					targetIdent = strings.Replace(direction.Listening.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction.Listening.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Listening = %s", directionIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, direction_type := range __gong__sortStageSetInstances(stage.Direction_types, stage.Direction_type_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(direction_type) {
+				continue
 			}
 			direction_typeIdent := strings.Replace(direction_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Direction_type{Name: %s}).Stage(stage)", direction_typeIdent, __gong__toRawStringLiteral(direction_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(direction_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(direction_type)
+				stage.RecordKnownExport(expIdent, "Direction_type", direction_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Direction_type{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", direction_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Direction_type{Name: %s}).Stage(stage)", direction_typeIdent, __gong__toRawStringLiteral(direction_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", direction_typeIdent, __gong__toRawStringLiteral(direction_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", direction_typeIdent, __gong__toRawStringLiteral(direction_type.Id)))
 			for _, elem := range direction_type.Rehearsal {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rehearsal = append(%s.Rehearsal, %s)", direction_typeIdent, direction_typeIdent, targetIdent))
 			}
 			for _, elem := range direction_type.Segno {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Segno = append(%s.Segno, %s)", direction_typeIdent, direction_typeIdent, targetIdent))
 			}
 			for _, elem := range direction_type.Coda {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Coda = append(%s.Coda, %s)", direction_typeIdent, direction_typeIdent, targetIdent))
 			}
 			for _, elem := range direction_type.Words {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Words = append(%s.Words, %s)", direction_typeIdent, direction_typeIdent, targetIdent))
 			}
 			for _, elem := range direction_type.Symbol {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Symbol = append(%s.Symbol, %s)", direction_typeIdent, direction_typeIdent, targetIdent))
 			}
 			if direction_type.Wedge != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Wedge); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Wedge)
+				} else {
+					targetIdent = strings.Replace(direction_type.Wedge.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Wedge.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Wedge = %s", direction_typeIdent, targetIdent))
 			}
 			for _, elem := range direction_type.Dynamics {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Dynamics = append(%s.Dynamics, %s)", direction_typeIdent, direction_typeIdent, targetIdent))
 			}
 			if direction_type.Dashes != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Dashes); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Dashes)
+				} else {
+					targetIdent = strings.Replace(direction_type.Dashes.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Dashes.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Dashes = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Bracket != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Bracket); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Bracket)
+				} else {
+					targetIdent = strings.Replace(direction_type.Bracket.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Bracket.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bracket = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Pedal != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Pedal); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Pedal)
+				} else {
+					targetIdent = strings.Replace(direction_type.Pedal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Pedal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pedal = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Metronome != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Metronome); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Metronome)
+				} else {
+					targetIdent = strings.Replace(direction_type.Metronome.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Metronome.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Metronome = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Octave_shift != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Octave_shift); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Octave_shift)
+				} else {
+					targetIdent = strings.Replace(direction_type.Octave_shift.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Octave_shift.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Octave_shift = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Harp_pedals != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Harp_pedals); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Harp_pedals)
+				} else {
+					targetIdent = strings.Replace(direction_type.Harp_pedals.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Harp_pedals.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Harp_pedals = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Damp != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Damp); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Damp)
+				} else {
+					targetIdent = strings.Replace(direction_type.Damp.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Damp.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Damp = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Damp_all != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Damp_all); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Damp_all)
+				} else {
+					targetIdent = strings.Replace(direction_type.Damp_all.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Damp_all.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Damp_all = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Eyeglasses != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Eyeglasses); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Eyeglasses)
+				} else {
+					targetIdent = strings.Replace(direction_type.Eyeglasses.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Eyeglasses.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Eyeglasses = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.String_mute != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.String_mute); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.String_mute)
+				} else {
+					targetIdent = strings.Replace(direction_type.String_mute.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.String_mute.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.String_mute = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Scordatura != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Scordatura); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Scordatura)
+				} else {
+					targetIdent = strings.Replace(direction_type.Scordatura.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Scordatura.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Scordatura = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Image != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Image); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Image)
+				} else {
+					targetIdent = strings.Replace(direction_type.Image.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Image.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Image = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Principal_voice != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Principal_voice); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Principal_voice)
+				} else {
+					targetIdent = strings.Replace(direction_type.Principal_voice.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Principal_voice.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Principal_voice = %s", direction_typeIdent, targetIdent))
 			}
 			for _, elem := range direction_type.Percussion {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Percussion = append(%s.Percussion, %s)", direction_typeIdent, direction_typeIdent, targetIdent))
 			}
 			if direction_type.Accordion_registration != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Accordion_registration); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Accordion_registration)
+				} else {
+					targetIdent = strings.Replace(direction_type.Accordion_registration.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Accordion_registration.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accordion_registration = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Staff_divide != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Staff_divide); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Staff_divide)
+				} else {
+					targetIdent = strings.Replace(direction_type.Staff_divide.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Staff_divide.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staff_divide = %s", direction_typeIdent, targetIdent))
 			}
 			if direction_type.Other_direction != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(direction_type.Other_direction); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(direction_type.Other_direction)
+				} else {
+					targetIdent = strings.Replace(direction_type.Other_direction.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(direction_type.Other_direction.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_direction = %s", direction_typeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, distance := range __gong__sortStageSetInstances(stage.Distances, stage.Distance_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(distance) {
+				continue
 			}
 			distanceIdent := strings.Replace(distance.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Distance{Name: %s}).Stage(stage)", distanceIdent, __gong__toRawStringLiteral(distance.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(distance)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(distance)
+				stage.RecordKnownExport(expIdent, "Distance", distance.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Distance{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", distanceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Distance{Name: %s}).Stage(stage)", distanceIdent, __gong__toRawStringLiteral(distance.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", distanceIdent, __gong__toRawStringLiteral(distance.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", distanceIdent, __gong__toRawStringLiteral(distance.Type_XSD)))
@@ -15532,19 +15959,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, double := range __gong__sortStageSetInstances(stage.Doubles, stage.Double_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(double) {
+				continue
 			}
 			doubleIdent := strings.Replace(double.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Double{Name: %s}).Stage(stage)", doubleIdent, __gong__toRawStringLiteral(double.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(double)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(double)
+				stage.RecordKnownExport(expIdent, "Double", double.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Double{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", doubleIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Double{Name: %s}).Stage(stage)", doubleIdent, __gong__toRawStringLiteral(double.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", doubleIdent, __gong__toRawStringLiteral(double.Name)))
 			if double.Above.ToCodeString() != "" {
@@ -15556,19 +15984,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, dynamics := range __gong__sortStageSetInstances(stage.Dynamicss, stage.Dynamics_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(dynamics) {
+				continue
 			}
 			dynamicsIdent := strings.Replace(dynamics.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Dynamics{Name: %s}).Stage(stage)", dynamicsIdent, __gong__toRawStringLiteral(dynamics.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(dynamics)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(dynamics)
+				stage.RecordKnownExport(expIdent, "Dynamics", dynamics.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Dynamics{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dynamicsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Dynamics{Name: %s}).Stage(stage)", dynamicsIdent, __gong__toRawStringLiteral(dynamics.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", dynamicsIdent, __gong__toRawStringLiteral(dynamics.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", dynamicsIdent, __gong__toRawStringLiteral(dynamics.Default_x)))
@@ -15639,32 +16068,37 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Pf = %s", dynamicsIdent, __gong__toRawStringLiteral(dynamics.Pf)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Sfzp = %s", dynamicsIdent, __gong__toRawStringLiteral(dynamics.Sfzp)))
 			for _, elem := range dynamics.Other_dynamics {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_dynamics = append(%s.Other_dynamics, %s)", dynamicsIdent, dynamicsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, effect := range __gong__sortStageSetInstances(stage.Effects, stage.Effect_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(effect) {
+				continue
 			}
 			effectIdent := strings.Replace(effect.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Effect{Name: %s}).Stage(stage)", effectIdent, __gong__toRawStringLiteral(effect.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(effect)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(effect)
+				stage.RecordKnownExport(expIdent, "Effect", effect.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Effect{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", effectIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Effect{Name: %s}).Stage(stage)", effectIdent, __gong__toRawStringLiteral(effect.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", effectIdent, __gong__toRawStringLiteral(effect.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", effectIdent, __gong__toRawStringLiteral(effect.Smufl)))
@@ -15677,19 +16111,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, elision := range __gong__sortStageSetInstances(stage.Elisions, stage.Elision_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(elision) {
+				continue
 			}
 			elisionIdent := strings.Replace(elision.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Elision{Name: %s}).Stage(stage)", elisionIdent, __gong__toRawStringLiteral(elision.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(elision)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(elision)
+				stage.RecordKnownExport(expIdent, "Elision", elision.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Elision{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", elisionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Elision{Name: %s}).Stage(stage)", elisionIdent, __gong__toRawStringLiteral(elision.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", elisionIdent, __gong__toRawStringLiteral(elision.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", elisionIdent, __gong__toRawStringLiteral(elision.Smufl)))
@@ -15711,38 +16146,40 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty := range __gong__sortStageSetInstances(stage.Emptys, stage.Empty_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty) {
+				continue
 			}
 			emptyIdent := strings.Replace(empty.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty{Name: %s}).Stage(stage)", emptyIdent, __gong__toRawStringLiteral(empty.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty)
+				stage.RecordKnownExport(expIdent, "Empty", empty.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", emptyIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty{Name: %s}).Stage(stage)", emptyIdent, __gong__toRawStringLiteral(empty.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", emptyIdent, __gong__toRawStringLiteral(empty.Name)))
 		}
 	}
 	if stage != nil {
 		for _, empty_font := range __gong__sortStageSetInstances(stage.Empty_fonts, stage.Empty_font_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_font) {
+				continue
 			}
 			empty_fontIdent := strings.Replace(empty_font.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_font{Name: %s}).Stage(stage)", empty_fontIdent, __gong__toRawStringLiteral(empty_font.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_font)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_font)
+				stage.RecordKnownExport(expIdent, "Empty_font", empty_font.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_font{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_fontIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_font{Name: %s}).Stage(stage)", empty_fontIdent, __gong__toRawStringLiteral(empty_font.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_fontIdent, __gong__toRawStringLiteral(empty_font.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Font_family = %s", empty_fontIdent, __gong__toRawStringLiteral(empty_font.Font_family)))
@@ -15761,19 +16198,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_line := range __gong__sortStageSetInstances(stage.Empty_lines, stage.Empty_line_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_line) {
+				continue
 			}
 			empty_lineIdent := strings.Replace(empty_line.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_line{Name: %s}).Stage(stage)", empty_lineIdent, __gong__toRawStringLiteral(empty_line.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_line)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_line)
+				stage.RecordKnownExport(expIdent, "Empty_line", empty_line.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_line{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_lineIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_line{Name: %s}).Stage(stage)", empty_lineIdent, __gong__toRawStringLiteral(empty_line.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_lineIdent, __gong__toRawStringLiteral(empty_line.Name)))
 			if empty_line.Line_shape.ToCodeString() != "" {
@@ -15819,19 +16257,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_placement := range __gong__sortStageSetInstances(stage.Empty_placements, stage.Empty_placement_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_placement) {
+				continue
 			}
 			empty_placementIdent := strings.Replace(empty_placement.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_placement{Name: %s}).Stage(stage)", empty_placementIdent, __gong__toRawStringLiteral(empty_placement.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_placement)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_placement)
+				stage.RecordKnownExport(expIdent, "Empty_placement", empty_placement.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_placement{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_placementIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_placement{Name: %s}).Stage(stage)", empty_placementIdent, __gong__toRawStringLiteral(empty_placement.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_placementIdent, __gong__toRawStringLiteral(empty_placement.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", empty_placementIdent, __gong__toRawStringLiteral(empty_placement.Default_x)))
@@ -15860,19 +16299,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_placement_smufl := range __gong__sortStageSetInstances(stage.Empty_placement_smufls, stage.Empty_placement_smufl_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_placement_smufl) {
+				continue
 			}
 			empty_placement_smuflIdent := strings.Replace(empty_placement_smufl.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_placement_smufl{Name: %s}).Stage(stage)", empty_placement_smuflIdent, __gong__toRawStringLiteral(empty_placement_smufl.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_placement_smufl)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_placement_smufl)
+				stage.RecordKnownExport(expIdent, "Empty_placement_smufl", empty_placement_smufl.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_placement_smufl{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_placement_smuflIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_placement_smufl{Name: %s}).Stage(stage)", empty_placement_smuflIdent, __gong__toRawStringLiteral(empty_placement_smufl.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_placement_smuflIdent, __gong__toRawStringLiteral(empty_placement_smufl.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", empty_placement_smuflIdent, __gong__toRawStringLiteral(empty_placement_smufl.Default_x)))
@@ -15902,19 +16342,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_print_object_style_align := range __gong__sortStageSetInstances(stage.Empty_print_object_style_aligns, stage.Empty_print_object_style_align_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_print_object_style_align) {
+				continue
 			}
 			empty_print_object_style_alignIdent := strings.Replace(empty_print_object_style_align.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_object_style_align{Name: %s}).Stage(stage)", empty_print_object_style_alignIdent, __gong__toRawStringLiteral(empty_print_object_style_align.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_print_object_style_align)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_print_object_style_align)
+				stage.RecordKnownExport(expIdent, "Empty_print_object_style_align", empty_print_object_style_align.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_object_style_align{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_object_style_alignIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_object_style_align{Name: %s}).Stage(stage)", empty_print_object_style_alignIdent, __gong__toRawStringLiteral(empty_print_object_style_align.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_print_object_style_alignIdent, __gong__toRawStringLiteral(empty_print_object_style_align.Name)))
 			if empty_print_object_style_align.Print_object.ToCodeString() != "" {
@@ -15953,19 +16394,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_print_style := range __gong__sortStageSetInstances(stage.Empty_print_styles, stage.Empty_print_style_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_print_style) {
+				continue
 			}
 			empty_print_styleIdent := strings.Replace(empty_print_style.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style{Name: %s}).Stage(stage)", empty_print_styleIdent, __gong__toRawStringLiteral(empty_print_style.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_print_style)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_print_style)
+				stage.RecordKnownExport(expIdent, "Empty_print_style", empty_print_style.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_styleIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style{Name: %s}).Stage(stage)", empty_print_styleIdent, __gong__toRawStringLiteral(empty_print_style.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_print_styleIdent, __gong__toRawStringLiteral(empty_print_style.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", empty_print_styleIdent, __gong__toRawStringLiteral(empty_print_style.Default_x)))
@@ -15989,19 +16431,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_print_style_align := range __gong__sortStageSetInstances(stage.Empty_print_style_aligns, stage.Empty_print_style_align_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_print_style_align) {
+				continue
 			}
 			empty_print_style_alignIdent := strings.Replace(empty_print_style_align.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style_align{Name: %s}).Stage(stage)", empty_print_style_alignIdent, __gong__toRawStringLiteral(empty_print_style_align.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_print_style_align)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_print_style_align)
+				stage.RecordKnownExport(expIdent, "Empty_print_style_align", empty_print_style_align.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style_align{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_style_alignIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style_align{Name: %s}).Stage(stage)", empty_print_style_alignIdent, __gong__toRawStringLiteral(empty_print_style_align.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_print_style_alignIdent, __gong__toRawStringLiteral(empty_print_style_align.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", empty_print_style_alignIdent, __gong__toRawStringLiteral(empty_print_style_align.Default_x)))
@@ -16035,19 +16478,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_print_style_align_id := range __gong__sortStageSetInstances(stage.Empty_print_style_align_ids, stage.Empty_print_style_align_id_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_print_style_align_id) {
+				continue
 			}
 			empty_print_style_align_idIdent := strings.Replace(empty_print_style_align_id.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style_align_id{Name: %s}).Stage(stage)", empty_print_style_align_idIdent, __gong__toRawStringLiteral(empty_print_style_align_id.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_print_style_align_id)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_print_style_align_id)
+				stage.RecordKnownExport(expIdent, "Empty_print_style_align_id", empty_print_style_align_id.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style_align_id{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_style_align_idIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style_align_id{Name: %s}).Stage(stage)", empty_print_style_align_idIdent, __gong__toRawStringLiteral(empty_print_style_align_id.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_print_style_align_idIdent, __gong__toRawStringLiteral(empty_print_style_align_id.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", empty_print_style_align_idIdent, __gong__toRawStringLiteral(empty_print_style_align_id.Default_x)))
@@ -16082,19 +16526,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, empty_trill_sound := range __gong__sortStageSetInstances(stage.Empty_trill_sounds, stage.Empty_trill_sound_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(empty_trill_sound) {
+				continue
 			}
 			empty_trill_soundIdent := strings.Replace(empty_trill_sound.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_trill_sound{Name: %s}).Stage(stage)", empty_trill_soundIdent, __gong__toRawStringLiteral(empty_trill_sound.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(empty_trill_sound)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(empty_trill_sound)
+				stage.RecordKnownExport(expIdent, "Empty_trill_sound", empty_trill_sound.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_trill_sound{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_trill_soundIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_trill_sound{Name: %s}).Stage(stage)", empty_trill_soundIdent, __gong__toRawStringLiteral(empty_trill_sound.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", empty_trill_soundIdent, __gong__toRawStringLiteral(empty_trill_sound.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", empty_trill_soundIdent, __gong__toRawStringLiteral(empty_trill_sound.Default_x)))
@@ -16146,61 +16591,71 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, encoding := range __gong__sortStageSetInstances(stage.Encodings, stage.Encoding_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(encoding) {
+				continue
 			}
 			encodingIdent := strings.Replace(encoding.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Encoding{Name: %s}).Stage(stage)", encodingIdent, __gong__toRawStringLiteral(encoding.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(encoding)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(encoding)
+				stage.RecordKnownExport(expIdent, "Encoding", encoding.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Encoding{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", encodingIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Encoding{Name: %s}).Stage(stage)", encodingIdent, __gong__toRawStringLiteral(encoding.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", encodingIdent, __gong__toRawStringLiteral(encoding.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Encoding_date = %s", encodingIdent, __gong__toRawStringLiteral(encoding.Encoding_date)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Software = %s", encodingIdent, __gong__toRawStringLiteral(encoding.Software)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Encoding_description = %s", encodingIdent, __gong__toRawStringLiteral(encoding.Encoding_description)))
 			for _, elem := range encoding.Encoder {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Encoder = append(%s.Encoder, %s)", encodingIdent, encodingIdent, targetIdent))
 			}
 			for _, elem := range encoding.Supports {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Supports = append(%s.Supports, %s)", encodingIdent, encodingIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, ending := range __gong__sortStageSetInstances(stage.Endings, stage.Ending_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(ending) {
+				continue
 			}
 			endingIdent := strings.Replace(ending.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Ending{Name: %s}).Stage(stage)", endingIdent, __gong__toRawStringLiteral(ending.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(ending)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(ending)
+				stage.RecordKnownExport(expIdent, "Ending", ending.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Ending{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", endingIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Ending{Name: %s}).Stage(stage)", endingIdent, __gong__toRawStringLiteral(ending.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", endingIdent, __gong__toRawStringLiteral(ending.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %s", endingIdent, __gong__toRawStringLiteral(ending.Number)))
@@ -16240,19 +16695,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, extend := range __gong__sortStageSetInstances(stage.Extends, stage.Extend_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(extend) {
+				continue
 			}
 			extendIdent := strings.Replace(extend.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Extend{Name: %s}).Stage(stage)", extendIdent, __gong__toRawStringLiteral(extend.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(extend)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(extend)
+				stage.RecordKnownExport(expIdent, "Extend", extend.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Extend{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", extendIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Extend{Name: %s}).Stage(stage)", extendIdent, __gong__toRawStringLiteral(extend.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", extendIdent, __gong__toRawStringLiteral(extend.Name)))
 			if extend.Type_XSD.ToCodeString() != "" {
@@ -16269,19 +16725,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, feature := range __gong__sortStageSetInstances(stage.Features, stage.Feature_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(feature) {
+				continue
 			}
 			featureIdent := strings.Replace(feature.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Feature{Name: %s}).Stage(stage)", featureIdent, __gong__toRawStringLiteral(feature.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(feature)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(feature)
+				stage.RecordKnownExport(expIdent, "Feature", feature.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Feature{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", featureIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Feature{Name: %s}).Stage(stage)", featureIdent, __gong__toRawStringLiteral(feature.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", featureIdent, __gong__toRawStringLiteral(feature.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", featureIdent, __gong__toRawStringLiteral(feature.Type_XSD)))
@@ -16290,19 +16747,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, fermata := range __gong__sortStageSetInstances(stage.Fermatas, stage.Fermata_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(fermata) {
+				continue
 			}
 			fermataIdent := strings.Replace(fermata.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fermata{Name: %s}).Stage(stage)", fermataIdent, __gong__toRawStringLiteral(fermata.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(fermata)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(fermata)
+				stage.RecordKnownExport(expIdent, "Fermata", fermata.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fermata{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", fermataIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fermata{Name: %s}).Stage(stage)", fermataIdent, __gong__toRawStringLiteral(fermata.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", fermataIdent, __gong__toRawStringLiteral(fermata.Name)))
 			if fermata.Type_XSD.ToCodeString() != "" {
@@ -16337,98 +16795,106 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, figure := range __gong__sortStageSetInstances(stage.Figures, stage.Figure_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(figure) {
+				continue
 			}
 			figureIdent := strings.Replace(figure.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Figure{Name: %s}).Stage(stage)", figureIdent, __gong__toRawStringLiteral(figure.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(figure)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(figure)
+				stage.RecordKnownExport(expIdent, "Figure", figure.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Figure{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", figureIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Figure{Name: %s}).Stage(stage)", figureIdent, __gong__toRawStringLiteral(figure.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", figureIdent, __gong__toRawStringLiteral(figure.Name)))
 			if figure.Prefix != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figure.Prefix); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figure.Prefix)
+				} else {
+					targetIdent = strings.Replace(figure.Prefix.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figure.Prefix.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Prefix = %s", figureIdent, targetIdent))
 			}
 			if figure.Figure_number != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figure.Figure_number); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figure.Figure_number)
+				} else {
+					targetIdent = strings.Replace(figure.Figure_number.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figure.Figure_number.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Figure_number = %s", figureIdent, targetIdent))
 			}
 			if figure.Suffix != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figure.Suffix); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figure.Suffix)
+				} else {
+					targetIdent = strings.Replace(figure.Suffix.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figure.Suffix.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Suffix = %s", figureIdent, targetIdent))
 			}
 			if figure.Extend != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figure.Extend); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figure.Extend)
+				} else {
+					targetIdent = strings.Replace(figure.Extend.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figure.Extend.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Extend = %s", figureIdent, targetIdent))
 			}
 			if figure.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figure.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figure.Footnote)
+				} else {
+					targetIdent = strings.Replace(figure.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figure.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", figureIdent, targetIdent))
 			}
 			if figure.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figure.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figure.Level)
+				} else {
+					targetIdent = strings.Replace(figure.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figure.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", figureIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, figured_bass := range __gong__sortStageSetInstances(stage.Figured_basss, stage.Figured_bass_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(figured_bass) {
+				continue
 			}
 			figured_bassIdent := strings.Replace(figured_bass.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Figured_bass{Name: %s}).Stage(stage)", figured_bassIdent, __gong__toRawStringLiteral(figured_bass.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(figured_bass)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(figured_bass)
+				stage.RecordKnownExport(expIdent, "Figured_bass", figured_bass.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Figured_bass{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", figured_bassIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Figured_bass{Name: %s}).Stage(stage)", figured_bassIdent, __gong__toRawStringLiteral(figured_bass.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", figured_bassIdent, __gong__toRawStringLiteral(figured_bass.Name)))
 			if figured_bass.Parentheses.ToCodeString() != "" {
@@ -16490,52 +16956,59 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", figured_bassIdent, __gong__toRawStringLiteral(figured_bass.Id)))
 			for _, elem := range figured_bass.Figure {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Figure = append(%s.Figure, %s)", figured_bassIdent, figured_bassIdent, targetIdent))
 			}
 			if figured_bass.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figured_bass.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figured_bass.Footnote)
+				} else {
+					targetIdent = strings.Replace(figured_bass.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figured_bass.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", figured_bassIdent, targetIdent))
 			}
 			if figured_bass.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(figured_bass.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(figured_bass.Level)
+				} else {
+					targetIdent = strings.Replace(figured_bass.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(figured_bass.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", figured_bassIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, fingering := range __gong__sortStageSetInstances(stage.Fingerings, stage.Fingering_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(fingering) {
+				continue
 			}
 			fingeringIdent := strings.Replace(fingering.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fingering{Name: %s}).Stage(stage)", fingeringIdent, __gong__toRawStringLiteral(fingering.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(fingering)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(fingering)
+				stage.RecordKnownExport(expIdent, "Fingering", fingering.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fingering{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", fingeringIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fingering{Name: %s}).Stage(stage)", fingeringIdent, __gong__toRawStringLiteral(fingering.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", fingeringIdent, __gong__toRawStringLiteral(fingering.Name)))
 			if fingering.Substitution.ToCodeString() != "" {
@@ -16575,19 +17048,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, first_fret := range __gong__sortStageSetInstances(stage.First_frets, stage.First_fret_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(first_fret) {
+				continue
 			}
 			first_fretIdent := strings.Replace(first_fret.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.First_fret{Name: %s}).Stage(stage)", first_fretIdent, __gong__toRawStringLiteral(first_fret.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(first_fret)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(first_fret)
+				stage.RecordKnownExport(expIdent, "First_fret", first_fret.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.First_fret{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", first_fretIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.First_fret{Name: %s}).Stage(stage)", first_fretIdent, __gong__toRawStringLiteral(first_fret.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", first_fretIdent, __gong__toRawStringLiteral(first_fret.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", first_fretIdent, __gong__toRawStringLiteral(first_fret.Text)))
@@ -16601,60 +17075,64 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, for_part := range __gong__sortStageSetInstances(stage.For_parts, stage.For_part_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(for_part) {
+				continue
 			}
 			for_partIdent := strings.Replace(for_part.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.For_part{Name: %s}).Stage(stage)", for_partIdent, __gong__toRawStringLiteral(for_part.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(for_part)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(for_part)
+				stage.RecordKnownExport(expIdent, "For_part", for_part.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.For_part{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", for_partIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.For_part{Name: %s}).Stage(stage)", for_partIdent, __gong__toRawStringLiteral(for_part.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", for_partIdent, __gong__toRawStringLiteral(for_part.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", for_partIdent, for_part.Number))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", for_partIdent, __gong__toRawStringLiteral(for_part.Id)))
 			if for_part.Part_clef != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(for_part.Part_clef); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(for_part.Part_clef)
+				} else {
+					targetIdent = strings.Replace(for_part.Part_clef.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(for_part.Part_clef.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_clef = %s", for_partIdent, targetIdent))
 			}
 			if for_part.Part_transpose != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(for_part.Part_transpose); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(for_part.Part_transpose)
+				} else {
+					targetIdent = strings.Replace(for_part.Part_transpose.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(for_part.Part_transpose.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_transpose = %s", for_partIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, formatted_symbol := range __gong__sortStageSetInstances(stage.Formatted_symbols, stage.Formatted_symbol_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formatted_symbol) {
+				continue
 			}
 			formatted_symbolIdent := strings.Replace(formatted_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_symbol{Name: %s}).Stage(stage)", formatted_symbolIdent, __gong__toRawStringLiteral(formatted_symbol.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formatted_symbol)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formatted_symbol)
+				stage.RecordKnownExport(expIdent, "Formatted_symbol", formatted_symbol.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_symbol{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_symbolIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_symbol{Name: %s}).Stage(stage)", formatted_symbolIdent, __gong__toRawStringLiteral(formatted_symbol.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formatted_symbolIdent, __gong__toRawStringLiteral(formatted_symbol.Name)))
 			if formatted_symbol.Justify.ToCodeString() != "" {
@@ -16710,19 +17188,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formatted_symbol_id := range __gong__sortStageSetInstances(stage.Formatted_symbol_ids, stage.Formatted_symbol_id_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formatted_symbol_id) {
+				continue
 			}
 			formatted_symbol_idIdent := strings.Replace(formatted_symbol_id.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_symbol_id{Name: %s}).Stage(stage)", formatted_symbol_idIdent, __gong__toRawStringLiteral(formatted_symbol_id.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formatted_symbol_id)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formatted_symbol_id)
+				stage.RecordKnownExport(expIdent, "Formatted_symbol_id", formatted_symbol_id.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_symbol_id{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_symbol_idIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_symbol_id{Name: %s}).Stage(stage)", formatted_symbol_idIdent, __gong__toRawStringLiteral(formatted_symbol_id.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formatted_symbol_idIdent, __gong__toRawStringLiteral(formatted_symbol_id.Name)))
 			if formatted_symbol_id.Justify.ToCodeString() != "" {
@@ -16779,19 +17258,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formatted_text := range __gong__sortStageSetInstances(stage.Formatted_texts, stage.Formatted_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formatted_text) {
+				continue
 			}
 			formatted_textIdent := strings.Replace(formatted_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_text{Name: %s}).Stage(stage)", formatted_textIdent, __gong__toRawStringLiteral(formatted_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formatted_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formatted_text)
+				stage.RecordKnownExport(expIdent, "Formatted_text", formatted_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_text{Name: %s}).Stage(stage)", formatted_textIdent, __gong__toRawStringLiteral(formatted_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formatted_textIdent, __gong__toRawStringLiteral(formatted_text.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Lang = %s", formatted_textIdent, __gong__toRawStringLiteral(formatted_text.Lang)))
@@ -16849,19 +17329,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, formatted_text_id := range __gong__sortStageSetInstances(stage.Formatted_text_ids, stage.Formatted_text_id_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(formatted_text_id) {
+				continue
 			}
 			formatted_text_idIdent := strings.Replace(formatted_text_id.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_text_id{Name: %s}).Stage(stage)", formatted_text_idIdent, __gong__toRawStringLiteral(formatted_text_id.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(formatted_text_id)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(formatted_text_id)
+				stage.RecordKnownExport(expIdent, "Formatted_text_id", formatted_text_id.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_text_id{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_text_idIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_text_id{Name: %s}).Stage(stage)", formatted_text_idIdent, __gong__toRawStringLiteral(formatted_text_id.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", formatted_text_idIdent, __gong__toRawStringLiteral(formatted_text_id.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Lang = %s", formatted_text_idIdent, __gong__toRawStringLiteral(formatted_text_id.Lang)))
@@ -16920,60 +17401,64 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, forward := range __gong__sortStageSetInstances(stage.Forwards, stage.Forward_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(forward) {
+				continue
 			}
 			forwardIdent := strings.Replace(forward.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Forward{Name: %s}).Stage(stage)", forwardIdent, __gong__toRawStringLiteral(forward.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(forward)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(forward)
+				stage.RecordKnownExport(expIdent, "Forward", forward.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Forward{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", forwardIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Forward{Name: %s}).Stage(stage)", forwardIdent, __gong__toRawStringLiteral(forward.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", forwardIdent, __gong__toRawStringLiteral(forward.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Voice = %s", forwardIdent, __gong__toRawStringLiteral(forward.Voice)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Staff = %d", forwardIdent, forward.Staff))
 			if forward.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(forward.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(forward.Footnote)
+				} else {
+					targetIdent = strings.Replace(forward.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(forward.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", forwardIdent, targetIdent))
 			}
 			if forward.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(forward.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(forward.Level)
+				} else {
+					targetIdent = strings.Replace(forward.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(forward.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", forwardIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, frame := range __gong__sortStageSetInstances(stage.Frames, stage.Frame_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(frame) {
+				continue
 			}
 			frameIdent := strings.Replace(frame.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Frame{Name: %s}).Stage(stage)", frameIdent, __gong__toRawStringLiteral(frame.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(frame)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(frame)
+				stage.RecordKnownExport(expIdent, "Frame", frame.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Frame{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", frameIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Frame{Name: %s}).Stage(stage)", frameIdent, __gong__toRawStringLiteral(frame.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", frameIdent, __gong__toRawStringLiteral(frame.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Height = %s", frameIdent, __gong__toRawStringLiteral(frame.Height)))
@@ -16998,101 +17483,112 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Frame_strings = %d", frameIdent, frame.Frame_strings))
 			values.WriteString(fmt.Sprintf("\n\t%s.Frame_frets = %d", frameIdent, frame.Frame_frets))
 			if frame.First_fret != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(frame.First_fret); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(frame.First_fret)
+				} else {
+					targetIdent = strings.Replace(frame.First_fret.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(frame.First_fret.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.First_fret = %s", frameIdent, targetIdent))
 			}
 			for _, elem := range frame.Frame_note {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Frame_note = append(%s.Frame_note, %s)", frameIdent, frameIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, frame_note := range __gong__sortStageSetInstances(stage.Frame_notes, stage.Frame_note_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(frame_note) {
+				continue
 			}
 			frame_noteIdent := strings.Replace(frame_note.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Frame_note{Name: %s}).Stage(stage)", frame_noteIdent, __gong__toRawStringLiteral(frame_note.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(frame_note)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(frame_note)
+				stage.RecordKnownExport(expIdent, "Frame_note", frame_note.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Frame_note{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", frame_noteIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Frame_note{Name: %s}).Stage(stage)", frame_noteIdent, __gong__toRawStringLiteral(frame_note.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", frame_noteIdent, __gong__toRawStringLiteral(frame_note.Name)))
 			if frame_note.String_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(frame_note.String_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(frame_note.String_XSD)
+				} else {
+					targetIdent = strings.Replace(frame_note.String_XSD.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(frame_note.String_XSD.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.String_XSD = %s", frame_noteIdent, targetIdent))
 			}
 			if frame_note.Fret != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(frame_note.Fret); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(frame_note.Fret)
+				} else {
+					targetIdent = strings.Replace(frame_note.Fret.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(frame_note.Fret.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Fret = %s", frame_noteIdent, targetIdent))
 			}
 			if frame_note.Fingering != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(frame_note.Fingering); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(frame_note.Fingering)
+				} else {
+					targetIdent = strings.Replace(frame_note.Fingering.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(frame_note.Fingering.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Fingering = %s", frame_noteIdent, targetIdent))
 			}
 			if frame_note.Barre != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(frame_note.Barre); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(frame_note.Barre)
+				} else {
+					targetIdent = strings.Replace(frame_note.Barre.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(frame_note.Barre.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Barre = %s", frame_noteIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, fret := range __gong__sortStageSetInstances(stage.Frets, stage.Fret_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(fret) {
+				continue
 			}
 			fretIdent := strings.Replace(fret.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fret{Name: %s}).Stage(stage)", fretIdent, __gong__toRawStringLiteral(fret.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(fret)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(fret)
+				stage.RecordKnownExport(expIdent, "Fret", fret.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fret{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", fretIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fret{Name: %s}).Stage(stage)", fretIdent, __gong__toRawStringLiteral(fret.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", fretIdent, __gong__toRawStringLiteral(fret.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Font_family = %s", fretIdent, __gong__toRawStringLiteral(fret.Font_family)))
@@ -17113,19 +17609,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, glass := range __gong__sortStageSetInstances(stage.Glasss, stage.Glass_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(glass) {
+				continue
 			}
 			glassIdent := strings.Replace(glass.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glass{Name: %s}).Stage(stage)", glassIdent, __gong__toRawStringLiteral(glass.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(glass)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(glass)
+				stage.RecordKnownExport(expIdent, "Glass", glass.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glass{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glassIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glass{Name: %s}).Stage(stage)", glassIdent, __gong__toRawStringLiteral(glass.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", glassIdent, __gong__toRawStringLiteral(glass.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", glassIdent, __gong__toRawStringLiteral(glass.Smufl)))
@@ -17138,19 +17635,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, glissando := range __gong__sortStageSetInstances(stage.Glissandos, stage.Glissando_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(glissando) {
+				continue
 			}
 			glissandoIdent := strings.Replace(glissando.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glissando{Name: %s}).Stage(stage)", glissandoIdent, __gong__toRawStringLiteral(glissando.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(glissando)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(glissando)
+				stage.RecordKnownExport(expIdent, "Glissando", glissando.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glissando{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glissandoIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glissando{Name: %s}).Stage(stage)", glissandoIdent, __gong__toRawStringLiteral(glissando.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", glissandoIdent, __gong__toRawStringLiteral(glissando.Name)))
 			if glissando.Type_XSD.ToCodeString() != "" {
@@ -17189,19 +17687,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, glyph := range __gong__sortStageSetInstances(stage.Glyphs, stage.Glyph_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(glyph) {
+				continue
 			}
 			glyphIdent := strings.Replace(glyph.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glyph{Name: %s}).Stage(stage)", glyphIdent, __gong__toRawStringLiteral(glyph.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(glyph)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(glyph)
+				stage.RecordKnownExport(expIdent, "Glyph", glyph.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glyph{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glyphIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glyph{Name: %s}).Stage(stage)", glyphIdent, __gong__toRawStringLiteral(glyph.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", glyphIdent, __gong__toRawStringLiteral(glyph.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", glyphIdent, __gong__toRawStringLiteral(glyph.Type_XSD)))
@@ -17210,19 +17709,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, grace := range __gong__sortStageSetInstances(stage.Graces, stage.Grace_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(grace) {
+				continue
 			}
 			graceIdent := strings.Replace(grace.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Grace{Name: %s}).Stage(stage)", graceIdent, __gong__toRawStringLiteral(grace.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(grace)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(grace)
+				stage.RecordKnownExport(expIdent, "Grace", grace.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Grace{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", graceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Grace{Name: %s}).Stage(stage)", graceIdent, __gong__toRawStringLiteral(grace.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", graceIdent, __gong__toRawStringLiteral(grace.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Steal_time_previous = %s", graceIdent, __gong__toRawStringLiteral(grace.Steal_time_previous)))
@@ -17237,19 +17737,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, group_barline := range __gong__sortStageSetInstances(stage.Group_barlines, stage.Group_barline_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(group_barline) {
+				continue
 			}
 			group_barlineIdent := strings.Replace(group_barline.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_barline{Name: %s}).Stage(stage)", group_barlineIdent, __gong__toRawStringLiteral(group_barline.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(group_barline)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(group_barline)
+				stage.RecordKnownExport(expIdent, "Group_barline", group_barline.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_barline{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", group_barlineIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_barline{Name: %s}).Stage(stage)", group_barlineIdent, __gong__toRawStringLiteral(group_barline.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", group_barlineIdent, __gong__toRawStringLiteral(group_barline.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", group_barlineIdent, __gong__toRawStringLiteral(group_barline.Color)))
@@ -17262,19 +17763,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, group_name := range __gong__sortStageSetInstances(stage.Group_names, stage.Group_name_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(group_name) {
+				continue
 			}
 			group_nameIdent := strings.Replace(group_name.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_name{Name: %s}).Stage(stage)", group_nameIdent, __gong__toRawStringLiteral(group_name.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(group_name)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(group_name)
+				stage.RecordKnownExport(expIdent, "Group_name", group_name.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_name{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", group_nameIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_name{Name: %s}).Stage(stage)", group_nameIdent, __gong__toRawStringLiteral(group_name.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", group_nameIdent, __gong__toRawStringLiteral(group_name.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", group_nameIdent, __gong__toRawStringLiteral(group_name.Default_x)))
@@ -17304,19 +17806,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, group_symbol := range __gong__sortStageSetInstances(stage.Group_symbols, stage.Group_symbol_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(group_symbol) {
+				continue
 			}
 			group_symbolIdent := strings.Replace(group_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_symbol{Name: %s}).Stage(stage)", group_symbolIdent, __gong__toRawStringLiteral(group_symbol.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(group_symbol)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(group_symbol)
+				stage.RecordKnownExport(expIdent, "Group_symbol", group_symbol.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_symbol{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", group_symbolIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_symbol{Name: %s}).Stage(stage)", group_symbolIdent, __gong__toRawStringLiteral(group_symbol.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", group_symbolIdent, __gong__toRawStringLiteral(group_symbol.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", group_symbolIdent, __gong__toRawStringLiteral(group_symbol.Default_x)))
@@ -17333,19 +17836,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, grouping := range __gong__sortStageSetInstances(stage.Groupings, stage.Grouping_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(grouping) {
+				continue
 			}
 			groupingIdent := strings.Replace(grouping.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Grouping{Name: %s}).Stage(stage)", groupingIdent, __gong__toRawStringLiteral(grouping.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(grouping)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(grouping)
+				stage.RecordKnownExport(expIdent, "Grouping", grouping.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Grouping{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", groupingIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Grouping{Name: %s}).Stage(stage)", groupingIdent, __gong__toRawStringLiteral(grouping.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", groupingIdent, __gong__toRawStringLiteral(grouping.Name)))
 			if grouping.Type_XSD.ToCodeString() != "" {
@@ -17357,32 +17861,37 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Member_of = %s", groupingIdent, __gong__toRawStringLiteral(grouping.Member_of)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", groupingIdent, __gong__toRawStringLiteral(grouping.Id)))
 			for _, elem := range grouping.Feature {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Feature = append(%s.Feature, %s)", groupingIdent, groupingIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, hammer_on_pull_off := range __gong__sortStageSetInstances(stage.Hammer_on_pull_offs, stage.Hammer_on_pull_off_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(hammer_on_pull_off) {
+				continue
 			}
 			hammer_on_pull_offIdent := strings.Replace(hammer_on_pull_off.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hammer_on_pull_off{Name: %s}).Stage(stage)", hammer_on_pull_offIdent, __gong__toRawStringLiteral(hammer_on_pull_off.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(hammer_on_pull_off)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(hammer_on_pull_off)
+				stage.RecordKnownExport(expIdent, "Hammer_on_pull_off", hammer_on_pull_off.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hammer_on_pull_off{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", hammer_on_pull_offIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hammer_on_pull_off{Name: %s}).Stage(stage)", hammer_on_pull_offIdent, __gong__toRawStringLiteral(hammer_on_pull_off.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", hammer_on_pull_offIdent, __gong__toRawStringLiteral(hammer_on_pull_off.Name)))
 			if hammer_on_pull_off.Type_XSD.ToCodeString() != "" {
@@ -17418,19 +17927,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, handbell := range __gong__sortStageSetInstances(stage.Handbells, stage.Handbell_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(handbell) {
+				continue
 			}
 			handbellIdent := strings.Replace(handbell.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Handbell{Name: %s}).Stage(stage)", handbellIdent, __gong__toRawStringLiteral(handbell.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(handbell)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(handbell)
+				stage.RecordKnownExport(expIdent, "Handbell", handbell.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Handbell{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", handbellIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Handbell{Name: %s}).Stage(stage)", handbellIdent, __gong__toRawStringLiteral(handbell.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", handbellIdent, __gong__toRawStringLiteral(handbell.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", handbellIdent, __gong__toRawStringLiteral(handbell.Default_x)))
@@ -17464,19 +17974,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, harmon_closed := range __gong__sortStageSetInstances(stage.Harmon_closeds, stage.Harmon_closed_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(harmon_closed) {
+				continue
 			}
 			harmon_closedIdent := strings.Replace(harmon_closed.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmon_closed{Name: %s}).Stage(stage)", harmon_closedIdent, __gong__toRawStringLiteral(harmon_closed.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(harmon_closed)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(harmon_closed)
+				stage.RecordKnownExport(expIdent, "Harmon_closed", harmon_closed.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmon_closed{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmon_closedIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmon_closed{Name: %s}).Stage(stage)", harmon_closedIdent, __gong__toRawStringLiteral(harmon_closed.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", harmon_closedIdent, __gong__toRawStringLiteral(harmon_closed.Name)))
 			if harmon_closed.Location.ToCodeString() != "" {
@@ -17493,19 +18004,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, harmon_mute := range __gong__sortStageSetInstances(stage.Harmon_mutes, stage.Harmon_mute_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(harmon_mute) {
+				continue
 			}
 			harmon_muteIdent := strings.Replace(harmon_mute.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmon_mute{Name: %s}).Stage(stage)", harmon_muteIdent, __gong__toRawStringLiteral(harmon_mute.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(harmon_mute)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(harmon_mute)
+				stage.RecordKnownExport(expIdent, "Harmon_mute", harmon_mute.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmon_mute{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmon_muteIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmon_mute{Name: %s}).Stage(stage)", harmon_muteIdent, __gong__toRawStringLiteral(harmon_mute.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", harmon_muteIdent, __gong__toRawStringLiteral(harmon_mute.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", harmon_muteIdent, __gong__toRawStringLiteral(harmon_mute.Default_x)))
@@ -17531,32 +18043,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				values.WriteString(fmt.Sprintf("\n\t%s.Placement = \"\"", harmon_muteIdent))
 			}
 			if harmon_mute.Harmon_closed != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmon_mute.Harmon_closed); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmon_mute.Harmon_closed)
+				} else {
+					targetIdent = strings.Replace(harmon_mute.Harmon_closed.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmon_mute.Harmon_closed.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Harmon_closed = %s", harmon_muteIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, harmonic := range __gong__sortStageSetInstances(stage.Harmonics, stage.Harmonic_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(harmonic) {
+				continue
 			}
 			harmonicIdent := strings.Replace(harmonic.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmonic{Name: %s}).Stage(stage)", harmonicIdent, __gong__toRawStringLiteral(harmonic.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(harmonic)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(harmonic)
+				stage.RecordKnownExport(expIdent, "Harmonic", harmonic.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmonic{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmonicIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmonic{Name: %s}).Stage(stage)", harmonicIdent, __gong__toRawStringLiteral(harmonic.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", harmonicIdent, __gong__toRawStringLiteral(harmonic.Name)))
 			if harmonic.Print_object.ToCodeString() != "" {
@@ -17595,19 +18109,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, harmony := range __gong__sortStageSetInstances(stage.Harmonys, stage.Harmony_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(harmony) {
+				continue
 			}
 			harmonyIdent := strings.Replace(harmony.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmony{Name: %s}).Stage(stage)", harmonyIdent, __gong__toRawStringLiteral(harmony.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(harmony)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(harmony)
+				stage.RecordKnownExport(expIdent, "Harmony", harmony.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmony{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmonyIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmony{Name: %s}).Stage(stage)", harmonyIdent, __gong__toRawStringLiteral(harmony.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", harmonyIdent, __gong__toRawStringLiteral(harmony.Name)))
 			if harmony.Type_XSD.ToCodeString() != "" {
@@ -17656,132 +18171,147 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", harmonyIdent, __gong__toRawStringLiteral(harmony.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Staff = %d", harmonyIdent, harmony.Staff))
 			if harmony.Root != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Root); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Root)
+				} else {
+					targetIdent = strings.Replace(harmony.Root.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Root.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Root = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Numeral != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Numeral); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Numeral)
+				} else {
+					targetIdent = strings.Replace(harmony.Numeral.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Numeral.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Numeral = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Function != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Function); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Function)
+				} else {
+					targetIdent = strings.Replace(harmony.Function.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Function.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Function = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Kind != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Kind); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Kind)
+				} else {
+					targetIdent = strings.Replace(harmony.Kind.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Kind.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Kind = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Inversion != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Inversion); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Inversion)
+				} else {
+					targetIdent = strings.Replace(harmony.Inversion.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Inversion.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Inversion = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Bass != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Bass); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Bass)
+				} else {
+					targetIdent = strings.Replace(harmony.Bass.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Bass.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bass = %s", harmonyIdent, targetIdent))
 			}
 			for _, elem := range harmony.Degree {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Degree = append(%s.Degree, %s)", harmonyIdent, harmonyIdent, targetIdent))
 			}
 			if harmony.Frame != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Frame); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Frame)
+				} else {
+					targetIdent = strings.Replace(harmony.Frame.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Frame.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Frame = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Offset != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Offset); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Offset)
+				} else {
+					targetIdent = strings.Replace(harmony.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Offset = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Footnote)
+				} else {
+					targetIdent = strings.Replace(harmony.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", harmonyIdent, targetIdent))
 			}
 			if harmony.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(harmony.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(harmony.Level)
+				} else {
+					targetIdent = strings.Replace(harmony.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(harmony.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", harmonyIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, harmony_alter := range __gong__sortStageSetInstances(stage.Harmony_alters, stage.Harmony_alter_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(harmony_alter) {
+				continue
 			}
 			harmony_alterIdent := strings.Replace(harmony_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmony_alter{Name: %s}).Stage(stage)", harmony_alterIdent, __gong__toRawStringLiteral(harmony_alter.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(harmony_alter)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(harmony_alter)
+				stage.RecordKnownExport(expIdent, "Harmony_alter", harmony_alter.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmony_alter{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmony_alterIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmony_alter{Name: %s}).Stage(stage)", harmony_alterIdent, __gong__toRawStringLiteral(harmony_alter.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", harmony_alterIdent, __gong__toRawStringLiteral(harmony_alter.Name)))
 			if harmony_alter.Location.ToCodeString() != "" {
@@ -17816,19 +18346,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, harp_pedals := range __gong__sortStageSetInstances(stage.Harp_pedalss, stage.Harp_pedals_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(harp_pedals) {
+				continue
 			}
 			harp_pedalsIdent := strings.Replace(harp_pedals.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harp_pedals{Name: %s}).Stage(stage)", harp_pedalsIdent, __gong__toRawStringLiteral(harp_pedals.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(harp_pedals)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(harp_pedals)
+				stage.RecordKnownExport(expIdent, "Harp_pedals", harp_pedals.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harp_pedals{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harp_pedalsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harp_pedals{Name: %s}).Stage(stage)", harp_pedalsIdent, __gong__toRawStringLiteral(harp_pedals.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", harp_pedalsIdent, __gong__toRawStringLiteral(harp_pedals.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", harp_pedalsIdent, __gong__toRawStringLiteral(harp_pedals.Default_x)))
@@ -17860,32 +18391,37 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", harp_pedalsIdent, __gong__toRawStringLiteral(harp_pedals.Id)))
 			for _, elem := range harp_pedals.Pedal_tuning {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pedal_tuning = append(%s.Pedal_tuning, %s)", harp_pedalsIdent, harp_pedalsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, heel_toe := range __gong__sortStageSetInstances(stage.Heel_toes, stage.Heel_toe_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(heel_toe) {
+				continue
 			}
 			heel_toeIdent := strings.Replace(heel_toe.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Heel_toe{Name: %s}).Stage(stage)", heel_toeIdent, __gong__toRawStringLiteral(heel_toe.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(heel_toe)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(heel_toe)
+				stage.RecordKnownExport(expIdent, "Heel_toe", heel_toe.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Heel_toe{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", heel_toeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Heel_toe{Name: %s}).Stage(stage)", heel_toeIdent, __gong__toRawStringLiteral(heel_toe.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", heel_toeIdent, __gong__toRawStringLiteral(heel_toe.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", heel_toeIdent, __gong__toRawStringLiteral(heel_toe.Default_x)))
@@ -17919,19 +18455,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, hole := range __gong__sortStageSetInstances(stage.Holes, stage.Hole_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(hole) {
+				continue
 			}
 			holeIdent := strings.Replace(hole.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hole{Name: %s}).Stage(stage)", holeIdent, __gong__toRawStringLiteral(hole.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(hole)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(hole)
+				stage.RecordKnownExport(expIdent, "Hole", hole.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hole{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", holeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hole{Name: %s}).Stage(stage)", holeIdent, __gong__toRawStringLiteral(hole.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", holeIdent, __gong__toRawStringLiteral(hole.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", holeIdent, __gong__toRawStringLiteral(hole.Default_x)))
@@ -17959,32 +18496,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Hole_type = %s", holeIdent, __gong__toRawStringLiteral(hole.Hole_type)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Hole_shape = %s", holeIdent, __gong__toRawStringLiteral(hole.Hole_shape)))
 			if hole.Hole_closed != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(hole.Hole_closed); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(hole.Hole_closed)
+				} else {
+					targetIdent = strings.Replace(hole.Hole_closed.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(hole.Hole_closed.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Hole_closed = %s", holeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, hole_closed := range __gong__sortStageSetInstances(stage.Hole_closeds, stage.Hole_closed_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(hole_closed) {
+				continue
 			}
 			hole_closedIdent := strings.Replace(hole_closed.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hole_closed{Name: %s}).Stage(stage)", hole_closedIdent, __gong__toRawStringLiteral(hole_closed.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(hole_closed)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(hole_closed)
+				stage.RecordKnownExport(expIdent, "Hole_closed", hole_closed.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hole_closed{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", hole_closedIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hole_closed{Name: %s}).Stage(stage)", hole_closedIdent, __gong__toRawStringLiteral(hole_closed.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", hole_closedIdent, __gong__toRawStringLiteral(hole_closed.Name)))
 			if hole_closed.Location.ToCodeString() != "" {
@@ -18001,19 +18540,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, horizontal_turn := range __gong__sortStageSetInstances(stage.Horizontal_turns, stage.Horizontal_turn_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(horizontal_turn) {
+				continue
 			}
 			horizontal_turnIdent := strings.Replace(horizontal_turn.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Horizontal_turn{Name: %s}).Stage(stage)", horizontal_turnIdent, __gong__toRawStringLiteral(horizontal_turn.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(horizontal_turn)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(horizontal_turn)
+				stage.RecordKnownExport(expIdent, "Horizontal_turn", horizontal_turn.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Horizontal_turn{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", horizontal_turnIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Horizontal_turn{Name: %s}).Stage(stage)", horizontal_turnIdent, __gong__toRawStringLiteral(horizontal_turn.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", horizontal_turnIdent, __gong__toRawStringLiteral(horizontal_turn.Name)))
 			if horizontal_turn.Slash.ToCodeString() != "" {
@@ -18070,89 +18610,105 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, identification := range __gong__sortStageSetInstances(stage.Identifications, stage.Identification_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(identification) {
+				continue
 			}
 			identificationIdent := strings.Replace(identification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Identification{Name: %s}).Stage(stage)", identificationIdent, __gong__toRawStringLiteral(identification.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(identification)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(identification)
+				stage.RecordKnownExport(expIdent, "Identification", identification.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Identification{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", identificationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Identification{Name: %s}).Stage(stage)", identificationIdent, __gong__toRawStringLiteral(identification.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", identificationIdent, __gong__toRawStringLiteral(identification.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Source = %s", identificationIdent, __gong__toRawStringLiteral(identification.Source)))
 			for _, elem := range identification.Creator {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Creator = append(%s.Creator, %s)", identificationIdent, identificationIdent, targetIdent))
 			}
 			for _, elem := range identification.Rights {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rights = append(%s.Rights, %s)", identificationIdent, identificationIdent, targetIdent))
 			}
 			if identification.Encoding != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(identification.Encoding); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(identification.Encoding)
+				} else {
+					targetIdent = strings.Replace(identification.Encoding.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(identification.Encoding.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Encoding = %s", identificationIdent, targetIdent))
 			}
 			for _, elem := range identification.Relation {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Relation = append(%s.Relation, %s)", identificationIdent, identificationIdent, targetIdent))
 			}
 			if identification.Miscellaneous != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(identification.Miscellaneous); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(identification.Miscellaneous)
+				} else {
+					targetIdent = strings.Replace(identification.Miscellaneous.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(identification.Miscellaneous.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Miscellaneous = %s", identificationIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, image := range __gong__sortStageSetInstances(stage.Images, stage.Image_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(image) {
+				continue
 			}
 			imageIdent := strings.Replace(image.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Image{Name: %s}).Stage(stage)", imageIdent, __gong__toRawStringLiteral(image.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(image)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(image)
+				stage.RecordKnownExport(expIdent, "Image", image.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Image{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", imageIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Image{Name: %s}).Stage(stage)", imageIdent, __gong__toRawStringLiteral(image.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", imageIdent, __gong__toRawStringLiteral(image.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Source = %s", imageIdent, __gong__toRawStringLiteral(image.Source)))
@@ -18178,19 +18734,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, instrument := range __gong__sortStageSetInstances(stage.Instruments, stage.Instrument_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(instrument) {
+				continue
 			}
 			instrumentIdent := strings.Replace(instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument{Name: %s}).Stage(stage)", instrumentIdent, __gong__toRawStringLiteral(instrument.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(instrument)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(instrument)
+				stage.RecordKnownExport(expIdent, "Instrument", instrument.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", instrumentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument{Name: %s}).Stage(stage)", instrumentIdent, __gong__toRawStringLiteral(instrument.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", instrumentIdent, __gong__toRawStringLiteral(instrument.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", instrumentIdent, __gong__toRawStringLiteral(instrument.Id)))
@@ -18198,19 +18755,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, instrument_change := range __gong__sortStageSetInstances(stage.Instrument_changes, stage.Instrument_change_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(instrument_change) {
+				continue
 			}
 			instrument_changeIdent := strings.Replace(instrument_change.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument_change{Name: %s}).Stage(stage)", instrument_changeIdent, __gong__toRawStringLiteral(instrument_change.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(instrument_change)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(instrument_change)
+				stage.RecordKnownExport(expIdent, "Instrument_change", instrument_change.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument_change{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", instrument_changeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument_change{Name: %s}).Stage(stage)", instrument_changeIdent, __gong__toRawStringLiteral(instrument_change.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", instrument_changeIdent, __gong__toRawStringLiteral(instrument_change.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", instrument_changeIdent, __gong__toRawStringLiteral(instrument_change.Id)))
@@ -18218,32 +18776,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Solo = %s", instrument_changeIdent, __gong__toRawStringLiteral(instrument_change.Solo)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Ensemble = %s", instrument_changeIdent, __gong__toRawStringLiteral(instrument_change.Ensemble)))
 			if instrument_change.Virtual_instrument != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(instrument_change.Virtual_instrument); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(instrument_change.Virtual_instrument)
+				} else {
+					targetIdent = strings.Replace(instrument_change.Virtual_instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(instrument_change.Virtual_instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Virtual_instrument = %s", instrument_changeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, instrument_link := range __gong__sortStageSetInstances(stage.Instrument_links, stage.Instrument_link_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(instrument_link) {
+				continue
 			}
 			instrument_linkIdent := strings.Replace(instrument_link.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument_link{Name: %s}).Stage(stage)", instrument_linkIdent, __gong__toRawStringLiteral(instrument_link.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(instrument_link)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(instrument_link)
+				stage.RecordKnownExport(expIdent, "Instrument_link", instrument_link.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument_link{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", instrument_linkIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument_link{Name: %s}).Stage(stage)", instrument_linkIdent, __gong__toRawStringLiteral(instrument_link.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", instrument_linkIdent, __gong__toRawStringLiteral(instrument_link.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", instrument_linkIdent, __gong__toRawStringLiteral(instrument_link.Id)))
@@ -18251,19 +18811,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, interchangeable := range __gong__sortStageSetInstances(stage.Interchangeables, stage.Interchangeable_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(interchangeable) {
+				continue
 			}
 			interchangeableIdent := strings.Replace(interchangeable.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Interchangeable{Name: %s}).Stage(stage)", interchangeableIdent, __gong__toRawStringLiteral(interchangeable.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(interchangeable)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(interchangeable)
+				stage.RecordKnownExport(expIdent, "Interchangeable", interchangeable.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Interchangeable{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", interchangeableIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Interchangeable{Name: %s}).Stage(stage)", interchangeableIdent, __gong__toRawStringLiteral(interchangeable.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", interchangeableIdent, __gong__toRawStringLiteral(interchangeable.Name)))
 			if interchangeable.Symbol.ToCodeString() != "" {
@@ -18287,19 +18848,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, inversion := range __gong__sortStageSetInstances(stage.Inversions, stage.Inversion_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(inversion) {
+				continue
 			}
 			inversionIdent := strings.Replace(inversion.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Inversion{Name: %s}).Stage(stage)", inversionIdent, __gong__toRawStringLiteral(inversion.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(inversion)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(inversion)
+				stage.RecordKnownExport(expIdent, "Inversion", inversion.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Inversion{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", inversionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Inversion{Name: %s}).Stage(stage)", inversionIdent, __gong__toRawStringLiteral(inversion.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", inversionIdent, __gong__toRawStringLiteral(inversion.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", inversionIdent, __gong__toRawStringLiteral(inversion.Text)))
@@ -18325,19 +18887,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, key := range __gong__sortStageSetInstances(stage.Keys, stage.Key_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(key) {
+				continue
 			}
 			keyIdent := strings.Replace(key.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key{Name: %s}).Stage(stage)", keyIdent, __gong__toRawStringLiteral(key.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(key)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(key)
+				stage.RecordKnownExport(expIdent, "Key", key.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", keyIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key{Name: %s}).Stage(stage)", keyIdent, __gong__toRawStringLiteral(key.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", keyIdent, __gong__toRawStringLiteral(key.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", keyIdent, key.Number))
@@ -18373,52 +18936,59 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Key_alter = %s", keyIdent, __gong__toRawStringLiteral(key.Key_alter)))
 			if key.Cancel != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(key.Cancel); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(key.Cancel)
+				} else {
+					targetIdent = strings.Replace(key.Cancel.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(key.Cancel.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Cancel = %s", keyIdent, targetIdent))
 			}
 			if key.Key_accidental != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(key.Key_accidental); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(key.Key_accidental)
+				} else {
+					targetIdent = strings.Replace(key.Key_accidental.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(key.Key_accidental.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Key_accidental = %s", keyIdent, targetIdent))
 			}
 			for _, elem := range key.Key_octave {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Key_octave = append(%s.Key_octave, %s)", keyIdent, keyIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, key_accidental := range __gong__sortStageSetInstances(stage.Key_accidentals, stage.Key_accidental_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(key_accidental) {
+				continue
 			}
 			key_accidentalIdent := strings.Replace(key_accidental.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key_accidental{Name: %s}).Stage(stage)", key_accidentalIdent, __gong__toRawStringLiteral(key_accidental.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(key_accidental)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(key_accidental)
+				stage.RecordKnownExport(expIdent, "Key_accidental", key_accidental.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key_accidental{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", key_accidentalIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key_accidental{Name: %s}).Stage(stage)", key_accidentalIdent, __gong__toRawStringLiteral(key_accidental.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", key_accidentalIdent, __gong__toRawStringLiteral(key_accidental.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", key_accidentalIdent, __gong__toRawStringLiteral(key_accidental.Smufl)))
@@ -18431,19 +19001,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, key_octave := range __gong__sortStageSetInstances(stage.Key_octaves, stage.Key_octave_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(key_octave) {
+				continue
 			}
 			key_octaveIdent := strings.Replace(key_octave.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key_octave{Name: %s}).Stage(stage)", key_octaveIdent, __gong__toRawStringLiteral(key_octave.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(key_octave)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(key_octave)
+				stage.RecordKnownExport(expIdent, "Key_octave", key_octave.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key_octave{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", key_octaveIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key_octave{Name: %s}).Stage(stage)", key_octaveIdent, __gong__toRawStringLiteral(key_octave.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", key_octaveIdent, __gong__toRawStringLiteral(key_octave.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", key_octaveIdent, key_octave.Number))
@@ -18457,19 +19028,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, kind := range __gong__sortStageSetInstances(stage.Kinds, stage.Kind_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(kind) {
+				continue
 			}
 			kindIdent := strings.Replace(kind.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Kind{Name: %s}).Stage(stage)", kindIdent, __gong__toRawStringLiteral(kind.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(kind)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(kind)
+				stage.RecordKnownExport(expIdent, "Kind", kind.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Kind{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", kindIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Kind{Name: %s}).Stage(stage)", kindIdent, __gong__toRawStringLiteral(kind.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", kindIdent, __gong__toRawStringLiteral(kind.Name)))
 			if kind.Use_symbols.ToCodeString() != "" {
@@ -18529,19 +19101,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, level := range __gong__sortStageSetInstances(stage.Levels, stage.Level_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(level) {
+				continue
 			}
 			levelIdent := strings.Replace(level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Level{Name: %s}).Stage(stage)", levelIdent, __gong__toRawStringLiteral(level.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(level)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(level)
+				stage.RecordKnownExport(expIdent, "Level", level.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Level{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", levelIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Level{Name: %s}).Stage(stage)", levelIdent, __gong__toRawStringLiteral(level.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", levelIdent, __gong__toRawStringLiteral(level.Name)))
 			if level.Reference_XSD.ToCodeString() != "" {
@@ -18574,19 +19147,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, line_detail := range __gong__sortStageSetInstances(stage.Line_details, stage.Line_detail_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(line_detail) {
+				continue
 			}
 			line_detailIdent := strings.Replace(line_detail.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Line_detail{Name: %s}).Stage(stage)", line_detailIdent, __gong__toRawStringLiteral(line_detail.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(line_detail)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(line_detail)
+				stage.RecordKnownExport(expIdent, "Line_detail", line_detail.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Line_detail{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", line_detailIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Line_detail{Name: %s}).Stage(stage)", line_detailIdent, __gong__toRawStringLiteral(line_detail.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", line_detailIdent, __gong__toRawStringLiteral(line_detail.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Line = %d", line_detailIdent, line_detail.Line))
@@ -18606,19 +19180,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, line_width := range __gong__sortStageSetInstances(stage.Line_widths, stage.Line_width_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(line_width) {
+				continue
 			}
 			line_widthIdent := strings.Replace(line_width.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Line_width{Name: %s}).Stage(stage)", line_widthIdent, __gong__toRawStringLiteral(line_width.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(line_width)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(line_width)
+				stage.RecordKnownExport(expIdent, "Line_width", line_width.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Line_width{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", line_widthIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Line_width{Name: %s}).Stage(stage)", line_widthIdent, __gong__toRawStringLiteral(line_width.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", line_widthIdent, __gong__toRawStringLiteral(line_width.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", line_widthIdent, __gong__toRawStringLiteral(line_width.Type_XSD)))
@@ -18627,19 +19202,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, link := range __gong__sortStageSetInstances(stage.Links, stage.Link_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(link) {
+				continue
 			}
 			linkIdent := strings.Replace(link.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Link{Name: %s}).Stage(stage)", linkIdent, __gong__toRawStringLiteral(link.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(link)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(link)
+				stage.RecordKnownExport(expIdent, "Link", link.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Link{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linkIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Link{Name: %s}).Stage(stage)", linkIdent, __gong__toRawStringLiteral(link.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", linkIdent, __gong__toRawStringLiteral(link.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NameXSD = %s", linkIdent, __gong__toRawStringLiteral(link.NameXSD)))
@@ -18659,117 +19235,141 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, listen := range __gong__sortStageSetInstances(stage.Listens, stage.Listen_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(listen) {
+				continue
 			}
 			listenIdent := strings.Replace(listen.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Listen{Name: %s}).Stage(stage)", listenIdent, __gong__toRawStringLiteral(listen.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(listen)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(listen)
+				stage.RecordKnownExport(expIdent, "Listen", listen.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Listen{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", listenIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Listen{Name: %s}).Stage(stage)", listenIdent, __gong__toRawStringLiteral(listen.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", listenIdent, __gong__toRawStringLiteral(listen.Name)))
 			for _, elem := range listen.Assess {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Assess = append(%s.Assess, %s)", listenIdent, listenIdent, targetIdent))
 			}
 			for _, elem := range listen.Wait {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Wait = append(%s.Wait, %s)", listenIdent, listenIdent, targetIdent))
 			}
 			for _, elem := range listen.Other_listen {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_listen = append(%s.Other_listen, %s)", listenIdent, listenIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, listening := range __gong__sortStageSetInstances(stage.Listenings, stage.Listening_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(listening) {
+				continue
 			}
 			listeningIdent := strings.Replace(listening.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Listening{Name: %s}).Stage(stage)", listeningIdent, __gong__toRawStringLiteral(listening.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(listening)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(listening)
+				stage.RecordKnownExport(expIdent, "Listening", listening.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Listening{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", listeningIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Listening{Name: %s}).Stage(stage)", listeningIdent, __gong__toRawStringLiteral(listening.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", listeningIdent, __gong__toRawStringLiteral(listening.Name)))
 			for _, elem := range listening.Sync {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Sync = append(%s.Sync, %s)", listeningIdent, listeningIdent, targetIdent))
 			}
 			for _, elem := range listening.Other_listening {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_listening = append(%s.Other_listening, %s)", listeningIdent, listeningIdent, targetIdent))
 			}
 			if listening.Offset != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(listening.Offset); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(listening.Offset)
+				} else {
+					targetIdent = strings.Replace(listening.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(listening.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Offset = %s", listeningIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, lyric := range __gong__sortStageSetInstances(stage.Lyrics, stage.Lyric_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(lyric) {
+				continue
 			}
 			lyricIdent := strings.Replace(lyric.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric{Name: %s}).Stage(stage)", lyricIdent, __gong__toRawStringLiteral(lyric.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(lyric)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(lyric)
+				stage.RecordKnownExport(expIdent, "Lyric", lyric.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lyricIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric{Name: %s}).Stage(stage)", lyricIdent, __gong__toRawStringLiteral(lyric.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", lyricIdent, __gong__toRawStringLiteral(lyric.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %s", lyricIdent, __gong__toRawStringLiteral(lyric.Number)))
@@ -18806,72 +19406,81 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.End_line = %s", lyricIdent, __gong__toRawStringLiteral(lyric.End_line)))
 			values.WriteString(fmt.Sprintf("\n\t%s.End_paragraph = %s", lyricIdent, __gong__toRawStringLiteral(lyric.End_paragraph)))
 			if lyric.Text != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(lyric.Text); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(lyric.Text)
+				} else {
+					targetIdent = strings.Replace(lyric.Text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(lyric.Text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Text = %s", lyricIdent, targetIdent))
 			}
 			for _, elem := range lyric.Elision {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Elision = append(%s.Elision, %s)", lyricIdent, lyricIdent, targetIdent))
 			}
 			if lyric.Extend != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(lyric.Extend); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(lyric.Extend)
+				} else {
+					targetIdent = strings.Replace(lyric.Extend.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(lyric.Extend.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Extend = %s", lyricIdent, targetIdent))
 			}
 			if lyric.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(lyric.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(lyric.Footnote)
+				} else {
+					targetIdent = strings.Replace(lyric.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(lyric.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", lyricIdent, targetIdent))
 			}
 			if lyric.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(lyric.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(lyric.Level)
+				} else {
+					targetIdent = strings.Replace(lyric.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(lyric.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", lyricIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, lyric_font := range __gong__sortStageSetInstances(stage.Lyric_fonts, stage.Lyric_font_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(lyric_font) {
+				continue
 			}
 			lyric_fontIdent := strings.Replace(lyric_font.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric_font{Name: %s}).Stage(stage)", lyric_fontIdent, __gong__toRawStringLiteral(lyric_font.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(lyric_font)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(lyric_font)
+				stage.RecordKnownExport(expIdent, "Lyric_font", lyric_font.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric_font{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lyric_fontIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric_font{Name: %s}).Stage(stage)", lyric_fontIdent, __gong__toRawStringLiteral(lyric_font.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", lyric_fontIdent, __gong__toRawStringLiteral(lyric_font.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %s", lyric_fontIdent, __gong__toRawStringLiteral(lyric_font.Number)))
@@ -18892,19 +19501,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, lyric_language := range __gong__sortStageSetInstances(stage.Lyric_languages, stage.Lyric_language_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(lyric_language) {
+				continue
 			}
 			lyric_languageIdent := strings.Replace(lyric_language.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric_language{Name: %s}).Stage(stage)", lyric_languageIdent, __gong__toRawStringLiteral(lyric_language.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(lyric_language)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(lyric_language)
+				stage.RecordKnownExport(expIdent, "Lyric_language", lyric_language.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric_language{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lyric_languageIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric_language{Name: %s}).Stage(stage)", lyric_languageIdent, __gong__toRawStringLiteral(lyric_language.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", lyric_languageIdent, __gong__toRawStringLiteral(lyric_language.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %s", lyric_languageIdent, __gong__toRawStringLiteral(lyric_language.Number)))
@@ -18914,19 +19524,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, measure_layout := range __gong__sortStageSetInstances(stage.Measure_layouts, stage.Measure_layout_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(measure_layout) {
+				continue
 			}
 			measure_layoutIdent := strings.Replace(measure_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_layout{Name: %s}).Stage(stage)", measure_layoutIdent, __gong__toRawStringLiteral(measure_layout.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(measure_layout)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(measure_layout)
+				stage.RecordKnownExport(expIdent, "Measure_layout", measure_layout.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_layout{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_layoutIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_layout{Name: %s}).Stage(stage)", measure_layoutIdent, __gong__toRawStringLiteral(measure_layout.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", measure_layoutIdent, __gong__toRawStringLiteral(measure_layout.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Measure_distance = %s", measure_layoutIdent, __gong__toRawStringLiteral(measure_layout.Measure_distance)))
@@ -18934,19 +19545,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, measure_numbering := range __gong__sortStageSetInstances(stage.Measure_numberings, stage.Measure_numbering_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(measure_numbering) {
+				continue
 			}
 			measure_numberingIdent := strings.Replace(measure_numbering.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_numbering{Name: %s}).Stage(stage)", measure_numberingIdent, __gong__toRawStringLiteral(measure_numbering.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(measure_numbering)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(measure_numbering)
+				stage.RecordKnownExport(expIdent, "Measure_numbering", measure_numbering.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_numbering{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_numberingIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_numbering{Name: %s}).Stage(stage)", measure_numberingIdent, __gong__toRawStringLiteral(measure_numbering.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", measure_numberingIdent, __gong__toRawStringLiteral(measure_numbering.Name)))
 			if measure_numbering.System.ToCodeString() != "" {
@@ -19001,19 +19613,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, measure_repeat := range __gong__sortStageSetInstances(stage.Measure_repeats, stage.Measure_repeat_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(measure_repeat) {
+				continue
 			}
 			measure_repeatIdent := strings.Replace(measure_repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_repeat{Name: %s}).Stage(stage)", measure_repeatIdent, __gong__toRawStringLiteral(measure_repeat.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(measure_repeat)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(measure_repeat)
+				stage.RecordKnownExport(expIdent, "Measure_repeat", measure_repeat.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_repeat{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_repeatIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_repeat{Name: %s}).Stage(stage)", measure_repeatIdent, __gong__toRawStringLiteral(measure_repeat.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", measure_repeatIdent, __gong__toRawStringLiteral(measure_repeat.Name)))
 			if measure_repeat.Type_XSD.ToCodeString() != "" {
@@ -19027,19 +19640,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, measure_style := range __gong__sortStageSetInstances(stage.Measure_styles, stage.Measure_style_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(measure_style) {
+				continue
 			}
 			measure_styleIdent := strings.Replace(measure_style.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_style{Name: %s}).Stage(stage)", measure_styleIdent, __gong__toRawStringLiteral(measure_style.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(measure_style)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(measure_style)
+				stage.RecordKnownExport(expIdent, "Measure_style", measure_style.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_style{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_styleIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_style{Name: %s}).Stage(stage)", measure_styleIdent, __gong__toRawStringLiteral(measure_style.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", measure_styleIdent, __gong__toRawStringLiteral(measure_style.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", measure_styleIdent, measure_style.Number))
@@ -19058,62 +19672,67 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", measure_styleIdent, __gong__toRawStringLiteral(measure_style.Color)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", measure_styleIdent, __gong__toRawStringLiteral(measure_style.Id)))
 			if measure_style.Multiple_rest != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(measure_style.Multiple_rest); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(measure_style.Multiple_rest)
+				} else {
+					targetIdent = strings.Replace(measure_style.Multiple_rest.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(measure_style.Multiple_rest.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Multiple_rest = %s", measure_styleIdent, targetIdent))
 			}
 			if measure_style.Measure_repeat != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(measure_style.Measure_repeat); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(measure_style.Measure_repeat)
+				} else {
+					targetIdent = strings.Replace(measure_style.Measure_repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(measure_style.Measure_repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Measure_repeat = %s", measure_styleIdent, targetIdent))
 			}
 			if measure_style.Beat_repeat != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(measure_style.Beat_repeat); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(measure_style.Beat_repeat)
+				} else {
+					targetIdent = strings.Replace(measure_style.Beat_repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(measure_style.Beat_repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Beat_repeat = %s", measure_styleIdent, targetIdent))
 			}
 			if measure_style.Slash != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(measure_style.Slash); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(measure_style.Slash)
+				} else {
+					targetIdent = strings.Replace(measure_style.Slash.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(measure_style.Slash.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Slash = %s", measure_styleIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, membrane := range __gong__sortStageSetInstances(stage.Membranes, stage.Membrane_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(membrane) {
+				continue
 			}
 			membraneIdent := strings.Replace(membrane.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Membrane{Name: %s}).Stage(stage)", membraneIdent, __gong__toRawStringLiteral(membrane.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(membrane)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(membrane)
+				stage.RecordKnownExport(expIdent, "Membrane", membrane.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Membrane{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", membraneIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Membrane{Name: %s}).Stage(stage)", membraneIdent, __gong__toRawStringLiteral(membrane.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", membraneIdent, __gong__toRawStringLiteral(membrane.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", membraneIdent, __gong__toRawStringLiteral(membrane.Smufl)))
@@ -19126,19 +19745,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, metal := range __gong__sortStageSetInstances(stage.Metals, stage.Metal_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(metal) {
+				continue
 			}
 			metalIdent := strings.Replace(metal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metal{Name: %s}).Stage(stage)", metalIdent, __gong__toRawStringLiteral(metal.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(metal)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(metal)
+				stage.RecordKnownExport(expIdent, "Metal", metal.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metal{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metalIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metal{Name: %s}).Stage(stage)", metalIdent, __gong__toRawStringLiteral(metal.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", metalIdent, __gong__toRawStringLiteral(metal.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", metalIdent, __gong__toRawStringLiteral(metal.Smufl)))
@@ -19151,19 +19771,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, metronome := range __gong__sortStageSetInstances(stage.Metronomes, stage.Metronome_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(metronome) {
+				continue
 			}
 			metronomeIdent := strings.Replace(metronome.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome{Name: %s}).Stage(stage)", metronomeIdent, __gong__toRawStringLiteral(metronome.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(metronome)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(metronome)
+				stage.RecordKnownExport(expIdent, "Metronome", metronome.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronomeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome{Name: %s}).Stage(stage)", metronomeIdent, __gong__toRawStringLiteral(metronome.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", metronomeIdent, __gong__toRawStringLiteral(metronome.Name)))
 			if metronome.Parentheses.ToCodeString() != "" {
@@ -19218,52 +19839,62 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Metronome_arrows = %s", metronomeIdent, __gong__toRawStringLiteral(metronome.Metronome_arrows)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Metronome_relation = %s", metronomeIdent, __gong__toRawStringLiteral(metronome.Metronome_relation)))
 			for _, elem := range metronome.Beat_unit_tied {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Beat_unit_tied = append(%s.Beat_unit_tied, %s)", metronomeIdent, metronomeIdent, targetIdent))
 			}
 			if metronome.Per_minute != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(metronome.Per_minute); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(metronome.Per_minute)
+				} else {
+					targetIdent = strings.Replace(metronome.Per_minute.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(metronome.Per_minute.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Per_minute = %s", metronomeIdent, targetIdent))
 			}
 			for _, elem := range metronome.Metronome_note {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Metronome_note = append(%s.Metronome_note, %s)", metronomeIdent, metronomeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, metronome_beam := range __gong__sortStageSetInstances(stage.Metronome_beams, stage.Metronome_beam_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(metronome_beam) {
+				continue
 			}
 			metronome_beamIdent := strings.Replace(metronome_beam.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_beam{Name: %s}).Stage(stage)", metronome_beamIdent, __gong__toRawStringLiteral(metronome_beam.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(metronome_beam)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(metronome_beam)
+				stage.RecordKnownExport(expIdent, "Metronome_beam", metronome_beam.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_beam{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_beamIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_beam{Name: %s}).Stage(stage)", metronome_beamIdent, __gong__toRawStringLiteral(metronome_beam.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", metronome_beamIdent, __gong__toRawStringLiteral(metronome_beam.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", metronome_beamIdent, metronome_beam.Number))
@@ -19276,19 +19907,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, metronome_note := range __gong__sortStageSetInstances(stage.Metronome_notes, stage.Metronome_note_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(metronome_note) {
+				continue
 			}
 			metronome_noteIdent := strings.Replace(metronome_note.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_note{Name: %s}).Stage(stage)", metronome_noteIdent, __gong__toRawStringLiteral(metronome_note.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(metronome_note)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(metronome_note)
+				stage.RecordKnownExport(expIdent, "Metronome_note", metronome_note.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_note{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_noteIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_note{Name: %s}).Stage(stage)", metronome_noteIdent, __gong__toRawStringLiteral(metronome_note.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", metronome_noteIdent, __gong__toRawStringLiteral(metronome_note.Name)))
 			if metronome_note.Metronome_type.ToCodeString() != "" {
@@ -19298,52 +19930,59 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Metronome_dot = %s", metronome_noteIdent, __gong__toRawStringLiteral(metronome_note.Metronome_dot)))
 			for _, elem := range metronome_note.Metronome_beam {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Metronome_beam = append(%s.Metronome_beam, %s)", metronome_noteIdent, metronome_noteIdent, targetIdent))
 			}
 			if metronome_note.Metronome_tied != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(metronome_note.Metronome_tied); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(metronome_note.Metronome_tied)
+				} else {
+					targetIdent = strings.Replace(metronome_note.Metronome_tied.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(metronome_note.Metronome_tied.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Metronome_tied = %s", metronome_noteIdent, targetIdent))
 			}
 			if metronome_note.Metronome_tuplet != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(metronome_note.Metronome_tuplet); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(metronome_note.Metronome_tuplet)
+				} else {
+					targetIdent = strings.Replace(metronome_note.Metronome_tuplet.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(metronome_note.Metronome_tuplet.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Metronome_tuplet = %s", metronome_noteIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, metronome_tied := range __gong__sortStageSetInstances(stage.Metronome_tieds, stage.Metronome_tied_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(metronome_tied) {
+				continue
 			}
 			metronome_tiedIdent := strings.Replace(metronome_tied.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_tied{Name: %s}).Stage(stage)", metronome_tiedIdent, __gong__toRawStringLiteral(metronome_tied.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(metronome_tied)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(metronome_tied)
+				stage.RecordKnownExport(expIdent, "Metronome_tied", metronome_tied.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_tied{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_tiedIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_tied{Name: %s}).Stage(stage)", metronome_tiedIdent, __gong__toRawStringLiteral(metronome_tied.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", metronome_tiedIdent, __gong__toRawStringLiteral(metronome_tied.Name)))
 			if metronome_tied.Type_XSD.ToCodeString() != "" {
@@ -19355,19 +19994,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, metronome_tuplet := range __gong__sortStageSetInstances(stage.Metronome_tuplets, stage.Metronome_tuplet_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(metronome_tuplet) {
+				continue
 			}
 			metronome_tupletIdent := strings.Replace(metronome_tuplet.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_tuplet{Name: %s}).Stage(stage)", metronome_tupletIdent, __gong__toRawStringLiteral(metronome_tuplet.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(metronome_tuplet)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(metronome_tuplet)
+				stage.RecordKnownExport(expIdent, "Metronome_tuplet", metronome_tuplet.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_tuplet{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_tupletIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_tuplet{Name: %s}).Stage(stage)", metronome_tupletIdent, __gong__toRawStringLiteral(metronome_tuplet.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", metronome_tupletIdent, __gong__toRawStringLiteral(metronome_tuplet.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Actual_notes = %d", metronome_tupletIdent, metronome_tuplet.Actual_notes))
@@ -19397,19 +20037,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, midi_device := range __gong__sortStageSetInstances(stage.Midi_devices, stage.Midi_device_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(midi_device) {
+				continue
 			}
 			midi_deviceIdent := strings.Replace(midi_device.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Midi_device{Name: %s}).Stage(stage)", midi_deviceIdent, __gong__toRawStringLiteral(midi_device.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(midi_device)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(midi_device)
+				stage.RecordKnownExport(expIdent, "Midi_device", midi_device.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Midi_device{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", midi_deviceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Midi_device{Name: %s}).Stage(stage)", midi_deviceIdent, __gong__toRawStringLiteral(midi_device.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", midi_deviceIdent, __gong__toRawStringLiteral(midi_device.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Port = %d", midi_deviceIdent, midi_device.Port))
@@ -19419,19 +20060,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, midi_instrument := range __gong__sortStageSetInstances(stage.Midi_instruments, stage.Midi_instrument_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(midi_instrument) {
+				continue
 			}
 			midi_instrumentIdent := strings.Replace(midi_instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Midi_instrument{Name: %s}).Stage(stage)", midi_instrumentIdent, __gong__toRawStringLiteral(midi_instrument.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(midi_instrument)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(midi_instrument)
+				stage.RecordKnownExport(expIdent, "Midi_instrument", midi_instrument.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Midi_instrument{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", midi_instrumentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Midi_instrument{Name: %s}).Stage(stage)", midi_instrumentIdent, __gong__toRawStringLiteral(midi_instrument.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", midi_instrumentIdent, __gong__toRawStringLiteral(midi_instrument.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", midi_instrumentIdent, __gong__toRawStringLiteral(midi_instrument.Id)))
@@ -19447,48 +20089,54 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, miscellaneous := range __gong__sortStageSetInstances(stage.Miscellaneouss, stage.Miscellaneous_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(miscellaneous) {
+				continue
 			}
 			miscellaneousIdent := strings.Replace(miscellaneous.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Miscellaneous{Name: %s}).Stage(stage)", miscellaneousIdent, __gong__toRawStringLiteral(miscellaneous.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(miscellaneous)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(miscellaneous)
+				stage.RecordKnownExport(expIdent, "Miscellaneous", miscellaneous.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Miscellaneous{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", miscellaneousIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Miscellaneous{Name: %s}).Stage(stage)", miscellaneousIdent, __gong__toRawStringLiteral(miscellaneous.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", miscellaneousIdent, __gong__toRawStringLiteral(miscellaneous.Name)))
 			for _, elem := range miscellaneous.Miscellaneous_field {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Miscellaneous_field = append(%s.Miscellaneous_field, %s)", miscellaneousIdent, miscellaneousIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, miscellaneous_field := range __gong__sortStageSetInstances(stage.Miscellaneous_fields, stage.Miscellaneous_field_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(miscellaneous_field) {
+				continue
 			}
 			miscellaneous_fieldIdent := strings.Replace(miscellaneous_field.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Miscellaneous_field{Name: %s}).Stage(stage)", miscellaneous_fieldIdent, __gong__toRawStringLiteral(miscellaneous_field.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(miscellaneous_field)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(miscellaneous_field)
+				stage.RecordKnownExport(expIdent, "Miscellaneous_field", miscellaneous_field.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Miscellaneous_field{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", miscellaneous_fieldIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Miscellaneous_field{Name: %s}).Stage(stage)", miscellaneous_fieldIdent, __gong__toRawStringLiteral(miscellaneous_field.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", miscellaneous_fieldIdent, __gong__toRawStringLiteral(miscellaneous_field.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NameXSD = %s", miscellaneous_fieldIdent, __gong__toRawStringLiteral(miscellaneous_field.NameXSD)))
@@ -19497,19 +20145,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, mordent := range __gong__sortStageSetInstances(stage.Mordents, stage.Mordent_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(mordent) {
+				continue
 			}
 			mordentIdent := strings.Replace(mordent.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Mordent{Name: %s}).Stage(stage)", mordentIdent, __gong__toRawStringLiteral(mordent.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(mordent)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(mordent)
+				stage.RecordKnownExport(expIdent, "Mordent", mordent.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Mordent{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", mordentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Mordent{Name: %s}).Stage(stage)", mordentIdent, __gong__toRawStringLiteral(mordent.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mordentIdent, __gong__toRawStringLiteral(mordent.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", mordentIdent, __gong__toRawStringLiteral(mordent.Default_x)))
@@ -19576,19 +20225,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, multiple_rest := range __gong__sortStageSetInstances(stage.Multiple_rests, stage.Multiple_rest_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(multiple_rest) {
+				continue
 			}
 			multiple_restIdent := strings.Replace(multiple_rest.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Multiple_rest{Name: %s}).Stage(stage)", multiple_restIdent, __gong__toRawStringLiteral(multiple_rest.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(multiple_rest)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(multiple_rest)
+				stage.RecordKnownExport(expIdent, "Multiple_rest", multiple_rest.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Multiple_rest{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", multiple_restIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Multiple_rest{Name: %s}).Stage(stage)", multiple_restIdent, __gong__toRawStringLiteral(multiple_rest.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", multiple_restIdent, __gong__toRawStringLiteral(multiple_rest.Name)))
 			if multiple_rest.Use_symbols.ToCodeString() != "" {
@@ -19601,19 +20251,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, name_display := range __gong__sortStageSetInstances(stage.Name_displays, stage.Name_display_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(name_display) {
+				continue
 			}
 			name_displayIdent := strings.Replace(name_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Name_display{Name: %s}).Stage(stage)", name_displayIdent, __gong__toRawStringLiteral(name_display.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(name_display)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(name_display)
+				stage.RecordKnownExport(expIdent, "Name_display", name_display.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Name_display{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", name_displayIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Name_display{Name: %s}).Stage(stage)", name_displayIdent, __gong__toRawStringLiteral(name_display.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", name_displayIdent, __gong__toRawStringLiteral(name_display.Name)))
 			if name_display.Print_object.ToCodeString() != "" {
@@ -19622,42 +20273,51 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				values.WriteString(fmt.Sprintf("\n\t%s.Print_object = \"\"", name_displayIdent))
 			}
 			for _, elem := range name_display.Display_text {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Display_text = append(%s.Display_text, %s)", name_displayIdent, name_displayIdent, targetIdent))
 			}
 			for _, elem := range name_display.Accidental_text {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accidental_text = append(%s.Accidental_text, %s)", name_displayIdent, name_displayIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, non_arpeggiate := range __gong__sortStageSetInstances(stage.Non_arpeggiates, stage.Non_arpeggiate_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(non_arpeggiate) {
+				continue
 			}
 			non_arpeggiateIdent := strings.Replace(non_arpeggiate.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Non_arpeggiate{Name: %s}).Stage(stage)", non_arpeggiateIdent, __gong__toRawStringLiteral(non_arpeggiate.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(non_arpeggiate)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(non_arpeggiate)
+				stage.RecordKnownExport(expIdent, "Non_arpeggiate", non_arpeggiate.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Non_arpeggiate{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", non_arpeggiateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Non_arpeggiate{Name: %s}).Stage(stage)", non_arpeggiateIdent, __gong__toRawStringLiteral(non_arpeggiate.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", non_arpeggiateIdent, __gong__toRawStringLiteral(non_arpeggiate.Name)))
 			if non_arpeggiate.Type_XSD.ToCodeString() != "" {
@@ -19681,19 +20341,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, notations := range __gong__sortStageSetInstances(stage.Notationss, stage.Notations_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(notations) {
+				continue
 			}
 			notationsIdent := strings.Replace(notations.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notations{Name: %s}).Stage(stage)", notationsIdent, __gong__toRawStringLiteral(notations.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(notations)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(notations)
+				stage.RecordKnownExport(expIdent, "Notations", notations.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notations{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notationsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notations{Name: %s}).Stage(stage)", notationsIdent, __gong__toRawStringLiteral(notations.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", notationsIdent, __gong__toRawStringLiteral(notations.Name)))
 			if notations.Print_object.ToCodeString() != "" {
@@ -19703,182 +20364,241 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", notationsIdent, __gong__toRawStringLiteral(notations.Id)))
 			if notations.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(notations.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(notations.Footnote)
+				} else {
+					targetIdent = strings.Replace(notations.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(notations.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", notationsIdent, targetIdent))
 			}
 			if notations.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(notations.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(notations.Level)
+				} else {
+					targetIdent = strings.Replace(notations.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(notations.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Tied {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tied = append(%s.Tied, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Slur {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Slur = append(%s.Slur, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Tuplet {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tuplet = append(%s.Tuplet, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Glissando {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Glissando = append(%s.Glissando, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Slide {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Slide = append(%s.Slide, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Ornaments {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Ornaments = append(%s.Ornaments, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Technical {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Technical = append(%s.Technical, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Articulations {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Articulations = append(%s.Articulations, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Dynamics {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Dynamics = append(%s.Dynamics, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Fermata {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Fermata = append(%s.Fermata, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Arpeggiate {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Arpeggiate = append(%s.Arpeggiate, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Non_arpeggiate {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Non_arpeggiate = append(%s.Non_arpeggiate, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Accidental_mark {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accidental_mark = append(%s.Accidental_mark, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 			for _, elem := range notations.Other_notation {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_notation = append(%s.Other_notation, %s)", notationsIdent, notationsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, note := range __gong__sortStageSetInstances(stage.Notes, stage.Note_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(note) {
+				continue
 			}
 			noteIdent := strings.Replace(note.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note{Name: %s}).Stage(stage)", noteIdent, __gong__toRawStringLiteral(note.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(note)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(note)
+				stage.RecordKnownExport(expIdent, "Note", note.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note{Name: %s}).Stage(stage)", noteIdent, __gong__toRawStringLiteral(note.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", noteIdent, __gong__toRawStringLiteral(note.Name)))
 			if note.Print_leger.ToCodeString() != "" {
@@ -19939,222 +20659,255 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Voice = %s", noteIdent, __gong__toRawStringLiteral(note.Voice)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Staff = %d", noteIdent, note.Staff))
 			if note.Grace != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Grace); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Grace)
+				} else {
+					targetIdent = strings.Replace(note.Grace.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Grace.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Grace = %s", noteIdent, targetIdent))
 			}
 			if note.Pitch != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Pitch); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Pitch)
+				} else {
+					targetIdent = strings.Replace(note.Pitch.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Pitch.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pitch = %s", noteIdent, targetIdent))
 			}
 			if note.Unpitched != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Unpitched); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Unpitched)
+				} else {
+					targetIdent = strings.Replace(note.Unpitched.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Unpitched.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Unpitched = %s", noteIdent, targetIdent))
 			}
 			if note.Rest != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Rest); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Rest)
+				} else {
+					targetIdent = strings.Replace(note.Rest.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Rest.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rest = %s", noteIdent, targetIdent))
 			}
 			if note.Tie != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Tie); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Tie)
+				} else {
+					targetIdent = strings.Replace(note.Tie.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Tie.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tie = %s", noteIdent, targetIdent))
 			}
 			for _, elem := range note.Instrument {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Instrument = append(%s.Instrument, %s)", noteIdent, noteIdent, targetIdent))
 			}
 			if note.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Footnote)
+				} else {
+					targetIdent = strings.Replace(note.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", noteIdent, targetIdent))
 			}
 			if note.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Level)
+				} else {
+					targetIdent = strings.Replace(note.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", noteIdent, targetIdent))
 			}
 			if note.Type_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Type_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Type_XSD)
+				} else {
+					targetIdent = strings.Replace(note.Type_XSD.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Type_XSD.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", noteIdent, targetIdent))
 			}
 			for _, elem := range note.Dot {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Dot = append(%s.Dot, %s)", noteIdent, noteIdent, targetIdent))
 			}
 			if note.Accidental != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Accidental); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Accidental)
+				} else {
+					targetIdent = strings.Replace(note.Accidental.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Accidental.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accidental = %s", noteIdent, targetIdent))
 			}
 			if note.Time_modification != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Time_modification); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Time_modification)
+				} else {
+					targetIdent = strings.Replace(note.Time_modification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Time_modification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Time_modification = %s", noteIdent, targetIdent))
 			}
 			if note.Stem != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Stem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Stem)
+				} else {
+					targetIdent = strings.Replace(note.Stem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Stem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stem = %s", noteIdent, targetIdent))
 			}
 			if note.Notehead != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Notehead); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Notehead)
+				} else {
+					targetIdent = strings.Replace(note.Notehead.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Notehead.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Notehead = %s", noteIdent, targetIdent))
 			}
 			if note.Notehead_text != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Notehead_text); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Notehead_text)
+				} else {
+					targetIdent = strings.Replace(note.Notehead_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Notehead_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Notehead_text = %s", noteIdent, targetIdent))
 			}
 			if note.Beam != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Beam); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Beam)
+				} else {
+					targetIdent = strings.Replace(note.Beam.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Beam.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Beam = %s", noteIdent, targetIdent))
 			}
 			for _, elem := range note.Notations {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Notations = append(%s.Notations, %s)", noteIdent, noteIdent, targetIdent))
 			}
 			for _, elem := range note.Lyric {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Lyric = append(%s.Lyric, %s)", noteIdent, noteIdent, targetIdent))
 			}
 			if note.Play != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Play); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Play)
+				} else {
+					targetIdent = strings.Replace(note.Play.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Play.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Play = %s", noteIdent, targetIdent))
 			}
 			if note.Listen != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(note.Listen); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(note.Listen)
+				} else {
+					targetIdent = strings.Replace(note.Listen.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(note.Listen.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Listen = %s", noteIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, note_size := range __gong__sortStageSetInstances(stage.Note_sizes, stage.Note_size_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(note_size) {
+				continue
 			}
 			note_sizeIdent := strings.Replace(note_size.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note_size{Name: %s}).Stage(stage)", note_sizeIdent, __gong__toRawStringLiteral(note_size.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(note_size)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(note_size)
+				stage.RecordKnownExport(expIdent, "Note_size", note_size.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note_size{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", note_sizeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note_size{Name: %s}).Stage(stage)", note_sizeIdent, __gong__toRawStringLiteral(note_size.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", note_sizeIdent, __gong__toRawStringLiteral(note_size.Name)))
 			if note_size.Type_XSD.ToCodeString() != "" {
@@ -20167,19 +20920,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, note_type := range __gong__sortStageSetInstances(stage.Note_types, stage.Note_type_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(note_type) {
+				continue
 			}
 			note_typeIdent := strings.Replace(note_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note_type{Name: %s}).Stage(stage)", note_typeIdent, __gong__toRawStringLiteral(note_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(note_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(note_type)
+				stage.RecordKnownExport(expIdent, "Note_type", note_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note_type{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", note_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note_type{Name: %s}).Stage(stage)", note_typeIdent, __gong__toRawStringLiteral(note_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", note_typeIdent, __gong__toRawStringLiteral(note_type.Name)))
 			if note_type.Size.ToCodeString() != "" {
@@ -20196,19 +20950,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, notehead := range __gong__sortStageSetInstances(stage.Noteheads, stage.Notehead_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(notehead) {
+				continue
 			}
 			noteheadIdent := strings.Replace(notehead.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notehead{Name: %s}).Stage(stage)", noteheadIdent, __gong__toRawStringLiteral(notehead.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(notehead)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(notehead)
+				stage.RecordKnownExport(expIdent, "Notehead", notehead.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notehead{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteheadIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notehead{Name: %s}).Stage(stage)", noteheadIdent, __gong__toRawStringLiteral(notehead.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", noteheadIdent, __gong__toRawStringLiteral(notehead.Name)))
 			if notehead.Filled.ToCodeString() != "" {
@@ -20244,107 +20999,121 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, notehead_text := range __gong__sortStageSetInstances(stage.Notehead_texts, stage.Notehead_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(notehead_text) {
+				continue
 			}
 			notehead_textIdent := strings.Replace(notehead_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notehead_text{Name: %s}).Stage(stage)", notehead_textIdent, __gong__toRawStringLiteral(notehead_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(notehead_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(notehead_text)
+				stage.RecordKnownExport(expIdent, "Notehead_text", notehead_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notehead_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notehead_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notehead_text{Name: %s}).Stage(stage)", notehead_textIdent, __gong__toRawStringLiteral(notehead_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", notehead_textIdent, __gong__toRawStringLiteral(notehead_text.Name)))
 			for _, elem := range notehead_text.Display_text {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Display_text = append(%s.Display_text, %s)", notehead_textIdent, notehead_textIdent, targetIdent))
 			}
 			for _, elem := range notehead_text.Accidental_text {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accidental_text = append(%s.Accidental_text, %s)", notehead_textIdent, notehead_textIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, numeral := range __gong__sortStageSetInstances(stage.Numerals, stage.Numeral_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(numeral) {
+				continue
 			}
 			numeralIdent := strings.Replace(numeral.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral{Name: %s}).Stage(stage)", numeralIdent, __gong__toRawStringLiteral(numeral.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(numeral)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(numeral)
+				stage.RecordKnownExport(expIdent, "Numeral", numeral.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", numeralIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral{Name: %s}).Stage(stage)", numeralIdent, __gong__toRawStringLiteral(numeral.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", numeralIdent, __gong__toRawStringLiteral(numeral.Name)))
 			if numeral.Numeral_root != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(numeral.Numeral_root); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(numeral.Numeral_root)
+				} else {
+					targetIdent = strings.Replace(numeral.Numeral_root.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(numeral.Numeral_root.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Numeral_root = %s", numeralIdent, targetIdent))
 			}
 			if numeral.Numeral_alter != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(numeral.Numeral_alter); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(numeral.Numeral_alter)
+				} else {
+					targetIdent = strings.Replace(numeral.Numeral_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(numeral.Numeral_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Numeral_alter = %s", numeralIdent, targetIdent))
 			}
 			if numeral.Numeral_key != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(numeral.Numeral_key); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(numeral.Numeral_key)
+				} else {
+					targetIdent = strings.Replace(numeral.Numeral_key.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(numeral.Numeral_key.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Numeral_key = %s", numeralIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, numeral_key := range __gong__sortStageSetInstances(stage.Numeral_keys, stage.Numeral_key_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(numeral_key) {
+				continue
 			}
 			numeral_keyIdent := strings.Replace(numeral_key.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral_key{Name: %s}).Stage(stage)", numeral_keyIdent, __gong__toRawStringLiteral(numeral_key.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(numeral_key)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(numeral_key)
+				stage.RecordKnownExport(expIdent, "Numeral_key", numeral_key.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral_key{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", numeral_keyIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral_key{Name: %s}).Stage(stage)", numeral_keyIdent, __gong__toRawStringLiteral(numeral_key.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", numeral_keyIdent, __gong__toRawStringLiteral(numeral_key.Name)))
 			if numeral_key.Print_object.ToCodeString() != "" {
@@ -20362,19 +21131,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, numeral_root := range __gong__sortStageSetInstances(stage.Numeral_roots, stage.Numeral_root_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(numeral_root) {
+				continue
 			}
 			numeral_rootIdent := strings.Replace(numeral_root.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral_root{Name: %s}).Stage(stage)", numeral_rootIdent, __gong__toRawStringLiteral(numeral_root.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(numeral_root)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(numeral_root)
+				stage.RecordKnownExport(expIdent, "Numeral_root", numeral_root.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral_root{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", numeral_rootIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral_root{Name: %s}).Stage(stage)", numeral_rootIdent, __gong__toRawStringLiteral(numeral_root.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", numeral_rootIdent, __gong__toRawStringLiteral(numeral_root.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", numeral_rootIdent, __gong__toRawStringLiteral(numeral_root.Text)))
@@ -20400,19 +21170,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, octave_shift := range __gong__sortStageSetInstances(stage.Octave_shifts, stage.Octave_shift_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(octave_shift) {
+				continue
 			}
 			octave_shiftIdent := strings.Replace(octave_shift.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Octave_shift{Name: %s}).Stage(stage)", octave_shiftIdent, __gong__toRawStringLiteral(octave_shift.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(octave_shift)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(octave_shift)
+				stage.RecordKnownExport(expIdent, "Octave_shift", octave_shift.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Octave_shift{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", octave_shiftIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Octave_shift{Name: %s}).Stage(stage)", octave_shiftIdent, __gong__toRawStringLiteral(octave_shift.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", octave_shiftIdent, __gong__toRawStringLiteral(octave_shift.Name)))
 			if octave_shift.Type_XSD.ToCodeString() != "" {
@@ -20446,19 +21217,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, offset := range __gong__sortStageSetInstances(stage.Offsets, stage.Offset_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(offset) {
+				continue
 			}
 			offsetIdent := strings.Replace(offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Offset{Name: %s}).Stage(stage)", offsetIdent, __gong__toRawStringLiteral(offset.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(offset)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(offset)
+				stage.RecordKnownExport(expIdent, "Offset", offset.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Offset{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", offsetIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Offset{Name: %s}).Stage(stage)", offsetIdent, __gong__toRawStringLiteral(offset.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", offsetIdent, __gong__toRawStringLiteral(offset.Name)))
 			if offset.Sound.ToCodeString() != "" {
@@ -20471,19 +21243,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, opus := range __gong__sortStageSetInstances(stage.Opuss, stage.Opus_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(opus) {
+				continue
 			}
 			opusIdent := strings.Replace(opus.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Opus{Name: %s}).Stage(stage)", opusIdent, __gong__toRawStringLiteral(opus.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(opus)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(opus)
+				stage.RecordKnownExport(expIdent, "Opus", opus.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Opus{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", opusIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Opus{Name: %s}).Stage(stage)", opusIdent, __gong__toRawStringLiteral(opus.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", opusIdent, __gong__toRawStringLiteral(opus.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Href = %s", opusIdent, __gong__toRawStringLiteral(opus.Href)))
@@ -20496,199 +21269,265 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, ornaments := range __gong__sortStageSetInstances(stage.Ornamentss, stage.Ornaments_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(ornaments) {
+				continue
 			}
 			ornamentsIdent := strings.Replace(ornaments.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Ornaments{Name: %s}).Stage(stage)", ornamentsIdent, __gong__toRawStringLiteral(ornaments.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(ornaments)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(ornaments)
+				stage.RecordKnownExport(expIdent, "Ornaments", ornaments.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Ornaments{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ornamentsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Ornaments{Name: %s}).Stage(stage)", ornamentsIdent, __gong__toRawStringLiteral(ornaments.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", ornamentsIdent, __gong__toRawStringLiteral(ornaments.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", ornamentsIdent, __gong__toRawStringLiteral(ornaments.Id)))
 			for _, elem := range ornaments.Trill_mark {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Trill_mark = append(%s.Trill_mark, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Turn {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Turn = append(%s.Turn, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Delayed_turn {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Delayed_turn = append(%s.Delayed_turn, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Inverted_turn {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Inverted_turn = append(%s.Inverted_turn, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Delayed_inverted_turn {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Delayed_inverted_turn = append(%s.Delayed_inverted_turn, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Vertical_turn {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Vertical_turn = append(%s.Vertical_turn, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Inverted_vertical_turn {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Inverted_vertical_turn = append(%s.Inverted_vertical_turn, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Shake {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Shake = append(%s.Shake, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Wavy_line {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Wavy_line = append(%s.Wavy_line, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Mordent {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Mordent = append(%s.Mordent, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Inverted_mordent {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Inverted_mordent = append(%s.Inverted_mordent, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Schleifer {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Schleifer = append(%s.Schleifer, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Tremolo {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tremolo = append(%s.Tremolo, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Haydn {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Haydn = append(%s.Haydn, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Other_ornament {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_ornament = append(%s.Other_ornament, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 			for _, elem := range ornaments.Accidental_mark {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accidental_mark = append(%s.Accidental_mark, %s)", ornamentsIdent, ornamentsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, other_appearance := range __gong__sortStageSetInstances(stage.Other_appearances, stage.Other_appearance_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(other_appearance) {
+				continue
 			}
 			other_appearanceIdent := strings.Replace(other_appearance.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_appearance{Name: %s}).Stage(stage)", other_appearanceIdent, __gong__toRawStringLiteral(other_appearance.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(other_appearance)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(other_appearance)
+				stage.RecordKnownExport(expIdent, "Other_appearance", other_appearance.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_appearance{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_appearanceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_appearance{Name: %s}).Stage(stage)", other_appearanceIdent, __gong__toRawStringLiteral(other_appearance.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", other_appearanceIdent, __gong__toRawStringLiteral(other_appearance.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", other_appearanceIdent, __gong__toRawStringLiteral(other_appearance.Type_XSD)))
@@ -20697,19 +21536,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, other_direction := range __gong__sortStageSetInstances(stage.Other_directions, stage.Other_direction_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(other_direction) {
+				continue
 			}
 			other_directionIdent := strings.Replace(other_direction.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_direction{Name: %s}).Stage(stage)", other_directionIdent, __gong__toRawStringLiteral(other_direction.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(other_direction)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(other_direction)
+				stage.RecordKnownExport(expIdent, "Other_direction", other_direction.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_direction{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_directionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_direction{Name: %s}).Stage(stage)", other_directionIdent, __gong__toRawStringLiteral(other_direction.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", other_directionIdent, __gong__toRawStringLiteral(other_direction.Name)))
 			if other_direction.Print_object.ToCodeString() != "" {
@@ -20751,19 +21591,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, other_listening := range __gong__sortStageSetInstances(stage.Other_listenings, stage.Other_listening_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(other_listening) {
+				continue
 			}
 			other_listeningIdent := strings.Replace(other_listening.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_listening{Name: %s}).Stage(stage)", other_listeningIdent, __gong__toRawStringLiteral(other_listening.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(other_listening)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(other_listening)
+				stage.RecordKnownExport(expIdent, "Other_listening", other_listening.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_listening{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_listeningIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_listening{Name: %s}).Stage(stage)", other_listeningIdent, __gong__toRawStringLiteral(other_listening.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", other_listeningIdent, __gong__toRawStringLiteral(other_listening.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", other_listeningIdent, __gong__toRawStringLiteral(other_listening.Type_XSD)))
@@ -20774,19 +21615,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, other_notation := range __gong__sortStageSetInstances(stage.Other_notations, stage.Other_notation_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(other_notation) {
+				continue
 			}
 			other_notationIdent := strings.Replace(other_notation.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_notation{Name: %s}).Stage(stage)", other_notationIdent, __gong__toRawStringLiteral(other_notation.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(other_notation)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(other_notation)
+				stage.RecordKnownExport(expIdent, "Other_notation", other_notation.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_notation{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_notationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_notation{Name: %s}).Stage(stage)", other_notationIdent, __gong__toRawStringLiteral(other_notation.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", other_notationIdent, __gong__toRawStringLiteral(other_notation.Name)))
 			if other_notation.Type_XSD.ToCodeString() != "" {
@@ -20829,19 +21671,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, other_placement_text := range __gong__sortStageSetInstances(stage.Other_placement_texts, stage.Other_placement_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(other_placement_text) {
+				continue
 			}
 			other_placement_textIdent := strings.Replace(other_placement_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_placement_text{Name: %s}).Stage(stage)", other_placement_textIdent, __gong__toRawStringLiteral(other_placement_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(other_placement_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(other_placement_text)
+				stage.RecordKnownExport(expIdent, "Other_placement_text", other_placement_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_placement_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_placement_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_placement_text{Name: %s}).Stage(stage)", other_placement_textIdent, __gong__toRawStringLiteral(other_placement_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", other_placement_textIdent, __gong__toRawStringLiteral(other_placement_text.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", other_placement_textIdent, __gong__toRawStringLiteral(other_placement_text.Default_x)))
@@ -20872,19 +21715,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, other_play := range __gong__sortStageSetInstances(stage.Other_plays, stage.Other_play_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(other_play) {
+				continue
 			}
 			other_playIdent := strings.Replace(other_play.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_play{Name: %s}).Stage(stage)", other_playIdent, __gong__toRawStringLiteral(other_play.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(other_play)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(other_play)
+				stage.RecordKnownExport(expIdent, "Other_play", other_play.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_play{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_playIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_play{Name: %s}).Stage(stage)", other_playIdent, __gong__toRawStringLiteral(other_play.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", other_playIdent, __gong__toRawStringLiteral(other_play.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", other_playIdent, __gong__toRawStringLiteral(other_play.Type_XSD)))
@@ -20893,19 +21737,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, other_text := range __gong__sortStageSetInstances(stage.Other_texts, stage.Other_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(other_text) {
+				continue
 			}
 			other_textIdent := strings.Replace(other_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_text{Name: %s}).Stage(stage)", other_textIdent, __gong__toRawStringLiteral(other_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(other_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(other_text)
+				stage.RecordKnownExport(expIdent, "Other_text", other_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_text{Name: %s}).Stage(stage)", other_textIdent, __gong__toRawStringLiteral(other_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", other_textIdent, __gong__toRawStringLiteral(other_text.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", other_textIdent, __gong__toRawStringLiteral(other_text.Smufl)))
@@ -20914,50 +21759,53 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, page_layout := range __gong__sortStageSetInstances(stage.Page_layouts, stage.Page_layout_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(page_layout) {
+				continue
 			}
 			page_layoutIdent := strings.Replace(page_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Page_layout{Name: %s}).Stage(stage)", page_layoutIdent, __gong__toRawStringLiteral(page_layout.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(page_layout)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(page_layout)
+				stage.RecordKnownExport(expIdent, "Page_layout", page_layout.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Page_layout{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", page_layoutIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Page_layout{Name: %s}).Stage(stage)", page_layoutIdent, __gong__toRawStringLiteral(page_layout.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", page_layoutIdent, __gong__toRawStringLiteral(page_layout.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Page_height = %s", page_layoutIdent, __gong__toRawStringLiteral(page_layout.Page_height)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Page_width = %s", page_layoutIdent, __gong__toRawStringLiteral(page_layout.Page_width)))
 			if page_layout.Page_margins != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(page_layout.Page_margins); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(page_layout.Page_margins)
+				} else {
+					targetIdent = strings.Replace(page_layout.Page_margins.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(page_layout.Page_margins.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Page_margins = %s", page_layoutIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, page_margins := range __gong__sortStageSetInstances(stage.Page_marginss, stage.Page_margins_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(page_margins) {
+				continue
 			}
 			page_marginsIdent := strings.Replace(page_margins.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Page_margins{Name: %s}).Stage(stage)", page_marginsIdent, __gong__toRawStringLiteral(page_margins.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(page_margins)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(page_margins)
+				stage.RecordKnownExport(expIdent, "Page_margins", page_margins.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Page_margins{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", page_marginsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Page_margins{Name: %s}).Stage(stage)", page_marginsIdent, __gong__toRawStringLiteral(page_margins.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", page_marginsIdent, __gong__toRawStringLiteral(page_margins.Name)))
 			if page_margins.Type_XSD.ToCodeString() != "" {
@@ -20973,19 +21821,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, part_clef := range __gong__sortStageSetInstances(stage.Part_clefs, stage.Part_clef_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(part_clef) {
+				continue
 			}
 			part_clefIdent := strings.Replace(part_clef.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_clef{Name: %s}).Stage(stage)", part_clefIdent, __gong__toRawStringLiteral(part_clef.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(part_clef)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(part_clef)
+				stage.RecordKnownExport(expIdent, "Part_clef", part_clef.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_clef{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_clefIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_clef{Name: %s}).Stage(stage)", part_clefIdent, __gong__toRawStringLiteral(part_clef.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", part_clefIdent, __gong__toRawStringLiteral(part_clef.Name)))
 			if part_clef.Sign.ToCodeString() != "" {
@@ -20999,19 +21848,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, part_group := range __gong__sortStageSetInstances(stage.Part_groups, stage.Part_group_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(part_group) {
+				continue
 			}
 			part_groupIdent := strings.Replace(part_group.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_group{Name: %s}).Stage(stage)", part_groupIdent, __gong__toRawStringLiteral(part_group.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(part_group)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(part_group)
+				stage.RecordKnownExport(expIdent, "Part_group", part_group.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_group{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_groupIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_group{Name: %s}).Stage(stage)", part_groupIdent, __gong__toRawStringLiteral(part_group.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", part_groupIdent, __gong__toRawStringLiteral(part_group.Name)))
 			if part_group.Type_XSD.ToCodeString() != "" {
@@ -21022,102 +21872,111 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %s", part_groupIdent, __gong__toRawStringLiteral(part_group.Number)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Group_time = %s", part_groupIdent, __gong__toRawStringLiteral(part_group.Group_time)))
 			if part_group.Group_name != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Group_name); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Group_name)
+				} else {
+					targetIdent = strings.Replace(part_group.Group_name.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Group_name.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Group_name = %s", part_groupIdent, targetIdent))
 			}
 			if part_group.Group_name_display != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Group_name_display); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Group_name_display)
+				} else {
+					targetIdent = strings.Replace(part_group.Group_name_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Group_name_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Group_name_display = %s", part_groupIdent, targetIdent))
 			}
 			if part_group.Group_abbreviation != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Group_abbreviation); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Group_abbreviation)
+				} else {
+					targetIdent = strings.Replace(part_group.Group_abbreviation.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Group_abbreviation.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Group_abbreviation = %s", part_groupIdent, targetIdent))
 			}
 			if part_group.Group_abbreviation_display != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Group_abbreviation_display); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Group_abbreviation_display)
+				} else {
+					targetIdent = strings.Replace(part_group.Group_abbreviation_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Group_abbreviation_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Group_abbreviation_display = %s", part_groupIdent, targetIdent))
 			}
 			if part_group.Group_symbol != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Group_symbol); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Group_symbol)
+				} else {
+					targetIdent = strings.Replace(part_group.Group_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Group_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Group_symbol = %s", part_groupIdent, targetIdent))
 			}
 			if part_group.Group_barline != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Group_barline); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Group_barline)
+				} else {
+					targetIdent = strings.Replace(part_group.Group_barline.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Group_barline.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Group_barline = %s", part_groupIdent, targetIdent))
 			}
 			if part_group.Footnote != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Footnote); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Footnote)
+				} else {
+					targetIdent = strings.Replace(part_group.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Footnote.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Footnote = %s", part_groupIdent, targetIdent))
 			}
 			if part_group.Level != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_group.Level); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_group.Level)
+				} else {
+					targetIdent = strings.Replace(part_group.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_group.Level.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Level = %s", part_groupIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, part_link := range __gong__sortStageSetInstances(stage.Part_links, stage.Part_link_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(part_link) {
+				continue
 			}
 			part_linkIdent := strings.Replace(part_link.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_link{Name: %s}).Stage(stage)", part_linkIdent, __gong__toRawStringLiteral(part_link.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(part_link)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(part_link)
+				stage.RecordKnownExport(expIdent, "Part_link", part_link.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_link{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_linkIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_link{Name: %s}).Stage(stage)", part_linkIdent, __gong__toRawStringLiteral(part_link.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", part_linkIdent, __gong__toRawStringLiteral(part_link.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Href = %s", part_linkIdent, __gong__toRawStringLiteral(part_link.Href)))
@@ -21128,71 +21987,79 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Actuate = %s", part_linkIdent, __gong__toRawStringLiteral(part_link.Actuate)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Group_link = %s", part_linkIdent, __gong__toRawStringLiteral(part_link.Group_link)))
 			for _, elem := range part_link.Instrument_link {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Instrument_link = append(%s.Instrument_link, %s)", part_linkIdent, part_linkIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, part_list := range __gong__sortStageSetInstances(stage.Part_lists, stage.Part_list_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(part_list) {
+				continue
 			}
 			part_listIdent := strings.Replace(part_list.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_list{Name: %s}).Stage(stage)", part_listIdent, __gong__toRawStringLiteral(part_list.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(part_list)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(part_list)
+				stage.RecordKnownExport(expIdent, "Part_list", part_list.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_list{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_listIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_list{Name: %s}).Stage(stage)", part_listIdent, __gong__toRawStringLiteral(part_list.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", part_listIdent, __gong__toRawStringLiteral(part_list.Name)))
 			if part_list.Part_group != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_list.Part_group); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_list.Part_group)
+				} else {
+					targetIdent = strings.Replace(part_list.Part_group.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_list.Part_group.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_group = %s", part_listIdent, targetIdent))
 			}
 			if part_list.Score_part != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(part_list.Score_part); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(part_list.Score_part)
+				} else {
+					targetIdent = strings.Replace(part_list.Score_part.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(part_list.Score_part.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Score_part = %s", part_listIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, part_name := range __gong__sortStageSetInstances(stage.Part_names, stage.Part_name_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(part_name) {
+				continue
 			}
 			part_nameIdent := strings.Replace(part_name.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_name{Name: %s}).Stage(stage)", part_nameIdent, __gong__toRawStringLiteral(part_name.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(part_name)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(part_name)
+				stage.RecordKnownExport(expIdent, "Part_name", part_name.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_name{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_nameIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_name{Name: %s}).Stage(stage)", part_nameIdent, __gong__toRawStringLiteral(part_name.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", part_nameIdent, __gong__toRawStringLiteral(part_name.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", part_nameIdent, __gong__toRawStringLiteral(part_name.Default_x)))
@@ -21227,19 +22094,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, part_symbol := range __gong__sortStageSetInstances(stage.Part_symbols, stage.Part_symbol_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(part_symbol) {
+				continue
 			}
 			part_symbolIdent := strings.Replace(part_symbol.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_symbol{Name: %s}).Stage(stage)", part_symbolIdent, __gong__toRawStringLiteral(part_symbol.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(part_symbol)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(part_symbol)
+				stage.RecordKnownExport(expIdent, "Part_symbol", part_symbol.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_symbol{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_symbolIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_symbol{Name: %s}).Stage(stage)", part_symbolIdent, __gong__toRawStringLiteral(part_symbol.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", part_symbolIdent, __gong__toRawStringLiteral(part_symbol.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Top_staff = %d", part_symbolIdent, part_symbol.Top_staff))
@@ -21258,19 +22126,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, part_transpose := range __gong__sortStageSetInstances(stage.Part_transposes, stage.Part_transpose_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(part_transpose) {
+				continue
 			}
 			part_transposeIdent := strings.Replace(part_transpose.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_transpose{Name: %s}).Stage(stage)", part_transposeIdent, __gong__toRawStringLiteral(part_transpose.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(part_transpose)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(part_transpose)
+				stage.RecordKnownExport(expIdent, "Part_transpose", part_transpose.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_transpose{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_transposeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_transpose{Name: %s}).Stage(stage)", part_transposeIdent, __gong__toRawStringLiteral(part_transpose.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", part_transposeIdent, __gong__toRawStringLiteral(part_transpose.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Diatonic = %d", part_transposeIdent, part_transpose.Diatonic))
@@ -21281,19 +22150,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, pedal := range __gong__sortStageSetInstances(stage.Pedals, stage.Pedal_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(pedal) {
+				continue
 			}
 			pedalIdent := strings.Replace(pedal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pedal{Name: %s}).Stage(stage)", pedalIdent, __gong__toRawStringLiteral(pedal.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(pedal)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(pedal)
+				stage.RecordKnownExport(expIdent, "Pedal", pedal.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pedal{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pedalIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pedal{Name: %s}).Stage(stage)", pedalIdent, __gong__toRawStringLiteral(pedal.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", pedalIdent, __gong__toRawStringLiteral(pedal.Name)))
 			if pedal.Type_XSD.ToCodeString() != "" {
@@ -21349,19 +22219,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, pedal_tuning := range __gong__sortStageSetInstances(stage.Pedal_tunings, stage.Pedal_tuning_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(pedal_tuning) {
+				continue
 			}
 			pedal_tuningIdent := strings.Replace(pedal_tuning.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pedal_tuning{Name: %s}).Stage(stage)", pedal_tuningIdent, __gong__toRawStringLiteral(pedal_tuning.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(pedal_tuning)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(pedal_tuning)
+				stage.RecordKnownExport(expIdent, "Pedal_tuning", pedal_tuning.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pedal_tuning{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pedal_tuningIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pedal_tuning{Name: %s}).Stage(stage)", pedal_tuningIdent, __gong__toRawStringLiteral(pedal_tuning.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", pedal_tuningIdent, __gong__toRawStringLiteral(pedal_tuning.Name)))
 			if pedal_tuning.Pedal_step.ToCodeString() != "" {
@@ -21374,19 +22245,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, per_minute := range __gong__sortStageSetInstances(stage.Per_minutes, stage.Per_minute_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(per_minute) {
+				continue
 			}
 			per_minuteIdent := strings.Replace(per_minute.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Per_minute{Name: %s}).Stage(stage)", per_minuteIdent, __gong__toRawStringLiteral(per_minute.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(per_minute)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(per_minute)
+				stage.RecordKnownExport(expIdent, "Per_minute", per_minute.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Per_minute{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", per_minuteIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Per_minute{Name: %s}).Stage(stage)", per_minuteIdent, __gong__toRawStringLiteral(per_minute.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", per_minuteIdent, __gong__toRawStringLiteral(per_minute.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Font_family = %s", per_minuteIdent, __gong__toRawStringLiteral(per_minute.Font_family)))
@@ -21406,19 +22278,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, percussion := range __gong__sortStageSetInstances(stage.Percussions, stage.Percussion_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(percussion) {
+				continue
 			}
 			percussionIdent := strings.Replace(percussion.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Percussion{Name: %s}).Stage(stage)", percussionIdent, __gong__toRawStringLiteral(percussion.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(percussion)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(percussion)
+				stage.RecordKnownExport(expIdent, "Percussion", percussion.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Percussion{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", percussionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Percussion{Name: %s}).Stage(stage)", percussionIdent, __gong__toRawStringLiteral(percussion.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", percussionIdent, __gong__toRawStringLiteral(percussion.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", percussionIdent, __gong__toRawStringLiteral(percussion.Default_x)))
@@ -21460,122 +22333,133 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				values.WriteString(fmt.Sprintf("\n\t%s.Stick_location = \"\"", percussionIdent))
 			}
 			if percussion.Glass != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Glass); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Glass)
+				} else {
+					targetIdent = strings.Replace(percussion.Glass.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Glass.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Glass = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Metal != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Metal); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Metal)
+				} else {
+					targetIdent = strings.Replace(percussion.Metal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Metal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Metal = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Wood != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Wood); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Wood)
+				} else {
+					targetIdent = strings.Replace(percussion.Wood.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Wood.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Wood = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Pitched != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Pitched); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Pitched)
+				} else {
+					targetIdent = strings.Replace(percussion.Pitched.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Pitched.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pitched = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Membrane != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Membrane); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Membrane)
+				} else {
+					targetIdent = strings.Replace(percussion.Membrane.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Membrane.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Membrane = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Effect != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Effect); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Effect)
+				} else {
+					targetIdent = strings.Replace(percussion.Effect.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Effect.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Effect = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Timpani != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Timpani); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Timpani)
+				} else {
+					targetIdent = strings.Replace(percussion.Timpani.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Timpani.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Timpani = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Beater != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Beater); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Beater)
+				} else {
+					targetIdent = strings.Replace(percussion.Beater.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Beater.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Beater = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Stick != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Stick); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Stick)
+				} else {
+					targetIdent = strings.Replace(percussion.Stick.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Stick.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stick = %s", percussionIdent, targetIdent))
 			}
 			if percussion.Other_percussion != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(percussion.Other_percussion); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(percussion.Other_percussion)
+				} else {
+					targetIdent = strings.Replace(percussion.Other_percussion.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(percussion.Other_percussion.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_percussion = %s", percussionIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, pitch := range __gong__sortStageSetInstances(stage.Pitchs, stage.Pitch_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(pitch) {
+				continue
 			}
 			pitchIdent := strings.Replace(pitch.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pitch{Name: %s}).Stage(stage)", pitchIdent, __gong__toRawStringLiteral(pitch.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(pitch)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(pitch)
+				stage.RecordKnownExport(expIdent, "Pitch", pitch.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pitch{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pitchIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pitch{Name: %s}).Stage(stage)", pitchIdent, __gong__toRawStringLiteral(pitch.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", pitchIdent, __gong__toRawStringLiteral(pitch.Name)))
 			if pitch.Step.ToCodeString() != "" {
@@ -21589,19 +22473,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, pitched := range __gong__sortStageSetInstances(stage.Pitcheds, stage.Pitched_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(pitched) {
+				continue
 			}
 			pitchedIdent := strings.Replace(pitched.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pitched{Name: %s}).Stage(stage)", pitchedIdent, __gong__toRawStringLiteral(pitched.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(pitched)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(pitched)
+				stage.RecordKnownExport(expIdent, "Pitched", pitched.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pitched{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pitchedIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pitched{Name: %s}).Stage(stage)", pitchedIdent, __gong__toRawStringLiteral(pitched.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", pitchedIdent, __gong__toRawStringLiteral(pitched.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", pitchedIdent, __gong__toRawStringLiteral(pitched.Smufl)))
@@ -21614,19 +22499,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, placement_text := range __gong__sortStageSetInstances(stage.Placement_texts, stage.Placement_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(placement_text) {
+				continue
 			}
 			placement_textIdent := strings.Replace(placement_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Placement_text{Name: %s}).Stage(stage)", placement_textIdent, __gong__toRawStringLiteral(placement_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(placement_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(placement_text)
+				stage.RecordKnownExport(expIdent, "Placement_text", placement_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Placement_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", placement_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Placement_text{Name: %s}).Stage(stage)", placement_textIdent, __gong__toRawStringLiteral(placement_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", placement_textIdent, __gong__toRawStringLiteral(placement_text.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", placement_textIdent, __gong__toRawStringLiteral(placement_text.Default_x)))
@@ -21656,19 +22542,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, play := range __gong__sortStageSetInstances(stage.Plays, stage.Play_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(play) {
+				continue
 			}
 			playIdent := strings.Replace(play.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Play{Name: %s}).Stage(stage)", playIdent, __gong__toRawStringLiteral(play.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(play)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(play)
+				stage.RecordKnownExport(expIdent, "Play", play.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Play{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", playIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Play{Name: %s}).Stage(stage)", playIdent, __gong__toRawStringLiteral(play.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", playIdent, __gong__toRawStringLiteral(play.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", playIdent, __gong__toRawStringLiteral(play.Id)))
@@ -21684,32 +22571,37 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 				values.WriteString(fmt.Sprintf("\n\t%s.Semi_pitched = \"\"", playIdent))
 			}
 			for _, elem := range play.Other_play {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_play = append(%s.Other_play, %s)", playIdent, playIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, player := range __gong__sortStageSetInstances(stage.Players, stage.Player_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(player) {
+				continue
 			}
 			playerIdent := strings.Replace(player.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Player{Name: %s}).Stage(stage)", playerIdent, __gong__toRawStringLiteral(player.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(player)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(player)
+				stage.RecordKnownExport(expIdent, "Player", player.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Player{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", playerIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Player{Name: %s}).Stage(stage)", playerIdent, __gong__toRawStringLiteral(player.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", playerIdent, __gong__toRawStringLiteral(player.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", playerIdent, __gong__toRawStringLiteral(player.Id)))
@@ -21718,19 +22610,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, principal_voice := range __gong__sortStageSetInstances(stage.Principal_voices, stage.Principal_voice_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(principal_voice) {
+				continue
 			}
 			principal_voiceIdent := strings.Replace(principal_voice.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Principal_voice{Name: %s}).Stage(stage)", principal_voiceIdent, __gong__toRawStringLiteral(principal_voice.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(principal_voice)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(principal_voice)
+				stage.RecordKnownExport(expIdent, "Principal_voice", principal_voice.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Principal_voice{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", principal_voiceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Principal_voice{Name: %s}).Stage(stage)", principal_voiceIdent, __gong__toRawStringLiteral(principal_voice.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", principal_voiceIdent, __gong__toRawStringLiteral(principal_voice.Name)))
 			if principal_voice.Type_XSD.ToCodeString() != "" {
@@ -21776,19 +22669,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, print_xsd := range __gong__sortStageSetInstances(stage.Print_XSDs, stage.Print_XSD_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(print_xsd) {
+				continue
 			}
 			print_xsdIdent := strings.Replace(print_xsd.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Print_XSD{Name: %s}).Stage(stage)", print_xsdIdent, __gong__toRawStringLiteral(print_xsd.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(print_xsd)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(print_xsd)
+				stage.RecordKnownExport(expIdent, "Print_XSD", print_xsd.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Print_XSD{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", print_xsdIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Print_XSD{Name: %s}).Stage(stage)", print_xsdIdent, __gong__toRawStringLiteral(print_xsd.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", print_xsdIdent, __gong__toRawStringLiteral(print_xsd.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Staff_spacing = %s", print_xsdIdent, __gong__toRawStringLiteral(print_xsd.Staff_spacing)))
@@ -21806,92 +22700,103 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Page_number = %s", print_xsdIdent, __gong__toRawStringLiteral(print_xsd.Page_number)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", print_xsdIdent, __gong__toRawStringLiteral(print_xsd.Id)))
 			if print_xsd.Page_layout != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(print_xsd.Page_layout); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(print_xsd.Page_layout)
+				} else {
+					targetIdent = strings.Replace(print_xsd.Page_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(print_xsd.Page_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Page_layout = %s", print_xsdIdent, targetIdent))
 			}
 			if print_xsd.System_layout != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(print_xsd.System_layout); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(print_xsd.System_layout)
+				} else {
+					targetIdent = strings.Replace(print_xsd.System_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(print_xsd.System_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.System_layout = %s", print_xsdIdent, targetIdent))
 			}
 			for _, elem := range print_xsd.Staff_layout {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staff_layout = append(%s.Staff_layout, %s)", print_xsdIdent, print_xsdIdent, targetIdent))
 			}
 			if print_xsd.Measure_layout != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(print_xsd.Measure_layout); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(print_xsd.Measure_layout)
+				} else {
+					targetIdent = strings.Replace(print_xsd.Measure_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(print_xsd.Measure_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Measure_layout = %s", print_xsdIdent, targetIdent))
 			}
 			if print_xsd.Measure_numbering != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(print_xsd.Measure_numbering); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(print_xsd.Measure_numbering)
+				} else {
+					targetIdent = strings.Replace(print_xsd.Measure_numbering.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(print_xsd.Measure_numbering.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Measure_numbering = %s", print_xsdIdent, targetIdent))
 			}
 			if print_xsd.Part_name_display != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(print_xsd.Part_name_display); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(print_xsd.Part_name_display)
+				} else {
+					targetIdent = strings.Replace(print_xsd.Part_name_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(print_xsd.Part_name_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_name_display = %s", print_xsdIdent, targetIdent))
 			}
 			if print_xsd.Part_abbreviation_display != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(print_xsd.Part_abbreviation_display); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(print_xsd.Part_abbreviation_display)
+				} else {
+					targetIdent = strings.Replace(print_xsd.Part_abbreviation_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(print_xsd.Part_abbreviation_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_abbreviation_display = %s", print_xsdIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, release := range __gong__sortStageSetInstances(stage.Releases, stage.Release_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(release) {
+				continue
 			}
 			releaseIdent := strings.Replace(release.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Release{Name: %s}).Stage(stage)", releaseIdent, __gong__toRawStringLiteral(release.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(release)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(release)
+				stage.RecordKnownExport(expIdent, "Release", release.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Release{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", releaseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Release{Name: %s}).Stage(stage)", releaseIdent, __gong__toRawStringLiteral(release.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", releaseIdent, __gong__toRawStringLiteral(release.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Offset = %s", releaseIdent, __gong__toRawStringLiteral(release.Offset)))
@@ -21899,19 +22804,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, repeat := range __gong__sortStageSetInstances(stage.Repeats, stage.Repeat_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(repeat) {
+				continue
 			}
 			repeatIdent := strings.Replace(repeat.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Repeat{Name: %s}).Stage(stage)", repeatIdent, __gong__toRawStringLiteral(repeat.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(repeat)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(repeat)
+				stage.RecordKnownExport(expIdent, "Repeat", repeat.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Repeat{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", repeatIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Repeat{Name: %s}).Stage(stage)", repeatIdent, __gong__toRawStringLiteral(repeat.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", repeatIdent, __gong__toRawStringLiteral(repeat.Name)))
 			if repeat.Direction.ToCodeString() != "" {
@@ -21934,19 +22840,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, rest := range __gong__sortStageSetInstances(stage.Rests, stage.Rest_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(rest) {
+				continue
 			}
 			restIdent := strings.Replace(rest.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Rest{Name: %s}).Stage(stage)", restIdent, __gong__toRawStringLiteral(rest.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(rest)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(rest)
+				stage.RecordKnownExport(expIdent, "Rest", rest.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Rest{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", restIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Rest{Name: %s}).Stage(stage)", restIdent, __gong__toRawStringLiteral(rest.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", restIdent, __gong__toRawStringLiteral(rest.Name)))
 			if rest.Measure.ToCodeString() != "" {
@@ -21964,58 +22871,62 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, root := range __gong__sortStageSetInstances(stage.Roots, stage.Root_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(root) {
+				continue
 			}
 			rootIdent := strings.Replace(root.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Root{Name: %s}).Stage(stage)", rootIdent, __gong__toRawStringLiteral(root.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(root)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(root)
+				stage.RecordKnownExport(expIdent, "Root", root.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Root{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rootIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Root{Name: %s}).Stage(stage)", rootIdent, __gong__toRawStringLiteral(root.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", rootIdent, __gong__toRawStringLiteral(root.Name)))
 			if root.Root_step != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(root.Root_step); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(root.Root_step)
+				} else {
+					targetIdent = strings.Replace(root.Root_step.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(root.Root_step.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Root_step = %s", rootIdent, targetIdent))
 			}
 			if root.Root_alter != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(root.Root_alter); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(root.Root_alter)
+				} else {
+					targetIdent = strings.Replace(root.Root_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(root.Root_alter.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Root_alter = %s", rootIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, root_step := range __gong__sortStageSetInstances(stage.Root_steps, stage.Root_step_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(root_step) {
+				continue
 			}
 			root_stepIdent := strings.Replace(root_step.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Root_step{Name: %s}).Stage(stage)", root_stepIdent, __gong__toRawStringLiteral(root_step.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(root_step)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(root_step)
+				stage.RecordKnownExport(expIdent, "Root_step", root_step.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Root_step{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", root_stepIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Root_step{Name: %s}).Stage(stage)", root_stepIdent, __gong__toRawStringLiteral(root_step.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", root_stepIdent, __gong__toRawStringLiteral(root_step.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", root_stepIdent, __gong__toRawStringLiteral(root_step.Text)))
@@ -22045,19 +22956,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, scaling := range __gong__sortStageSetInstances(stage.Scalings, stage.Scaling_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(scaling) {
+				continue
 			}
 			scalingIdent := strings.Replace(scaling.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Scaling{Name: %s}).Stage(stage)", scalingIdent, __gong__toRawStringLiteral(scaling.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(scaling)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(scaling)
+				stage.RecordKnownExport(expIdent, "Scaling", scaling.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Scaling{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", scalingIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Scaling{Name: %s}).Stage(stage)", scalingIdent, __gong__toRawStringLiteral(scaling.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", scalingIdent, __gong__toRawStringLiteral(scaling.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Millimeters = %s", scalingIdent, __gong__toRawStringLiteral(scaling.Millimeters)))
@@ -22066,49 +22978,55 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, scordatura := range __gong__sortStageSetInstances(stage.Scordaturas, stage.Scordatura_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(scordatura) {
+				continue
 			}
 			scordaturaIdent := strings.Replace(scordatura.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Scordatura{Name: %s}).Stage(stage)", scordaturaIdent, __gong__toRawStringLiteral(scordatura.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(scordatura)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(scordatura)
+				stage.RecordKnownExport(expIdent, "Scordatura", scordatura.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Scordatura{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", scordaturaIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Scordatura{Name: %s}).Stage(stage)", scordaturaIdent, __gong__toRawStringLiteral(scordatura.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", scordaturaIdent, __gong__toRawStringLiteral(scordatura.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", scordaturaIdent, __gong__toRawStringLiteral(scordatura.Id)))
 			for _, elem := range scordatura.Accord {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Accord = append(%s.Accord, %s)", scordaturaIdent, scordaturaIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, score_instrument := range __gong__sortStageSetInstances(stage.Score_instruments, stage.Score_instrument_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(score_instrument) {
+				continue
 			}
 			score_instrumentIdent := strings.Replace(score_instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_instrument{Name: %s}).Stage(stage)", score_instrumentIdent, __gong__toRawStringLiteral(score_instrument.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(score_instrument)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(score_instrument)
+				stage.RecordKnownExport(expIdent, "Score_instrument", score_instrument.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_instrument{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_instrumentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_instrument{Name: %s}).Stage(stage)", score_instrumentIdent, __gong__toRawStringLiteral(score_instrument.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", score_instrumentIdent, __gong__toRawStringLiteral(score_instrument.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", score_instrumentIdent, __gong__toRawStringLiteral(score_instrument.Id)))
@@ -22118,317 +23036,371 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Solo = %s", score_instrumentIdent, __gong__toRawStringLiteral(score_instrument.Solo)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Ensemble = %s", score_instrumentIdent, __gong__toRawStringLiteral(score_instrument.Ensemble)))
 			if score_instrument.Virtual_instrument != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_instrument.Virtual_instrument); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_instrument.Virtual_instrument)
+				} else {
+					targetIdent = strings.Replace(score_instrument.Virtual_instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_instrument.Virtual_instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Virtual_instrument = %s", score_instrumentIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, score_part := range __gong__sortStageSetInstances(stage.Score_parts, stage.Score_part_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(score_part) {
+				continue
 			}
 			score_partIdent := strings.Replace(score_part.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_part{Name: %s}).Stage(stage)", score_partIdent, __gong__toRawStringLiteral(score_part.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(score_part)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(score_part)
+				stage.RecordKnownExport(expIdent, "Score_part", score_part.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_part{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_partIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_part{Name: %s}).Stage(stage)", score_partIdent, __gong__toRawStringLiteral(score_part.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", score_partIdent, __gong__toRawStringLiteral(score_part.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", score_partIdent, __gong__toRawStringLiteral(score_part.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Group = %s", score_partIdent, __gong__toRawStringLiteral(score_part.Group)))
 			if score_part.Identification != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_part.Identification); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_part.Identification)
+				} else {
+					targetIdent = strings.Replace(score_part.Identification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_part.Identification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identification = %s", score_partIdent, targetIdent))
 			}
 			for _, elem := range score_part.Part_link {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_link = append(%s.Part_link, %s)", score_partIdent, score_partIdent, targetIdent))
 			}
 			if score_part.Part_name != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_part.Part_name); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_part.Part_name)
+				} else {
+					targetIdent = strings.Replace(score_part.Part_name.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_part.Part_name.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_name = %s", score_partIdent, targetIdent))
 			}
 			if score_part.Part_name_display != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_part.Part_name_display); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_part.Part_name_display)
+				} else {
+					targetIdent = strings.Replace(score_part.Part_name_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_part.Part_name_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_name_display = %s", score_partIdent, targetIdent))
 			}
 			if score_part.Part_abbreviation != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_part.Part_abbreviation); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_part.Part_abbreviation)
+				} else {
+					targetIdent = strings.Replace(score_part.Part_abbreviation.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_part.Part_abbreviation.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_abbreviation = %s", score_partIdent, targetIdent))
 			}
 			if score_part.Part_abbreviation_display != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_part.Part_abbreviation_display); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_part.Part_abbreviation_display)
+				} else {
+					targetIdent = strings.Replace(score_part.Part_abbreviation_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_part.Part_abbreviation_display.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_abbreviation_display = %s", score_partIdent, targetIdent))
 			}
 			for _, elem := range score_part.Score_instrument {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Score_instrument = append(%s.Score_instrument, %s)", score_partIdent, score_partIdent, targetIdent))
 			}
 			for _, elem := range score_part.Player {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Player = append(%s.Player, %s)", score_partIdent, score_partIdent, targetIdent))
 			}
 			for _, elem := range score_part.Midi_device {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Midi_device = append(%s.Midi_device, %s)", score_partIdent, score_partIdent, targetIdent))
 			}
 			for _, elem := range score_part.Midi_instrument {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Midi_instrument = append(%s.Midi_instrument, %s)", score_partIdent, score_partIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, score_partwise := range __gong__sortStageSetInstances(stage.Score_partwises, stage.Score_partwise_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(score_partwise) {
+				continue
 			}
 			score_partwiseIdent := strings.Replace(score_partwise.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_partwise{Name: %s}).Stage(stage)", score_partwiseIdent, __gong__toRawStringLiteral(score_partwise.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(score_partwise)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(score_partwise)
+				stage.RecordKnownExport(expIdent, "Score_partwise", score_partwise.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_partwise{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_partwiseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_partwise{Name: %s}).Stage(stage)", score_partwiseIdent, __gong__toRawStringLiteral(score_partwise.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", score_partwiseIdent, __gong__toRawStringLiteral(score_partwise.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Version = %s", score_partwiseIdent, __gong__toRawStringLiteral(score_partwise.Version)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Movement_number = %s", score_partwiseIdent, __gong__toRawStringLiteral(score_partwise.Movement_number)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Movement_title = %s", score_partwiseIdent, __gong__toRawStringLiteral(score_partwise.Movement_title)))
 			if score_partwise.Work != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_partwise.Work); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_partwise.Work)
+				} else {
+					targetIdent = strings.Replace(score_partwise.Work.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_partwise.Work.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Work = %s", score_partwiseIdent, targetIdent))
 			}
 			if score_partwise.Identification != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_partwise.Identification); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_partwise.Identification)
+				} else {
+					targetIdent = strings.Replace(score_partwise.Identification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_partwise.Identification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identification = %s", score_partwiseIdent, targetIdent))
 			}
 			if score_partwise.Defaults != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_partwise.Defaults); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_partwise.Defaults)
+				} else {
+					targetIdent = strings.Replace(score_partwise.Defaults.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_partwise.Defaults.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Defaults = %s", score_partwiseIdent, targetIdent))
 			}
 			for _, elem := range score_partwise.Credit {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Credit = append(%s.Credit, %s)", score_partwiseIdent, score_partwiseIdent, targetIdent))
 			}
 			if score_partwise.Part_list != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_partwise.Part_list); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_partwise.Part_list)
+				} else {
+					targetIdent = strings.Replace(score_partwise.Part_list.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_partwise.Part_list.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_list = %s", score_partwiseIdent, targetIdent))
 			}
 			for _, elem := range score_partwise.Part {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part = append(%s.Part, %s)", score_partwiseIdent, score_partwiseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, score_timewise := range __gong__sortStageSetInstances(stage.Score_timewises, stage.Score_timewise_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(score_timewise) {
+				continue
 			}
 			score_timewiseIdent := strings.Replace(score_timewise.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_timewise{Name: %s}).Stage(stage)", score_timewiseIdent, __gong__toRawStringLiteral(score_timewise.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(score_timewise)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(score_timewise)
+				stage.RecordKnownExport(expIdent, "Score_timewise", score_timewise.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_timewise{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_timewiseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_timewise{Name: %s}).Stage(stage)", score_timewiseIdent, __gong__toRawStringLiteral(score_timewise.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", score_timewiseIdent, __gong__toRawStringLiteral(score_timewise.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Version = %s", score_timewiseIdent, __gong__toRawStringLiteral(score_timewise.Version)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Movement_number = %s", score_timewiseIdent, __gong__toRawStringLiteral(score_timewise.Movement_number)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Movement_title = %s", score_timewiseIdent, __gong__toRawStringLiteral(score_timewise.Movement_title)))
 			if score_timewise.Work != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_timewise.Work); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_timewise.Work)
+				} else {
+					targetIdent = strings.Replace(score_timewise.Work.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_timewise.Work.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Work = %s", score_timewiseIdent, targetIdent))
 			}
 			if score_timewise.Identification != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_timewise.Identification); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_timewise.Identification)
+				} else {
+					targetIdent = strings.Replace(score_timewise.Identification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_timewise.Identification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identification = %s", score_timewiseIdent, targetIdent))
 			}
 			if score_timewise.Defaults != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_timewise.Defaults); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_timewise.Defaults)
+				} else {
+					targetIdent = strings.Replace(score_timewise.Defaults.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_timewise.Defaults.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Defaults = %s", score_timewiseIdent, targetIdent))
 			}
 			for _, elem := range score_timewise.Credit {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Credit = append(%s.Credit, %s)", score_timewiseIdent, score_timewiseIdent, targetIdent))
 			}
 			if score_timewise.Part_list != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(score_timewise.Part_list); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(score_timewise.Part_list)
+				} else {
+					targetIdent = strings.Replace(score_timewise.Part_list.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(score_timewise.Part_list.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Part_list = %s", score_timewiseIdent, targetIdent))
 			}
 			for _, elem := range score_timewise.Measure {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Measure = append(%s.Measure, %s)", score_timewiseIdent, score_timewiseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, segno := range __gong__sortStageSetInstances(stage.Segnos, stage.Segno_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(segno) {
+				continue
 			}
 			segnoIdent := strings.Replace(segno.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Segno{Name: %s}).Stage(stage)", segnoIdent, __gong__toRawStringLiteral(segno.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(segno)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(segno)
+				stage.RecordKnownExport(expIdent, "Segno", segno.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Segno{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", segnoIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Segno{Name: %s}).Stage(stage)", segnoIdent, __gong__toRawStringLiteral(segno.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", segnoIdent, __gong__toRawStringLiteral(segno.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", segnoIdent, __gong__toRawStringLiteral(segno.Smufl)))
@@ -22464,19 +23436,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, slash := range __gong__sortStageSetInstances(stage.Slashs, stage.Slash_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(slash) {
+				continue
 			}
 			slashIdent := strings.Replace(slash.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slash{Name: %s}).Stage(stage)", slashIdent, __gong__toRawStringLiteral(slash.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(slash)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(slash)
+				stage.RecordKnownExport(expIdent, "Slash", slash.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slash{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", slashIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slash{Name: %s}).Stage(stage)", slashIdent, __gong__toRawStringLiteral(slash.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", slashIdent, __gong__toRawStringLiteral(slash.Name)))
 			if slash.Type_XSD.ToCodeString() != "" {
@@ -22505,19 +23478,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, slide := range __gong__sortStageSetInstances(stage.Slides, stage.Slide_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(slide) {
+				continue
 			}
 			slideIdent := strings.Replace(slide.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slide{Name: %s}).Stage(stage)", slideIdent, __gong__toRawStringLiteral(slide.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(slide)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(slide)
+				stage.RecordKnownExport(expIdent, "Slide", slide.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slide{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", slideIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slide{Name: %s}).Stage(stage)", slideIdent, __gong__toRawStringLiteral(slide.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", slideIdent, __gong__toRawStringLiteral(slide.Name)))
 			if slide.Type_XSD.ToCodeString() != "" {
@@ -22564,19 +23538,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, slur := range __gong__sortStageSetInstances(stage.Slurs, stage.Slur_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(slur) {
+				continue
 			}
 			slurIdent := strings.Replace(slur.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slur{Name: %s}).Stage(stage)", slurIdent, __gong__toRawStringLiteral(slur.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(slur)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(slur)
+				stage.RecordKnownExport(expIdent, "Slur", slur.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slur{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", slurIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slur{Name: %s}).Stage(stage)", slurIdent, __gong__toRawStringLiteral(slur.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", slurIdent, __gong__toRawStringLiteral(slur.Name)))
 			if slur.Type_XSD.ToCodeString() != "" {
@@ -22618,19 +23593,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, sound := range __gong__sortStageSetInstances(stage.Sounds, stage.Sound_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(sound) {
+				continue
 			}
 			soundIdent := strings.Replace(sound.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Sound{Name: %s}).Stage(stage)", soundIdent, __gong__toRawStringLiteral(sound.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(sound)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(sound)
+				stage.RecordKnownExport(expIdent, "Sound", sound.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Sound{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", soundIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Sound{Name: %s}).Stage(stage)", soundIdent, __gong__toRawStringLiteral(sound.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", soundIdent, __gong__toRawStringLiteral(sound.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Tempo = %s", soundIdent, __gong__toRawStringLiteral(sound.Tempo)))
@@ -22664,82 +23640,101 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Sostenuto_pedal = %s", soundIdent, __gong__toRawStringLiteral(sound.Sostenuto_pedal)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", soundIdent, __gong__toRawStringLiteral(sound.Id)))
 			for _, elem := range sound.Instrument_change {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Instrument_change = append(%s.Instrument_change, %s)", soundIdent, soundIdent, targetIdent))
 			}
 			for _, elem := range sound.Midi_device {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Midi_device = append(%s.Midi_device, %s)", soundIdent, soundIdent, targetIdent))
 			}
 			for _, elem := range sound.Midi_instrument {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Midi_instrument = append(%s.Midi_instrument, %s)", soundIdent, soundIdent, targetIdent))
 			}
 			for _, elem := range sound.Play {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Play = append(%s.Play, %s)", soundIdent, soundIdent, targetIdent))
 			}
 			if sound.Swing != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(sound.Swing); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(sound.Swing)
+				} else {
+					targetIdent = strings.Replace(sound.Swing.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(sound.Swing.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Swing = %s", soundIdent, targetIdent))
 			}
 			if sound.Offset != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(sound.Offset); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(sound.Offset)
+				} else {
+					targetIdent = strings.Replace(sound.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(sound.Offset.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Offset = %s", soundIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, staff_details := range __gong__sortStageSetInstances(stage.Staff_detailss, stage.Staff_details_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(staff_details) {
+				continue
 			}
 			staff_detailsIdent := strings.Replace(staff_details.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_details{Name: %s}).Stage(stage)", staff_detailsIdent, __gong__toRawStringLiteral(staff_details.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(staff_details)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(staff_details)
+				stage.RecordKnownExport(expIdent, "Staff_details", staff_details.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_details{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_detailsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_details{Name: %s}).Stage(stage)", staff_detailsIdent, __gong__toRawStringLiteral(staff_details.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", staff_detailsIdent, __gong__toRawStringLiteral(staff_details.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", staff_detailsIdent, staff_details.Number))
@@ -22766,52 +23761,62 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Staff_lines = %d", staff_detailsIdent, staff_details.Staff_lines))
 			values.WriteString(fmt.Sprintf("\n\t%s.Capo = %d", staff_detailsIdent, staff_details.Capo))
 			for _, elem := range staff_details.Line_detail {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Line_detail = append(%s.Line_detail, %s)", staff_detailsIdent, staff_detailsIdent, targetIdent))
 			}
 			for _, elem := range staff_details.Staff_tuning {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staff_tuning = append(%s.Staff_tuning, %s)", staff_detailsIdent, staff_detailsIdent, targetIdent))
 			}
 			if staff_details.Staff_size != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(staff_details.Staff_size); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(staff_details.Staff_size)
+				} else {
+					targetIdent = strings.Replace(staff_details.Staff_size.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(staff_details.Staff_size.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Staff_size = %s", staff_detailsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, staff_divide := range __gong__sortStageSetInstances(stage.Staff_divides, stage.Staff_divide_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(staff_divide) {
+				continue
 			}
 			staff_divideIdent := strings.Replace(staff_divide.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_divide{Name: %s}).Stage(stage)", staff_divideIdent, __gong__toRawStringLiteral(staff_divide.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(staff_divide)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(staff_divide)
+				stage.RecordKnownExport(expIdent, "Staff_divide", staff_divide.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_divide{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_divideIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_divide{Name: %s}).Stage(stage)", staff_divideIdent, __gong__toRawStringLiteral(staff_divide.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", staff_divideIdent, __gong__toRawStringLiteral(staff_divide.Name)))
 			if staff_divide.Type_XSD.ToCodeString() != "" {
@@ -22851,19 +23856,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, staff_layout := range __gong__sortStageSetInstances(stage.Staff_layouts, stage.Staff_layout_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(staff_layout) {
+				continue
 			}
 			staff_layoutIdent := strings.Replace(staff_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_layout{Name: %s}).Stage(stage)", staff_layoutIdent, __gong__toRawStringLiteral(staff_layout.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(staff_layout)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(staff_layout)
+				stage.RecordKnownExport(expIdent, "Staff_layout", staff_layout.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_layout{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_layoutIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_layout{Name: %s}).Stage(stage)", staff_layoutIdent, __gong__toRawStringLiteral(staff_layout.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", staff_layoutIdent, __gong__toRawStringLiteral(staff_layout.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", staff_layoutIdent, staff_layout.Number))
@@ -22872,19 +23878,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, staff_size := range __gong__sortStageSetInstances(stage.Staff_sizes, stage.Staff_size_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(staff_size) {
+				continue
 			}
 			staff_sizeIdent := strings.Replace(staff_size.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_size{Name: %s}).Stage(stage)", staff_sizeIdent, __gong__toRawStringLiteral(staff_size.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(staff_size)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(staff_size)
+				stage.RecordKnownExport(expIdent, "Staff_size", staff_size.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_size{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_sizeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_size{Name: %s}).Stage(stage)", staff_sizeIdent, __gong__toRawStringLiteral(staff_size.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", staff_sizeIdent, __gong__toRawStringLiteral(staff_size.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Scaling = %s", staff_sizeIdent, __gong__toRawStringLiteral(staff_size.Scaling)))
@@ -22893,19 +23900,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, staff_tuning := range __gong__sortStageSetInstances(stage.Staff_tunings, stage.Staff_tuning_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(staff_tuning) {
+				continue
 			}
 			staff_tuningIdent := strings.Replace(staff_tuning.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_tuning{Name: %s}).Stage(stage)", staff_tuningIdent, __gong__toRawStringLiteral(staff_tuning.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(staff_tuning)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(staff_tuning)
+				stage.RecordKnownExport(expIdent, "Staff_tuning", staff_tuning.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_tuning{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_tuningIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_tuning{Name: %s}).Stage(stage)", staff_tuningIdent, __gong__toRawStringLiteral(staff_tuning.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", staff_tuningIdent, __gong__toRawStringLiteral(staff_tuning.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Line = %d", staff_tuningIdent, staff_tuning.Line))
@@ -22920,19 +23928,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, stem := range __gong__sortStageSetInstances(stage.Stems, stage.Stem_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(stem) {
+				continue
 			}
 			stemIdent := strings.Replace(stem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Stem{Name: %s}).Stage(stage)", stemIdent, __gong__toRawStringLiteral(stem.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(stem)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(stem)
+				stage.RecordKnownExport(expIdent, "Stem", stem.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Stem{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stemIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Stem{Name: %s}).Stage(stage)", stemIdent, __gong__toRawStringLiteral(stem.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", stemIdent, __gong__toRawStringLiteral(stem.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", stemIdent, __gong__toRawStringLiteral(stem.Default_x)))
@@ -22949,19 +23958,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, stick := range __gong__sortStageSetInstances(stage.Sticks, stage.Stick_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(stick) {
+				continue
 			}
 			stickIdent := strings.Replace(stick.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Stick{Name: %s}).Stage(stage)", stickIdent, __gong__toRawStringLiteral(stick.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(stick)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(stick)
+				stage.RecordKnownExport(expIdent, "Stick", stick.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Stick{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stickIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Stick{Name: %s}).Stage(stage)", stickIdent, __gong__toRawStringLiteral(stick.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", stickIdent, __gong__toRawStringLiteral(stick.Name)))
 			if stick.Tip.ToCodeString() != "" {
@@ -22993,19 +24003,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, string_mute := range __gong__sortStageSetInstances(stage.String_mutes, stage.String_mute_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(string_mute) {
+				continue
 			}
 			string_muteIdent := strings.Replace(string_mute.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.String_mute{Name: %s}).Stage(stage)", string_muteIdent, __gong__toRawStringLiteral(string_mute.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(string_mute)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(string_mute)
+				stage.RecordKnownExport(expIdent, "String_mute", string_mute.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.String_mute{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", string_muteIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.String_mute{Name: %s}).Stage(stage)", string_muteIdent, __gong__toRawStringLiteral(string_mute.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", string_muteIdent, __gong__toRawStringLiteral(string_mute.Name)))
 			if string_mute.Type_XSD.ToCodeString() != "" {
@@ -23045,19 +24056,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, string_type := range __gong__sortStageSetInstances(stage.String_types, stage.String_type_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(string_type) {
+				continue
 			}
 			string_typeIdent := strings.Replace(string_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.String_type{Name: %s}).Stage(stage)", string_typeIdent, __gong__toRawStringLiteral(string_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(string_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(string_type)
+				stage.RecordKnownExport(expIdent, "String_type", string_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.String_type{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", string_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.String_type{Name: %s}).Stage(stage)", string_typeIdent, __gong__toRawStringLiteral(string_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", string_typeIdent, __gong__toRawStringLiteral(string_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", string_typeIdent, __gong__toRawStringLiteral(string_type.Default_x)))
@@ -23087,19 +24099,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, strong_accent := range __gong__sortStageSetInstances(stage.Strong_accents, stage.Strong_accent_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(strong_accent) {
+				continue
 			}
 			strong_accentIdent := strings.Replace(strong_accent.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Strong_accent{Name: %s}).Stage(stage)", strong_accentIdent, __gong__toRawStringLiteral(strong_accent.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(strong_accent)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(strong_accent)
+				stage.RecordKnownExport(expIdent, "Strong_accent", strong_accent.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Strong_accent{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", strong_accentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Strong_accent{Name: %s}).Stage(stage)", strong_accentIdent, __gong__toRawStringLiteral(strong_accent.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", strong_accentIdent, __gong__toRawStringLiteral(strong_accent.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", strong_accentIdent, __gong__toRawStringLiteral(strong_accent.Default_x)))
@@ -23133,19 +24146,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, style_text := range __gong__sortStageSetInstances(stage.Style_texts, stage.Style_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(style_text) {
+				continue
 			}
 			style_textIdent := strings.Replace(style_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Style_text{Name: %s}).Stage(stage)", style_textIdent, __gong__toRawStringLiteral(style_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(style_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(style_text)
+				stage.RecordKnownExport(expIdent, "Style_text", style_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Style_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", style_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Style_text{Name: %s}).Stage(stage)", style_textIdent, __gong__toRawStringLiteral(style_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", style_textIdent, __gong__toRawStringLiteral(style_text.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Default_x = %s", style_textIdent, __gong__toRawStringLiteral(style_text.Default_x)))
@@ -23170,19 +24184,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, supports := range __gong__sortStageSetInstances(stage.Supportss, stage.Supports_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(supports) {
+				continue
 			}
 			supportsIdent := strings.Replace(supports.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Supports{Name: %s}).Stage(stage)", supportsIdent, __gong__toRawStringLiteral(supports.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(supports)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(supports)
+				stage.RecordKnownExport(expIdent, "Supports", supports.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Supports{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", supportsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Supports{Name: %s}).Stage(stage)", supportsIdent, __gong__toRawStringLiteral(supports.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", supportsIdent, __gong__toRawStringLiteral(supports.Name)))
 			if supports.Type_XSD.ToCodeString() != "" {
@@ -23197,19 +24212,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, swing := range __gong__sortStageSetInstances(stage.Swings, stage.Swing_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(swing) {
+				continue
 			}
 			swingIdent := strings.Replace(swing.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Swing{Name: %s}).Stage(stage)", swingIdent, __gong__toRawStringLiteral(swing.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(swing)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(swing)
+				stage.RecordKnownExport(expIdent, "Swing", swing.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Swing{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", swingIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Swing{Name: %s}).Stage(stage)", swingIdent, __gong__toRawStringLiteral(swing.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", swingIdent, __gong__toRawStringLiteral(swing.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Straight = %s", swingIdent, __gong__toRawStringLiteral(swing.Straight)))
@@ -23221,19 +24237,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, sync := range __gong__sortStageSetInstances(stage.Syncs, stage.Sync_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(sync) {
+				continue
 			}
 			syncIdent := strings.Replace(sync.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Sync{Name: %s}).Stage(stage)", syncIdent, __gong__toRawStringLiteral(sync.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(sync)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(sync)
+				stage.RecordKnownExport(expIdent, "Sync", sync.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Sync{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", syncIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Sync{Name: %s}).Stage(stage)", syncIdent, __gong__toRawStringLiteral(sync.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", syncIdent, __gong__toRawStringLiteral(sync.Name)))
 			if sync.Type_XSD.ToCodeString() != "" {
@@ -23248,99 +24265,106 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, system_dividers := range __gong__sortStageSetInstances(stage.System_dividerss, stage.System_dividers_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(system_dividers) {
+				continue
 			}
 			system_dividersIdent := strings.Replace(system_dividers.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_dividers{Name: %s}).Stage(stage)", system_dividersIdent, __gong__toRawStringLiteral(system_dividers.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(system_dividers)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(system_dividers)
+				stage.RecordKnownExport(expIdent, "System_dividers", system_dividers.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_dividers{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", system_dividersIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_dividers{Name: %s}).Stage(stage)", system_dividersIdent, __gong__toRawStringLiteral(system_dividers.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", system_dividersIdent, __gong__toRawStringLiteral(system_dividers.Name)))
 			if system_dividers.Left_divider != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(system_dividers.Left_divider); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(system_dividers.Left_divider)
+				} else {
+					targetIdent = strings.Replace(system_dividers.Left_divider.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(system_dividers.Left_divider.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Left_divider = %s", system_dividersIdent, targetIdent))
 			}
 			if system_dividers.Right_divider != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(system_dividers.Right_divider); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(system_dividers.Right_divider)
+				} else {
+					targetIdent = strings.Replace(system_dividers.Right_divider.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(system_dividers.Right_divider.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Right_divider = %s", system_dividersIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, system_layout := range __gong__sortStageSetInstances(stage.System_layouts, stage.System_layout_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(system_layout) {
+				continue
 			}
 			system_layoutIdent := strings.Replace(system_layout.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_layout{Name: %s}).Stage(stage)", system_layoutIdent, __gong__toRawStringLiteral(system_layout.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(system_layout)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(system_layout)
+				stage.RecordKnownExport(expIdent, "System_layout", system_layout.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_layout{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", system_layoutIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_layout{Name: %s}).Stage(stage)", system_layoutIdent, __gong__toRawStringLiteral(system_layout.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", system_layoutIdent, __gong__toRawStringLiteral(system_layout.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.System_distance = %s", system_layoutIdent, __gong__toRawStringLiteral(system_layout.System_distance)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Top_system_distance = %s", system_layoutIdent, __gong__toRawStringLiteral(system_layout.Top_system_distance)))
 			if system_layout.System_margins != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(system_layout.System_margins); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(system_layout.System_margins)
+				} else {
+					targetIdent = strings.Replace(system_layout.System_margins.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(system_layout.System_margins.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.System_margins = %s", system_layoutIdent, targetIdent))
 			}
 			if system_layout.System_dividers != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(system_layout.System_dividers); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(system_layout.System_dividers)
+				} else {
+					targetIdent = strings.Replace(system_layout.System_dividers.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(system_layout.System_dividers.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.System_dividers = %s", system_layoutIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, system_margins := range __gong__sortStageSetInstances(stage.System_marginss, stage.System_margins_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(system_margins) {
+				continue
 			}
 			system_marginsIdent := strings.Replace(system_margins.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_margins{Name: %s}).Stage(stage)", system_marginsIdent, __gong__toRawStringLiteral(system_margins.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(system_margins)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(system_margins)
+				stage.RecordKnownExport(expIdent, "System_margins", system_margins.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_margins{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", system_marginsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_margins{Name: %s}).Stage(stage)", system_marginsIdent, __gong__toRawStringLiteral(system_margins.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", system_marginsIdent, __gong__toRawStringLiteral(system_margins.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Left_margin = %s", system_marginsIdent, __gong__toRawStringLiteral(system_margins.Left_margin)))
@@ -23349,19 +24373,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, tap := range __gong__sortStageSetInstances(stage.Taps, stage.Tap_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tap) {
+				continue
 			}
 			tapIdent := strings.Replace(tap.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tap{Name: %s}).Stage(stage)", tapIdent, __gong__toRawStringLiteral(tap.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tap)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tap)
+				stage.RecordKnownExport(expIdent, "Tap", tap.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tap{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tapIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tap{Name: %s}).Stage(stage)", tapIdent, __gong__toRawStringLiteral(tap.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tapIdent, __gong__toRawStringLiteral(tap.Name)))
 			if tap.Hand.ToCodeString() != "" {
@@ -23396,349 +24421,475 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, technical := range __gong__sortStageSetInstances(stage.Technicals, stage.Technical_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(technical) {
+				continue
 			}
 			technicalIdent := strings.Replace(technical.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Technical{Name: %s}).Stage(stage)", technicalIdent, __gong__toRawStringLiteral(technical.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(technical)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(technical)
+				stage.RecordKnownExport(expIdent, "Technical", technical.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Technical{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", technicalIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Technical{Name: %s}).Stage(stage)", technicalIdent, __gong__toRawStringLiteral(technical.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", technicalIdent, __gong__toRawStringLiteral(technical.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", technicalIdent, __gong__toRawStringLiteral(technical.Id)))
 			for _, elem := range technical.Up_bow {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Up_bow = append(%s.Up_bow, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Down_bow {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Down_bow = append(%s.Down_bow, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Harmonic {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Harmonic = append(%s.Harmonic, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Open_string {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Open_string = append(%s.Open_string, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Thumb_position {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Thumb_position = append(%s.Thumb_position, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Fingering {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Fingering = append(%s.Fingering, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Pluck {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pluck = append(%s.Pluck, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Double_tongue {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Double_tongue = append(%s.Double_tongue, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Triple_tongue {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Triple_tongue = append(%s.Triple_tongue, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Stopped {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stopped = append(%s.Stopped, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Snap_pizzicato {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Snap_pizzicato = append(%s.Snap_pizzicato, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Fret {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Fret = append(%s.Fret, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.String_XSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.String_XSD = append(%s.String_XSD, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Hammer_on {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Hammer_on = append(%s.Hammer_on, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Pull_off {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pull_off = append(%s.Pull_off, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Bend {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Bend = append(%s.Bend, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Tap {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tap = append(%s.Tap, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Heel {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Heel = append(%s.Heel, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Toe {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Toe = append(%s.Toe, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Fingernails {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Fingernails = append(%s.Fingernails, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Hole {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Hole = append(%s.Hole, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Arrow {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Arrow = append(%s.Arrow, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Handbell {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Handbell = append(%s.Handbell, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Brass_bend {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Brass_bend = append(%s.Brass_bend, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Flip {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Flip = append(%s.Flip, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Smear {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Smear = append(%s.Smear, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Open {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Open = append(%s.Open, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Half_muted {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Half_muted = append(%s.Half_muted, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Harmon_mute {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Harmon_mute = append(%s.Harmon_mute, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Golpe {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Golpe = append(%s.Golpe, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 			for _, elem := range technical.Other_technical {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Other_technical = append(%s.Other_technical, %s)", technicalIdent, technicalIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, text_element_data := range __gong__sortStageSetInstances(stage.Text_element_datas, stage.Text_element_data_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(text_element_data) {
+				continue
 			}
 			text_element_dataIdent := strings.Replace(text_element_data.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Text_element_data{Name: %s}).Stage(stage)", text_element_dataIdent, __gong__toRawStringLiteral(text_element_data.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(text_element_data)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(text_element_data)
+				stage.RecordKnownExport(expIdent, "Text_element_data", text_element_data.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Text_element_data{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", text_element_dataIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Text_element_data{Name: %s}).Stage(stage)", text_element_dataIdent, __gong__toRawStringLiteral(text_element_data.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", text_element_dataIdent, __gong__toRawStringLiteral(text_element_data.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Lang = %s", text_element_dataIdent, __gong__toRawStringLiteral(text_element_data.Lang)))
@@ -23770,19 +24921,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, tie := range __gong__sortStageSetInstances(stage.Ties, stage.Tie_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tie) {
+				continue
 			}
 			tieIdent := strings.Replace(tie.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tie{Name: %s}).Stage(stage)", tieIdent, __gong__toRawStringLiteral(tie.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tie)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tie)
+				stage.RecordKnownExport(expIdent, "Tie", tie.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tie{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tieIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tie{Name: %s}).Stage(stage)", tieIdent, __gong__toRawStringLiteral(tie.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tieIdent, __gong__toRawStringLiteral(tie.Name)))
 			if tie.Type_XSD.ToCodeString() != "" {
@@ -23795,19 +24947,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, tied := range __gong__sortStageSetInstances(stage.Tieds, stage.Tied_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tied) {
+				continue
 			}
 			tiedIdent := strings.Replace(tied.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tied{Name: %s}).Stage(stage)", tiedIdent, __gong__toRawStringLiteral(tied.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tied)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tied)
+				stage.RecordKnownExport(expIdent, "Tied", tied.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tied{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tiedIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tied{Name: %s}).Stage(stage)", tiedIdent, __gong__toRawStringLiteral(tied.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tiedIdent, __gong__toRawStringLiteral(tied.Name)))
 			if tied.Type_XSD.ToCodeString() != "" {
@@ -23849,19 +25002,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, time := range __gong__sortStageSetInstances(stage.Times, stage.Time_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(time) {
+				continue
 			}
 			timeIdent := strings.Replace(time.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Time{Name: %s}).Stage(stage)", timeIdent, __gong__toRawStringLiteral(time.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(time)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(time)
+				stage.RecordKnownExport(expIdent, "Time", time.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Time{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Time{Name: %s}).Stage(stage)", timeIdent, __gong__toRawStringLiteral(time.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", timeIdent, __gong__toRawStringLiteral(time.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", timeIdent, time.Number))
@@ -23912,32 +25066,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Beat_type = %s", timeIdent, __gong__toRawStringLiteral(time.Beat_type)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Senza_misura = %s", timeIdent, __gong__toRawStringLiteral(time.Senza_misura)))
 			if time.Interchangeable != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(time.Interchangeable); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(time.Interchangeable)
+				} else {
+					targetIdent = strings.Replace(time.Interchangeable.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(time.Interchangeable.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Interchangeable = %s", timeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, time_modification := range __gong__sortStageSetInstances(stage.Time_modifications, stage.Time_modification_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(time_modification) {
+				continue
 			}
 			time_modificationIdent := strings.Replace(time_modification.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Time_modification{Name: %s}).Stage(stage)", time_modificationIdent, __gong__toRawStringLiteral(time_modification.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(time_modification)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(time_modification)
+				stage.RecordKnownExport(expIdent, "Time_modification", time_modification.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Time_modification{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", time_modificationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Time_modification{Name: %s}).Stage(stage)", time_modificationIdent, __gong__toRawStringLiteral(time_modification.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", time_modificationIdent, __gong__toRawStringLiteral(time_modification.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Actual_notes = %d", time_modificationIdent, time_modification.Actual_notes))
@@ -23952,19 +25108,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, timpani := range __gong__sortStageSetInstances(stage.Timpanis, stage.Timpani_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(timpani) {
+				continue
 			}
 			timpaniIdent := strings.Replace(timpani.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Timpani{Name: %s}).Stage(stage)", timpaniIdent, __gong__toRawStringLiteral(timpani.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(timpani)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(timpani)
+				stage.RecordKnownExport(expIdent, "Timpani", timpani.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Timpani{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timpaniIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Timpani{Name: %s}).Stage(stage)", timpaniIdent, __gong__toRawStringLiteral(timpani.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", timpaniIdent, __gong__toRawStringLiteral(timpani.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", timpaniIdent, __gong__toRawStringLiteral(timpani.Smufl)))
@@ -23972,19 +25129,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, transpose := range __gong__sortStageSetInstances(stage.Transposes, stage.Transpose_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(transpose) {
+				continue
 			}
 			transposeIdent := strings.Replace(transpose.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Transpose{Name: %s}).Stage(stage)", transposeIdent, __gong__toRawStringLiteral(transpose.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(transpose)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(transpose)
+				stage.RecordKnownExport(expIdent, "Transpose", transpose.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Transpose{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", transposeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Transpose{Name: %s}).Stage(stage)", transposeIdent, __gong__toRawStringLiteral(transpose.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", transposeIdent, __gong__toRawStringLiteral(transpose.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Number = %d", transposeIdent, transpose.Number))
@@ -23997,19 +25155,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, tremolo := range __gong__sortStageSetInstances(stage.Tremolos, stage.Tremolo_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tremolo) {
+				continue
 			}
 			tremoloIdent := strings.Replace(tremolo.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tremolo{Name: %s}).Stage(stage)", tremoloIdent, __gong__toRawStringLiteral(tremolo.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tremolo)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tremolo)
+				stage.RecordKnownExport(expIdent, "Tremolo", tremolo.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tremolo{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tremoloIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tremolo{Name: %s}).Stage(stage)", tremoloIdent, __gong__toRawStringLiteral(tremolo.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tremoloIdent, __gong__toRawStringLiteral(tremolo.Name)))
 			if tremolo.Type_XSD.ToCodeString() != "" {
@@ -24045,19 +25204,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, tuplet := range __gong__sortStageSetInstances(stage.Tuplets, stage.Tuplet_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tuplet) {
+				continue
 			}
 			tupletIdent := strings.Replace(tuplet.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet{Name: %s}).Stage(stage)", tupletIdent, __gong__toRawStringLiteral(tuplet.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tuplet)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tuplet)
+				stage.RecordKnownExport(expIdent, "Tuplet", tuplet.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tupletIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet{Name: %s}).Stage(stage)", tupletIdent, __gong__toRawStringLiteral(tuplet.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tupletIdent, __gong__toRawStringLiteral(tuplet.Name)))
 			if tuplet.Type_XSD.ToCodeString() != "" {
@@ -24097,42 +25257,45 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", tupletIdent, __gong__toRawStringLiteral(tuplet.Id)))
 			if tuplet.Tuplet_actual != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tuplet.Tuplet_actual); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tuplet.Tuplet_actual)
+				} else {
+					targetIdent = strings.Replace(tuplet.Tuplet_actual.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(tuplet.Tuplet_actual.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tuplet_actual = %s", tupletIdent, targetIdent))
 			}
 			if tuplet.Tuplet_normal != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tuplet.Tuplet_normal); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tuplet.Tuplet_normal)
+				} else {
+					targetIdent = strings.Replace(tuplet.Tuplet_normal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(tuplet.Tuplet_normal.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tuplet_normal = %s", tupletIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, tuplet_dot := range __gong__sortStageSetInstances(stage.Tuplet_dots, stage.Tuplet_dot_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tuplet_dot) {
+				continue
 			}
 			tuplet_dotIdent := strings.Replace(tuplet_dot.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_dot{Name: %s}).Stage(stage)", tuplet_dotIdent, __gong__toRawStringLiteral(tuplet_dot.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tuplet_dot)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tuplet_dot)
+				stage.RecordKnownExport(expIdent, "Tuplet_dot", tuplet_dot.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_dot{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_dotIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_dot{Name: %s}).Stage(stage)", tuplet_dotIdent, __gong__toRawStringLiteral(tuplet_dot.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tuplet_dotIdent, __gong__toRawStringLiteral(tuplet_dot.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Font_family = %s", tuplet_dotIdent, __gong__toRawStringLiteral(tuplet_dot.Font_family)))
@@ -24152,19 +25315,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, tuplet_number := range __gong__sortStageSetInstances(stage.Tuplet_numbers, stage.Tuplet_number_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tuplet_number) {
+				continue
 			}
 			tuplet_numberIdent := strings.Replace(tuplet_number.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_number{Name: %s}).Stage(stage)", tuplet_numberIdent, __gong__toRawStringLiteral(tuplet_number.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tuplet_number)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tuplet_number)
+				stage.RecordKnownExport(expIdent, "Tuplet_number", tuplet_number.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_number{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_numberIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_number{Name: %s}).Stage(stage)", tuplet_numberIdent, __gong__toRawStringLiteral(tuplet_number.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tuplet_numberIdent, __gong__toRawStringLiteral(tuplet_number.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Font_family = %s", tuplet_numberIdent, __gong__toRawStringLiteral(tuplet_number.Font_family)))
@@ -24185,68 +25349,76 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, tuplet_portion := range __gong__sortStageSetInstances(stage.Tuplet_portions, stage.Tuplet_portion_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tuplet_portion) {
+				continue
 			}
 			tuplet_portionIdent := strings.Replace(tuplet_portion.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_portion{Name: %s}).Stage(stage)", tuplet_portionIdent, __gong__toRawStringLiteral(tuplet_portion.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tuplet_portion)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tuplet_portion)
+				stage.RecordKnownExport(expIdent, "Tuplet_portion", tuplet_portion.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_portion{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_portionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_portion{Name: %s}).Stage(stage)", tuplet_portionIdent, __gong__toRawStringLiteral(tuplet_portion.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tuplet_portionIdent, __gong__toRawStringLiteral(tuplet_portion.Name)))
 			if tuplet_portion.Tuplet_number != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tuplet_portion.Tuplet_number); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tuplet_portion.Tuplet_number)
+				} else {
+					targetIdent = strings.Replace(tuplet_portion.Tuplet_number.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(tuplet_portion.Tuplet_number.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tuplet_number = %s", tuplet_portionIdent, targetIdent))
 			}
 			if tuplet_portion.Tuplet_type != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tuplet_portion.Tuplet_type); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tuplet_portion.Tuplet_type)
+				} else {
+					targetIdent = strings.Replace(tuplet_portion.Tuplet_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(tuplet_portion.Tuplet_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tuplet_type = %s", tuplet_portionIdent, targetIdent))
 			}
 			for _, elem := range tuplet_portion.Tuplet_dot {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Tuplet_dot = append(%s.Tuplet_dot, %s)", tuplet_portionIdent, tuplet_portionIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, tuplet_type := range __gong__sortStageSetInstances(stage.Tuplet_types, stage.Tuplet_type_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tuplet_type) {
+				continue
 			}
 			tuplet_typeIdent := strings.Replace(tuplet_type.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_type{Name: %s}).Stage(stage)", tuplet_typeIdent, __gong__toRawStringLiteral(tuplet_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tuplet_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tuplet_type)
+				stage.RecordKnownExport(expIdent, "Tuplet_type", tuplet_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_type{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_type{Name: %s}).Stage(stage)", tuplet_typeIdent, __gong__toRawStringLiteral(tuplet_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tuplet_typeIdent, __gong__toRawStringLiteral(tuplet_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Font_family = %s", tuplet_typeIdent, __gong__toRawStringLiteral(tuplet_type.Font_family)))
@@ -24271,19 +25443,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, typed_text := range __gong__sortStageSetInstances(stage.Typed_texts, stage.Typed_text_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(typed_text) {
+				continue
 			}
 			typed_textIdent := strings.Replace(typed_text.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Typed_text{Name: %s}).Stage(stage)", typed_textIdent, __gong__toRawStringLiteral(typed_text.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(typed_text)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(typed_text)
+				stage.RecordKnownExport(expIdent, "Typed_text", typed_text.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Typed_text{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", typed_textIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Typed_text{Name: %s}).Stage(stage)", typed_textIdent, __gong__toRawStringLiteral(typed_text.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", typed_textIdent, __gong__toRawStringLiteral(typed_text.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Type_XSD = %s", typed_textIdent, __gong__toRawStringLiteral(typed_text.Type_XSD)))
@@ -24292,19 +25465,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, unpitched := range __gong__sortStageSetInstances(stage.Unpitcheds, stage.Unpitched_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(unpitched) {
+				continue
 			}
 			unpitchedIdent := strings.Replace(unpitched.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Unpitched{Name: %s}).Stage(stage)", unpitchedIdent, __gong__toRawStringLiteral(unpitched.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(unpitched)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(unpitched)
+				stage.RecordKnownExport(expIdent, "Unpitched", unpitched.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Unpitched{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", unpitchedIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Unpitched{Name: %s}).Stage(stage)", unpitchedIdent, __gong__toRawStringLiteral(unpitched.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", unpitchedIdent, __gong__toRawStringLiteral(unpitched.Name)))
 			if unpitched.Display_step.ToCodeString() != "" {
@@ -24317,19 +25491,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, virtual_instrument := range __gong__sortStageSetInstances(stage.Virtual_instruments, stage.Virtual_instrument_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(virtual_instrument) {
+				continue
 			}
 			virtual_instrumentIdent := strings.Replace(virtual_instrument.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Virtual_instrument{Name: %s}).Stage(stage)", virtual_instrumentIdent, __gong__toRawStringLiteral(virtual_instrument.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(virtual_instrument)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(virtual_instrument)
+				stage.RecordKnownExport(expIdent, "Virtual_instrument", virtual_instrument.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Virtual_instrument{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", virtual_instrumentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Virtual_instrument{Name: %s}).Stage(stage)", virtual_instrumentIdent, __gong__toRawStringLiteral(virtual_instrument.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", virtual_instrumentIdent, __gong__toRawStringLiteral(virtual_instrument.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Virtual_library = %s", virtual_instrumentIdent, __gong__toRawStringLiteral(virtual_instrument.Virtual_library)))
@@ -24338,19 +25513,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, wait := range __gong__sortStageSetInstances(stage.Waits, stage.Wait_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(wait) {
+				continue
 			}
 			waitIdent := strings.Replace(wait.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wait{Name: %s}).Stage(stage)", waitIdent, __gong__toRawStringLiteral(wait.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(wait)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(wait)
+				stage.RecordKnownExport(expIdent, "Wait", wait.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wait{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", waitIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wait{Name: %s}).Stage(stage)", waitIdent, __gong__toRawStringLiteral(wait.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", waitIdent, __gong__toRawStringLiteral(wait.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Player = %s", waitIdent, __gong__toRawStringLiteral(wait.Player)))
@@ -24359,19 +25535,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, wavy_line := range __gong__sortStageSetInstances(stage.Wavy_lines, stage.Wavy_line_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(wavy_line) {
+				continue
 			}
 			wavy_lineIdent := strings.Replace(wavy_line.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wavy_line{Name: %s}).Stage(stage)", wavy_lineIdent, __gong__toRawStringLiteral(wavy_line.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(wavy_line)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(wavy_line)
+				stage.RecordKnownExport(expIdent, "Wavy_line", wavy_line.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wavy_line{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", wavy_lineIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wavy_line{Name: %s}).Stage(stage)", wavy_lineIdent, __gong__toRawStringLiteral(wavy_line.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", wavy_lineIdent, __gong__toRawStringLiteral(wavy_line.Name)))
 			if wavy_line.Type_XSD.ToCodeString() != "" {
@@ -24418,19 +25595,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, wedge := range __gong__sortStageSetInstances(stage.Wedges, stage.Wedge_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(wedge) {
+				continue
 			}
 			wedgeIdent := strings.Replace(wedge.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wedge{Name: %s}).Stage(stage)", wedgeIdent, __gong__toRawStringLiteral(wedge.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(wedge)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(wedge)
+				stage.RecordKnownExport(expIdent, "Wedge", wedge.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wedge{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", wedgeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wedge{Name: %s}).Stage(stage)", wedgeIdent, __gong__toRawStringLiteral(wedge.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", wedgeIdent, __gong__toRawStringLiteral(wedge.Name)))
 			if wedge.Type_XSD.ToCodeString() != "" {
@@ -24462,19 +25640,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, wood := range __gong__sortStageSetInstances(stage.Woods, stage.Wood_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(wood) {
+				continue
 			}
 			woodIdent := strings.Replace(wood.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wood{Name: %s}).Stage(stage)", woodIdent, __gong__toRawStringLiteral(wood.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(wood)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(wood)
+				stage.RecordKnownExport(expIdent, "Wood", wood.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wood{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", woodIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wood{Name: %s}).Stage(stage)", woodIdent, __gong__toRawStringLiteral(wood.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", woodIdent, __gong__toRawStringLiteral(wood.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Smufl = %s", woodIdent, __gong__toRawStringLiteral(wood.Smufl)))
@@ -24487,34 +25666,80 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, work := range __gong__sortStageSetInstances(stage.Works, stage.Work_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(work) {
+				continue
 			}
 			workIdent := strings.Replace(work.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Work{Name: %s}).Stage(stage)", workIdent, __gong__toRawStringLiteral(work.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(work)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(work)
+				stage.RecordKnownExport(expIdent, "Work", work.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Work{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", workIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Work{Name: %s}).Stage(stage)", workIdent, __gong__toRawStringLiteral(work.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", workIdent, __gong__toRawStringLiteral(work.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Work_number = %s", workIdent, __gong__toRawStringLiteral(work.Work_number)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Work_title = %s", workIdent, __gong__toRawStringLiteral(work.Work_title)))
 			if work.Opus != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(work.Opus); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(work.Opus)
+				} else {
+					targetIdent = strings.Replace(work.Opus.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				}
-				targetIdent := strings.Replace(work.Opus.GongGetIdentifier(stage), "__models__", "__musicxml__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Opus = %s", workIdent, targetIdent))
 			}
 		}
+	}
+	validLocalStructs := map[string]bool{"A_directive": true, "A_measure": true, "A_measure_1": true, "A_part": true, "A_part_1": true, "Accidental": true, "Accidental_mark": true, "Accidental_text": true, "Accord": true, "Accordion_registration": true, "Appearance": true, "Arpeggiate": true, "Arrow": true, "Articulations": true, "Assess": true, "Attributes": true, "Backup": true, "Bar_style_color": true, "Barline": true, "Barre": true, "Bass": true, "Bass_step": true, "Beam": true, "Beat_repeat": true, "Beat_unit_tied": true, "Beater": true, "Bend": true, "Bookmark": true, "Bracket": true, "Breath_mark": true, "Caesura": true, "Cancel": true, "Clef": true, "Coda": true, "Credit": true, "Dashes": true, "Defaults": true, "Degree": true, "Degree_alter": true, "Degree_type": true, "Degree_value": true, "Direction": true, "Direction_type": true, "Distance": true, "Double": true, "Dynamics": true, "Effect": true, "Elision": true, "Empty": true, "Empty_font": true, "Empty_line": true, "Empty_placement": true, "Empty_placement_smufl": true, "Empty_print_object_style_align": true, "Empty_print_style": true, "Empty_print_style_align": true, "Empty_print_style_align_id": true, "Empty_trill_sound": true, "Encoding": true, "Ending": true, "Extend": true, "Feature": true, "Fermata": true, "Figure": true, "Figured_bass": true, "Fingering": true, "First_fret": true, "For_part": true, "Formatted_symbol": true, "Formatted_symbol_id": true, "Formatted_text": true, "Formatted_text_id": true, "Forward": true, "Frame": true, "Frame_note": true, "Fret": true, "Glass": true, "Glissando": true, "Glyph": true, "Grace": true, "Group_barline": true, "Group_name": true, "Group_symbol": true, "Grouping": true, "Hammer_on_pull_off": true, "Handbell": true, "Harmon_closed": true, "Harmon_mute": true, "Harmonic": true, "Harmony": true, "Harmony_alter": true, "Harp_pedals": true, "Heel_toe": true, "Hole": true, "Hole_closed": true, "Horizontal_turn": true, "Identification": true, "Image": true, "Instrument": true, "Instrument_change": true, "Instrument_link": true, "Interchangeable": true, "Inversion": true, "Key": true, "Key_accidental": true, "Key_octave": true, "Kind": true, "Level": true, "Line_detail": true, "Line_width": true, "Link": true, "Listen": true, "Listening": true, "Lyric": true, "Lyric_font": true, "Lyric_language": true, "Measure_layout": true, "Measure_numbering": true, "Measure_repeat": true, "Measure_style": true, "Membrane": true, "Metal": true, "Metronome": true, "Metronome_beam": true, "Metronome_note": true, "Metronome_tied": true, "Metronome_tuplet": true, "Midi_device": true, "Midi_instrument": true, "Miscellaneous": true, "Miscellaneous_field": true, "Mordent": true, "Multiple_rest": true, "Name_display": true, "Non_arpeggiate": true, "Notations": true, "Note": true, "Note_size": true, "Note_type": true, "Notehead": true, "Notehead_text": true, "Numeral": true, "Numeral_key": true, "Numeral_root": true, "Octave_shift": true, "Offset": true, "Opus": true, "Ornaments": true, "Other_appearance": true, "Other_direction": true, "Other_listening": true, "Other_notation": true, "Other_placement_text": true, "Other_play": true, "Other_text": true, "Page_layout": true, "Page_margins": true, "Part_clef": true, "Part_group": true, "Part_link": true, "Part_list": true, "Part_name": true, "Part_symbol": true, "Part_transpose": true, "Pedal": true, "Pedal_tuning": true, "Per_minute": true, "Percussion": true, "Pitch": true, "Pitched": true, "Placement_text": true, "Play": true, "Player": true, "Principal_voice": true, "Print_XSD": true, "Release": true, "Repeat": true, "Rest": true, "Root": true, "Root_step": true, "Scaling": true, "Scordatura": true, "Score_instrument": true, "Score_part": true, "Score_partwise": true, "Score_timewise": true, "Segno": true, "Slash": true, "Slide": true, "Slur": true, "Sound": true, "Staff_details": true, "Staff_divide": true, "Staff_layout": true, "Staff_size": true, "Staff_tuning": true, "Stem": true, "Stick": true, "String_mute": true, "String_type": true, "Strong_accent": true, "Style_text": true, "Supports": true, "Swing": true, "Sync": true, "System_dividers": true, "System_layout": true, "System_margins": true, "Tap": true, "Technical": true, "Text_element_data": true, "Tie": true, "Tied": true, "Time": true, "Time_modification": true, "Timpani": true, "Transpose": true, "Tremolo": true, "Tuplet": true, "Tuplet_dot": true, "Tuplet_number": true, "Tuplet_portion": true, "Tuplet_type": true, "Typed_text": true, "Unpitched": true, "Virtual_instrument": true, "Wait": true, "Wavy_line": true, "Wedge": true, "Wood": true, "Work": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *musicxml.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -24544,7 +25769,7 @@ import (
 
 	musicxml "github.com/fullstack-lang/gong/app/xsd/tests/musicxml/go/models"
 	"github.com/fullstack-lang/gong/app/xsd/tests/musicxml/go/models/xlink"
-	"github.com/fullstack-lang/gong/app/xsd/tests/musicxml/go/models/xmlxsd"%s
+	"github.com/fullstack-lang/gong/app/xsd/tests/musicxml/go/models/xmlxsd"%s%s
 )
 
 var (
@@ -24554,7 +25779,7 @@ var (
 	_ *musicxml.Stage
 	_ *xlink.Stage
 	_ *xmlxsd.Stage
-)%s
+)%s%s
 
 // StageMusicxml stages objects into stage
 func StageMusicxml(stage *musicxml.Stage) {
@@ -24569,11 +25794,11 @@ func StageMusicxml(stage *musicxml.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

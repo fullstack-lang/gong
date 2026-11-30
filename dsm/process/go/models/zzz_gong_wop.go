@@ -1013,7 +1013,12 @@ type Resource_WOP struct {
 
 func (from *Resource) GongCopyBasicFields(to *Resource) {
 	// insertion point
-	*to = *from
+	to.Name = from.Name
+	to.Acronym = from.Acronym
+	to.Description = from.Description
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
+	to.SVG = from.SVG
 }
 
 type Task_WOP struct {

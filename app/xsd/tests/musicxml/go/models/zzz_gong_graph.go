@@ -27657,3 +27657,2417 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *A_directive:
+		if inst != nil {
+			return stage.A_directives_reference[inst]
+		}
+	case *A_measure:
+		if inst != nil {
+			return stage.A_measures_reference[inst]
+		}
+	case *A_measure_1:
+		if inst != nil {
+			return stage.A_measure_1s_reference[inst]
+		}
+	case *A_part:
+		if inst != nil {
+			return stage.A_parts_reference[inst]
+		}
+	case *A_part_1:
+		if inst != nil {
+			return stage.A_part_1s_reference[inst]
+		}
+	case *Accidental:
+		if inst != nil {
+			return stage.Accidentals_reference[inst]
+		}
+	case *Accidental_mark:
+		if inst != nil {
+			return stage.Accidental_marks_reference[inst]
+		}
+	case *Accidental_text:
+		if inst != nil {
+			return stage.Accidental_texts_reference[inst]
+		}
+	case *Accord:
+		if inst != nil {
+			return stage.Accords_reference[inst]
+		}
+	case *Accordion_registration:
+		if inst != nil {
+			return stage.Accordion_registrations_reference[inst]
+		}
+	case *Appearance:
+		if inst != nil {
+			return stage.Appearances_reference[inst]
+		}
+	case *Arpeggiate:
+		if inst != nil {
+			return stage.Arpeggiates_reference[inst]
+		}
+	case *Arrow:
+		if inst != nil {
+			return stage.Arrows_reference[inst]
+		}
+	case *Articulations:
+		if inst != nil {
+			return stage.Articulationss_reference[inst]
+		}
+	case *Assess:
+		if inst != nil {
+			return stage.Assesss_reference[inst]
+		}
+	case *Attributes:
+		if inst != nil {
+			return stage.Attributess_reference[inst]
+		}
+	case *Backup:
+		if inst != nil {
+			return stage.Backups_reference[inst]
+		}
+	case *Bar_style_color:
+		if inst != nil {
+			return stage.Bar_style_colors_reference[inst]
+		}
+	case *Barline:
+		if inst != nil {
+			return stage.Barlines_reference[inst]
+		}
+	case *Barre:
+		if inst != nil {
+			return stage.Barres_reference[inst]
+		}
+	case *Bass:
+		if inst != nil {
+			return stage.Basss_reference[inst]
+		}
+	case *Bass_step:
+		if inst != nil {
+			return stage.Bass_steps_reference[inst]
+		}
+	case *Beam:
+		if inst != nil {
+			return stage.Beams_reference[inst]
+		}
+	case *Beat_repeat:
+		if inst != nil {
+			return stage.Beat_repeats_reference[inst]
+		}
+	case *Beat_unit_tied:
+		if inst != nil {
+			return stage.Beat_unit_tieds_reference[inst]
+		}
+	case *Beater:
+		if inst != nil {
+			return stage.Beaters_reference[inst]
+		}
+	case *Bend:
+		if inst != nil {
+			return stage.Bends_reference[inst]
+		}
+	case *Bookmark:
+		if inst != nil {
+			return stage.Bookmarks_reference[inst]
+		}
+	case *Bracket:
+		if inst != nil {
+			return stage.Brackets_reference[inst]
+		}
+	case *Breath_mark:
+		if inst != nil {
+			return stage.Breath_marks_reference[inst]
+		}
+	case *Caesura:
+		if inst != nil {
+			return stage.Caesuras_reference[inst]
+		}
+	case *Cancel:
+		if inst != nil {
+			return stage.Cancels_reference[inst]
+		}
+	case *Clef:
+		if inst != nil {
+			return stage.Clefs_reference[inst]
+		}
+	case *Coda:
+		if inst != nil {
+			return stage.Codas_reference[inst]
+		}
+	case *Credit:
+		if inst != nil {
+			return stage.Credits_reference[inst]
+		}
+	case *Dashes:
+		if inst != nil {
+			return stage.Dashess_reference[inst]
+		}
+	case *Defaults:
+		if inst != nil {
+			return stage.Defaultss_reference[inst]
+		}
+	case *Degree:
+		if inst != nil {
+			return stage.Degrees_reference[inst]
+		}
+	case *Degree_alter:
+		if inst != nil {
+			return stage.Degree_alters_reference[inst]
+		}
+	case *Degree_type:
+		if inst != nil {
+			return stage.Degree_types_reference[inst]
+		}
+	case *Degree_value:
+		if inst != nil {
+			return stage.Degree_values_reference[inst]
+		}
+	case *Direction:
+		if inst != nil {
+			return stage.Directions_reference[inst]
+		}
+	case *Direction_type:
+		if inst != nil {
+			return stage.Direction_types_reference[inst]
+		}
+	case *Distance:
+		if inst != nil {
+			return stage.Distances_reference[inst]
+		}
+	case *Double:
+		if inst != nil {
+			return stage.Doubles_reference[inst]
+		}
+	case *Dynamics:
+		if inst != nil {
+			return stage.Dynamicss_reference[inst]
+		}
+	case *Effect:
+		if inst != nil {
+			return stage.Effects_reference[inst]
+		}
+	case *Elision:
+		if inst != nil {
+			return stage.Elisions_reference[inst]
+		}
+	case *Empty:
+		if inst != nil {
+			return stage.Emptys_reference[inst]
+		}
+	case *Empty_font:
+		if inst != nil {
+			return stage.Empty_fonts_reference[inst]
+		}
+	case *Empty_line:
+		if inst != nil {
+			return stage.Empty_lines_reference[inst]
+		}
+	case *Empty_placement:
+		if inst != nil {
+			return stage.Empty_placements_reference[inst]
+		}
+	case *Empty_placement_smufl:
+		if inst != nil {
+			return stage.Empty_placement_smufls_reference[inst]
+		}
+	case *Empty_print_object_style_align:
+		if inst != nil {
+			return stage.Empty_print_object_style_aligns_reference[inst]
+		}
+	case *Empty_print_style:
+		if inst != nil {
+			return stage.Empty_print_styles_reference[inst]
+		}
+	case *Empty_print_style_align:
+		if inst != nil {
+			return stage.Empty_print_style_aligns_reference[inst]
+		}
+	case *Empty_print_style_align_id:
+		if inst != nil {
+			return stage.Empty_print_style_align_ids_reference[inst]
+		}
+	case *Empty_trill_sound:
+		if inst != nil {
+			return stage.Empty_trill_sounds_reference[inst]
+		}
+	case *Encoding:
+		if inst != nil {
+			return stage.Encodings_reference[inst]
+		}
+	case *Ending:
+		if inst != nil {
+			return stage.Endings_reference[inst]
+		}
+	case *Extend:
+		if inst != nil {
+			return stage.Extends_reference[inst]
+		}
+	case *Feature:
+		if inst != nil {
+			return stage.Features_reference[inst]
+		}
+	case *Fermata:
+		if inst != nil {
+			return stage.Fermatas_reference[inst]
+		}
+	case *Figure:
+		if inst != nil {
+			return stage.Figures_reference[inst]
+		}
+	case *Figured_bass:
+		if inst != nil {
+			return stage.Figured_basss_reference[inst]
+		}
+	case *Fingering:
+		if inst != nil {
+			return stage.Fingerings_reference[inst]
+		}
+	case *First_fret:
+		if inst != nil {
+			return stage.First_frets_reference[inst]
+		}
+	case *For_part:
+		if inst != nil {
+			return stage.For_parts_reference[inst]
+		}
+	case *Formatted_symbol:
+		if inst != nil {
+			return stage.Formatted_symbols_reference[inst]
+		}
+	case *Formatted_symbol_id:
+		if inst != nil {
+			return stage.Formatted_symbol_ids_reference[inst]
+		}
+	case *Formatted_text:
+		if inst != nil {
+			return stage.Formatted_texts_reference[inst]
+		}
+	case *Formatted_text_id:
+		if inst != nil {
+			return stage.Formatted_text_ids_reference[inst]
+		}
+	case *Forward:
+		if inst != nil {
+			return stage.Forwards_reference[inst]
+		}
+	case *Frame:
+		if inst != nil {
+			return stage.Frames_reference[inst]
+		}
+	case *Frame_note:
+		if inst != nil {
+			return stage.Frame_notes_reference[inst]
+		}
+	case *Fret:
+		if inst != nil {
+			return stage.Frets_reference[inst]
+		}
+	case *Glass:
+		if inst != nil {
+			return stage.Glasss_reference[inst]
+		}
+	case *Glissando:
+		if inst != nil {
+			return stage.Glissandos_reference[inst]
+		}
+	case *Glyph:
+		if inst != nil {
+			return stage.Glyphs_reference[inst]
+		}
+	case *Grace:
+		if inst != nil {
+			return stage.Graces_reference[inst]
+		}
+	case *Group_barline:
+		if inst != nil {
+			return stage.Group_barlines_reference[inst]
+		}
+	case *Group_name:
+		if inst != nil {
+			return stage.Group_names_reference[inst]
+		}
+	case *Group_symbol:
+		if inst != nil {
+			return stage.Group_symbols_reference[inst]
+		}
+	case *Grouping:
+		if inst != nil {
+			return stage.Groupings_reference[inst]
+		}
+	case *Hammer_on_pull_off:
+		if inst != nil {
+			return stage.Hammer_on_pull_offs_reference[inst]
+		}
+	case *Handbell:
+		if inst != nil {
+			return stage.Handbells_reference[inst]
+		}
+	case *Harmon_closed:
+		if inst != nil {
+			return stage.Harmon_closeds_reference[inst]
+		}
+	case *Harmon_mute:
+		if inst != nil {
+			return stage.Harmon_mutes_reference[inst]
+		}
+	case *Harmonic:
+		if inst != nil {
+			return stage.Harmonics_reference[inst]
+		}
+	case *Harmony:
+		if inst != nil {
+			return stage.Harmonys_reference[inst]
+		}
+	case *Harmony_alter:
+		if inst != nil {
+			return stage.Harmony_alters_reference[inst]
+		}
+	case *Harp_pedals:
+		if inst != nil {
+			return stage.Harp_pedalss_reference[inst]
+		}
+	case *Heel_toe:
+		if inst != nil {
+			return stage.Heel_toes_reference[inst]
+		}
+	case *Hole:
+		if inst != nil {
+			return stage.Holes_reference[inst]
+		}
+	case *Hole_closed:
+		if inst != nil {
+			return stage.Hole_closeds_reference[inst]
+		}
+	case *Horizontal_turn:
+		if inst != nil {
+			return stage.Horizontal_turns_reference[inst]
+		}
+	case *Identification:
+		if inst != nil {
+			return stage.Identifications_reference[inst]
+		}
+	case *Image:
+		if inst != nil {
+			return stage.Images_reference[inst]
+		}
+	case *Instrument:
+		if inst != nil {
+			return stage.Instruments_reference[inst]
+		}
+	case *Instrument_change:
+		if inst != nil {
+			return stage.Instrument_changes_reference[inst]
+		}
+	case *Instrument_link:
+		if inst != nil {
+			return stage.Instrument_links_reference[inst]
+		}
+	case *Interchangeable:
+		if inst != nil {
+			return stage.Interchangeables_reference[inst]
+		}
+	case *Inversion:
+		if inst != nil {
+			return stage.Inversions_reference[inst]
+		}
+	case *Key:
+		if inst != nil {
+			return stage.Keys_reference[inst]
+		}
+	case *Key_accidental:
+		if inst != nil {
+			return stage.Key_accidentals_reference[inst]
+		}
+	case *Key_octave:
+		if inst != nil {
+			return stage.Key_octaves_reference[inst]
+		}
+	case *Kind:
+		if inst != nil {
+			return stage.Kinds_reference[inst]
+		}
+	case *Level:
+		if inst != nil {
+			return stage.Levels_reference[inst]
+		}
+	case *Line_detail:
+		if inst != nil {
+			return stage.Line_details_reference[inst]
+		}
+	case *Line_width:
+		if inst != nil {
+			return stage.Line_widths_reference[inst]
+		}
+	case *Link:
+		if inst != nil {
+			return stage.Links_reference[inst]
+		}
+	case *Listen:
+		if inst != nil {
+			return stage.Listens_reference[inst]
+		}
+	case *Listening:
+		if inst != nil {
+			return stage.Listenings_reference[inst]
+		}
+	case *Lyric:
+		if inst != nil {
+			return stage.Lyrics_reference[inst]
+		}
+	case *Lyric_font:
+		if inst != nil {
+			return stage.Lyric_fonts_reference[inst]
+		}
+	case *Lyric_language:
+		if inst != nil {
+			return stage.Lyric_languages_reference[inst]
+		}
+	case *Measure_layout:
+		if inst != nil {
+			return stage.Measure_layouts_reference[inst]
+		}
+	case *Measure_numbering:
+		if inst != nil {
+			return stage.Measure_numberings_reference[inst]
+		}
+	case *Measure_repeat:
+		if inst != nil {
+			return stage.Measure_repeats_reference[inst]
+		}
+	case *Measure_style:
+		if inst != nil {
+			return stage.Measure_styles_reference[inst]
+		}
+	case *Membrane:
+		if inst != nil {
+			return stage.Membranes_reference[inst]
+		}
+	case *Metal:
+		if inst != nil {
+			return stage.Metals_reference[inst]
+		}
+	case *Metronome:
+		if inst != nil {
+			return stage.Metronomes_reference[inst]
+		}
+	case *Metronome_beam:
+		if inst != nil {
+			return stage.Metronome_beams_reference[inst]
+		}
+	case *Metronome_note:
+		if inst != nil {
+			return stage.Metronome_notes_reference[inst]
+		}
+	case *Metronome_tied:
+		if inst != nil {
+			return stage.Metronome_tieds_reference[inst]
+		}
+	case *Metronome_tuplet:
+		if inst != nil {
+			return stage.Metronome_tuplets_reference[inst]
+		}
+	case *Midi_device:
+		if inst != nil {
+			return stage.Midi_devices_reference[inst]
+		}
+	case *Midi_instrument:
+		if inst != nil {
+			return stage.Midi_instruments_reference[inst]
+		}
+	case *Miscellaneous:
+		if inst != nil {
+			return stage.Miscellaneouss_reference[inst]
+		}
+	case *Miscellaneous_field:
+		if inst != nil {
+			return stage.Miscellaneous_fields_reference[inst]
+		}
+	case *Mordent:
+		if inst != nil {
+			return stage.Mordents_reference[inst]
+		}
+	case *Multiple_rest:
+		if inst != nil {
+			return stage.Multiple_rests_reference[inst]
+		}
+	case *Name_display:
+		if inst != nil {
+			return stage.Name_displays_reference[inst]
+		}
+	case *Non_arpeggiate:
+		if inst != nil {
+			return stage.Non_arpeggiates_reference[inst]
+		}
+	case *Notations:
+		if inst != nil {
+			return stage.Notationss_reference[inst]
+		}
+	case *Note:
+		if inst != nil {
+			return stage.Notes_reference[inst]
+		}
+	case *Note_size:
+		if inst != nil {
+			return stage.Note_sizes_reference[inst]
+		}
+	case *Note_type:
+		if inst != nil {
+			return stage.Note_types_reference[inst]
+		}
+	case *Notehead:
+		if inst != nil {
+			return stage.Noteheads_reference[inst]
+		}
+	case *Notehead_text:
+		if inst != nil {
+			return stage.Notehead_texts_reference[inst]
+		}
+	case *Numeral:
+		if inst != nil {
+			return stage.Numerals_reference[inst]
+		}
+	case *Numeral_key:
+		if inst != nil {
+			return stage.Numeral_keys_reference[inst]
+		}
+	case *Numeral_root:
+		if inst != nil {
+			return stage.Numeral_roots_reference[inst]
+		}
+	case *Octave_shift:
+		if inst != nil {
+			return stage.Octave_shifts_reference[inst]
+		}
+	case *Offset:
+		if inst != nil {
+			return stage.Offsets_reference[inst]
+		}
+	case *Opus:
+		if inst != nil {
+			return stage.Opuss_reference[inst]
+		}
+	case *Ornaments:
+		if inst != nil {
+			return stage.Ornamentss_reference[inst]
+		}
+	case *Other_appearance:
+		if inst != nil {
+			return stage.Other_appearances_reference[inst]
+		}
+	case *Other_direction:
+		if inst != nil {
+			return stage.Other_directions_reference[inst]
+		}
+	case *Other_listening:
+		if inst != nil {
+			return stage.Other_listenings_reference[inst]
+		}
+	case *Other_notation:
+		if inst != nil {
+			return stage.Other_notations_reference[inst]
+		}
+	case *Other_placement_text:
+		if inst != nil {
+			return stage.Other_placement_texts_reference[inst]
+		}
+	case *Other_play:
+		if inst != nil {
+			return stage.Other_plays_reference[inst]
+		}
+	case *Other_text:
+		if inst != nil {
+			return stage.Other_texts_reference[inst]
+		}
+	case *Page_layout:
+		if inst != nil {
+			return stage.Page_layouts_reference[inst]
+		}
+	case *Page_margins:
+		if inst != nil {
+			return stage.Page_marginss_reference[inst]
+		}
+	case *Part_clef:
+		if inst != nil {
+			return stage.Part_clefs_reference[inst]
+		}
+	case *Part_group:
+		if inst != nil {
+			return stage.Part_groups_reference[inst]
+		}
+	case *Part_link:
+		if inst != nil {
+			return stage.Part_links_reference[inst]
+		}
+	case *Part_list:
+		if inst != nil {
+			return stage.Part_lists_reference[inst]
+		}
+	case *Part_name:
+		if inst != nil {
+			return stage.Part_names_reference[inst]
+		}
+	case *Part_symbol:
+		if inst != nil {
+			return stage.Part_symbols_reference[inst]
+		}
+	case *Part_transpose:
+		if inst != nil {
+			return stage.Part_transposes_reference[inst]
+		}
+	case *Pedal:
+		if inst != nil {
+			return stage.Pedals_reference[inst]
+		}
+	case *Pedal_tuning:
+		if inst != nil {
+			return stage.Pedal_tunings_reference[inst]
+		}
+	case *Per_minute:
+		if inst != nil {
+			return stage.Per_minutes_reference[inst]
+		}
+	case *Percussion:
+		if inst != nil {
+			return stage.Percussions_reference[inst]
+		}
+	case *Pitch:
+		if inst != nil {
+			return stage.Pitchs_reference[inst]
+		}
+	case *Pitched:
+		if inst != nil {
+			return stage.Pitcheds_reference[inst]
+		}
+	case *Placement_text:
+		if inst != nil {
+			return stage.Placement_texts_reference[inst]
+		}
+	case *Play:
+		if inst != nil {
+			return stage.Plays_reference[inst]
+		}
+	case *Player:
+		if inst != nil {
+			return stage.Players_reference[inst]
+		}
+	case *Principal_voice:
+		if inst != nil {
+			return stage.Principal_voices_reference[inst]
+		}
+	case *Print_XSD:
+		if inst != nil {
+			return stage.Print_XSDs_reference[inst]
+		}
+	case *Release:
+		if inst != nil {
+			return stage.Releases_reference[inst]
+		}
+	case *Repeat:
+		if inst != nil {
+			return stage.Repeats_reference[inst]
+		}
+	case *Rest:
+		if inst != nil {
+			return stage.Rests_reference[inst]
+		}
+	case *Root:
+		if inst != nil {
+			return stage.Roots_reference[inst]
+		}
+	case *Root_step:
+		if inst != nil {
+			return stage.Root_steps_reference[inst]
+		}
+	case *Scaling:
+		if inst != nil {
+			return stage.Scalings_reference[inst]
+		}
+	case *Scordatura:
+		if inst != nil {
+			return stage.Scordaturas_reference[inst]
+		}
+	case *Score_instrument:
+		if inst != nil {
+			return stage.Score_instruments_reference[inst]
+		}
+	case *Score_part:
+		if inst != nil {
+			return stage.Score_parts_reference[inst]
+		}
+	case *Score_partwise:
+		if inst != nil {
+			return stage.Score_partwises_reference[inst]
+		}
+	case *Score_timewise:
+		if inst != nil {
+			return stage.Score_timewises_reference[inst]
+		}
+	case *Segno:
+		if inst != nil {
+			return stage.Segnos_reference[inst]
+		}
+	case *Slash:
+		if inst != nil {
+			return stage.Slashs_reference[inst]
+		}
+	case *Slide:
+		if inst != nil {
+			return stage.Slides_reference[inst]
+		}
+	case *Slur:
+		if inst != nil {
+			return stage.Slurs_reference[inst]
+		}
+	case *Sound:
+		if inst != nil {
+			return stage.Sounds_reference[inst]
+		}
+	case *Staff_details:
+		if inst != nil {
+			return stage.Staff_detailss_reference[inst]
+		}
+	case *Staff_divide:
+		if inst != nil {
+			return stage.Staff_divides_reference[inst]
+		}
+	case *Staff_layout:
+		if inst != nil {
+			return stage.Staff_layouts_reference[inst]
+		}
+	case *Staff_size:
+		if inst != nil {
+			return stage.Staff_sizes_reference[inst]
+		}
+	case *Staff_tuning:
+		if inst != nil {
+			return stage.Staff_tunings_reference[inst]
+		}
+	case *Stem:
+		if inst != nil {
+			return stage.Stems_reference[inst]
+		}
+	case *Stick:
+		if inst != nil {
+			return stage.Sticks_reference[inst]
+		}
+	case *String_mute:
+		if inst != nil {
+			return stage.String_mutes_reference[inst]
+		}
+	case *String_type:
+		if inst != nil {
+			return stage.String_types_reference[inst]
+		}
+	case *Strong_accent:
+		if inst != nil {
+			return stage.Strong_accents_reference[inst]
+		}
+	case *Style_text:
+		if inst != nil {
+			return stage.Style_texts_reference[inst]
+		}
+	case *Supports:
+		if inst != nil {
+			return stage.Supportss_reference[inst]
+		}
+	case *Swing:
+		if inst != nil {
+			return stage.Swings_reference[inst]
+		}
+	case *Sync:
+		if inst != nil {
+			return stage.Syncs_reference[inst]
+		}
+	case *System_dividers:
+		if inst != nil {
+			return stage.System_dividerss_reference[inst]
+		}
+	case *System_layout:
+		if inst != nil {
+			return stage.System_layouts_reference[inst]
+		}
+	case *System_margins:
+		if inst != nil {
+			return stage.System_marginss_reference[inst]
+		}
+	case *Tap:
+		if inst != nil {
+			return stage.Taps_reference[inst]
+		}
+	case *Technical:
+		if inst != nil {
+			return stage.Technicals_reference[inst]
+		}
+	case *Text_element_data:
+		if inst != nil {
+			return stage.Text_element_datas_reference[inst]
+		}
+	case *Tie:
+		if inst != nil {
+			return stage.Ties_reference[inst]
+		}
+	case *Tied:
+		if inst != nil {
+			return stage.Tieds_reference[inst]
+		}
+	case *Time:
+		if inst != nil {
+			return stage.Times_reference[inst]
+		}
+	case *Time_modification:
+		if inst != nil {
+			return stage.Time_modifications_reference[inst]
+		}
+	case *Timpani:
+		if inst != nil {
+			return stage.Timpanis_reference[inst]
+		}
+	case *Transpose:
+		if inst != nil {
+			return stage.Transposes_reference[inst]
+		}
+	case *Tremolo:
+		if inst != nil {
+			return stage.Tremolos_reference[inst]
+		}
+	case *Tuplet:
+		if inst != nil {
+			return stage.Tuplets_reference[inst]
+		}
+	case *Tuplet_dot:
+		if inst != nil {
+			return stage.Tuplet_dots_reference[inst]
+		}
+	case *Tuplet_number:
+		if inst != nil {
+			return stage.Tuplet_numbers_reference[inst]
+		}
+	case *Tuplet_portion:
+		if inst != nil {
+			return stage.Tuplet_portions_reference[inst]
+		}
+	case *Tuplet_type:
+		if inst != nil {
+			return stage.Tuplet_types_reference[inst]
+		}
+	case *Typed_text:
+		if inst != nil {
+			return stage.Typed_texts_reference[inst]
+		}
+	case *Unpitched:
+		if inst != nil {
+			return stage.Unpitcheds_reference[inst]
+		}
+	case *Virtual_instrument:
+		if inst != nil {
+			return stage.Virtual_instruments_reference[inst]
+		}
+	case *Wait:
+		if inst != nil {
+			return stage.Waits_reference[inst]
+		}
+	case *Wavy_line:
+		if inst != nil {
+			return stage.Wavy_lines_reference[inst]
+		}
+	case *Wedge:
+		if inst != nil {
+			return stage.Wedges_reference[inst]
+		}
+	case *Wood:
+		if inst != nil {
+			return stage.Woods_reference[inst]
+		}
+	case *Work:
+		if inst != nil {
+			return stage.Works_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *A_directive:
+		if ref != nil {
+			if inst, ok := stage.A_directives_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_measure:
+		if ref != nil {
+			if inst, ok := stage.A_measures_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_measure_1:
+		if ref != nil {
+			if inst, ok := stage.A_measure_1s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_part:
+		if ref != nil {
+			if inst, ok := stage.A_parts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_part_1:
+		if ref != nil {
+			if inst, ok := stage.A_part_1s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Accidental:
+		if ref != nil {
+			if inst, ok := stage.Accidentals_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Accidental_mark:
+		if ref != nil {
+			if inst, ok := stage.Accidental_marks_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Accidental_text:
+		if ref != nil {
+			if inst, ok := stage.Accidental_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Accord:
+		if ref != nil {
+			if inst, ok := stage.Accords_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Accordion_registration:
+		if ref != nil {
+			if inst, ok := stage.Accordion_registrations_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Appearance:
+		if ref != nil {
+			if inst, ok := stage.Appearances_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Arpeggiate:
+		if ref != nil {
+			if inst, ok := stage.Arpeggiates_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Arrow:
+		if ref != nil {
+			if inst, ok := stage.Arrows_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Articulations:
+		if ref != nil {
+			if inst, ok := stage.Articulationss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Assess:
+		if ref != nil {
+			if inst, ok := stage.Assesss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Attributes:
+		if ref != nil {
+			if inst, ok := stage.Attributess_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Backup:
+		if ref != nil {
+			if inst, ok := stage.Backups_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Bar_style_color:
+		if ref != nil {
+			if inst, ok := stage.Bar_style_colors_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Barline:
+		if ref != nil {
+			if inst, ok := stage.Barlines_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Barre:
+		if ref != nil {
+			if inst, ok := stage.Barres_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Bass:
+		if ref != nil {
+			if inst, ok := stage.Basss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Bass_step:
+		if ref != nil {
+			if inst, ok := stage.Bass_steps_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Beam:
+		if ref != nil {
+			if inst, ok := stage.Beams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Beat_repeat:
+		if ref != nil {
+			if inst, ok := stage.Beat_repeats_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Beat_unit_tied:
+		if ref != nil {
+			if inst, ok := stage.Beat_unit_tieds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Beater:
+		if ref != nil {
+			if inst, ok := stage.Beaters_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Bend:
+		if ref != nil {
+			if inst, ok := stage.Bends_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Bookmark:
+		if ref != nil {
+			if inst, ok := stage.Bookmarks_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Bracket:
+		if ref != nil {
+			if inst, ok := stage.Brackets_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Breath_mark:
+		if ref != nil {
+			if inst, ok := stage.Breath_marks_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Caesura:
+		if ref != nil {
+			if inst, ok := stage.Caesuras_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Cancel:
+		if ref != nil {
+			if inst, ok := stage.Cancels_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Clef:
+		if ref != nil {
+			if inst, ok := stage.Clefs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Coda:
+		if ref != nil {
+			if inst, ok := stage.Codas_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Credit:
+		if ref != nil {
+			if inst, ok := stage.Credits_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Dashes:
+		if ref != nil {
+			if inst, ok := stage.Dashess_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Defaults:
+		if ref != nil {
+			if inst, ok := stage.Defaultss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Degree:
+		if ref != nil {
+			if inst, ok := stage.Degrees_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Degree_alter:
+		if ref != nil {
+			if inst, ok := stage.Degree_alters_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Degree_type:
+		if ref != nil {
+			if inst, ok := stage.Degree_types_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Degree_value:
+		if ref != nil {
+			if inst, ok := stage.Degree_values_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Direction:
+		if ref != nil {
+			if inst, ok := stage.Directions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Direction_type:
+		if ref != nil {
+			if inst, ok := stage.Direction_types_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Distance:
+		if ref != nil {
+			if inst, ok := stage.Distances_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Double:
+		if ref != nil {
+			if inst, ok := stage.Doubles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Dynamics:
+		if ref != nil {
+			if inst, ok := stage.Dynamicss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Effect:
+		if ref != nil {
+			if inst, ok := stage.Effects_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Elision:
+		if ref != nil {
+			if inst, ok := stage.Elisions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty:
+		if ref != nil {
+			if inst, ok := stage.Emptys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_font:
+		if ref != nil {
+			if inst, ok := stage.Empty_fonts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_line:
+		if ref != nil {
+			if inst, ok := stage.Empty_lines_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_placement:
+		if ref != nil {
+			if inst, ok := stage.Empty_placements_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_placement_smufl:
+		if ref != nil {
+			if inst, ok := stage.Empty_placement_smufls_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_print_object_style_align:
+		if ref != nil {
+			if inst, ok := stage.Empty_print_object_style_aligns_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_print_style:
+		if ref != nil {
+			if inst, ok := stage.Empty_print_styles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_print_style_align:
+		if ref != nil {
+			if inst, ok := stage.Empty_print_style_aligns_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_print_style_align_id:
+		if ref != nil {
+			if inst, ok := stage.Empty_print_style_align_ids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Empty_trill_sound:
+		if ref != nil {
+			if inst, ok := stage.Empty_trill_sounds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Encoding:
+		if ref != nil {
+			if inst, ok := stage.Encodings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Ending:
+		if ref != nil {
+			if inst, ok := stage.Endings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Extend:
+		if ref != nil {
+			if inst, ok := stage.Extends_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Feature:
+		if ref != nil {
+			if inst, ok := stage.Features_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Fermata:
+		if ref != nil {
+			if inst, ok := stage.Fermatas_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Figure:
+		if ref != nil {
+			if inst, ok := stage.Figures_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Figured_bass:
+		if ref != nil {
+			if inst, ok := stage.Figured_basss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Fingering:
+		if ref != nil {
+			if inst, ok := stage.Fingerings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *First_fret:
+		if ref != nil {
+			if inst, ok := stage.First_frets_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *For_part:
+		if ref != nil {
+			if inst, ok := stage.For_parts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Formatted_symbol:
+		if ref != nil {
+			if inst, ok := stage.Formatted_symbols_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Formatted_symbol_id:
+		if ref != nil {
+			if inst, ok := stage.Formatted_symbol_ids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Formatted_text:
+		if ref != nil {
+			if inst, ok := stage.Formatted_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Formatted_text_id:
+		if ref != nil {
+			if inst, ok := stage.Formatted_text_ids_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Forward:
+		if ref != nil {
+			if inst, ok := stage.Forwards_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Frame:
+		if ref != nil {
+			if inst, ok := stage.Frames_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Frame_note:
+		if ref != nil {
+			if inst, ok := stage.Frame_notes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Fret:
+		if ref != nil {
+			if inst, ok := stage.Frets_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Glass:
+		if ref != nil {
+			if inst, ok := stage.Glasss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Glissando:
+		if ref != nil {
+			if inst, ok := stage.Glissandos_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Glyph:
+		if ref != nil {
+			if inst, ok := stage.Glyphs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Grace:
+		if ref != nil {
+			if inst, ok := stage.Graces_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Group_barline:
+		if ref != nil {
+			if inst, ok := stage.Group_barlines_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Group_name:
+		if ref != nil {
+			if inst, ok := stage.Group_names_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Group_symbol:
+		if ref != nil {
+			if inst, ok := stage.Group_symbols_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Grouping:
+		if ref != nil {
+			if inst, ok := stage.Groupings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Hammer_on_pull_off:
+		if ref != nil {
+			if inst, ok := stage.Hammer_on_pull_offs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Handbell:
+		if ref != nil {
+			if inst, ok := stage.Handbells_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Harmon_closed:
+		if ref != nil {
+			if inst, ok := stage.Harmon_closeds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Harmon_mute:
+		if ref != nil {
+			if inst, ok := stage.Harmon_mutes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Harmonic:
+		if ref != nil {
+			if inst, ok := stage.Harmonics_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Harmony:
+		if ref != nil {
+			if inst, ok := stage.Harmonys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Harmony_alter:
+		if ref != nil {
+			if inst, ok := stage.Harmony_alters_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Harp_pedals:
+		if ref != nil {
+			if inst, ok := stage.Harp_pedalss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Heel_toe:
+		if ref != nil {
+			if inst, ok := stage.Heel_toes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Hole:
+		if ref != nil {
+			if inst, ok := stage.Holes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Hole_closed:
+		if ref != nil {
+			if inst, ok := stage.Hole_closeds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Horizontal_turn:
+		if ref != nil {
+			if inst, ok := stage.Horizontal_turns_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Identification:
+		if ref != nil {
+			if inst, ok := stage.Identifications_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Image:
+		if ref != nil {
+			if inst, ok := stage.Images_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Instrument:
+		if ref != nil {
+			if inst, ok := stage.Instruments_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Instrument_change:
+		if ref != nil {
+			if inst, ok := stage.Instrument_changes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Instrument_link:
+		if ref != nil {
+			if inst, ok := stage.Instrument_links_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Interchangeable:
+		if ref != nil {
+			if inst, ok := stage.Interchangeables_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Inversion:
+		if ref != nil {
+			if inst, ok := stage.Inversions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Key:
+		if ref != nil {
+			if inst, ok := stage.Keys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Key_accidental:
+		if ref != nil {
+			if inst, ok := stage.Key_accidentals_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Key_octave:
+		if ref != nil {
+			if inst, ok := stage.Key_octaves_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Kind:
+		if ref != nil {
+			if inst, ok := stage.Kinds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Level:
+		if ref != nil {
+			if inst, ok := stage.Levels_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Line_detail:
+		if ref != nil {
+			if inst, ok := stage.Line_details_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Line_width:
+		if ref != nil {
+			if inst, ok := stage.Line_widths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Link:
+		if ref != nil {
+			if inst, ok := stage.Links_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Listen:
+		if ref != nil {
+			if inst, ok := stage.Listens_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Listening:
+		if ref != nil {
+			if inst, ok := stage.Listenings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Lyric:
+		if ref != nil {
+			if inst, ok := stage.Lyrics_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Lyric_font:
+		if ref != nil {
+			if inst, ok := stage.Lyric_fonts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Lyric_language:
+		if ref != nil {
+			if inst, ok := stage.Lyric_languages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Measure_layout:
+		if ref != nil {
+			if inst, ok := stage.Measure_layouts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Measure_numbering:
+		if ref != nil {
+			if inst, ok := stage.Measure_numberings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Measure_repeat:
+		if ref != nil {
+			if inst, ok := stage.Measure_repeats_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Measure_style:
+		if ref != nil {
+			if inst, ok := stage.Measure_styles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Membrane:
+		if ref != nil {
+			if inst, ok := stage.Membranes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Metal:
+		if ref != nil {
+			if inst, ok := stage.Metals_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Metronome:
+		if ref != nil {
+			if inst, ok := stage.Metronomes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Metronome_beam:
+		if ref != nil {
+			if inst, ok := stage.Metronome_beams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Metronome_note:
+		if ref != nil {
+			if inst, ok := stage.Metronome_notes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Metronome_tied:
+		if ref != nil {
+			if inst, ok := stage.Metronome_tieds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Metronome_tuplet:
+		if ref != nil {
+			if inst, ok := stage.Metronome_tuplets_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Midi_device:
+		if ref != nil {
+			if inst, ok := stage.Midi_devices_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Midi_instrument:
+		if ref != nil {
+			if inst, ok := stage.Midi_instruments_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Miscellaneous:
+		if ref != nil {
+			if inst, ok := stage.Miscellaneouss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Miscellaneous_field:
+		if ref != nil {
+			if inst, ok := stage.Miscellaneous_fields_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Mordent:
+		if ref != nil {
+			if inst, ok := stage.Mordents_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Multiple_rest:
+		if ref != nil {
+			if inst, ok := stage.Multiple_rests_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Name_display:
+		if ref != nil {
+			if inst, ok := stage.Name_displays_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Non_arpeggiate:
+		if ref != nil {
+			if inst, ok := stage.Non_arpeggiates_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Notations:
+		if ref != nil {
+			if inst, ok := stage.Notationss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Note:
+		if ref != nil {
+			if inst, ok := stage.Notes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Note_size:
+		if ref != nil {
+			if inst, ok := stage.Note_sizes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Note_type:
+		if ref != nil {
+			if inst, ok := stage.Note_types_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Notehead:
+		if ref != nil {
+			if inst, ok := stage.Noteheads_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Notehead_text:
+		if ref != nil {
+			if inst, ok := stage.Notehead_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Numeral:
+		if ref != nil {
+			if inst, ok := stage.Numerals_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Numeral_key:
+		if ref != nil {
+			if inst, ok := stage.Numeral_keys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Numeral_root:
+		if ref != nil {
+			if inst, ok := stage.Numeral_roots_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Octave_shift:
+		if ref != nil {
+			if inst, ok := stage.Octave_shifts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Offset:
+		if ref != nil {
+			if inst, ok := stage.Offsets_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Opus:
+		if ref != nil {
+			if inst, ok := stage.Opuss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Ornaments:
+		if ref != nil {
+			if inst, ok := stage.Ornamentss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Other_appearance:
+		if ref != nil {
+			if inst, ok := stage.Other_appearances_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Other_direction:
+		if ref != nil {
+			if inst, ok := stage.Other_directions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Other_listening:
+		if ref != nil {
+			if inst, ok := stage.Other_listenings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Other_notation:
+		if ref != nil {
+			if inst, ok := stage.Other_notations_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Other_placement_text:
+		if ref != nil {
+			if inst, ok := stage.Other_placement_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Other_play:
+		if ref != nil {
+			if inst, ok := stage.Other_plays_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Other_text:
+		if ref != nil {
+			if inst, ok := stage.Other_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Page_layout:
+		if ref != nil {
+			if inst, ok := stage.Page_layouts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Page_margins:
+		if ref != nil {
+			if inst, ok := stage.Page_marginss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part_clef:
+		if ref != nil {
+			if inst, ok := stage.Part_clefs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part_group:
+		if ref != nil {
+			if inst, ok := stage.Part_groups_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part_link:
+		if ref != nil {
+			if inst, ok := stage.Part_links_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part_list:
+		if ref != nil {
+			if inst, ok := stage.Part_lists_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part_name:
+		if ref != nil {
+			if inst, ok := stage.Part_names_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part_symbol:
+		if ref != nil {
+			if inst, ok := stage.Part_symbols_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part_transpose:
+		if ref != nil {
+			if inst, ok := stage.Part_transposes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Pedal:
+		if ref != nil {
+			if inst, ok := stage.Pedals_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Pedal_tuning:
+		if ref != nil {
+			if inst, ok := stage.Pedal_tunings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Per_minute:
+		if ref != nil {
+			if inst, ok := stage.Per_minutes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Percussion:
+		if ref != nil {
+			if inst, ok := stage.Percussions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Pitch:
+		if ref != nil {
+			if inst, ok := stage.Pitchs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Pitched:
+		if ref != nil {
+			if inst, ok := stage.Pitcheds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Placement_text:
+		if ref != nil {
+			if inst, ok := stage.Placement_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Play:
+		if ref != nil {
+			if inst, ok := stage.Plays_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Player:
+		if ref != nil {
+			if inst, ok := stage.Players_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Principal_voice:
+		if ref != nil {
+			if inst, ok := stage.Principal_voices_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Print_XSD:
+		if ref != nil {
+			if inst, ok := stage.Print_XSDs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Release:
+		if ref != nil {
+			if inst, ok := stage.Releases_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Repeat:
+		if ref != nil {
+			if inst, ok := stage.Repeats_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Rest:
+		if ref != nil {
+			if inst, ok := stage.Rests_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Root:
+		if ref != nil {
+			if inst, ok := stage.Roots_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Root_step:
+		if ref != nil {
+			if inst, ok := stage.Root_steps_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Scaling:
+		if ref != nil {
+			if inst, ok := stage.Scalings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Scordatura:
+		if ref != nil {
+			if inst, ok := stage.Scordaturas_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Score_instrument:
+		if ref != nil {
+			if inst, ok := stage.Score_instruments_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Score_part:
+		if ref != nil {
+			if inst, ok := stage.Score_parts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Score_partwise:
+		if ref != nil {
+			if inst, ok := stage.Score_partwises_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Score_timewise:
+		if ref != nil {
+			if inst, ok := stage.Score_timewises_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Segno:
+		if ref != nil {
+			if inst, ok := stage.Segnos_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Slash:
+		if ref != nil {
+			if inst, ok := stage.Slashs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Slide:
+		if ref != nil {
+			if inst, ok := stage.Slides_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Slur:
+		if ref != nil {
+			if inst, ok := stage.Slurs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Sound:
+		if ref != nil {
+			if inst, ok := stage.Sounds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Staff_details:
+		if ref != nil {
+			if inst, ok := stage.Staff_detailss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Staff_divide:
+		if ref != nil {
+			if inst, ok := stage.Staff_divides_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Staff_layout:
+		if ref != nil {
+			if inst, ok := stage.Staff_layouts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Staff_size:
+		if ref != nil {
+			if inst, ok := stage.Staff_sizes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Staff_tuning:
+		if ref != nil {
+			if inst, ok := stage.Staff_tunings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Stem:
+		if ref != nil {
+			if inst, ok := stage.Stems_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Stick:
+		if ref != nil {
+			if inst, ok := stage.Sticks_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *String_mute:
+		if ref != nil {
+			if inst, ok := stage.String_mutes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *String_type:
+		if ref != nil {
+			if inst, ok := stage.String_types_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Strong_accent:
+		if ref != nil {
+			if inst, ok := stage.Strong_accents_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Style_text:
+		if ref != nil {
+			if inst, ok := stage.Style_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Supports:
+		if ref != nil {
+			if inst, ok := stage.Supportss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Swing:
+		if ref != nil {
+			if inst, ok := stage.Swings_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Sync:
+		if ref != nil {
+			if inst, ok := stage.Syncs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *System_dividers:
+		if ref != nil {
+			if inst, ok := stage.System_dividerss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *System_layout:
+		if ref != nil {
+			if inst, ok := stage.System_layouts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *System_margins:
+		if ref != nil {
+			if inst, ok := stage.System_marginss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tap:
+		if ref != nil {
+			if inst, ok := stage.Taps_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Technical:
+		if ref != nil {
+			if inst, ok := stage.Technicals_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Text_element_data:
+		if ref != nil {
+			if inst, ok := stage.Text_element_datas_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tie:
+		if ref != nil {
+			if inst, ok := stage.Ties_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tied:
+		if ref != nil {
+			if inst, ok := stage.Tieds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Time:
+		if ref != nil {
+			if inst, ok := stage.Times_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Time_modification:
+		if ref != nil {
+			if inst, ok := stage.Time_modifications_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Timpani:
+		if ref != nil {
+			if inst, ok := stage.Timpanis_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Transpose:
+		if ref != nil {
+			if inst, ok := stage.Transposes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tremolo:
+		if ref != nil {
+			if inst, ok := stage.Tremolos_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tuplet:
+		if ref != nil {
+			if inst, ok := stage.Tuplets_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tuplet_dot:
+		if ref != nil {
+			if inst, ok := stage.Tuplet_dots_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tuplet_number:
+		if ref != nil {
+			if inst, ok := stage.Tuplet_numbers_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tuplet_portion:
+		if ref != nil {
+			if inst, ok := stage.Tuplet_portions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tuplet_type:
+		if ref != nil {
+			if inst, ok := stage.Tuplet_types_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Typed_text:
+		if ref != nil {
+			if inst, ok := stage.Typed_texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Unpitched:
+		if ref != nil {
+			if inst, ok := stage.Unpitcheds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Virtual_instrument:
+		if ref != nil {
+			if inst, ok := stage.Virtual_instruments_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Wait:
+		if ref != nil {
+			if inst, ok := stage.Waits_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Wavy_line:
+		if ref != nil {
+			if inst, ok := stage.Wavy_lines_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Wedge:
+		if ref != nil {
+			if inst, ok := stage.Wedges_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Wood:
+		if ref != nil {
+			if inst, ok := stage.Woods_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Work:
+		if ref != nil {
+			if inst, ok := stage.Works_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

@@ -59,8 +59,8 @@ type GongModelUnmarshaller interface {
 
 type ModelUnmarshaller = GongModelUnmarshaller
 
-// ParseAstDirectory parses the stage file for this model inside dirPath
-func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
+// ParseAstOwnDirectory parses only this stage's own file (stage_navaid.go) inside dirPath
+func (stage *Stage) ParseAstOwnDirectory(dirPath string, preserveOrder bool) error {
 	stageFilePath := filepath.Join(dirPath, "stage_navaid.go")
 	if _, err := os.Stat(stageFilePath); os.IsNotExist(err) {
 		return nil
@@ -72,8 +72,8 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
 }
 
-// ParseAstDirectoryFiles parses the stage file for this model from an in-memory directory map
-func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+// ParseAstOwnDirectoryFiles parses only this stage's own file (stage_navaid.go) from an in-memory directory map
+func (stage *Stage) ParseAstOwnDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
 	raw, ok := files["stage_navaid.go"]
 	if !ok {
 		return nil
@@ -84,6 +84,2077 @@ func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrde
 		return err
 	}
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
+}
+
+// LoadExternalDataDirectory loads exported E__ instances from an upstream persistence data directory
+// and registers them on this stage (and matching sub-stages) as external cross-module references.
+func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string, alias string) error {
+	if alias == "" {
+		alias = gong_runtime.SanitizeModuleName(importPath)
+	}
+	tmpStage := NewStage("")
+	if err := tmpStage.ParseAstDirectory(dirPath, true); err != nil {
+		return err
+	}
+	_ = tmpStage
+	if tmpStage.XlinkStage != nil && stage.XlinkStage != nil {
+		for _, inst := range tmpStage.XlinkStage.GetInstancesByOrder[*xlink.Xlink_SchemaElement]() {
+			if exp := tmpStage.XlinkStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.XlinkStage.IsExternalInstance(inst) {
+				ord := tmpStage.XlinkStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.XlinkStage, 1000000+ord)
+				stage.XlinkStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.XlinkStage.RecomputeOrders()
+		stage.XlinkStage.ResetMapStrings()
+	}
+	if tmpStage.GmlStage != nil && stage.GmlStage != nil {
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractFeatureMemberType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractFeatureType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractGMLType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractGeometricPrimitiveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractGeometryType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractMetadataPropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimeGeometricPrimitiveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimeObjectType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimePrimitiveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimeSliceType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.BoundingShapeType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CodeType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CodeWithAuthorityType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.DirectPositionType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.DynamicFeatureType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.EnvelopeType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.PointType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimeInstantType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimePeriodType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimePositionType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimePrimitivePropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.GmlStage.RecomputeOrders()
+		stage.GmlStage.ResetMapStrings()
+	}
+	if tmpStage.AixmabstractgmlobjecttypesStage != nil && stage.AixmabstractgmlobjecttypesStage != nil {
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMFeatureType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMMessageType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMObjectType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.MessageMetadataPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.AixmabstractgmlobjecttypesStage.RecomputeOrders()
+		stage.AixmabstractgmlobjecttypesStage.ResetMapStrings()
+	}
+	if tmpStage.AixmdatatypesStage != nil && stage.AixmdatatypesStage != nil {
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAirspacePointPositionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAirspacePointRoleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAltitudeUseType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAuralMorseType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAuthorityRoleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeBearingType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeCardinalDirectionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeCheckpointCategoryType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeCourseQualityILSType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDMEChannelType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDMEType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDayType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDesignatedPointDesignatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDesignatedPointType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDirectionReferenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDistanceIndicationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeEmissionBandType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeILSBackCourseType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeIntegrityLevelILSType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMLSAzimuthType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMLSChannelType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMarkerBeaconSignalType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNDBUsageType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNavaidDesignatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNavaidPurposeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNavaidServiceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNorthReferenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNotePurposeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodePARType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodePositionInILSType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodePrimaryRadarType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRadarServiceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRadioEmissionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRadioSignalType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeReflectorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSignalPerformanceILSType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSpecialNavigationChainDesignatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSpecialNavigationStationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSpecialNavigationSystemType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeStandbyPowerType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeStatusNavaidType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTACANChannelType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTelecomNetworkType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTimeEventCombinationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTimeEventType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTimeReferenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTransponderType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeVORType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeVerticalDatumType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeVerticalReferenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeYesNoType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.DateMonthDayType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.DateYearType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.NoSequenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextAddressType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextDesignatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextNameType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextNoteType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextPhoneType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextPropertyNameType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TimeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValAngleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValBearingType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDistanceSignedType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDistanceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDistanceVerticalType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDurationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValFrequencyType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValMagneticVariationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.AixmdatatypesStage.RecomputeOrders()
+		stage.AixmdatatypesStage.ResetMapStrings()
+	}
+	if tmpStage.AixmfeaturesStage != nil && stage.AixmfeaturesStage != nil {
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_1]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_10]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_11]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_12]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_13]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_14]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_15]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_16]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_17]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_18]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_19]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_2]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_20]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_21]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_22]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_23]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_24]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_25]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_26]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_27]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_28]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_29]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_3]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_30]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_31]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_32]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_33]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_34]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_35]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_36]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_37]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_38]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_39]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_4]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_40]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_41]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_5]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_6]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_7]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_8]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_9]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractNavaidEquipmentType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractNavigationSystemCheckpointType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractPropertiesWithScheduleType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractRadarEquipmentType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractSurveillanceRadarType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirportHeliportPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AirspacePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AngleIndicationTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AngleIndicationTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AngleIndicationType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AuthorityForNavaidEquipmentPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AuthorityForNavaidEquipmentType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AuthorityForSpecialNavigationStationPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AuthorityForSpecialNavigationStationType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AuthorityForSpecialNavigationSystemPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AuthorityForSpecialNavigationSystemType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AzimuthTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AzimuthTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AzimuthType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CheckpointINSTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CheckpointINSTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CheckpointINSType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CheckpointVORTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CheckpointVORTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CheckpointVORType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ContactInformationType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DMETimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DMETimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DMEType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DesignatedPointPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DesignatedPointTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DesignatedPointTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DesignatedPointType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DirectionFinderTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DirectionFinderTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DirectionFinderType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DistanceIndicationTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DistanceIndicationTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DistanceIndicationType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedPointPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedPointType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevationTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevationTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevationType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.GlidepathTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.GlidepathTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.GlidepathType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InformationServicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LinguisticNotePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LinguisticNoteType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LocalizerTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LocalizerTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LocalizerType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MarkerBeaconTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MarkerBeaconTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MarkerBeaconType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NDBTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NDBTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NDBType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidComponentPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidComponentType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidEquipmentMonitoringPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidEquipmentMonitoringType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidEquipmentPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidOperationalStatusPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidOperationalStatusType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavaidType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NotePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NoteType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OnlineContactPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OnlineContactType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.OrganisationAuthorityPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PostalAddressPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PostalAddressType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PrecisionApproachRadarTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PrecisionApproachRadarTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PrecisionApproachRadarType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PrimarySurveillanceRadarTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PrimarySurveillanceRadarTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PrimarySurveillanceRadarType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadarComponentPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadarComponentType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadarEquipmentPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadarSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadarSystemTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RadarSystemType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ReflectorPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ReflectorType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RunwayCentrelinePointPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RunwayDirectionPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.RunwayPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SDFTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SDFTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SDFType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SecondarySurveillanceRadarTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SecondarySurveillanceRadarTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SecondarySurveillanceRadarType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SignificantPointInAirspaceTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SignificantPointInAirspaceTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SignificantPointInAirspaceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationStationStatusPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationStationStatusType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationStationTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationStationTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationStationType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationSystemPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationSystemTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SpecialNavigationSystemType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SurveillanceGroundStationPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SurveillanceGroundStationType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TACANTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TACANTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TACANType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TelephoneContactPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TelephoneContactType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TouchDownLiftOffPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnitPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.VORPropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.VORTimeSlicePropertyType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.VORTimeSliceType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.VORType]() {
+			if exp := tmpStage.AixmfeaturesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmfeaturesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmfeaturesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmfeaturesStage, 1000000+ord)
+				stage.AixmfeaturesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.AixmfeaturesStage.RecomputeOrders()
+		stage.AixmfeaturesStage.ResetMapStrings()
+	}
+	if tmpStage != nil && stage != nil {
+		for _, inst := range tmpStage.GetInstancesByOrder[*AIXMBasicMessage]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AIXMBasicMessageType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*BasicMessageMemberAIXMPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.RecomputeOrders()
+		stage.ResetMapStrings()
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectory parses the stage file(s) for this model and its coordinated sub-stages inside dirPath,
+// resolving any cross-module persistence data imports in topological order (enforcing Dataset DAG acyclicity).
+func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
+	nonDataPaths := map[string]bool{
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/navaid/go/models/xlink": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/navaid/go/models/gml": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/navaid/go/models/aixmabstractgmlobjecttypes": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/navaid/go/models/aixmdatatypes": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/navaid/go/models/aixmfeatures": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/navaid/go/models": true,
+	}
+	extImports, err := gong_runtime.ResolveDataModuleImports(dirPath, nonDataPaths)
+	if err != nil {
+		return err
+	}
+	for _, ext := range extImports {
+		if errLoad := stage.LoadExternalDataDirectory(ext.Dir, ext.ImportPath, ext.Alias); errLoad != nil {
+			return errLoad
+		}
+	}
+	if stage.XlinkStage != nil {
+		if err := stage.XlinkStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.GmlStage != nil {
+		if err := stage.GmlStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if err := stage.AixmabstractgmlobjecttypesStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if err := stage.AixmdatatypesStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmfeaturesStage != nil {
+		if err := stage.AixmfeaturesStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if err := stage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectoryFiles parses the stage file(s) for this model and its sub-stages from an in-memory directory map
+func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+	if stage.XlinkStage != nil {
+		if err := stage.XlinkStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.GmlStage != nil {
+		if err := stage.GmlStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if err := stage.AixmabstractgmlobjecttypesStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if err := stage.AixmdatatypesStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmfeaturesStage != nil {
+		if err := stage.AixmfeaturesStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if err := stage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
 }
 
 // ParseAstFile Parse pathToFile and stages all instances declared in the file (or directory)
@@ -131,39 +2202,7 @@ func (stage *Stage) ParseAstString(blob string, preserveOrder bool) error {
 func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, preserveOrder bool) error {
 	gong_runtime.CheckModuleVersion(stage.GetProbeIF(), inFile)
 
-	identifierMap := make(map[string]any)
-
-	if stage.XlinkStage != nil {
-		for _, instance := range stage.XlinkStage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage.XlinkStage)] = instance
-		}
-	}
-	if stage.GmlStage != nil {
-		for _, instance := range stage.GmlStage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage.GmlStage)] = instance
-		}
-	}
-	if stage.AixmabstractgmlobjecttypesStage != nil {
-		for _, instance := range stage.AixmabstractgmlobjecttypesStage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage.AixmabstractgmlobjecttypesStage)] = instance
-		}
-	}
-	if stage.AixmdatatypesStage != nil {
-		for _, instance := range stage.AixmdatatypesStage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage.AixmdatatypesStage)] = instance
-		}
-	}
-	if stage.AixmfeaturesStage != nil {
-		for _, instance := range stage.AixmfeaturesStage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage.AixmfeaturesStage)] = instance
-		}
-	}
-	if stage != nil {
-		for _, instance := range stage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage)] = instance
-		}
-	}
-
+	importPathToFileAlias := make(map[string]string)
 	aliasToCanonical := make(map[string]string)
 	for _, imp := range inFile.Imports {
 		p := strings.Trim(imp.Path.Value, "\"`")
@@ -171,6 +2210,7 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		if imp.Name != nil {
 			alias = imp.Name.Name
 		}
+		importPathToFileAlias[p] = alias
 		switch p {
 		case "github.com/fullstack-lang/gong/app/xsd/tests/aixm/navaid/go/models/xlink":
 			aliasToCanonical[alias] = "xlink"
@@ -186,6 +2226,6546 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			aliasToCanonical[alias] = "models"
 		}
 	}
+	_ = importPathToFileAlias
+
+	identifierMap := make(map[string]any)
+
+	if stage.XlinkStage != nil {
+		for _, instance := range stage.XlinkStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.XlinkStage)] = instance
+			if expIdent := stage.XlinkStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.XlinkStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.GmlStage != nil {
+		for _, instance := range stage.GmlStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.GmlStage)] = instance
+			if expIdent := stage.GmlStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.GmlStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		for _, instance := range stage.AixmabstractgmlobjecttypesStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.AixmabstractgmlobjecttypesStage)] = instance
+			if expIdent := stage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.AixmabstractgmlobjecttypesStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		for _, instance := range stage.AixmdatatypesStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.AixmdatatypesStage)] = instance
+			if expIdent := stage.AixmdatatypesStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.AixmdatatypesStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.AixmfeaturesStage != nil {
+		for _, instance := range stage.AixmfeaturesStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.AixmfeaturesStage)] = instance
+			if expIdent := stage.AixmfeaturesStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.AixmfeaturesStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage != nil {
+		for _, instance := range stage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage)] = instance
+			identifierMap[strings.Replace(instance.GongGetIdentifier(stage), "__models__", "__navaid__", 1)] = instance
+			if expIdent := stage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+
+	for _, ev := range gong_runtime.ParseFileExportedVars(inFile) {
+		pkgAlias := ev.PkgAlias
+		if canonical, ok := aliasToCanonical[pkgAlias]; ok {
+			pkgAlias = canonical
+		} else if pkgAlias == "" || pkgAlias == "models" || pkgAlias == "navaid" || len(inFile.Imports) == 0 {
+			pkgAlias = "models"
+		}
+		switch pkgAlias {
+		case "xlink":
+			switch ev.StructName {
+			case "Xlink_SchemaElement":
+				if ev.IsTombstone {
+					if stage.XlinkStage != nil {
+						stage.XlinkStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.XlinkStage.Xlink_SchemaElementOrder {
+							stage.XlinkStage.Xlink_SchemaElementOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(xlink.Xlink_SchemaElement)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.XlinkStage != nil {
+						stage.XlinkStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.XlinkStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "gml":
+			switch ev.StructName {
+			case "AbstractFeatureMemberType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractFeatureMemberTypeOrder {
+							stage.GmlStage.AbstractFeatureMemberTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractFeatureMemberType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractFeatureType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractFeatureTypeOrder {
+							stage.GmlStage.AbstractFeatureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractFeatureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractGMLType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractGMLTypeOrder {
+							stage.GmlStage.AbstractGMLTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractGMLType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractGeometricPrimitiveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractGeometricPrimitiveTypeOrder {
+							stage.GmlStage.AbstractGeometricPrimitiveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractGeometricPrimitiveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractGeometryType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractGeometryTypeOrder {
+							stage.GmlStage.AbstractGeometryTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractGeometryType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractMetadataPropertyTypeOrder {
+							stage.GmlStage.AbstractMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimeGeometricPrimitiveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimeGeometricPrimitiveTypeOrder {
+							stage.GmlStage.AbstractTimeGeometricPrimitiveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimeGeometricPrimitiveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimeObjectType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimeObjectTypeOrder {
+							stage.GmlStage.AbstractTimeObjectTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimeObjectType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimePrimitiveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimePrimitiveTypeOrder {
+							stage.GmlStage.AbstractTimePrimitiveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimePrimitiveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimeSliceType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimeSliceTypeOrder {
+							stage.GmlStage.AbstractTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "BoundingShapeType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.BoundingShapeTypeOrder {
+							stage.GmlStage.BoundingShapeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.BoundingShapeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CodeTypeOrder {
+							stage.GmlStage.CodeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CodeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeWithAuthorityType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CodeWithAuthorityTypeOrder {
+							stage.GmlStage.CodeWithAuthorityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CodeWithAuthorityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DirectPositionType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.DirectPositionTypeOrder {
+							stage.GmlStage.DirectPositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.DirectPositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DynamicFeatureType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.DynamicFeatureTypeOrder {
+							stage.GmlStage.DynamicFeatureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.DynamicFeatureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "EnvelopeType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.EnvelopeTypeOrder {
+							stage.GmlStage.EnvelopeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.EnvelopeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PointType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.PointTypeOrder {
+							stage.GmlStage.PointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.PointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimeInstantType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimeInstantTypeOrder {
+							stage.GmlStage.TimeInstantTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimeInstantType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimePeriodType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimePeriodTypeOrder {
+							stage.GmlStage.TimePeriodTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimePeriodType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimePositionType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimePositionTypeOrder {
+							stage.GmlStage.TimePositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimePositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimePrimitivePropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimePrimitivePropertyTypeOrder {
+							stage.GmlStage.TimePrimitivePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimePrimitivePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "aixmabstractgmlobjecttypes":
+			switch ev.StructName {
+			case "AbstractAIXMFeatureBaseType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureBaseTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureBaseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMFeatureType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMFeatureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMMessageBaseType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageBaseTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageBaseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMMessageType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMMessageType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMObjectType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMObjectTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMObjectTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMObjectType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMTimeSliceBaseType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceBaseTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceBaseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractExtensionType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractExtensionTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractExtensionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractExtensionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FeatureMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.FeatureMetadataPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.FeatureMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.FeatureMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FeatureTimeSliceMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.FeatureTimeSliceMetadataPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.FeatureTimeSliceMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MessageMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.MessageMetadataPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.MessageMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.MessageMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "aixmdatatypes":
+			switch ev.StructName {
+			case "CodeAirspacePointPositionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAirspacePointPositionTypeOrder {
+							stage.AixmdatatypesStage.CodeAirspacePointPositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAirspacePointPositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAirspacePointRoleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAirspacePointRoleTypeOrder {
+							stage.AixmdatatypesStage.CodeAirspacePointRoleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAirspacePointRoleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAltitudeUseType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAltitudeUseTypeOrder {
+							stage.AixmdatatypesStage.CodeAltitudeUseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAltitudeUseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAuralMorseType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAuralMorseTypeOrder {
+							stage.AixmdatatypesStage.CodeAuralMorseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAuralMorseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAuthorityRoleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAuthorityRoleTypeOrder {
+							stage.AixmdatatypesStage.CodeAuthorityRoleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAuthorityRoleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeBearingType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeBearingTypeOrder {
+							stage.AixmdatatypesStage.CodeBearingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeBearingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeCardinalDirectionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeCardinalDirectionTypeOrder {
+							stage.AixmdatatypesStage.CodeCardinalDirectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeCardinalDirectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeCheckpointCategoryType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeCheckpointCategoryTypeOrder {
+							stage.AixmdatatypesStage.CodeCheckpointCategoryTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeCheckpointCategoryType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeCourseQualityILSType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeCourseQualityILSTypeOrder {
+							stage.AixmdatatypesStage.CodeCourseQualityILSTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeCourseQualityILSType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDMEChannelType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDMEChannelTypeOrder {
+							stage.AixmdatatypesStage.CodeDMEChannelTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDMEChannelType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDMEType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDMETypeOrder {
+							stage.AixmdatatypesStage.CodeDMETypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDMEType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDayType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDayTypeOrder {
+							stage.AixmdatatypesStage.CodeDayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDesignatedPointDesignatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDesignatedPointDesignatorTypeOrder {
+							stage.AixmdatatypesStage.CodeDesignatedPointDesignatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDesignatedPointDesignatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDesignatedPointType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDesignatedPointTypeOrder {
+							stage.AixmdatatypesStage.CodeDesignatedPointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDesignatedPointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDirectionReferenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDirectionReferenceTypeOrder {
+							stage.AixmdatatypesStage.CodeDirectionReferenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDirectionReferenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDistanceIndicationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDistanceIndicationTypeOrder {
+							stage.AixmdatatypesStage.CodeDistanceIndicationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDistanceIndicationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeEmissionBandType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeEmissionBandTypeOrder {
+							stage.AixmdatatypesStage.CodeEmissionBandTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeEmissionBandType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeILSBackCourseType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeILSBackCourseTypeOrder {
+							stage.AixmdatatypesStage.CodeILSBackCourseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeILSBackCourseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeIntegrityLevelILSType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeIntegrityLevelILSTypeOrder {
+							stage.AixmdatatypesStage.CodeIntegrityLevelILSTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeIntegrityLevelILSType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMLSAzimuthType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMLSAzimuthTypeOrder {
+							stage.AixmdatatypesStage.CodeMLSAzimuthTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMLSAzimuthType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMLSChannelType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMLSChannelTypeOrder {
+							stage.AixmdatatypesStage.CodeMLSChannelTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMLSChannelType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMarkerBeaconSignalType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMarkerBeaconSignalTypeOrder {
+							stage.AixmdatatypesStage.CodeMarkerBeaconSignalTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMarkerBeaconSignalType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNDBUsageType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNDBUsageTypeOrder {
+							stage.AixmdatatypesStage.CodeNDBUsageTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNDBUsageType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNavaidDesignatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNavaidDesignatorTypeOrder {
+							stage.AixmdatatypesStage.CodeNavaidDesignatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNavaidDesignatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNavaidPurposeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNavaidPurposeTypeOrder {
+							stage.AixmdatatypesStage.CodeNavaidPurposeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNavaidPurposeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNavaidServiceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNavaidServiceTypeOrder {
+							stage.AixmdatatypesStage.CodeNavaidServiceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNavaidServiceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNorthReferenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNorthReferenceTypeOrder {
+							stage.AixmdatatypesStage.CodeNorthReferenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNorthReferenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNotePurposeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNotePurposeTypeOrder {
+							stage.AixmdatatypesStage.CodeNotePurposeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNotePurposeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodePARType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodePARTypeOrder {
+							stage.AixmdatatypesStage.CodePARTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodePARType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodePositionInILSType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodePositionInILSTypeOrder {
+							stage.AixmdatatypesStage.CodePositionInILSTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodePositionInILSType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodePrimaryRadarType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodePrimaryRadarTypeOrder {
+							stage.AixmdatatypesStage.CodePrimaryRadarTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodePrimaryRadarType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRadarServiceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRadarServiceTypeOrder {
+							stage.AixmdatatypesStage.CodeRadarServiceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRadarServiceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRadioEmissionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRadioEmissionTypeOrder {
+							stage.AixmdatatypesStage.CodeRadioEmissionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRadioEmissionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRadioSignalType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRadioSignalTypeOrder {
+							stage.AixmdatatypesStage.CodeRadioSignalTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRadioSignalType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeReflectorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeReflectorTypeOrder {
+							stage.AixmdatatypesStage.CodeReflectorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeReflectorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSignalPerformanceILSType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSignalPerformanceILSTypeOrder {
+							stage.AixmdatatypesStage.CodeSignalPerformanceILSTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSignalPerformanceILSType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSpecialNavigationChainDesignatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSpecialNavigationChainDesignatorTypeOrder {
+							stage.AixmdatatypesStage.CodeSpecialNavigationChainDesignatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSpecialNavigationChainDesignatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSpecialNavigationStationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSpecialNavigationStationTypeOrder {
+							stage.AixmdatatypesStage.CodeSpecialNavigationStationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSpecialNavigationStationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSpecialNavigationSystemType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSpecialNavigationSystemTypeOrder {
+							stage.AixmdatatypesStage.CodeSpecialNavigationSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSpecialNavigationSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeStandbyPowerType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeStandbyPowerTypeOrder {
+							stage.AixmdatatypesStage.CodeStandbyPowerTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeStandbyPowerType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeStatusNavaidType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeStatusNavaidTypeOrder {
+							stage.AixmdatatypesStage.CodeStatusNavaidTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeStatusNavaidType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTACANChannelType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTACANChannelTypeOrder {
+							stage.AixmdatatypesStage.CodeTACANChannelTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTACANChannelType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTelecomNetworkType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTelecomNetworkTypeOrder {
+							stage.AixmdatatypesStage.CodeTelecomNetworkTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTelecomNetworkType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTimeEventCombinationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTimeEventCombinationTypeOrder {
+							stage.AixmdatatypesStage.CodeTimeEventCombinationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTimeEventCombinationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTimeEventType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTimeEventTypeOrder {
+							stage.AixmdatatypesStage.CodeTimeEventTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTimeEventType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTimeReferenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTimeReferenceTypeOrder {
+							stage.AixmdatatypesStage.CodeTimeReferenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTimeReferenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTransponderType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTransponderTypeOrder {
+							stage.AixmdatatypesStage.CodeTransponderTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTransponderType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeVORType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeVORTypeOrder {
+							stage.AixmdatatypesStage.CodeVORTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeVORType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeVerticalDatumType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeVerticalDatumTypeOrder {
+							stage.AixmdatatypesStage.CodeVerticalDatumTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeVerticalDatumType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeVerticalReferenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeVerticalReferenceTypeOrder {
+							stage.AixmdatatypesStage.CodeVerticalReferenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeVerticalReferenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeYesNoType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeYesNoTypeOrder {
+							stage.AixmdatatypesStage.CodeYesNoTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeYesNoType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DateMonthDayType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.DateMonthDayTypeOrder {
+							stage.AixmdatatypesStage.DateMonthDayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.DateMonthDayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DateYearType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.DateYearTypeOrder {
+							stage.AixmdatatypesStage.DateYearTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.DateYearType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoSequenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.NoSequenceTypeOrder {
+							stage.AixmdatatypesStage.NoSequenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.NoSequenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextAddressType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextAddressTypeOrder {
+							stage.AixmdatatypesStage.TextAddressTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextAddressType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextDesignatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextDesignatorTypeOrder {
+							stage.AixmdatatypesStage.TextDesignatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextDesignatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextNameType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextNameTypeOrder {
+							stage.AixmdatatypesStage.TextNameTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextNameType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextNoteType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextNoteTypeOrder {
+							stage.AixmdatatypesStage.TextNoteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextNoteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextPhoneType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextPhoneTypeOrder {
+							stage.AixmdatatypesStage.TextPhoneTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextPhoneType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextPropertyNameType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextPropertyNameTypeOrder {
+							stage.AixmdatatypesStage.TextPropertyNameTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextPropertyNameType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TimeTypeOrder {
+							stage.AixmdatatypesStage.TimeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TimeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValAngleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValAngleTypeOrder {
+							stage.AixmdatatypesStage.ValAngleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValAngleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValBearingType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValBearingTypeOrder {
+							stage.AixmdatatypesStage.ValBearingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValBearingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDistanceSignedType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDistanceSignedTypeOrder {
+							stage.AixmdatatypesStage.ValDistanceSignedTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDistanceSignedType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDistanceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDistanceTypeOrder {
+							stage.AixmdatatypesStage.ValDistanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDistanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDistanceVerticalType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDistanceVerticalTypeOrder {
+							stage.AixmdatatypesStage.ValDistanceVerticalTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDistanceVerticalType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDurationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDurationTypeOrder {
+							stage.AixmdatatypesStage.ValDurationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDurationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValFrequencyType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValFrequencyTypeOrder {
+							stage.AixmdatatypesStage.ValFrequencyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValFrequencyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValMagneticVariationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValMagneticVariationTypeOrder {
+							stage.AixmdatatypesStage.ValMagneticVariationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValMagneticVariationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "aixmfeatures":
+			switch ev.StructName {
+			case "A_extension":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extensionOrder {
+							stage.AixmfeaturesStage.A_extensionOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_1":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_1Order {
+							stage.AixmfeaturesStage.A_extension_1Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_1)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_10":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_10Order {
+							stage.AixmfeaturesStage.A_extension_10Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_10)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_11":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_11Order {
+							stage.AixmfeaturesStage.A_extension_11Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_11)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_12":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_12Order {
+							stage.AixmfeaturesStage.A_extension_12Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_12)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_13":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_13Order {
+							stage.AixmfeaturesStage.A_extension_13Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_13)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_14":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_14Order {
+							stage.AixmfeaturesStage.A_extension_14Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_14)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_15":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_15Order {
+							stage.AixmfeaturesStage.A_extension_15Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_15)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_16":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_16Order {
+							stage.AixmfeaturesStage.A_extension_16Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_16)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_17":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_17Order {
+							stage.AixmfeaturesStage.A_extension_17Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_17)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_18":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_18Order {
+							stage.AixmfeaturesStage.A_extension_18Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_18)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_19":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_19Order {
+							stage.AixmfeaturesStage.A_extension_19Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_19)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_2":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_2Order {
+							stage.AixmfeaturesStage.A_extension_2Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_2)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_20":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_20Order {
+							stage.AixmfeaturesStage.A_extension_20Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_20)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_21":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_21Order {
+							stage.AixmfeaturesStage.A_extension_21Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_21)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_22":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_22Order {
+							stage.AixmfeaturesStage.A_extension_22Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_22)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_23":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_23Order {
+							stage.AixmfeaturesStage.A_extension_23Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_23)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_24":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_24Order {
+							stage.AixmfeaturesStage.A_extension_24Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_24)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_25":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_25Order {
+							stage.AixmfeaturesStage.A_extension_25Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_25)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_26":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_26Order {
+							stage.AixmfeaturesStage.A_extension_26Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_26)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_27":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_27Order {
+							stage.AixmfeaturesStage.A_extension_27Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_27)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_28":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_28Order {
+							stage.AixmfeaturesStage.A_extension_28Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_28)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_29":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_29Order {
+							stage.AixmfeaturesStage.A_extension_29Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_29)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_3":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_3Order {
+							stage.AixmfeaturesStage.A_extension_3Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_3)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_30":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_30Order {
+							stage.AixmfeaturesStage.A_extension_30Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_30)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_31":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_31Order {
+							stage.AixmfeaturesStage.A_extension_31Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_31)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_32":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_32Order {
+							stage.AixmfeaturesStage.A_extension_32Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_32)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_33":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_33Order {
+							stage.AixmfeaturesStage.A_extension_33Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_33)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_34":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_34Order {
+							stage.AixmfeaturesStage.A_extension_34Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_34)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_35":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_35Order {
+							stage.AixmfeaturesStage.A_extension_35Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_35)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_36":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_36Order {
+							stage.AixmfeaturesStage.A_extension_36Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_36)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_37":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_37Order {
+							stage.AixmfeaturesStage.A_extension_37Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_37)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_38":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_38Order {
+							stage.AixmfeaturesStage.A_extension_38Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_38)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_39":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_39Order {
+							stage.AixmfeaturesStage.A_extension_39Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_39)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_4":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_4Order {
+							stage.AixmfeaturesStage.A_extension_4Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_4)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_40":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_40Order {
+							stage.AixmfeaturesStage.A_extension_40Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_40)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_41":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_41Order {
+							stage.AixmfeaturesStage.A_extension_41Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_41)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_5":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_5Order {
+							stage.AixmfeaturesStage.A_extension_5Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_5)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_6":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_6Order {
+							stage.AixmfeaturesStage.A_extension_6Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_6)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_7":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_7Order {
+							stage.AixmfeaturesStage.A_extension_7Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_7)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_8":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_8Order {
+							stage.AixmfeaturesStage.A_extension_8Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_8)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_9":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.A_extension_9Order {
+							stage.AixmfeaturesStage.A_extension_9Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.A_extension_9)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractNavaidEquipmentType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AbstractNavaidEquipmentTypeOrder {
+							stage.AixmfeaturesStage.AbstractNavaidEquipmentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AbstractNavaidEquipmentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractNavigationSystemCheckpointType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AbstractNavigationSystemCheckpointTypeOrder {
+							stage.AixmfeaturesStage.AbstractNavigationSystemCheckpointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AbstractNavigationSystemCheckpointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractPropertiesWithScheduleType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AbstractPropertiesWithScheduleTypeOrder {
+							stage.AixmfeaturesStage.AbstractPropertiesWithScheduleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AbstractPropertiesWithScheduleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractRadarEquipmentType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AbstractRadarEquipmentTypeOrder {
+							stage.AixmfeaturesStage.AbstractRadarEquipmentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AbstractRadarEquipmentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractSurveillanceRadarType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AbstractSurveillanceRadarTypeOrder {
+							stage.AixmfeaturesStage.AbstractSurveillanceRadarTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AbstractSurveillanceRadarType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AirportHeliportPropertyTypeOrder {
+							stage.AixmfeaturesStage.AirportHeliportPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AirportHeliportPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirspacePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AirspacePropertyTypeOrder {
+							stage.AixmfeaturesStage.AirspacePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AirspacePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AngleIndicationTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AngleIndicationTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.AngleIndicationTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AngleIndicationTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AngleIndicationTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AngleIndicationTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.AngleIndicationTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AngleIndicationTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AngleIndicationType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AngleIndicationTypeOrder {
+							stage.AixmfeaturesStage.AngleIndicationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AngleIndicationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AuthorityForNavaidEquipmentPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AuthorityForNavaidEquipmentPropertyTypeOrder {
+							stage.AixmfeaturesStage.AuthorityForNavaidEquipmentPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AuthorityForNavaidEquipmentPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AuthorityForNavaidEquipmentType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AuthorityForNavaidEquipmentTypeOrder {
+							stage.AixmfeaturesStage.AuthorityForNavaidEquipmentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AuthorityForNavaidEquipmentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AuthorityForSpecialNavigationStationPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AuthorityForSpecialNavigationStationPropertyTypeOrder {
+							stage.AixmfeaturesStage.AuthorityForSpecialNavigationStationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AuthorityForSpecialNavigationStationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AuthorityForSpecialNavigationStationType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AuthorityForSpecialNavigationStationTypeOrder {
+							stage.AixmfeaturesStage.AuthorityForSpecialNavigationStationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AuthorityForSpecialNavigationStationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AuthorityForSpecialNavigationSystemPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AuthorityForSpecialNavigationSystemPropertyTypeOrder {
+							stage.AixmfeaturesStage.AuthorityForSpecialNavigationSystemPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AuthorityForSpecialNavigationSystemPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AuthorityForSpecialNavigationSystemType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AuthorityForSpecialNavigationSystemTypeOrder {
+							stage.AixmfeaturesStage.AuthorityForSpecialNavigationSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AuthorityForSpecialNavigationSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AzimuthTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AzimuthTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.AzimuthTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AzimuthTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AzimuthTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AzimuthTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.AzimuthTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AzimuthTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AzimuthType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.AzimuthTypeOrder {
+							stage.AixmfeaturesStage.AzimuthTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.AzimuthType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CheckpointINSTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.CheckpointINSTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.CheckpointINSTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.CheckpointINSTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CheckpointINSTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.CheckpointINSTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.CheckpointINSTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.CheckpointINSTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CheckpointINSType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.CheckpointINSTypeOrder {
+							stage.AixmfeaturesStage.CheckpointINSTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.CheckpointINSType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CheckpointVORTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.CheckpointVORTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.CheckpointVORTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.CheckpointVORTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CheckpointVORTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.CheckpointVORTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.CheckpointVORTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.CheckpointVORTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CheckpointVORType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.CheckpointVORTypeOrder {
+							stage.AixmfeaturesStage.CheckpointVORTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.CheckpointVORType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ContactInformationPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ContactInformationPropertyTypeOrder {
+							stage.AixmfeaturesStage.ContactInformationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ContactInformationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ContactInformationType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ContactInformationTypeOrder {
+							stage.AixmfeaturesStage.ContactInformationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ContactInformationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DMETimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DMETimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.DMETimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DMETimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DMETimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DMETimeSliceTypeOrder {
+							stage.AixmfeaturesStage.DMETimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DMETimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DMEType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DMETypeOrder {
+							stage.AixmfeaturesStage.DMETypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DMEType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DesignatedPointPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DesignatedPointPropertyTypeOrder {
+							stage.AixmfeaturesStage.DesignatedPointPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DesignatedPointPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DesignatedPointTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DesignatedPointTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.DesignatedPointTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DesignatedPointTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DesignatedPointTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DesignatedPointTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.DesignatedPointTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DesignatedPointTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DesignatedPointType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DesignatedPointTypeOrder {
+							stage.AixmfeaturesStage.DesignatedPointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DesignatedPointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DirectionFinderTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DirectionFinderTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.DirectionFinderTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DirectionFinderTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DirectionFinderTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DirectionFinderTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.DirectionFinderTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DirectionFinderTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DirectionFinderType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DirectionFinderTypeOrder {
+							stage.AixmfeaturesStage.DirectionFinderTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DirectionFinderType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DistanceIndicationTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DistanceIndicationTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.DistanceIndicationTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DistanceIndicationTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DistanceIndicationTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DistanceIndicationTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.DistanceIndicationTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DistanceIndicationTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DistanceIndicationType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.DistanceIndicationTypeOrder {
+							stage.AixmfeaturesStage.DistanceIndicationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.DistanceIndicationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedPointPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ElevatedPointPropertyTypeOrder {
+							stage.AixmfeaturesStage.ElevatedPointPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ElevatedPointPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedPointType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ElevatedPointTypeOrder {
+							stage.AixmfeaturesStage.ElevatedPointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ElevatedPointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevationTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ElevationTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.ElevationTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ElevationTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevationTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ElevationTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.ElevationTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ElevationTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevationType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ElevationTypeOrder {
+							stage.AixmfeaturesStage.ElevationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ElevationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GlidepathTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.GlidepathTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.GlidepathTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.GlidepathTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GlidepathTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.GlidepathTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.GlidepathTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.GlidepathTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GlidepathType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.GlidepathTypeOrder {
+							stage.AixmfeaturesStage.GlidepathTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.GlidepathType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "InformationServicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.InformationServicePropertyTypeOrder {
+							stage.AixmfeaturesStage.InformationServicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.InformationServicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LinguisticNotePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.LinguisticNotePropertyTypeOrder {
+							stage.AixmfeaturesStage.LinguisticNotePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.LinguisticNotePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LinguisticNoteType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.LinguisticNoteTypeOrder {
+							stage.AixmfeaturesStage.LinguisticNoteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.LinguisticNoteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LocalizerTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.LocalizerTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.LocalizerTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.LocalizerTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LocalizerTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.LocalizerTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.LocalizerTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.LocalizerTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LocalizerType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.LocalizerTypeOrder {
+							stage.AixmfeaturesStage.LocalizerTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.LocalizerType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkerBeaconTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.MarkerBeaconTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.MarkerBeaconTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.MarkerBeaconTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkerBeaconTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.MarkerBeaconTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.MarkerBeaconTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.MarkerBeaconTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkerBeaconType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.MarkerBeaconTypeOrder {
+							stage.AixmfeaturesStage.MarkerBeaconTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.MarkerBeaconType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NDBTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NDBTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.NDBTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NDBTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NDBTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NDBTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.NDBTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NDBTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NDBType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NDBTypeOrder {
+							stage.AixmfeaturesStage.NDBTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NDBType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidComponentPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidComponentPropertyTypeOrder {
+							stage.AixmfeaturesStage.NavaidComponentPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidComponentPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidComponentType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidComponentTypeOrder {
+							stage.AixmfeaturesStage.NavaidComponentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidComponentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidEquipmentMonitoringPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidEquipmentMonitoringPropertyTypeOrder {
+							stage.AixmfeaturesStage.NavaidEquipmentMonitoringPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidEquipmentMonitoringPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidEquipmentMonitoringType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidEquipmentMonitoringTypeOrder {
+							stage.AixmfeaturesStage.NavaidEquipmentMonitoringTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidEquipmentMonitoringType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidEquipmentPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidEquipmentPropertyTypeOrder {
+							stage.AixmfeaturesStage.NavaidEquipmentPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidEquipmentPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidOperationalStatusPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidOperationalStatusPropertyTypeOrder {
+							stage.AixmfeaturesStage.NavaidOperationalStatusPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidOperationalStatusPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidOperationalStatusType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidOperationalStatusTypeOrder {
+							stage.AixmfeaturesStage.NavaidOperationalStatusTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidOperationalStatusType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidPropertyTypeOrder {
+							stage.AixmfeaturesStage.NavaidPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.NavaidTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.NavaidTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NavaidTypeOrder {
+							stage.AixmfeaturesStage.NavaidTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NavaidType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NotePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NotePropertyTypeOrder {
+							stage.AixmfeaturesStage.NotePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NotePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoteType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.NoteTypeOrder {
+							stage.AixmfeaturesStage.NoteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.NoteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "OnlineContactPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.OnlineContactPropertyTypeOrder {
+							stage.AixmfeaturesStage.OnlineContactPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.OnlineContactPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "OnlineContactType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.OnlineContactTypeOrder {
+							stage.AixmfeaturesStage.OnlineContactTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.OnlineContactType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "OrganisationAuthorityPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.OrganisationAuthorityPropertyTypeOrder {
+							stage.AixmfeaturesStage.OrganisationAuthorityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.OrganisationAuthorityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PointPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PointPropertyTypeOrder {
+							stage.AixmfeaturesStage.PointPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PointPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PointType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PointTypeOrder {
+							stage.AixmfeaturesStage.PointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PostalAddressPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PostalAddressPropertyTypeOrder {
+							stage.AixmfeaturesStage.PostalAddressPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PostalAddressPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PostalAddressType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PostalAddressTypeOrder {
+							stage.AixmfeaturesStage.PostalAddressTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PostalAddressType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PrecisionApproachRadarTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PrecisionApproachRadarTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.PrecisionApproachRadarTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PrecisionApproachRadarTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PrecisionApproachRadarTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PrecisionApproachRadarTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.PrecisionApproachRadarTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PrecisionApproachRadarTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PrecisionApproachRadarType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PrecisionApproachRadarTypeOrder {
+							stage.AixmfeaturesStage.PrecisionApproachRadarTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PrecisionApproachRadarType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PrimarySurveillanceRadarTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PrimarySurveillanceRadarTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.PrimarySurveillanceRadarTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PrimarySurveillanceRadarTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PrimarySurveillanceRadarTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PrimarySurveillanceRadarTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.PrimarySurveillanceRadarTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PrimarySurveillanceRadarTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PrimarySurveillanceRadarType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.PrimarySurveillanceRadarTypeOrder {
+							stage.AixmfeaturesStage.PrimarySurveillanceRadarTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.PrimarySurveillanceRadarType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RadarComponentPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RadarComponentPropertyTypeOrder {
+							stage.AixmfeaturesStage.RadarComponentPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RadarComponentPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RadarComponentType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RadarComponentTypeOrder {
+							stage.AixmfeaturesStage.RadarComponentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RadarComponentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RadarEquipmentPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RadarEquipmentPropertyTypeOrder {
+							stage.AixmfeaturesStage.RadarEquipmentPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RadarEquipmentPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RadarSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RadarSystemTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.RadarSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RadarSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RadarSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RadarSystemTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.RadarSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RadarSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RadarSystemType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RadarSystemTypeOrder {
+							stage.AixmfeaturesStage.RadarSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RadarSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ReflectorPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ReflectorPropertyTypeOrder {
+							stage.AixmfeaturesStage.ReflectorPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ReflectorPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ReflectorType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.ReflectorTypeOrder {
+							stage.AixmfeaturesStage.ReflectorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.ReflectorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayCentrelinePointPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RunwayCentrelinePointPropertyTypeOrder {
+							stage.AixmfeaturesStage.RunwayCentrelinePointPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RunwayCentrelinePointPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RunwayDirectionPropertyTypeOrder {
+							stage.AixmfeaturesStage.RunwayDirectionPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RunwayDirectionPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.RunwayPropertyTypeOrder {
+							stage.AixmfeaturesStage.RunwayPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.RunwayPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SDFTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SDFTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.SDFTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SDFTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SDFTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SDFTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.SDFTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SDFTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SDFType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SDFTypeOrder {
+							stage.AixmfeaturesStage.SDFTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SDFType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SecondarySurveillanceRadarTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SecondarySurveillanceRadarTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.SecondarySurveillanceRadarTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SecondarySurveillanceRadarTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SecondarySurveillanceRadarTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SecondarySurveillanceRadarTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.SecondarySurveillanceRadarTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SecondarySurveillanceRadarTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SecondarySurveillanceRadarType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SecondarySurveillanceRadarTypeOrder {
+							stage.AixmfeaturesStage.SecondarySurveillanceRadarTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SecondarySurveillanceRadarType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SignificantPointInAirspaceTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SignificantPointInAirspaceTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.SignificantPointInAirspaceTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SignificantPointInAirspaceTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SignificantPointInAirspaceTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SignificantPointInAirspaceTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.SignificantPointInAirspaceTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SignificantPointInAirspaceTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SignificantPointInAirspaceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SignificantPointInAirspaceTypeOrder {
+							stage.AixmfeaturesStage.SignificantPointInAirspaceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SignificantPointInAirspaceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationStationStatusPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationStationStatusPropertyTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationStationStatusPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationStationStatusPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationStationStatusType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationStationStatusTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationStationStatusTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationStationStatusType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationStationTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationStationTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationStationTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationStationTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationStationTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationStationTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationStationTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationStationTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationStationType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationStationTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationStationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationStationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationSystemPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationSystemPropertyTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationSystemPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationSystemPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationSystemTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationSystemTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SpecialNavigationSystemType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SpecialNavigationSystemTypeOrder {
+							stage.AixmfeaturesStage.SpecialNavigationSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SpecialNavigationSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurveillanceGroundStationPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SurveillanceGroundStationPropertyTypeOrder {
+							stage.AixmfeaturesStage.SurveillanceGroundStationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SurveillanceGroundStationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurveillanceGroundStationType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.SurveillanceGroundStationTypeOrder {
+							stage.AixmfeaturesStage.SurveillanceGroundStationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.SurveillanceGroundStationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TACANTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TACANTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.TACANTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TACANTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TACANTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TACANTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.TACANTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TACANTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TACANType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TACANTypeOrder {
+							stage.AixmfeaturesStage.TACANTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TACANType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TelephoneContactPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TelephoneContactPropertyTypeOrder {
+							stage.AixmfeaturesStage.TelephoneContactPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TelephoneContactPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TelephoneContactType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TelephoneContactTypeOrder {
+							stage.AixmfeaturesStage.TelephoneContactTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TelephoneContactType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimesheetPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TimesheetPropertyTypeOrder {
+							stage.AixmfeaturesStage.TimesheetPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TimesheetPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimesheetType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TimesheetTypeOrder {
+							stage.AixmfeaturesStage.TimesheetTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TimesheetType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.TouchDownLiftOffPropertyTypeOrder {
+							stage.AixmfeaturesStage.TouchDownLiftOffPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.TouchDownLiftOffPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "UnitPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.UnitPropertyTypeOrder {
+							stage.AixmfeaturesStage.UnitPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.UnitPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "VORPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.VORPropertyTypeOrder {
+							stage.AixmfeaturesStage.VORPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.VORPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "VORTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.VORTimeSlicePropertyTypeOrder {
+							stage.AixmfeaturesStage.VORTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.VORTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "VORTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.VORTimeSliceTypeOrder {
+							stage.AixmfeaturesStage.VORTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.VORTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "VORType":
+				if ev.IsTombstone {
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmfeaturesStage.VORTypeOrder {
+							stage.AixmfeaturesStage.VORTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmfeatures.VORType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmfeaturesStage != nil {
+						stage.AixmfeaturesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmfeaturesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "models":
+			switch ev.StructName {
+			case "AIXMBasicMessage":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AIXMBasicMessageOrder {
+							stage.AIXMBasicMessageOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AIXMBasicMessage)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AIXMBasicMessageType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AIXMBasicMessageTypeOrder {
+							stage.AIXMBasicMessageTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AIXMBasicMessageType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "BasicMessageMemberAIXMPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.BasicMessageMemberAIXMPropertyTypeOrder {
+							stage.BasicMessageMemberAIXMPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(BasicMessageMemberAIXMPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		}
+	}
+
+	stagePreAllocated := func(localIdent string, expIdent string) bool {
+		preObj, exists := identifierMap[expIdent]
+		if !exists || preObj == nil {
+			return false
+		}
+		switch preInst := preObj.(type) {
+		case *xlink.Xlink_SchemaElement:
+			if stage.XlinkStage != nil {
+				__gong__stageExportedInit(preInst, stage.XlinkStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractFeatureMemberType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractFeatureType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractGMLType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractGeometricPrimitiveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractGeometryType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractMetadataPropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimeGeometricPrimitiveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimeObjectType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimePrimitiveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimeSliceType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.BoundingShapeType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CodeType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CodeWithAuthorityType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.DirectPositionType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.DynamicFeatureType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.EnvelopeType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.PointType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimeInstantType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimePeriodType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimePositionType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimePrimitivePropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMMessageType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMObjectType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractExtensionType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.FeatureMetadataPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.MessageMetadataPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAirspacePointPositionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAirspacePointRoleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAltitudeUseType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAuralMorseType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAuthorityRoleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeBearingType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeCardinalDirectionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeCheckpointCategoryType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeCourseQualityILSType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDMEChannelType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDMEType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDayType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDesignatedPointDesignatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDesignatedPointType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDirectionReferenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDistanceIndicationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeEmissionBandType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeILSBackCourseType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeIntegrityLevelILSType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMLSAzimuthType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMLSChannelType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMarkerBeaconSignalType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNDBUsageType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNavaidDesignatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNavaidPurposeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNavaidServiceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNorthReferenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNotePurposeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodePARType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodePositionInILSType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodePrimaryRadarType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRadarServiceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRadioEmissionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRadioSignalType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeReflectorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSignalPerformanceILSType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSpecialNavigationChainDesignatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSpecialNavigationStationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSpecialNavigationSystemType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeStandbyPowerType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeStatusNavaidType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTACANChannelType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTelecomNetworkType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTimeEventCombinationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTimeEventType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTimeReferenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTransponderType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeVORType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeVerticalDatumType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeVerticalReferenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeYesNoType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.DateMonthDayType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.DateYearType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.NoSequenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextAddressType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextDesignatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextNameType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextNoteType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextPhoneType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextPropertyNameType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TimeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValAngleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValBearingType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDistanceSignedType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDistanceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDistanceVerticalType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDurationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValFrequencyType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValMagneticVariationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_1:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_10:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_11:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_12:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_13:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_14:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_15:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_16:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_17:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_18:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_19:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_2:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_20:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_21:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_22:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_23:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_24:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_25:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_26:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_27:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_28:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_29:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_3:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_30:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_31:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_32:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_33:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_34:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_35:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_36:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_37:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_38:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_39:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_4:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_40:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_41:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_5:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_6:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_7:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_8:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.A_extension_9:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AbstractNavaidEquipmentType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AbstractNavigationSystemCheckpointType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AbstractPropertiesWithScheduleType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AbstractRadarEquipmentType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AbstractSurveillanceRadarType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AirportHeliportPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AirspacePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AngleIndicationTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AngleIndicationTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AngleIndicationType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AuthorityForNavaidEquipmentPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AuthorityForNavaidEquipmentType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AuthorityForSpecialNavigationStationPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AuthorityForSpecialNavigationStationType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AuthorityForSpecialNavigationSystemPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AuthorityForSpecialNavigationSystemType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AzimuthTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AzimuthTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.AzimuthType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.CheckpointINSTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.CheckpointINSTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.CheckpointINSType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.CheckpointVORTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.CheckpointVORTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.CheckpointVORType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ContactInformationPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ContactInformationType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DMETimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DMETimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DMEType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DesignatedPointPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DesignatedPointTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DesignatedPointTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DesignatedPointType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DirectionFinderTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DirectionFinderTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DirectionFinderType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DistanceIndicationTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DistanceIndicationTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.DistanceIndicationType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ElevatedPointPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ElevatedPointType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ElevationTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ElevationTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ElevationType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.GlidepathTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.GlidepathTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.GlidepathType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.InformationServicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.LinguisticNotePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.LinguisticNoteType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.LocalizerTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.LocalizerTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.LocalizerType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.MarkerBeaconTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.MarkerBeaconTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.MarkerBeaconType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NDBTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NDBTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NDBType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidComponentPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidComponentType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidEquipmentMonitoringPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidEquipmentMonitoringType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidEquipmentPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidOperationalStatusPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidOperationalStatusType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NavaidType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NotePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.NoteType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.OnlineContactPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.OnlineContactType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.OrganisationAuthorityPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PointPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PointType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PostalAddressPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PostalAddressType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PrecisionApproachRadarTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PrecisionApproachRadarTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PrecisionApproachRadarType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PrimarySurveillanceRadarTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PrimarySurveillanceRadarTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.PrimarySurveillanceRadarType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RadarComponentPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RadarComponentType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RadarEquipmentPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RadarSystemTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RadarSystemTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RadarSystemType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ReflectorPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.ReflectorType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RunwayCentrelinePointPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RunwayDirectionPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.RunwayPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SDFTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SDFTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SDFType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SecondarySurveillanceRadarTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SecondarySurveillanceRadarTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SecondarySurveillanceRadarType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SignificantPointInAirspaceTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SignificantPointInAirspaceTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SignificantPointInAirspaceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationStationStatusPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationStationStatusType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationStationTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationStationTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationStationType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationSystemPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationSystemTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationSystemTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SpecialNavigationSystemType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SurveillanceGroundStationPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.SurveillanceGroundStationType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TACANTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TACANTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TACANType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TelephoneContactPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TelephoneContactType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TimesheetPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TimesheetType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.TouchDownLiftOffPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.UnitPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.VORPropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.VORTimeSlicePropertyType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.VORTimeSliceType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmfeatures.VORType:
+			if stage.AixmfeaturesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmfeaturesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *AIXMBasicMessage:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AIXMBasicMessageType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *BasicMessageMemberAIXMPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		default:
+			_ = preInst
+			return false
+		}
+		if localIdent != "" {
+			identifierMap[localIdent] = preObj
+		}
+		return true
+	}
 
 	ast.Inspect(inFile, func(n ast.Node) bool {
 		switch node := n.(type) {
@@ -197,6 +8777,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 1: Initialization ( := )
 			if node.Tok == token.DEFINE {
 				if ident, ok := node.Lhs[0].(*ast.Ident); ok {
+					if call, isCall := node.Rhs[0].(*ast.CallExpr); isCall {
+						if sel, isSel := call.Fun.(*ast.SelectorExpr); isSel && sel.Sel.Name == "Stage" {
+							if recvId, isId := sel.X.(*ast.Ident); isId {
+								if stagePreAllocated(ident.Name, recvId.Name) {
+									return false
+								}
+							}
+						}
+					}
+
 					var pkgAlias string
 					var typeName string
 					var instanceName string
@@ -225,7 +8815,7 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 
 					if canonical, ok := aliasToCanonical[pkgAlias]; ok {
 						pkgAlias = canonical
-					} else if pkgAlias == "" || pkgAlias == "models" || len(inFile.Imports) == 0 {
+					} else if pkgAlias == "" || pkgAlias == "models" || pkgAlias == "navaid" || len(inFile.Imports) == 0 {
 						pkgAlias = "models"
 					}
 
@@ -812,8 +9402,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 2: Assignment ( = )
 			if node.Tok == token.ASSIGN {
 				if selExpr, ok := node.Lhs[0].(*ast.SelectorExpr); ok {
-					if ident, ok := selExpr.X.(*ast.Ident); ok {
-						if instance, exists := identifierMap[ident.Name]; exists {
+					if lhsKey, isNil, okKey := gong_runtime.ExtractIdentOrSelector(selExpr.X); okKey && !isNil {
+						if instance, exists := identifierMap[lhsKey]; exists {
 							fieldName := selExpr.Sel.Name
 							rhs := node.Rhs[0]
 							switch inst := instance.(type) {
@@ -5527,6 +14117,11 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		case *ast.ExprStmt:
 			if call, ok := node.X.(*ast.CallExpr); ok {
 				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+					if sel.Sel.Name == "Stage" {
+						if recvId, ok := sel.X.(*ast.Ident); ok {
+							stagePreAllocated("", recvId.Name)
+						}
+					}
 					if sel.Sel.Name == "Unstage" {
 						if ident, ok := sel.X.(*ast.Ident); ok {
 							if instance, ok := identifierMap[ident.Name]; ok {
@@ -5575,6 +14170,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		return true
 	})
 
+	stage.ResetMapStrings()
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.ResetMapStrings()
+	}
+	if stage.GmlStage != nil {
+		stage.GmlStage.ResetMapStrings()
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		stage.AixmabstractgmlobjecttypesStage.ResetMapStrings()
+	}
+	if stage.AixmdatatypesStage != nil {
+		stage.AixmdatatypesStage.ResetMapStrings()
+	}
+	if stage.AixmfeaturesStage != nil {
+		stage.AixmfeaturesStage.ResetMapStrings()
+	}
+	stage.SyncReverseInterfaces()
+
 	return nil
 }
 
@@ -5610,64 +14223,33 @@ func __gong__stageSetInit[P interface {
 	return instance
 }
 
-func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
-	if rIdent, ok := rhs.(*ast.Ident); ok {
-		if rIdent.Name == "nil" {
-			*targetPtr = nil
+func __gong__stageExportedInit[P interface {
+	StageVoid(S)
+	StagePreserveOrder(S, uint)
+}, S any](instance P, stage S, localIdent string, expIdent string, preserveOrder bool) {
+	if !preserveOrder {
+		instance.StageVoid(stage)
+		return
+	}
+	if localIdent != "" {
+		if order, err := __gong__extractMiddleUint(localIdent); err == nil {
+			instance.StagePreserveOrder(stage, order)
 			return
 		}
-		if target, ok := identifierMap[rIdent.Name]; ok {
-			if typedTarget, ok := target.(*T); ok {
-				*targetPtr = typedTarget
-			}
-		}
 	}
+	if order, err := __gong__extractMiddleUint(expIdent); err == nil {
+		instance.StagePreserveOrder(stage, order)
+		return
+	}
+	instance.StageVoid(stage)
+}
+
+func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
+	gong_runtime.UnmarshallPointer(targetPtr, rhs, identifierMap)
 }
 
 func __gong__assignSliceOfPointers[T any](slice *[]*T, rhs ast.Expr, identifierMap map[string]any) {
-	if call, ok := rhs.(*ast.CallExpr); ok {
-		funcName := ""
-		var isSlices bool
-		if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-			if ident, ok := sel.X.(*ast.Ident); ok && ident.Name == "slices" {
-				isSlices = true
-				funcName = sel.Sel.Name
-			}
-		} else if ident, ok := call.Fun.(*ast.Ident); ok {
-			funcName = ident.Name
-		}
-
-		if isSlices {
-			if funcName == "Delete" && len(call.Args) == 3 {
-				start := GongExtractInt(call.Args[1])
-				end := GongExtractInt(call.Args[2])
-				if end <= len(*slice) {
-					*slice = slices.Delete(*slice, start, end)
-				}
-			} else if funcName == "Insert" && len(call.Args) == 3 {
-				index := GongExtractInt(call.Args[1])
-				if index <= len(*slice) {
-					if rIdent, ok := call.Args[2].(*ast.Ident); ok {
-						if target, ok := identifierMap[rIdent.Name]; ok {
-							if typedTarget, ok := target.(*T); ok {
-								*slice = slices.Insert(*slice, index, typedTarget)
-							}
-						}
-					}
-				}
-			}
-		} else if funcName == "append" && len(call.Args) >= 2 {
-			for i := 1; i < len(call.Args); i++ {
-				if rIdent, ok := call.Args[i].(*ast.Ident); ok {
-					if target, ok := identifierMap[rIdent.Name]; ok {
-						if typedTarget, ok := target.(*T); ok {
-							*slice = append(*slice, typedTarget)
-						}
-					}
-				}
-			}
-		}
-	}
+	_ = gong_runtime.UnmarshallSliceOfPointers(slice, rhs, identifierMap)
 }
 
 // GongUnmarshallSliceOfPointers handles append, slices.Delete, and slices.Insert for slice fields
@@ -5684,6 +14266,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	valueExpr ast.Expr,
 	identifierMap map[string]GongstructIF) {
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
 }
 
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)

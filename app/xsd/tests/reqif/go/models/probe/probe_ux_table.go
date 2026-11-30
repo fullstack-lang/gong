@@ -216,13 +216,13 @@ func (probe *Probe) ux_table() {
 func (probe *Probe) UpdateAndCommitNotificationTable() {
 	probe.notificationTableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = TableName
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
-	table.HasCheckableRows = false
-	table.HasSaveButton = false
+	tbl := new(table_models.Table)
+	tbl.Name = TableName
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+	tbl.HasCheckableRows = false
+	tbl.HasSaveButton = false
 
 	notificationsResetButton := &table_models.Button{
 		Name:            "NotificationsResetButton",
@@ -234,7 +234,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.ResetNotifications()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsResetButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsResetButton)
 
 	notificationsDownloadCSVButton := &table_models.Button{
 		Name:            "NotificationsDownloadCSVButton",
@@ -246,15 +246,15 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.DownloadNotificationsCSV()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsDownloadCSVButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsDownloadCSVButton)
 
 	column := new(table_models.DisplayedColumn)
 	column.Name = "Date"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	column = new(table_models.DisplayedColumn)
 	column.Name = "Message"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	sort.Slice(probe.notification, func(i, j int) bool {
 		return probe.notification[i].Date.After(probe.notification[j].Date)
@@ -262,7 +262,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 
 	for _, notification := range probe.notification {
 		row := new(table_models.Row)
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 
 		{
 			cell := new(table_models.Cell)
@@ -281,41 +281,41 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 		}
 	}
 
-	probe.notificationTableStage.StageBranch(table)
+	probe.notificationTableStage.StageBranch(tbl)
 	probe.notificationTableStage.Commit()
 }
 
 func updateStageSetTable_ALTERNATIVE_ID_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ALTERNATIVE_ID"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ALTERNATIVE_ID"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ALTERNATIVE_ID) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ALTERNATIVE_ID]()
@@ -385,79 +385,79 @@ func updateStageSetTable_ALTERNATIVE_ID_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_DEFINITION_BOOLEAN_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_DEFINITION_BOOLEAN"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_DEFINITION_BOOLEAN"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_ATTRIBUTES) -> ATTRIBUTE_DEFINITION_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_DEFINITION_BOOLEAN]()
@@ -584,79 +584,79 @@ func updateStageSetTable_ATTRIBUTE_DEFINITION_BOOLEAN_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_DEFINITION_DATE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_DEFINITION_DATE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_DEFINITION_DATE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_ATTRIBUTES) -> ATTRIBUTE_DEFINITION_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_DEFINITION_DATE]()
@@ -783,84 +783,84 @@ func updateStageSetTable_ATTRIBUTE_DEFINITION_DATE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_DEFINITION_ENUMERATION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_DEFINITION_ENUMERATION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_DEFINITION_ENUMERATION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MULTI_VALUED"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_ATTRIBUTES) -> ATTRIBUTE_DEFINITION_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_DEFINITION_ENUMERATION]()
@@ -993,79 +993,79 @@ func updateStageSetTable_ATTRIBUTE_DEFINITION_ENUMERATION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_DEFINITION_INTEGER_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_DEFINITION_INTEGER"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_DEFINITION_INTEGER"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_ATTRIBUTES) -> ATTRIBUTE_DEFINITION_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_DEFINITION_INTEGER]()
@@ -1192,79 +1192,79 @@ func updateStageSetTable_ATTRIBUTE_DEFINITION_INTEGER_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_DEFINITION_REAL_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_DEFINITION_REAL"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_DEFINITION_REAL"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_ATTRIBUTES) -> ATTRIBUTE_DEFINITION_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_DEFINITION_REAL]()
@@ -1391,79 +1391,79 @@ func updateStageSetTable_ATTRIBUTE_DEFINITION_REAL_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_DEFINITION_STRING_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_DEFINITION_STRING"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_DEFINITION_STRING"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_ATTRIBUTES) -> ATTRIBUTE_DEFINITION_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_DEFINITION_STRING]()
@@ -1590,79 +1590,79 @@ func updateStageSetTable_ATTRIBUTE_DEFINITION_STRING_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_DEFINITION_XHTML_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_DEFINITION_XHTML"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_DEFINITION_XHTML"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_ATTRIBUTES) -> ATTRIBUTE_DEFINITION_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_DEFINITION_XHTML]()
@@ -1789,54 +1789,54 @@ func updateStageSetTable_ATTRIBUTE_DEFINITION_XHTML_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_VALUE_BOOLEAN"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_VALUE_BOOLEAN"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_BOOLEAN) -> ATTRIBUTE_VALUE_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML_1) -> ATTRIBUTE_VALUE_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_VALUE_BOOLEAN]()
@@ -1935,54 +1935,54 @@ func updateStageSetTable_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_VALUE_DATE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_VALUE_DATE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_VALUE_DATE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_DATE) -> ATTRIBUTE_VALUE_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML_1) -> ATTRIBUTE_VALUE_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_VALUE_DATE]()
@@ -2081,54 +2081,54 @@ func updateStageSetTable_ATTRIBUTE_VALUE_DATE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_VALUE_ENUMERATION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_VALUE_ENUMERATION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_ENUMERATION) -> ATTRIBUTE_VALUE_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML_1) -> ATTRIBUTE_VALUE_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_VALUE_ENUMERATION]()
@@ -2231,54 +2231,54 @@ func updateStageSetTable_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_VALUE_INTEGER_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_VALUE_INTEGER"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_VALUE_INTEGER"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_INTEGER) -> ATTRIBUTE_VALUE_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML_1) -> ATTRIBUTE_VALUE_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_VALUE_INTEGER]()
@@ -2377,54 +2377,54 @@ func updateStageSetTable_ATTRIBUTE_VALUE_INTEGER_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_VALUE_REAL_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_VALUE_REAL"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_VALUE_REAL"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_REAL) -> ATTRIBUTE_VALUE_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML_1) -> ATTRIBUTE_VALUE_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_VALUE_REAL]()
@@ -2523,54 +2523,54 @@ func updateStageSetTable_ATTRIBUTE_VALUE_REAL_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_VALUE_STRING_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_VALUE_STRING"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_VALUE_STRING"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_STRING) -> ATTRIBUTE_VALUE_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML_1) -> ATTRIBUTE_VALUE_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_VALUE_STRING]()
@@ -2669,64 +2669,64 @@ func updateStageSetTable_ATTRIBUTE_VALUE_STRING_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ATTRIBUTE_VALUE_XHTML_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ATTRIBUTE_VALUE_XHTML"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ATTRIBUTE_VALUE_XHTML"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_SIMPLIFIED"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_ORIGINAL_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML) -> ATTRIBUTE_VALUE_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_ATTRIBUTE_VALUE_XHTML_1) -> ATTRIBUTE_VALUE_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ATTRIBUTE_VALUE_XHTML]()
@@ -2845,159 +2845,159 @@ func updateStageSetTable_ATTRIBUTE_VALUE_XHTML_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ALTERNATIVE_ID_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ALTERNATIVE_ID"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ALTERNATIVE_ID"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_BOOLEAN) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_DATE) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_ENUMERATION) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_INTEGER) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_REAL) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_STRING) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_XHTML) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_BOOLEAN) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_DATE) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_ENUMERATION) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_INTEGER) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_REAL) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_STRING) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_XHTML) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ENUM_VALUE) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.RELATION_GROUP) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.RELATION_GROUP_TYPE) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPECIFICATION) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPECIFICATION_TYPE) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_HIERARCHY) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_OBJECT) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_OBJECT_TYPE) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_RELATION) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_RELATION_TYPE) -> ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ALTERNATIVE_ID]()
@@ -3370,44 +3370,44 @@ func updateStageSetTable_A_ALTERNATIVE_ID_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_BOOLEAN_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_BOOLEAN) -> DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF]()
@@ -3477,44 +3477,44 @@ func updateStageSetTable_A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_Stage(probe *Probe) 
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_DEFINITION_DATE_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_DEFINITION_DATE_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_DEFINITION_DATE_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_DATE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_DATE) -> DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_DEFINITION_DATE_REF]()
@@ -3584,44 +3584,44 @@ func updateStageSetTable_A_ATTRIBUTE_DEFINITION_DATE_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_ENUMERATION_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_ENUMERATION) -> DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF]()
@@ -3691,44 +3691,44 @@ func updateStageSetTable_A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_Stage(probe *Pro
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_DEFINITION_INTEGER_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_DEFINITION_INTEGER_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_DEFINITION_INTEGER_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_INTEGER_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_INTEGER) -> DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_DEFINITION_INTEGER_REF]()
@@ -3798,44 +3798,44 @@ func updateStageSetTable_A_ATTRIBUTE_DEFINITION_INTEGER_REF_Stage(probe *Probe) 
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_DEFINITION_REAL_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_DEFINITION_REAL_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_DEFINITION_REAL_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_REAL_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_REAL) -> DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_DEFINITION_REAL_REF]()
@@ -3905,44 +3905,44 @@ func updateStageSetTable_A_ATTRIBUTE_DEFINITION_REAL_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_DEFINITION_STRING_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_DEFINITION_STRING_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_DEFINITION_STRING_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_STRING_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_STRING) -> DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_DEFINITION_STRING_REF]()
@@ -4012,44 +4012,44 @@ func updateStageSetTable_A_ATTRIBUTE_DEFINITION_STRING_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_DEFINITION_XHTML_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_DEFINITION_XHTML_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_DEFINITION_XHTML_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_XHTML_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_XHTML) -> DEFINITION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_DEFINITION_XHTML_REF]()
@@ -4119,44 +4119,44 @@ func updateStageSetTable_A_ATTRIBUTE_DEFINITION_XHTML_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_BOOLEAN"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_BOOLEAN"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_BOOLEAN) -> DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_BOOLEAN]()
@@ -4232,44 +4232,44 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_DATE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_DATE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_DATE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_DATE) -> DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_DATE]()
@@ -4345,44 +4345,44 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_DATE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_ENUMERATION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_ENUMERATION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_ENUMERATION) -> DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_ENUMERATION]()
@@ -4458,44 +4458,44 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_INTEGER_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_INTEGER"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_INTEGER"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_INTEGER) -> DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_INTEGER]()
@@ -4571,44 +4571,44 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_INTEGER_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_REAL_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_REAL"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_REAL"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_REAL) -> DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_REAL]()
@@ -4684,44 +4684,44 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_REAL_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_STRING_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_STRING"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_STRING"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_STRING) -> DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_STRING]()
@@ -4797,44 +4797,44 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_STRING_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_XHTML_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_XHTML"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_XHTML"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_XHTML) -> DEFAULT_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML]()
@@ -4910,84 +4910,84 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_XHTML_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ATTRIBUTE_VALUE_XHTML_1_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ATTRIBUTE_VALUE_XHTML_1"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ATTRIBUTE_VALUE_XHTML_1"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_VALUE_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPECIFICATION) -> VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_OBJECT) -> VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_RELATION) -> VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]()
@@ -5161,49 +5161,49 @@ func updateStageSetTable_A_ATTRIBUTE_VALUE_XHTML_1_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_CHILDREN_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_CHILDREN"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_CHILDREN"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_HIERARCHY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPECIFICATION) -> CHILDREN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_HIERARCHY) -> CHILDREN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_CHILDREN]()
@@ -5292,44 +5292,44 @@ func updateStageSetTable_A_CHILDREN_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_CORE_CONTENT_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_CORE_CONTENT"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_CORE_CONTENT"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "REQ_IF_CONTENT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF) -> CORE_CONTENT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_CORE_CONTENT]()
@@ -5403,74 +5403,74 @@ func updateStageSetTable_A_CORE_CONTENT_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPES_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPES"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPES"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF_CONTENT) -> DATATYPES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]()
@@ -5618,44 +5618,44 @@ func updateStageSetTable_A_DATATYPES_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPE_DEFINITION_BOOLEAN_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPE_DEFINITION_BOOLEAN_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPE_DEFINITION_BOOLEAN_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_BOOLEAN_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_BOOLEAN) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPE_DEFINITION_BOOLEAN_REF]()
@@ -5725,44 +5725,44 @@ func updateStageSetTable_A_DATATYPE_DEFINITION_BOOLEAN_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPE_DEFINITION_DATE_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPE_DEFINITION_DATE_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPE_DEFINITION_DATE_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_DATE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_DATE) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPE_DEFINITION_DATE_REF]()
@@ -5832,44 +5832,44 @@ func updateStageSetTable_A_DATATYPE_DEFINITION_DATE_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPE_DEFINITION_ENUMERATION_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPE_DEFINITION_ENUMERATION_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPE_DEFINITION_ENUMERATION_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_ENUMERATION_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_ENUMERATION) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPE_DEFINITION_ENUMERATION_REF]()
@@ -5939,44 +5939,44 @@ func updateStageSetTable_A_DATATYPE_DEFINITION_ENUMERATION_REF_Stage(probe *Prob
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPE_DEFINITION_INTEGER_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPE_DEFINITION_INTEGER_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPE_DEFINITION_INTEGER_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_INTEGER_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_INTEGER) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPE_DEFINITION_INTEGER_REF]()
@@ -6046,44 +6046,44 @@ func updateStageSetTable_A_DATATYPE_DEFINITION_INTEGER_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPE_DEFINITION_REAL_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPE_DEFINITION_REAL_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPE_DEFINITION_REAL_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_REAL_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_REAL) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPE_DEFINITION_REAL_REF]()
@@ -6153,44 +6153,44 @@ func updateStageSetTable_A_DATATYPE_DEFINITION_REAL_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPE_DEFINITION_STRING_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPE_DEFINITION_STRING_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPE_DEFINITION_STRING_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_STRING_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_STRING) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPE_DEFINITION_STRING_REF]()
@@ -6260,44 +6260,44 @@ func updateStageSetTable_A_DATATYPE_DEFINITION_STRING_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_DATATYPE_DEFINITION_XHTML_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_DATATYPE_DEFINITION_XHTML_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_DATATYPE_DEFINITION_XHTML_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPE_DEFINITION_XHTML_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_DEFINITION_XHTML) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPE_DEFINITION_XHTML_REF]()
@@ -6367,74 +6367,74 @@ func updateStageSetTable_A_DATATYPE_DEFINITION_XHTML_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_EDITABLE_ATTS_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_EDITABLE_ATTS"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_EDITABLE_ATTS"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_BOOLEAN_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_DATE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_ENUMERATION_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_INTEGER_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_REAL_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_STRING_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_XHTML_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_HIERARCHY) -> EDITABLE_ATTS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_EDITABLE_ATTS]()
@@ -6540,44 +6540,44 @@ func updateStageSetTable_A_EDITABLE_ATTS_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_ENUM_VALUE_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_ENUM_VALUE_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_ENUM_VALUE_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ENUM_VALUE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_ENUMERATION) -> VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_ENUM_VALUE_REF]()
@@ -6647,44 +6647,44 @@ func updateStageSetTable_A_ENUM_VALUE_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_OBJECT_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_OBJECT"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_OBJECT"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_OBJECT_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_HIERARCHY) -> OBJECT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_OBJECT]()
@@ -6754,44 +6754,44 @@ func updateStageSetTable_A_OBJECT_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_PROPERTIES_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_PROPERTIES"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_PROPERTIES"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EMBEDDED_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ENUM_VALUE) -> PROPERTIES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_PROPERTIES]()
@@ -6865,44 +6865,44 @@ func updateStageSetTable_A_PROPERTIES_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_RELATION_GROUP_TYPE_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_RELATION_GROUP_TYPE_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_RELATION_GROUP_TYPE_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RELATION_GROUP_TYPE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.RELATION_GROUP) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_RELATION_GROUP_TYPE_REF]()
@@ -6972,49 +6972,49 @@ func updateStageSetTable_A_RELATION_GROUP_TYPE_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SOURCE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SOURCE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SOURCE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_OBJECT_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_RELATION) -> SOURCE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_RELATION) -> TARGET"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SOURCE]()
@@ -7097,49 +7097,49 @@ func updateStageSetTable_A_SOURCE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SOURCE_SPECIFICATION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SOURCE_SPECIFICATION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SOURCE_SPECIFICATION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPECIFICATION_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.RELATION_GROUP) -> SOURCE_SPECIFICATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.RELATION_GROUP) -> TARGET_SPECIFICATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SOURCE_SPECIFICATION]()
@@ -7222,44 +7222,44 @@ func updateStageSetTable_A_SOURCE_SPECIFICATION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPECIFICATIONS_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPECIFICATIONS"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPECIFICATIONS"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPECIFICATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF_CONTENT) -> SPECIFICATIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPECIFICATIONS]()
@@ -7335,44 +7335,44 @@ func updateStageSetTable_A_SPECIFICATIONS_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPECIFICATION_TYPE_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPECIFICATION_TYPE_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPECIFICATION_TYPE_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPECIFICATION_TYPE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPECIFICATION) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPECIFICATION_TYPE_REF]()
@@ -7442,44 +7442,44 @@ func updateStageSetTable_A_SPECIFICATION_TYPE_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPECIFIED_VALUES_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPECIFIED_VALUES"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPECIFIED_VALUES"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ENUM_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.DATATYPE_DEFINITION_ENUMERATION) -> SPECIFIED_VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPECIFIED_VALUES]()
@@ -7555,89 +7555,89 @@ func updateStageSetTable_A_SPECIFIED_VALUES_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_ATTRIBUTES_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_ATTRIBUTES"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_ATTRIBUTES"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ATTRIBUTE_DEFINITION_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.RELATION_GROUP_TYPE) -> SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPECIFICATION_TYPE) -> SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_OBJECT_TYPE) -> SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_RELATION_TYPE) -> SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]()
@@ -7824,44 +7824,44 @@ func updateStageSetTable_A_SPEC_ATTRIBUTES_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_OBJECTS_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_OBJECTS"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_OBJECTS"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_OBJECT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF_CONTENT) -> SPEC_OBJECTS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_OBJECTS]()
@@ -7937,44 +7937,44 @@ func updateStageSetTable_A_SPEC_OBJECTS_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_OBJECT_TYPE_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_OBJECT_TYPE_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_OBJECT_TYPE_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_OBJECT_TYPE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_OBJECT) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_OBJECT_TYPE_REF]()
@@ -8044,44 +8044,44 @@ func updateStageSetTable_A_SPEC_OBJECT_TYPE_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_RELATIONS_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_RELATIONS"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_RELATIONS"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_RELATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF_CONTENT) -> SPEC_RELATIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATIONS]()
@@ -8157,44 +8157,44 @@ func updateStageSetTable_A_SPEC_RELATIONS_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_RELATION_GROUPS_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_RELATION_GROUPS"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_RELATION_GROUPS"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RELATION_GROUP"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF_CONTENT) -> SPEC_RELATION_GROUPS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATION_GROUPS]()
@@ -8270,44 +8270,44 @@ func updateStageSetTable_A_SPEC_RELATION_GROUPS_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_RELATION_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_RELATION_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_RELATION_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_RELATION_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.RELATION_GROUP) -> SPEC_RELATIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATION_REF]()
@@ -8377,44 +8377,44 @@ func updateStageSetTable_A_SPEC_RELATION_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_RELATION_TYPE_REF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_RELATION_TYPE_REF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_RELATION_TYPE_REF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_RELATION_TYPE_REF"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.SPEC_RELATION) -> TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATION_TYPE_REF]()
@@ -8484,59 +8484,59 @@ func updateStageSetTable_A_SPEC_RELATION_TYPE_REF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_SPEC_TYPES_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_SPEC_TYPES"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_SPEC_TYPES"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RELATION_GROUP_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_OBJECT_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_RELATION_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPECIFICATION_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF_CONTENT) -> SPEC_TYPES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]()
@@ -8648,44 +8648,44 @@ func updateStageSetTable_A_SPEC_TYPES_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_THE_HEADER_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_THE_HEADER"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_THE_HEADER"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "REQ_IF_HEADER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF) -> THE_HEADER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_THE_HEADER]()
@@ -8759,44 +8759,44 @@ func updateStageSetTable_A_THE_HEADER_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_A_TOOL_EXTENSIONS_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.A_TOOL_EXTENSIONS"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.A_TOOL_EXTENSIONS"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "REQ_IF_TOOL_EXTENSION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.REQ_IF) -> TOOL_EXTENSIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.A_TOOL_EXTENSIONS]()
@@ -8872,64 +8872,64 @@ func updateStageSetTable_A_TOOL_EXTENSIONS_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DATATYPE_DEFINITION_BOOLEAN_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DATATYPE_DEFINITION_BOOLEAN"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DATATYPE_DEFINITION_BOOLEAN"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_DATATYPES) -> DATATYPE_DEFINITION_BOOLEAN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DATATYPE_DEFINITION_BOOLEAN]()
@@ -9030,64 +9030,64 @@ func updateStageSetTable_DATATYPE_DEFINITION_BOOLEAN_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DATATYPE_DEFINITION_DATE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DATATYPE_DEFINITION_DATE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DATATYPE_DEFINITION_DATE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_DATATYPES) -> DATATYPE_DEFINITION_DATE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DATATYPE_DEFINITION_DATE]()
@@ -9188,69 +9188,69 @@ func updateStageSetTable_DATATYPE_DEFINITION_DATE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DATATYPE_DEFINITION_ENUMERATION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DATATYPE_DEFINITION_ENUMERATION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DATATYPE_DEFINITION_ENUMERATION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPECIFIED_VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_DATATYPES) -> DATATYPE_DEFINITION_ENUMERATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DATATYPE_DEFINITION_ENUMERATION]()
@@ -9361,74 +9361,74 @@ func updateStageSetTable_DATATYPE_DEFINITION_ENUMERATION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DATATYPE_DEFINITION_INTEGER_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DATATYPE_DEFINITION_INTEGER"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DATATYPE_DEFINITION_INTEGER"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MAX_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MIN_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_DATATYPES) -> DATATYPE_DEFINITION_INTEGER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DATATYPE_DEFINITION_INTEGER]()
@@ -9541,79 +9541,79 @@ func updateStageSetTable_DATATYPE_DEFINITION_INTEGER_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DATATYPE_DEFINITION_REAL_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DATATYPE_DEFINITION_REAL"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DATATYPE_DEFINITION_REAL"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ACCURACY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MAX_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MIN_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_DATATYPES) -> DATATYPE_DEFINITION_REAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DATATYPE_DEFINITION_REAL]()
@@ -9732,69 +9732,69 @@ func updateStageSetTable_DATATYPE_DEFINITION_REAL_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DATATYPE_DEFINITION_STRING_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DATATYPE_DEFINITION_STRING"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DATATYPE_DEFINITION_STRING"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MAX_LENGTH"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_DATATYPES) -> DATATYPE_DEFINITION_STRING"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DATATYPE_DEFINITION_STRING]()
@@ -9901,64 +9901,64 @@ func updateStageSetTable_DATATYPE_DEFINITION_STRING_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DATATYPE_DEFINITION_XHTML_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DATATYPE_DEFINITION_XHTML"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DATATYPE_DEFINITION_XHTML"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_DATATYPES) -> DATATYPE_DEFINITION_XHTML"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DATATYPE_DEFINITION_XHTML]()
@@ -10059,49 +10059,49 @@ func updateStageSetTable_DATATYPE_DEFINITION_XHTML_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_EMBEDDED_VALUE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.EMBEDDED_VALUE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.EMBEDDED_VALUE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "KEY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OTHER_CONTENT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_PROPERTIES) -> EMBEDDED_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.EMBEDDED_VALUE]()
@@ -10177,69 +10177,69 @@ func updateStageSetTable_EMBEDDED_VALUE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ENUM_VALUE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ENUM_VALUE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ENUM_VALUE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "PROPERTIES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPECIFIED_VALUES) -> ENUM_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ENUM_VALUE]()
@@ -10350,84 +10350,84 @@ func updateStageSetTable_ENUM_VALUE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_RELATION_GROUP_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.RELATION_GROUP"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.RELATION_GROUP"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SOURCE_SPECIFICATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_RELATIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TARGET_SPECIFICATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_RELATION_GROUPS) -> RELATION_GROUP"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.RELATION_GROUP]()
@@ -10568,69 +10568,69 @@ func updateStageSetTable_RELATION_GROUP_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_RELATION_GROUP_TYPE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.RELATION_GROUP_TYPE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.RELATION_GROUP_TYPE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_TYPES) -> RELATION_GROUP_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.RELATION_GROUP_TYPE]()
@@ -10741,54 +10741,54 @@ func updateStageSetTable_RELATION_GROUP_TYPE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_REQ_IF_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.REQ_IF"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.REQ_IF"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Lang"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "THE_HEADER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CORE_CONTENT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TOOL_EXTENSIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.REQ_IF]()
@@ -10875,69 +10875,69 @@ func updateStageSetTable_REQ_IF_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_REQ_IF_CONTENT_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.REQ_IF_CONTENT"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.REQ_IF_CONTENT"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DATATYPES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_TYPES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_OBJECTS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_RELATIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPECIFICATIONS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_RELATION_GROUPS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_CORE_CONTENT) -> REQ_IF_CONTENT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.REQ_IF_CONTENT]()
@@ -11061,79 +11061,79 @@ func updateStageSetTable_REQ_IF_CONTENT_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_REQ_IF_HEADER_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.REQ_IF_HEADER"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.REQ_IF_HEADER"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "COMMENT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CREATION_TIME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "REPOSITORY_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "REQ_IF_TOOL_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "REQ_IF_VERSION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SOURCE_TOOL_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TITLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_THE_HEADER) -> REQ_IF_HEADER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.REQ_IF_HEADER]()
@@ -11245,39 +11245,39 @@ func updateStageSetTable_REQ_IF_HEADER_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_REQ_IF_TOOL_EXTENSION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.REQ_IF_TOOL_EXTENSION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.REQ_IF_TOOL_EXTENSION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_TOOL_EXTENSIONS) -> REQ_IF_TOOL_EXTENSION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.REQ_IF_TOOL_EXTENSION]()
@@ -11344,79 +11344,79 @@ func updateStageSetTable_REQ_IF_TOOL_EXTENSION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SPECIFICATION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SPECIFICATION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SPECIFICATION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CHILDREN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPECIFICATIONS) -> SPECIFICATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SPECIFICATION]()
@@ -11547,69 +11547,69 @@ func updateStageSetTable_SPECIFICATION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SPECIFICATION_TYPE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SPECIFICATION_TYPE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SPECIFICATION_TYPE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_TYPES) -> SPECIFICATION_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SPECIFICATION_TYPE]()
@@ -11720,89 +11720,89 @@ func updateStageSetTable_SPECIFICATION_TYPE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SPEC_HIERARCHY_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SPEC_HIERARCHY"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SPEC_HIERARCHY"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_EDITABLE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IS_TABLE_INTERNAL"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CHILDREN"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EDITABLE_ATTS"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OBJECT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_CHILDREN) -> SPEC_HIERARCHY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SPEC_HIERARCHY]()
@@ -11945,74 +11945,74 @@ func updateStageSetTable_SPEC_HIERARCHY_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SPEC_OBJECT_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SPEC_OBJECT"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SPEC_OBJECT"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_OBJECTS) -> SPEC_OBJECT"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SPEC_OBJECT]()
@@ -12133,69 +12133,69 @@ func updateStageSetTable_SPEC_OBJECT_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SPEC_OBJECT_TYPE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SPEC_OBJECT_TYPE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SPEC_OBJECT_TYPE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_TYPES) -> SPEC_OBJECT_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SPEC_OBJECT_TYPE]()
@@ -12306,84 +12306,84 @@ func updateStageSetTable_SPEC_OBJECT_TYPE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SPEC_RELATION_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SPEC_RELATION"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SPEC_RELATION"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "VALUES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SOURCE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TARGET"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TYPE_XSD"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_RELATIONS) -> SPEC_RELATION"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SPEC_RELATION]()
@@ -12524,69 +12524,69 @@ func updateStageSetTable_SPEC_RELATION_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SPEC_RELATION_TYPE_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SPEC_RELATION_TYPE"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SPEC_RELATION_TYPE"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DESC"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IDENTIFIER"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LAST_CHANGE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LONG_NAME"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ALTERNATIVE_ID"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SPEC_ATTRIBUTES"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.A_SPEC_TYPES) -> SPEC_RELATION_TYPE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SPEC_RELATION_TYPE]()
@@ -12697,49 +12697,49 @@ func updateStageSetTable_SPEC_RELATION_TYPE_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_XHTML_CONTENT_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.XHTML_CONTENT"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.XHTML_CONTENT"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "EnclosedText"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_XHTML) -> THE_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ATTRIBUTE_VALUE_XHTML) -> THE_ORIGINAL_VALUE"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.XHTML_CONTENT]()
@@ -12822,34 +12822,34 @@ func updateStageSetTable_XHTML_CONTENT_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Xmlxsd_SchemaElement_XmlxsdStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "xmlxsd.Xmlxsd_SchemaElement"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "xmlxsd.Xmlxsd_SchemaElement"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.XmlxsdStage.GetInstancesByOrder[*xmlxsd.Xmlxsd_SchemaElement]()
@@ -12900,10 +12900,10 @@ func updateStageSetTable_Xmlxsd_SchemaElement_XmlxsdStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 

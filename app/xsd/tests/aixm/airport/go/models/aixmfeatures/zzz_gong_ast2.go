@@ -15,6 +15,10 @@ import (
 	"time"
 
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmdatatypes"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmabstractgmlobjecttypes"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/gml"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/xlink"
 )
 
 var (
@@ -54,9 +58,9 @@ type GongModelUnmarshaller interface {
 
 type ModelUnmarshaller = GongModelUnmarshaller
 
-// ParseAstDirectory parses the stage file for this model inside dirPath
-func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
-	stageFilePath := filepath.Join(dirPath, "stage_airport.go")
+// ParseAstOwnDirectory parses only this stage's own file (stage_aixmfeatures.go) inside dirPath
+func (stage *Stage) ParseAstOwnDirectory(dirPath string, preserveOrder bool) error {
+	stageFilePath := filepath.Join(dirPath, "stage_aixmfeatures.go")
 	if _, err := os.Stat(stageFilePath); os.IsNotExist(err) {
 		return nil
 	}
@@ -67,18 +71,3922 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
 }
 
-// ParseAstDirectoryFiles parses the stage file for this model from an in-memory directory map
-func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
-	raw, ok := files["stage_airport.go"]
+// ParseAstOwnDirectoryFiles parses only this stage's own file (stage_aixmfeatures.go) from an in-memory directory map
+func (stage *Stage) ParseAstOwnDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+	raw, ok := files["stage_aixmfeatures.go"]
 	if !ok {
 		return nil
 	}
 	fset := token.NewFileSet()
-	inFile, err := parser.ParseFile(fset, "stage_airport.go", raw, parser.ParseComments)
+	inFile, err := parser.ParseFile(fset, "stage_aixmfeatures.go", raw, parser.ParseComments)
 	if err != nil {
 		return err
 	}
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
+}
+
+// LoadExternalDataDirectory loads exported E__ instances from an upstream persistence data directory
+// and registers them on this stage (and matching sub-stages) as external cross-module references.
+func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string, alias string) error {
+	if alias == "" {
+		alias = gong_runtime.SanitizeModuleName(importPath)
+	}
+	tmpStage := NewStage("")
+	if err := tmpStage.ParseAstDirectory(dirPath, true); err != nil {
+		return err
+	}
+	_ = tmpStage
+	if tmpStage.XlinkStage != nil && stage.XlinkStage != nil {
+		for _, inst := range tmpStage.XlinkStage.GetInstancesByOrder[*xlink.Xlink_SchemaElement]() {
+			if exp := tmpStage.XlinkStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.XlinkStage.IsExternalInstance(inst) {
+				ord := tmpStage.XlinkStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.XlinkStage, 1000000+ord)
+				stage.XlinkStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.XlinkStage.RecomputeOrders()
+		stage.XlinkStage.ResetMapStrings()
+	}
+	if tmpStage.GmlStage != nil && stage.GmlStage != nil {
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractCurveSegmentType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractCurveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractFeatureMemberType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractFeatureType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractGMLType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractGeometricPrimitiveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractGeometryType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractMetadataPropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractRingPropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractRingType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractSurfacePatchType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractSurfaceType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimeGeometricPrimitiveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimeObjectType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimePrimitiveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AbstractTimeSliceType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.AngleType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.ArcByCenterPointType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.ArcStringType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.ArcType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.BoundingShapeType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CircleByCenterPointType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CircleType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CodeType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CodeWithAuthorityType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CompositeCurveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CurvePropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.CurveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.DirectPositionListType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.DirectPositionType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.DynamicFeatureType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.EnvelopeType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.GeodesicStringType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.GeodesicType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.LengthType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.LineStringSegmentType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.MeasureType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.OrientableCurveType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.PointPropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.PointType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.PolygonPatchType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.RingType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.SurfacePatchArrayPropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.SurfaceType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimeInstantType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimePeriodType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimePositionType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GmlStage.GetInstancesByOrder[*gml.TimePrimitivePropertyType]() {
+			if exp := tmpStage.GmlStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.GmlStage.IsExternalInstance(inst) {
+				ord := tmpStage.GmlStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.GmlStage, 1000000+ord)
+				stage.GmlStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.GmlStage.RecomputeOrders()
+		stage.GmlStage.ResetMapStrings()
+	}
+	if tmpStage.AixmabstractgmlobjecttypesStage != nil && stage.AixmabstractgmlobjecttypesStage != nil {
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMFeatureType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMMessageType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMObjectType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.FeatureMetadataPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.MessageMetadataPropertyType]() {
+			if exp := tmpStage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmabstractgmlobjecttypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmabstractgmlobjecttypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmabstractgmlobjecttypesStage, 1000000+ord)
+				stage.AixmabstractgmlobjecttypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.AixmabstractgmlobjecttypesStage.RecomputeOrders()
+		stage.AixmabstractgmlobjecttypesStage.ResetMapStrings()
+	}
+	if tmpStage.AixmdatatypesStage != nil && stage.AixmdatatypesStage != nil {
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAircraftCategoryType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAircraftEngineNumberType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAircraftEngineType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAircraftICAOType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAircraftStandType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAircraftType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAircraftWingspanClassType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAirportHeliportCollocationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAirportHeliportDesignatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAirportHeliportType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAirportWarningType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeApproachGuidanceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeApproachLightingICAOType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeApproachLightingType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeApronElementType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeApronSectionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeArrestingGearEnergyAbsorbType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeArrestingGearEngageDeviceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeAuthorityRoleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeBuoyDesignatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeBuoyType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeColourType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeCommunicationModeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeContaminationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDayType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDeclaredDistanceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDirectionTurnType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeDirectionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeEquipmentAntiCollisionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeFlightOriginType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeFlightPurposeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeFlightRuleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeFlightStatusType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeFlightType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeFrictionDeviceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeFrictionEstimateType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeGradeSeparationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeGuidanceLineType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeHelicopterPerformanceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeHoldingCategoryType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeIATAType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeICAOType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeLightHoldingPositionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeLightIntensityType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeLightSourceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeLightingJARType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeLoadingBridgeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeLogicalOperatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMarkingConditionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMarkingStyleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMeteoConditionsType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMilitaryOperationsType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeMilitaryStatusType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNavigationEquipmentType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNavigationSpecificationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeNotePurposeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeOperationAirportHeliportType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeOperationManoeuvringAreaType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodePCNMethodType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodePCNPavementType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodePCNSubgradeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodePCNTyrePressureType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeProtectAreaSectionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRVRReadingType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRVSMType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRoadType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRunwayElementType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRunwayMarkingType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRunwayPointRoleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRunwayProtectionAreaType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRunwaySectionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeRunwayType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSideType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeStatusAirportType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeStatusOperationsType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSurfaceCompositionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSurfaceConditionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeSurfacePreparationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTLOFSectionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTaxiwayElementType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTaxiwaySectionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTaxiwayType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTelecomNetworkType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTimeEventCombinationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTimeEventType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTimeReferenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeTransponderType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeUsageLimitationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeVASISType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeValueInterpretationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeVerticalDatumType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeVisualDockingGuidanceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeWakeTurbulenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeWorkAreaType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.CodeYesNoType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.DateMonthDayType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.DateTimeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.DateType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.DateYearType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.NoNumberType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.NoSequenceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextAddressType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextDesignatorType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextInstructionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextNameType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextNoteType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextPhoneType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TextPropertyNameType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.TimeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValAngleType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValBearingType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDepthType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDistanceSignedType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDistanceType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDistanceVerticalType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValDurationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValFLType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValFrictionType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValLCNType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValLightIntensityType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValMagneticVariationChangeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValMagneticVariationType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValPCNType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValPercentType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValPressureType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValSlopeType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValSpeedType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValTemperatureType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.AixmdatatypesStage.GetInstancesByOrder[*aixmdatatypes.ValWeightType]() {
+			if exp := tmpStage.AixmdatatypesStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.AixmdatatypesStage.IsExternalInstance(inst) {
+				ord := tmpStage.AixmdatatypesStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.AixmdatatypesStage, 1000000+ord)
+				stage.AixmdatatypesStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.AixmdatatypesStage.RecomputeOrders()
+		stage.AixmdatatypesStage.ResetMapStrings()
+	}
+	if tmpStage != nil && stage != nil {
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_1]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_10]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_11]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_12]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_13]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_14]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_15]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_16]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_17]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_18]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_19]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_2]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_20]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_21]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_22]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_23]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_24]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_25]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_26]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_27]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_28]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_29]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_3]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_30]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_31]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_32]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_33]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_34]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_35]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_36]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_37]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_38]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_39]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_4]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_40]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_41]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_42]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_43]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_44]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_45]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_46]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_47]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_48]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_49]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_5]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_50]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_51]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_52]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_53]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_54]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_55]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_56]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_57]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_58]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_59]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_6]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_60]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_61]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_62]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_63]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_64]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_65]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_66]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_67]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_68]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_69]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_7]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_70]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_71]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_72]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_73]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_74]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_75]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_76]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_77]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_78]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_79]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_8]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_80]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_81]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_82]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_83]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_84]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_85]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_86]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_87]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_88]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_89]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*A_extension_9]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AbstractAirportHeliportProtectionAreaType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AbstractGroundLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AbstractMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AbstractPropertiesWithScheduleType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AbstractSurfaceContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AbstractUsageConditionType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftCharacteristicPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftCharacteristicType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftStandContaminationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftStandContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftStandPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftStandTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftStandTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AircraftStandType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportAvailabilityPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportAvailabilityType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportCollocationTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportCollocationTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportCollocationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportContaminationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportProtectionAreaPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportResponsibilityOrganisationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportResponsibilityOrganisationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportUsagePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHeliportUsageType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHotSpotTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHotSpotTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportHotSpotType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportProtectionAreaMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportProtectionAreaMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportProtectionAreaMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AirportSuppliesServicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AltimeterSourcePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AltimeterSourceStatusPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AltimeterSourceStatusType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AltimeterSourceTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AltimeterSourceTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*AltimeterSourceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApproachLightingSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApproachLightingSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApproachLightingSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronAreaAvailabilityPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronAreaAvailabilityType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronAreaUsagePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronAreaUsageType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronContaminationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronElementPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronElementTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronElementTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronElementType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronLightSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronLightSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ApronType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ArrestingGearTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ArrestingGearTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ArrestingGearType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*CityPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*CityType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ConditionCombinationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ConditionCombinationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ContactInformationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ContactInformationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*CurveType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeicingAreaMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeicingAreaMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeicingAreaMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeicingAreaPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeicingAreaTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeicingAreaTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeicingAreaType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ElevatedCurvePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ElevatedCurveType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ElevatedPointPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ElevatedPointType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ElevatedSurfacePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ElevatedSurfaceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FlightCharacteristicPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FlightCharacteristicType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FloatingDockSitePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FloatingDockSiteTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FloatingDockSiteTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*FloatingDockSiteType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GroundLightingAvailabilityPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GroundLightingAvailabilityType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineLightSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineLightSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLinePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*GuidanceLineType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*LightElementPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*LightElementStatusPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*LightElementStatusType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*LightElementType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*LinguisticNotePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*LinguisticNoteType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ManoeuvringAreaAvailabilityPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ManoeuvringAreaAvailabilityType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ManoeuvringAreaUsagePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ManoeuvringAreaUsageType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MarkingBuoyTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MarkingBuoyTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MarkingBuoyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MarkingElementPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MarkingElementType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MeteorologyPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MeteorologyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NavaidEquipmentDistancePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NavaidEquipmentDistanceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NavaidEquipmentPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NonMovementAreaTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NonMovementAreaTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NonMovementAreaType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NotePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NoteType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*OnlineContactPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*OnlineContactType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*OrganisationAuthorityPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*PassengerLoadingBridgeTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*PassengerLoadingBridgeTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*PassengerLoadingBridgeType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*PointType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*PostalAddressPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*PostalAddressType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RidgePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RidgeType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RoadTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RoadTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RoadType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayBlastPadTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayBlastPadTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayBlastPadType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayCentrelinePointPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayCentrelinePointTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayCentrelinePointTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayCentrelinePointType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayContaminationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDeclaredDistancePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDeclaredDistanceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDeclaredDistanceValuePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDeclaredDistanceValueType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDirectionLightSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDirectionLightSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDirectionLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDirectionPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDirectionTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDirectionTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayDirectionType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayElementPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayElementTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayElementTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayElementType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayProtectAreaLightSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayProtectAreaLightSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayProtectAreaLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayProtectAreaPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayProtectAreaTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayProtectAreaTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayProtectAreaType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwaySectionContaminationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwaySectionContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayVisualRangeTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayVisualRangeTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RunwayVisualRangeType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneLandingAreaPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneLandingAreaTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneLandingAreaTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneLandingAreaType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneRampSitePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneRampSiteTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneRampSiteTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SeaplaneRampSiteType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StandMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StandMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StandMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurfaceCharacteristicsPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurfaceCharacteristicsType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurfaceContaminationLayerPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurfaceContaminationLayerType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurfaceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurveyControlPointTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurveyControlPointTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SurveyControlPointType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionLightSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionLightSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiHoldingPositionType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayContaminationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayElementPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayElementTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayElementTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayElementType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayLightSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayLightSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TaxiwayType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TelephoneContactPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TelephoneContactType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TimesheetPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TimesheetType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffContaminationPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffContaminationType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffLightSystemTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffLightSystemTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffLightSystemType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffMarkingTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffMarkingTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffMarkingType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffSafeAreaTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffSafeAreaTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffSafeAreaType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*TouchDownLiftOffType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*VisualGlideSlopeIndicatorTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*VisualGlideSlopeIndicatorTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*VisualGlideSlopeIndicatorType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*WorkAreaTimeSlicePropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*WorkAreaTimeSliceType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*WorkAreaType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*WorkareaActivityPropertyType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*WorkareaActivityType]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.RecomputeOrders()
+		stage.ResetMapStrings()
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectory parses the stage file(s) for this model and its coordinated sub-stages inside dirPath,
+// resolving any cross-module persistence data imports in topological order (enforcing Dataset DAG acyclicity).
+func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
+	nonDataPaths := map[string]bool{
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/xlink": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/gml": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmabstractgmlobjecttypes": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmdatatypes": true,
+		"github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmfeatures": true,
+	}
+	extImports, err := gong_runtime.ResolveDataModuleImports(dirPath, nonDataPaths)
+	if err != nil {
+		return err
+	}
+	for _, ext := range extImports {
+		if errLoad := stage.LoadExternalDataDirectory(ext.Dir, ext.ImportPath, ext.Alias); errLoad != nil {
+			return errLoad
+		}
+	}
+	if stage.XlinkStage != nil {
+		if err := stage.XlinkStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.GmlStage != nil {
+		if err := stage.GmlStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if err := stage.AixmabstractgmlobjecttypesStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if err := stage.AixmdatatypesStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if err := stage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectoryFiles parses the stage file(s) for this model and its sub-stages from an in-memory directory map
+func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+	if stage.XlinkStage != nil {
+		if err := stage.XlinkStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.GmlStage != nil {
+		if err := stage.GmlStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		if err := stage.AixmabstractgmlobjecttypesStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		if err := stage.AixmdatatypesStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if err := stage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
 }
 
 // ParseAstFile Parse pathToFile and stages all instances declared in the file (or directory)
@@ -126,14 +4034,7 @@ func (stage *Stage) ParseAstString(blob string, preserveOrder bool) error {
 func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, preserveOrder bool) error {
 	gong_runtime.CheckModuleVersion(stage.GetProbeIF(), inFile)
 
-	identifierMap := make(map[string]any)
-
-	if stage != nil {
-		for _, instance := range stage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage)] = instance
-		}
-	}
-
+	importPathToFileAlias := make(map[string]string)
 	aliasToCanonical := make(map[string]string)
 	for _, imp := range inFile.Imports {
 		p := strings.Trim(imp.Path.Value, "\"`")
@@ -141,10 +4042,12611 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		if imp.Name != nil {
 			alias = imp.Name.Name
 		}
+		importPathToFileAlias[p] = alias
 		switch p {
+		case "github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/xlink":
+			aliasToCanonical[alias] = "xlink"
+		case "github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/gml":
+			aliasToCanonical[alias] = "gml"
+		case "github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmabstractgmlobjecttypes":
+			aliasToCanonical[alias] = "aixmabstractgmlobjecttypes"
+		case "github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmdatatypes":
+			aliasToCanonical[alias] = "aixmdatatypes"
 		case "github.com/fullstack-lang/gong/app/xsd/tests/aixm/airport/go/models/aixmfeatures":
 			aliasToCanonical[alias] = "aixmfeatures"
 		}
+	}
+	_ = importPathToFileAlias
+
+	identifierMap := make(map[string]any)
+
+	if stage.XlinkStage != nil {
+		for _, instance := range stage.XlinkStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.XlinkStage)] = instance
+			if expIdent := stage.XlinkStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.XlinkStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.GmlStage != nil {
+		for _, instance := range stage.GmlStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.GmlStage)] = instance
+			if expIdent := stage.GmlStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.GmlStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		for _, instance := range stage.AixmabstractgmlobjecttypesStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.AixmabstractgmlobjecttypesStage)] = instance
+			if expIdent := stage.AixmabstractgmlobjecttypesStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.AixmabstractgmlobjecttypesStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.AixmdatatypesStage != nil {
+		for _, instance := range stage.AixmdatatypesStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.AixmdatatypesStage)] = instance
+			if expIdent := stage.AixmdatatypesStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.AixmdatatypesStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage != nil {
+		for _, instance := range stage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage)] = instance
+			if expIdent := stage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+
+	for _, ev := range gong_runtime.ParseFileExportedVars(inFile) {
+		pkgAlias := ev.PkgAlias
+		if canonical, ok := aliasToCanonical[pkgAlias]; ok {
+			pkgAlias = canonical
+		} else if pkgAlias == "" || pkgAlias == "aixmfeatures" || pkgAlias == "aixmfeatures" || len(inFile.Imports) == 0 {
+			pkgAlias = "aixmfeatures"
+		}
+		switch pkgAlias {
+		case "xlink":
+			switch ev.StructName {
+			case "Xlink_SchemaElement":
+				if ev.IsTombstone {
+					if stage.XlinkStage != nil {
+						stage.XlinkStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.XlinkStage.Xlink_SchemaElementOrder {
+							stage.XlinkStage.Xlink_SchemaElementOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(xlink.Xlink_SchemaElement)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.XlinkStage != nil {
+						stage.XlinkStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.XlinkStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "gml":
+			switch ev.StructName {
+			case "AbstractCurveSegmentType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractCurveSegmentTypeOrder {
+							stage.GmlStage.AbstractCurveSegmentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractCurveSegmentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractCurveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractCurveTypeOrder {
+							stage.GmlStage.AbstractCurveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractCurveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractFeatureMemberType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractFeatureMemberTypeOrder {
+							stage.GmlStage.AbstractFeatureMemberTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractFeatureMemberType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractFeatureType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractFeatureTypeOrder {
+							stage.GmlStage.AbstractFeatureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractFeatureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractGMLType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractGMLTypeOrder {
+							stage.GmlStage.AbstractGMLTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractGMLType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractGeometricPrimitiveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractGeometricPrimitiveTypeOrder {
+							stage.GmlStage.AbstractGeometricPrimitiveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractGeometricPrimitiveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractGeometryType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractGeometryTypeOrder {
+							stage.GmlStage.AbstractGeometryTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractGeometryType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractMetadataPropertyTypeOrder {
+							stage.GmlStage.AbstractMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractRingPropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractRingPropertyTypeOrder {
+							stage.GmlStage.AbstractRingPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractRingPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractRingType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractRingTypeOrder {
+							stage.GmlStage.AbstractRingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractRingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractSurfacePatchType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractSurfacePatchTypeOrder {
+							stage.GmlStage.AbstractSurfacePatchTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractSurfacePatchType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractSurfaceType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractSurfaceTypeOrder {
+							stage.GmlStage.AbstractSurfaceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractSurfaceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimeGeometricPrimitiveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimeGeometricPrimitiveTypeOrder {
+							stage.GmlStage.AbstractTimeGeometricPrimitiveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimeGeometricPrimitiveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimeObjectType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimeObjectTypeOrder {
+							stage.GmlStage.AbstractTimeObjectTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimeObjectType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimePrimitiveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimePrimitiveTypeOrder {
+							stage.GmlStage.AbstractTimePrimitiveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimePrimitiveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractTimeSliceType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AbstractTimeSliceTypeOrder {
+							stage.GmlStage.AbstractTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AbstractTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AngleType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.AngleTypeOrder {
+							stage.GmlStage.AngleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.AngleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ArcByCenterPointType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.ArcByCenterPointTypeOrder {
+							stage.GmlStage.ArcByCenterPointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.ArcByCenterPointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ArcStringType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.ArcStringTypeOrder {
+							stage.GmlStage.ArcStringTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.ArcStringType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ArcType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.ArcTypeOrder {
+							stage.GmlStage.ArcTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.ArcType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "BoundingShapeType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.BoundingShapeTypeOrder {
+							stage.GmlStage.BoundingShapeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.BoundingShapeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CircleByCenterPointType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CircleByCenterPointTypeOrder {
+							stage.GmlStage.CircleByCenterPointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CircleByCenterPointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CircleType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CircleTypeOrder {
+							stage.GmlStage.CircleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CircleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CodeTypeOrder {
+							stage.GmlStage.CodeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CodeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeWithAuthorityType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CodeWithAuthorityTypeOrder {
+							stage.GmlStage.CodeWithAuthorityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CodeWithAuthorityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CompositeCurveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CompositeCurveTypeOrder {
+							stage.GmlStage.CompositeCurveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CompositeCurveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CurvePropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CurvePropertyTypeOrder {
+							stage.GmlStage.CurvePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CurvePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CurveSegmentArrayPropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CurveSegmentArrayPropertyTypeOrder {
+							stage.GmlStage.CurveSegmentArrayPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CurveSegmentArrayPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CurveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.CurveTypeOrder {
+							stage.GmlStage.CurveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.CurveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DirectPositionListType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.DirectPositionListTypeOrder {
+							stage.GmlStage.DirectPositionListTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.DirectPositionListType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DirectPositionType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.DirectPositionTypeOrder {
+							stage.GmlStage.DirectPositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.DirectPositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DynamicFeatureType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.DynamicFeatureTypeOrder {
+							stage.GmlStage.DynamicFeatureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.DynamicFeatureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "EnvelopeType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.EnvelopeTypeOrder {
+							stage.GmlStage.EnvelopeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.EnvelopeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GeodesicStringType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.GeodesicStringTypeOrder {
+							stage.GmlStage.GeodesicStringTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.GeodesicStringType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GeodesicType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.GeodesicTypeOrder {
+							stage.GmlStage.GeodesicTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.GeodesicType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LengthType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.LengthTypeOrder {
+							stage.GmlStage.LengthTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.LengthType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LineStringSegmentType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.LineStringSegmentTypeOrder {
+							stage.GmlStage.LineStringSegmentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.LineStringSegmentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MeasureType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.MeasureTypeOrder {
+							stage.GmlStage.MeasureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.MeasureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "OrientableCurveType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.OrientableCurveTypeOrder {
+							stage.GmlStage.OrientableCurveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.OrientableCurveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PointPropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.PointPropertyTypeOrder {
+							stage.GmlStage.PointPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.PointPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PointType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.PointTypeOrder {
+							stage.GmlStage.PointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.PointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PolygonPatchType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.PolygonPatchTypeOrder {
+							stage.GmlStage.PolygonPatchTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.PolygonPatchType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RingType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.RingTypeOrder {
+							stage.GmlStage.RingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.RingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurfacePatchArrayPropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.SurfacePatchArrayPropertyTypeOrder {
+							stage.GmlStage.SurfacePatchArrayPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.SurfacePatchArrayPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurfaceType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.SurfaceTypeOrder {
+							stage.GmlStage.SurfaceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.SurfaceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimeInstantType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimeInstantTypeOrder {
+							stage.GmlStage.TimeInstantTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimeInstantType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimePeriodType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimePeriodTypeOrder {
+							stage.GmlStage.TimePeriodTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimePeriodType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimePositionType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimePositionTypeOrder {
+							stage.GmlStage.TimePositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimePositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimePrimitivePropertyType":
+				if ev.IsTombstone {
+					if stage.GmlStage != nil {
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GmlStage.TimePrimitivePropertyTypeOrder {
+							stage.GmlStage.TimePrimitivePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(gml.TimePrimitivePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.GmlStage != nil {
+						stage.GmlStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.GmlStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "aixmabstractgmlobjecttypes":
+			switch ev.StructName {
+			case "AbstractAIXMFeatureBaseType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureBaseTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureBaseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMFeatureType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMFeatureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMMessageBaseType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageBaseTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageBaseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMMessageType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMMessageType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMObjectType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMObjectTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMObjectTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMObjectType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMTimeSliceBaseType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceBaseTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceBaseTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAIXMTimeSliceType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractExtensionType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.AbstractExtensionTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.AbstractExtensionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.AbstractExtensionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FeatureMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.FeatureMetadataPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.FeatureMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.FeatureMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FeatureTimeSliceMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.FeatureTimeSliceMetadataPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.FeatureTimeSliceMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MessageMetadataPropertyType":
+				if ev.IsTombstone {
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmabstractgmlobjecttypesStage.MessageMetadataPropertyTypeOrder {
+							stage.AixmabstractgmlobjecttypesStage.MessageMetadataPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmabstractgmlobjecttypes.MessageMetadataPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmabstractgmlobjecttypesStage != nil {
+						stage.AixmabstractgmlobjecttypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmabstractgmlobjecttypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "aixmdatatypes":
+			switch ev.StructName {
+			case "CodeAircraftCategoryType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAircraftCategoryTypeOrder {
+							stage.AixmdatatypesStage.CodeAircraftCategoryTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAircraftCategoryType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAircraftEngineNumberType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAircraftEngineNumberTypeOrder {
+							stage.AixmdatatypesStage.CodeAircraftEngineNumberTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAircraftEngineNumberType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAircraftEngineType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAircraftEngineTypeOrder {
+							stage.AixmdatatypesStage.CodeAircraftEngineTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAircraftEngineType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAircraftICAOType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAircraftICAOTypeOrder {
+							stage.AixmdatatypesStage.CodeAircraftICAOTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAircraftICAOType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAircraftStandType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAircraftStandTypeOrder {
+							stage.AixmdatatypesStage.CodeAircraftStandTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAircraftStandType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAircraftType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAircraftTypeOrder {
+							stage.AixmdatatypesStage.CodeAircraftTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAircraftType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAircraftWingspanClassType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAircraftWingspanClassTypeOrder {
+							stage.AixmdatatypesStage.CodeAircraftWingspanClassTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAircraftWingspanClassType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAirportHeliportCollocationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAirportHeliportCollocationTypeOrder {
+							stage.AixmdatatypesStage.CodeAirportHeliportCollocationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAirportHeliportCollocationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAirportHeliportDesignatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAirportHeliportDesignatorTypeOrder {
+							stage.AixmdatatypesStage.CodeAirportHeliportDesignatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAirportHeliportDesignatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAirportHeliportType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAirportHeliportTypeOrder {
+							stage.AixmdatatypesStage.CodeAirportHeliportTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAirportHeliportType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAirportWarningType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAirportWarningTypeOrder {
+							stage.AixmdatatypesStage.CodeAirportWarningTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAirportWarningType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeApproachGuidanceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeApproachGuidanceTypeOrder {
+							stage.AixmdatatypesStage.CodeApproachGuidanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeApproachGuidanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeApproachLightingICAOType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeApproachLightingICAOTypeOrder {
+							stage.AixmdatatypesStage.CodeApproachLightingICAOTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeApproachLightingICAOType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeApproachLightingType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeApproachLightingTypeOrder {
+							stage.AixmdatatypesStage.CodeApproachLightingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeApproachLightingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeApronElementType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeApronElementTypeOrder {
+							stage.AixmdatatypesStage.CodeApronElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeApronElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeApronSectionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeApronSectionTypeOrder {
+							stage.AixmdatatypesStage.CodeApronSectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeApronSectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeArrestingGearEnergyAbsorbType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeArrestingGearEnergyAbsorbTypeOrder {
+							stage.AixmdatatypesStage.CodeArrestingGearEnergyAbsorbTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeArrestingGearEnergyAbsorbType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeArrestingGearEngageDeviceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeArrestingGearEngageDeviceTypeOrder {
+							stage.AixmdatatypesStage.CodeArrestingGearEngageDeviceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeArrestingGearEngageDeviceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeAuthorityRoleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeAuthorityRoleTypeOrder {
+							stage.AixmdatatypesStage.CodeAuthorityRoleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeAuthorityRoleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeBuoyDesignatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeBuoyDesignatorTypeOrder {
+							stage.AixmdatatypesStage.CodeBuoyDesignatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeBuoyDesignatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeBuoyType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeBuoyTypeOrder {
+							stage.AixmdatatypesStage.CodeBuoyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeBuoyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeColourType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeColourTypeOrder {
+							stage.AixmdatatypesStage.CodeColourTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeColourType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeCommunicationModeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeCommunicationModeTypeOrder {
+							stage.AixmdatatypesStage.CodeCommunicationModeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeCommunicationModeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeContaminationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeContaminationTypeOrder {
+							stage.AixmdatatypesStage.CodeContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDayType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDayTypeOrder {
+							stage.AixmdatatypesStage.CodeDayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDeclaredDistanceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDeclaredDistanceTypeOrder {
+							stage.AixmdatatypesStage.CodeDeclaredDistanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDeclaredDistanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDirectionTurnType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDirectionTurnTypeOrder {
+							stage.AixmdatatypesStage.CodeDirectionTurnTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDirectionTurnType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeDirectionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeDirectionTypeOrder {
+							stage.AixmdatatypesStage.CodeDirectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeDirectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeEquipmentAntiCollisionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeEquipmentAntiCollisionTypeOrder {
+							stage.AixmdatatypesStage.CodeEquipmentAntiCollisionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeEquipmentAntiCollisionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeFlightOriginType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeFlightOriginTypeOrder {
+							stage.AixmdatatypesStage.CodeFlightOriginTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeFlightOriginType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeFlightPurposeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeFlightPurposeTypeOrder {
+							stage.AixmdatatypesStage.CodeFlightPurposeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeFlightPurposeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeFlightRuleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeFlightRuleTypeOrder {
+							stage.AixmdatatypesStage.CodeFlightRuleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeFlightRuleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeFlightStatusType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeFlightStatusTypeOrder {
+							stage.AixmdatatypesStage.CodeFlightStatusTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeFlightStatusType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeFlightType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeFlightTypeOrder {
+							stage.AixmdatatypesStage.CodeFlightTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeFlightType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeFrictionDeviceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeFrictionDeviceTypeOrder {
+							stage.AixmdatatypesStage.CodeFrictionDeviceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeFrictionDeviceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeFrictionEstimateType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeFrictionEstimateTypeOrder {
+							stage.AixmdatatypesStage.CodeFrictionEstimateTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeFrictionEstimateType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeGradeSeparationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeGradeSeparationTypeOrder {
+							stage.AixmdatatypesStage.CodeGradeSeparationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeGradeSeparationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeGuidanceLineType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeGuidanceLineTypeOrder {
+							stage.AixmdatatypesStage.CodeGuidanceLineTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeGuidanceLineType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeHelicopterPerformanceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeHelicopterPerformanceTypeOrder {
+							stage.AixmdatatypesStage.CodeHelicopterPerformanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeHelicopterPerformanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeHoldingCategoryType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeHoldingCategoryTypeOrder {
+							stage.AixmdatatypesStage.CodeHoldingCategoryTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeHoldingCategoryType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeIATAType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeIATATypeOrder {
+							stage.AixmdatatypesStage.CodeIATATypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeIATAType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeICAOType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeICAOTypeOrder {
+							stage.AixmdatatypesStage.CodeICAOTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeICAOType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeLightHoldingPositionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeLightHoldingPositionTypeOrder {
+							stage.AixmdatatypesStage.CodeLightHoldingPositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeLightHoldingPositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeLightIntensityType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeLightIntensityTypeOrder {
+							stage.AixmdatatypesStage.CodeLightIntensityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeLightIntensityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeLightSourceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeLightSourceTypeOrder {
+							stage.AixmdatatypesStage.CodeLightSourceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeLightSourceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeLightingJARType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeLightingJARTypeOrder {
+							stage.AixmdatatypesStage.CodeLightingJARTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeLightingJARType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeLoadingBridgeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeLoadingBridgeTypeOrder {
+							stage.AixmdatatypesStage.CodeLoadingBridgeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeLoadingBridgeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeLogicalOperatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeLogicalOperatorTypeOrder {
+							stage.AixmdatatypesStage.CodeLogicalOperatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeLogicalOperatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMarkingConditionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMarkingConditionTypeOrder {
+							stage.AixmdatatypesStage.CodeMarkingConditionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMarkingConditionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMarkingStyleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMarkingStyleTypeOrder {
+							stage.AixmdatatypesStage.CodeMarkingStyleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMarkingStyleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMeteoConditionsType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMeteoConditionsTypeOrder {
+							stage.AixmdatatypesStage.CodeMeteoConditionsTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMeteoConditionsType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMilitaryOperationsType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMilitaryOperationsTypeOrder {
+							stage.AixmdatatypesStage.CodeMilitaryOperationsTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMilitaryOperationsType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeMilitaryStatusType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeMilitaryStatusTypeOrder {
+							stage.AixmdatatypesStage.CodeMilitaryStatusTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeMilitaryStatusType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNavigationEquipmentType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNavigationEquipmentTypeOrder {
+							stage.AixmdatatypesStage.CodeNavigationEquipmentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNavigationEquipmentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNavigationSpecificationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNavigationSpecificationTypeOrder {
+							stage.AixmdatatypesStage.CodeNavigationSpecificationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNavigationSpecificationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeNotePurposeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeNotePurposeTypeOrder {
+							stage.AixmdatatypesStage.CodeNotePurposeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeNotePurposeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeOperationAirportHeliportType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeOperationAirportHeliportTypeOrder {
+							stage.AixmdatatypesStage.CodeOperationAirportHeliportTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeOperationAirportHeliportType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeOperationManoeuvringAreaType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeOperationManoeuvringAreaTypeOrder {
+							stage.AixmdatatypesStage.CodeOperationManoeuvringAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeOperationManoeuvringAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodePCNMethodType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodePCNMethodTypeOrder {
+							stage.AixmdatatypesStage.CodePCNMethodTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodePCNMethodType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodePCNPavementType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodePCNPavementTypeOrder {
+							stage.AixmdatatypesStage.CodePCNPavementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodePCNPavementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodePCNSubgradeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodePCNSubgradeTypeOrder {
+							stage.AixmdatatypesStage.CodePCNSubgradeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodePCNSubgradeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodePCNTyrePressureType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodePCNTyrePressureTypeOrder {
+							stage.AixmdatatypesStage.CodePCNTyrePressureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodePCNTyrePressureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeProtectAreaSectionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeProtectAreaSectionTypeOrder {
+							stage.AixmdatatypesStage.CodeProtectAreaSectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeProtectAreaSectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRVRReadingType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRVRReadingTypeOrder {
+							stage.AixmdatatypesStage.CodeRVRReadingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRVRReadingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRVSMType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRVSMTypeOrder {
+							stage.AixmdatatypesStage.CodeRVSMTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRVSMType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRoadType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRoadTypeOrder {
+							stage.AixmdatatypesStage.CodeRoadTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRoadType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRunwayElementType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRunwayElementTypeOrder {
+							stage.AixmdatatypesStage.CodeRunwayElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRunwayElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRunwayMarkingType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRunwayMarkingTypeOrder {
+							stage.AixmdatatypesStage.CodeRunwayMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRunwayMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRunwayPointRoleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRunwayPointRoleTypeOrder {
+							stage.AixmdatatypesStage.CodeRunwayPointRoleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRunwayPointRoleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRunwayProtectionAreaType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRunwayProtectionAreaTypeOrder {
+							stage.AixmdatatypesStage.CodeRunwayProtectionAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRunwayProtectionAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRunwaySectionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRunwaySectionTypeOrder {
+							stage.AixmdatatypesStage.CodeRunwaySectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRunwaySectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeRunwayType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeRunwayTypeOrder {
+							stage.AixmdatatypesStage.CodeRunwayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeRunwayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSideType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSideTypeOrder {
+							stage.AixmdatatypesStage.CodeSideTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSideType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeStatusAirportType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeStatusAirportTypeOrder {
+							stage.AixmdatatypesStage.CodeStatusAirportTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeStatusAirportType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeStatusOperationsType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeStatusOperationsTypeOrder {
+							stage.AixmdatatypesStage.CodeStatusOperationsTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeStatusOperationsType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSurfaceCompositionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSurfaceCompositionTypeOrder {
+							stage.AixmdatatypesStage.CodeSurfaceCompositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSurfaceCompositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSurfaceConditionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSurfaceConditionTypeOrder {
+							stage.AixmdatatypesStage.CodeSurfaceConditionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSurfaceConditionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeSurfacePreparationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeSurfacePreparationTypeOrder {
+							stage.AixmdatatypesStage.CodeSurfacePreparationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeSurfacePreparationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTLOFSectionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTLOFSectionTypeOrder {
+							stage.AixmdatatypesStage.CodeTLOFSectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTLOFSectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTaxiwayElementType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTaxiwayElementTypeOrder {
+							stage.AixmdatatypesStage.CodeTaxiwayElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTaxiwayElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTaxiwaySectionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTaxiwaySectionTypeOrder {
+							stage.AixmdatatypesStage.CodeTaxiwaySectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTaxiwaySectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTaxiwayType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTaxiwayTypeOrder {
+							stage.AixmdatatypesStage.CodeTaxiwayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTaxiwayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTelecomNetworkType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTelecomNetworkTypeOrder {
+							stage.AixmdatatypesStage.CodeTelecomNetworkTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTelecomNetworkType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTimeEventCombinationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTimeEventCombinationTypeOrder {
+							stage.AixmdatatypesStage.CodeTimeEventCombinationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTimeEventCombinationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTimeEventType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTimeEventTypeOrder {
+							stage.AixmdatatypesStage.CodeTimeEventTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTimeEventType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTimeReferenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTimeReferenceTypeOrder {
+							stage.AixmdatatypesStage.CodeTimeReferenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTimeReferenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeTransponderType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeTransponderTypeOrder {
+							stage.AixmdatatypesStage.CodeTransponderTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeTransponderType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeUsageLimitationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeUsageLimitationTypeOrder {
+							stage.AixmdatatypesStage.CodeUsageLimitationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeUsageLimitationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeVASISType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeVASISTypeOrder {
+							stage.AixmdatatypesStage.CodeVASISTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeVASISType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeValueInterpretationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeValueInterpretationTypeOrder {
+							stage.AixmdatatypesStage.CodeValueInterpretationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeValueInterpretationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeVerticalDatumType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeVerticalDatumTypeOrder {
+							stage.AixmdatatypesStage.CodeVerticalDatumTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeVerticalDatumType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeVisualDockingGuidanceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeVisualDockingGuidanceTypeOrder {
+							stage.AixmdatatypesStage.CodeVisualDockingGuidanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeVisualDockingGuidanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeWakeTurbulenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeWakeTurbulenceTypeOrder {
+							stage.AixmdatatypesStage.CodeWakeTurbulenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeWakeTurbulenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeWorkAreaType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeWorkAreaTypeOrder {
+							stage.AixmdatatypesStage.CodeWorkAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeWorkAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CodeYesNoType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.CodeYesNoTypeOrder {
+							stage.AixmdatatypesStage.CodeYesNoTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.CodeYesNoType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DateMonthDayType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.DateMonthDayTypeOrder {
+							stage.AixmdatatypesStage.DateMonthDayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.DateMonthDayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DateTimeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.DateTimeTypeOrder {
+							stage.AixmdatatypesStage.DateTimeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.DateTimeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DateType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.DateTypeOrder {
+							stage.AixmdatatypesStage.DateTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.DateType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DateYearType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.DateYearTypeOrder {
+							stage.AixmdatatypesStage.DateYearTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.DateYearType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoNumberType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.NoNumberTypeOrder {
+							stage.AixmdatatypesStage.NoNumberTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.NoNumberType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoSequenceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.NoSequenceTypeOrder {
+							stage.AixmdatatypesStage.NoSequenceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.NoSequenceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextAddressType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextAddressTypeOrder {
+							stage.AixmdatatypesStage.TextAddressTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextAddressType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextDesignatorType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextDesignatorTypeOrder {
+							stage.AixmdatatypesStage.TextDesignatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextDesignatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextInstructionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextInstructionTypeOrder {
+							stage.AixmdatatypesStage.TextInstructionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextInstructionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextNameType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextNameTypeOrder {
+							stage.AixmdatatypesStage.TextNameTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextNameType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextNoteType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextNoteTypeOrder {
+							stage.AixmdatatypesStage.TextNoteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextNoteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextPhoneType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextPhoneTypeOrder {
+							stage.AixmdatatypesStage.TextPhoneTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextPhoneType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TextPropertyNameType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TextPropertyNameTypeOrder {
+							stage.AixmdatatypesStage.TextPropertyNameTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TextPropertyNameType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.TimeTypeOrder {
+							stage.AixmdatatypesStage.TimeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.TimeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValAngleType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValAngleTypeOrder {
+							stage.AixmdatatypesStage.ValAngleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValAngleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValBearingType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValBearingTypeOrder {
+							stage.AixmdatatypesStage.ValBearingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValBearingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDepthType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDepthTypeOrder {
+							stage.AixmdatatypesStage.ValDepthTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDepthType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDistanceSignedType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDistanceSignedTypeOrder {
+							stage.AixmdatatypesStage.ValDistanceSignedTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDistanceSignedType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDistanceType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDistanceTypeOrder {
+							stage.AixmdatatypesStage.ValDistanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDistanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDistanceVerticalType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDistanceVerticalTypeOrder {
+							stage.AixmdatatypesStage.ValDistanceVerticalTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDistanceVerticalType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValDurationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValDurationTypeOrder {
+							stage.AixmdatatypesStage.ValDurationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValDurationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValFLType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValFLTypeOrder {
+							stage.AixmdatatypesStage.ValFLTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValFLType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValFrictionType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValFrictionTypeOrder {
+							stage.AixmdatatypesStage.ValFrictionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValFrictionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValLCNType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValLCNTypeOrder {
+							stage.AixmdatatypesStage.ValLCNTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValLCNType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValLightIntensityType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValLightIntensityTypeOrder {
+							stage.AixmdatatypesStage.ValLightIntensityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValLightIntensityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValMagneticVariationChangeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValMagneticVariationChangeTypeOrder {
+							stage.AixmdatatypesStage.ValMagneticVariationChangeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValMagneticVariationChangeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValMagneticVariationType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValMagneticVariationTypeOrder {
+							stage.AixmdatatypesStage.ValMagneticVariationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValMagneticVariationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValPCNType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValPCNTypeOrder {
+							stage.AixmdatatypesStage.ValPCNTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValPCNType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValPercentType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValPercentTypeOrder {
+							stage.AixmdatatypesStage.ValPercentTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValPercentType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValPressureType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValPressureTypeOrder {
+							stage.AixmdatatypesStage.ValPressureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValPressureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValSlopeType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValSlopeTypeOrder {
+							stage.AixmdatatypesStage.ValSlopeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValSlopeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValSpeedType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValSpeedTypeOrder {
+							stage.AixmdatatypesStage.ValSpeedTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValSpeedType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValTemperatureType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValTemperatureTypeOrder {
+							stage.AixmdatatypesStage.ValTemperatureTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValTemperatureType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ValWeightType":
+				if ev.IsTombstone {
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AixmdatatypesStage.ValWeightTypeOrder {
+							stage.AixmdatatypesStage.ValWeightTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(aixmdatatypes.ValWeightType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.AixmdatatypesStage != nil {
+						stage.AixmdatatypesStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.AixmdatatypesStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "aixmfeatures":
+			switch ev.StructName {
+			case "A_extension":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extensionOrder {
+							stage.A_extensionOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_1":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_1Order {
+							stage.A_extension_1Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_1)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_10":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_10Order {
+							stage.A_extension_10Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_10)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_11":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_11Order {
+							stage.A_extension_11Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_11)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_12":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_12Order {
+							stage.A_extension_12Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_12)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_13":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_13Order {
+							stage.A_extension_13Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_13)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_14":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_14Order {
+							stage.A_extension_14Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_14)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_15":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_15Order {
+							stage.A_extension_15Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_15)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_16":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_16Order {
+							stage.A_extension_16Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_16)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_17":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_17Order {
+							stage.A_extension_17Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_17)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_18":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_18Order {
+							stage.A_extension_18Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_18)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_19":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_19Order {
+							stage.A_extension_19Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_19)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_2":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_2Order {
+							stage.A_extension_2Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_2)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_20":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_20Order {
+							stage.A_extension_20Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_20)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_21":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_21Order {
+							stage.A_extension_21Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_21)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_22":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_22Order {
+							stage.A_extension_22Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_22)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_23":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_23Order {
+							stage.A_extension_23Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_23)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_24":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_24Order {
+							stage.A_extension_24Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_24)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_25":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_25Order {
+							stage.A_extension_25Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_25)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_26":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_26Order {
+							stage.A_extension_26Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_26)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_27":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_27Order {
+							stage.A_extension_27Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_27)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_28":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_28Order {
+							stage.A_extension_28Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_28)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_29":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_29Order {
+							stage.A_extension_29Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_29)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_3":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_3Order {
+							stage.A_extension_3Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_3)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_30":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_30Order {
+							stage.A_extension_30Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_30)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_31":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_31Order {
+							stage.A_extension_31Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_31)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_32":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_32Order {
+							stage.A_extension_32Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_32)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_33":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_33Order {
+							stage.A_extension_33Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_33)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_34":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_34Order {
+							stage.A_extension_34Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_34)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_35":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_35Order {
+							stage.A_extension_35Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_35)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_36":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_36Order {
+							stage.A_extension_36Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_36)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_37":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_37Order {
+							stage.A_extension_37Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_37)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_38":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_38Order {
+							stage.A_extension_38Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_38)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_39":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_39Order {
+							stage.A_extension_39Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_39)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_4":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_4Order {
+							stage.A_extension_4Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_4)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_40":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_40Order {
+							stage.A_extension_40Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_40)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_41":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_41Order {
+							stage.A_extension_41Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_41)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_42":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_42Order {
+							stage.A_extension_42Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_42)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_43":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_43Order {
+							stage.A_extension_43Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_43)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_44":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_44Order {
+							stage.A_extension_44Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_44)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_45":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_45Order {
+							stage.A_extension_45Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_45)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_46":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_46Order {
+							stage.A_extension_46Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_46)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_47":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_47Order {
+							stage.A_extension_47Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_47)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_48":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_48Order {
+							stage.A_extension_48Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_48)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_49":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_49Order {
+							stage.A_extension_49Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_49)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_5":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_5Order {
+							stage.A_extension_5Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_5)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_50":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_50Order {
+							stage.A_extension_50Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_50)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_51":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_51Order {
+							stage.A_extension_51Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_51)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_52":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_52Order {
+							stage.A_extension_52Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_52)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_53":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_53Order {
+							stage.A_extension_53Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_53)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_54":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_54Order {
+							stage.A_extension_54Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_54)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_55":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_55Order {
+							stage.A_extension_55Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_55)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_56":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_56Order {
+							stage.A_extension_56Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_56)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_57":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_57Order {
+							stage.A_extension_57Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_57)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_58":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_58Order {
+							stage.A_extension_58Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_58)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_59":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_59Order {
+							stage.A_extension_59Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_59)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_6":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_6Order {
+							stage.A_extension_6Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_6)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_60":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_60Order {
+							stage.A_extension_60Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_60)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_61":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_61Order {
+							stage.A_extension_61Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_61)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_62":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_62Order {
+							stage.A_extension_62Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_62)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_63":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_63Order {
+							stage.A_extension_63Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_63)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_64":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_64Order {
+							stage.A_extension_64Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_64)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_65":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_65Order {
+							stage.A_extension_65Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_65)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_66":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_66Order {
+							stage.A_extension_66Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_66)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_67":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_67Order {
+							stage.A_extension_67Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_67)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_68":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_68Order {
+							stage.A_extension_68Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_68)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_69":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_69Order {
+							stage.A_extension_69Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_69)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_7":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_7Order {
+							stage.A_extension_7Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_7)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_70":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_70Order {
+							stage.A_extension_70Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_70)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_71":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_71Order {
+							stage.A_extension_71Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_71)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_72":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_72Order {
+							stage.A_extension_72Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_72)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_73":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_73Order {
+							stage.A_extension_73Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_73)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_74":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_74Order {
+							stage.A_extension_74Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_74)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_75":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_75Order {
+							stage.A_extension_75Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_75)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_76":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_76Order {
+							stage.A_extension_76Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_76)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_77":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_77Order {
+							stage.A_extension_77Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_77)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_78":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_78Order {
+							stage.A_extension_78Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_78)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_79":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_79Order {
+							stage.A_extension_79Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_79)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_8":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_8Order {
+							stage.A_extension_8Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_8)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_80":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_80Order {
+							stage.A_extension_80Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_80)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_81":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_81Order {
+							stage.A_extension_81Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_81)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_82":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_82Order {
+							stage.A_extension_82Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_82)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_83":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_83Order {
+							stage.A_extension_83Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_83)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_84":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_84Order {
+							stage.A_extension_84Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_84)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_85":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_85Order {
+							stage.A_extension_85Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_85)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_86":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_86Order {
+							stage.A_extension_86Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_86)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_87":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_87Order {
+							stage.A_extension_87Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_87)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_88":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_88Order {
+							stage.A_extension_88Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_88)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_89":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_89Order {
+							stage.A_extension_89Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_89)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "A_extension_9":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.A_extension_9Order {
+							stage.A_extension_9Order = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(A_extension_9)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractAirportHeliportProtectionAreaType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AbstractAirportHeliportProtectionAreaTypeOrder {
+							stage.AbstractAirportHeliportProtectionAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AbstractAirportHeliportProtectionAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractGroundLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AbstractGroundLightSystemTypeOrder {
+							stage.AbstractGroundLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AbstractGroundLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AbstractMarkingTypeOrder {
+							stage.AbstractMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AbstractMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractPropertiesWithScheduleType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AbstractPropertiesWithScheduleTypeOrder {
+							stage.AbstractPropertiesWithScheduleTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AbstractPropertiesWithScheduleType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractSurfaceContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AbstractSurfaceContaminationTypeOrder {
+							stage.AbstractSurfaceContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AbstractSurfaceContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AbstractUsageConditionType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AbstractUsageConditionTypeOrder {
+							stage.AbstractUsageConditionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AbstractUsageConditionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftCharacteristicPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftCharacteristicPropertyTypeOrder {
+							stage.AircraftCharacteristicPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftCharacteristicPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftCharacteristicType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftCharacteristicTypeOrder {
+							stage.AircraftCharacteristicTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftCharacteristicType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftStandContaminationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftStandContaminationPropertyTypeOrder {
+							stage.AircraftStandContaminationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftStandContaminationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftStandContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftStandContaminationTypeOrder {
+							stage.AircraftStandContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftStandContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftStandPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftStandPropertyTypeOrder {
+							stage.AircraftStandPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftStandPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftStandTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftStandTimeSlicePropertyTypeOrder {
+							stage.AircraftStandTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftStandTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftStandTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftStandTimeSliceTypeOrder {
+							stage.AircraftStandTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftStandTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AircraftStandType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AircraftStandTypeOrder {
+							stage.AircraftStandTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AircraftStandType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportAvailabilityPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportAvailabilityPropertyTypeOrder {
+							stage.AirportHeliportAvailabilityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportAvailabilityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportAvailabilityType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportAvailabilityTypeOrder {
+							stage.AirportHeliportAvailabilityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportAvailabilityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportCollocationTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportCollocationTimeSlicePropertyTypeOrder {
+							stage.AirportHeliportCollocationTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportCollocationTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportCollocationTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportCollocationTimeSliceTypeOrder {
+							stage.AirportHeliportCollocationTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportCollocationTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportCollocationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportCollocationTypeOrder {
+							stage.AirportHeliportCollocationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportCollocationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportContaminationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportContaminationPropertyTypeOrder {
+							stage.AirportHeliportContaminationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportContaminationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportContaminationTypeOrder {
+							stage.AirportHeliportContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportPropertyTypeOrder {
+							stage.AirportHeliportPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportProtectionAreaPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportProtectionAreaPropertyTypeOrder {
+							stage.AirportHeliportProtectionAreaPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportProtectionAreaPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportResponsibilityOrganisationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportResponsibilityOrganisationPropertyTypeOrder {
+							stage.AirportHeliportResponsibilityOrganisationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportResponsibilityOrganisationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportResponsibilityOrganisationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportResponsibilityOrganisationTypeOrder {
+							stage.AirportHeliportResponsibilityOrganisationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportResponsibilityOrganisationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportTimeSlicePropertyTypeOrder {
+							stage.AirportHeliportTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportTimeSliceTypeOrder {
+							stage.AirportHeliportTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportTypeOrder {
+							stage.AirportHeliportTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportUsagePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportUsagePropertyTypeOrder {
+							stage.AirportHeliportUsagePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportUsagePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHeliportUsageType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHeliportUsageTypeOrder {
+							stage.AirportHeliportUsageTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHeliportUsageType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHotSpotTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHotSpotTimeSlicePropertyTypeOrder {
+							stage.AirportHotSpotTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHotSpotTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHotSpotTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHotSpotTimeSliceTypeOrder {
+							stage.AirportHotSpotTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHotSpotTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportHotSpotType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportHotSpotTypeOrder {
+							stage.AirportHotSpotTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportHotSpotType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportProtectionAreaMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportProtectionAreaMarkingTimeSlicePropertyTypeOrder {
+							stage.AirportProtectionAreaMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportProtectionAreaMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportProtectionAreaMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportProtectionAreaMarkingTimeSliceTypeOrder {
+							stage.AirportProtectionAreaMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportProtectionAreaMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportProtectionAreaMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportProtectionAreaMarkingTypeOrder {
+							stage.AirportProtectionAreaMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportProtectionAreaMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AirportSuppliesServicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AirportSuppliesServicePropertyTypeOrder {
+							stage.AirportSuppliesServicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AirportSuppliesServicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AltimeterSourcePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AltimeterSourcePropertyTypeOrder {
+							stage.AltimeterSourcePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AltimeterSourcePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AltimeterSourceStatusPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AltimeterSourceStatusPropertyTypeOrder {
+							stage.AltimeterSourceStatusPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AltimeterSourceStatusPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AltimeterSourceStatusType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AltimeterSourceStatusTypeOrder {
+							stage.AltimeterSourceStatusTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AltimeterSourceStatusType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AltimeterSourceTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AltimeterSourceTimeSlicePropertyTypeOrder {
+							stage.AltimeterSourceTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AltimeterSourceTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AltimeterSourceTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AltimeterSourceTimeSliceTypeOrder {
+							stage.AltimeterSourceTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AltimeterSourceTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "AltimeterSourceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AltimeterSourceTypeOrder {
+							stage.AltimeterSourceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AltimeterSourceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApproachLightingSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApproachLightingSystemTimeSlicePropertyTypeOrder {
+							stage.ApproachLightingSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApproachLightingSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApproachLightingSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApproachLightingSystemTimeSliceTypeOrder {
+							stage.ApproachLightingSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApproachLightingSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApproachLightingSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApproachLightingSystemTypeOrder {
+							stage.ApproachLightingSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApproachLightingSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronAreaAvailabilityPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronAreaAvailabilityPropertyTypeOrder {
+							stage.ApronAreaAvailabilityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronAreaAvailabilityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronAreaAvailabilityType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronAreaAvailabilityTypeOrder {
+							stage.ApronAreaAvailabilityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronAreaAvailabilityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronAreaUsagePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronAreaUsagePropertyTypeOrder {
+							stage.ApronAreaUsagePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronAreaUsagePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronAreaUsageType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronAreaUsageTypeOrder {
+							stage.ApronAreaUsageTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronAreaUsageType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronContaminationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronContaminationPropertyTypeOrder {
+							stage.ApronContaminationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronContaminationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronContaminationTypeOrder {
+							stage.ApronContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronElementPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronElementPropertyTypeOrder {
+							stage.ApronElementPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronElementPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronElementTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronElementTimeSlicePropertyTypeOrder {
+							stage.ApronElementTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronElementTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronElementTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronElementTimeSliceTypeOrder {
+							stage.ApronElementTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronElementTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronElementType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronElementTypeOrder {
+							stage.ApronElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronLightSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronLightSystemTimeSlicePropertyTypeOrder {
+							stage.ApronLightSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronLightSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronLightSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronLightSystemTimeSliceTypeOrder {
+							stage.ApronLightSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronLightSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronLightSystemTypeOrder {
+							stage.ApronLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronMarkingTimeSlicePropertyTypeOrder {
+							stage.ApronMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronMarkingTimeSliceTypeOrder {
+							stage.ApronMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronMarkingTypeOrder {
+							stage.ApronMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronPropertyTypeOrder {
+							stage.ApronPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronTimeSlicePropertyTypeOrder {
+							stage.ApronTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronTimeSliceTypeOrder {
+							stage.ApronTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ApronType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ApronTypeOrder {
+							stage.ApronTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ApronType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ArrestingGearTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ArrestingGearTimeSlicePropertyTypeOrder {
+							stage.ArrestingGearTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ArrestingGearTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ArrestingGearTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ArrestingGearTimeSliceTypeOrder {
+							stage.ArrestingGearTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ArrestingGearTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ArrestingGearType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ArrestingGearTypeOrder {
+							stage.ArrestingGearTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ArrestingGearType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CityPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.CityPropertyTypeOrder {
+							stage.CityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(CityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CityType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.CityTypeOrder {
+							stage.CityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(CityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ConditionCombinationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConditionCombinationPropertyTypeOrder {
+							stage.ConditionCombinationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ConditionCombinationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ConditionCombinationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConditionCombinationTypeOrder {
+							stage.ConditionCombinationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ConditionCombinationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ContactInformationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ContactInformationPropertyTypeOrder {
+							stage.ContactInformationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ContactInformationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ContactInformationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ContactInformationTypeOrder {
+							stage.ContactInformationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ContactInformationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CurveType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.CurveTypeOrder {
+							stage.CurveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(CurveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeicingAreaMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeicingAreaMarkingTimeSlicePropertyTypeOrder {
+							stage.DeicingAreaMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeicingAreaMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeicingAreaMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeicingAreaMarkingTimeSliceTypeOrder {
+							stage.DeicingAreaMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeicingAreaMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeicingAreaMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeicingAreaMarkingTypeOrder {
+							stage.DeicingAreaMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeicingAreaMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeicingAreaPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeicingAreaPropertyTypeOrder {
+							stage.DeicingAreaPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeicingAreaPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeicingAreaTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeicingAreaTimeSlicePropertyTypeOrder {
+							stage.DeicingAreaTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeicingAreaTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeicingAreaTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeicingAreaTimeSliceTypeOrder {
+							stage.DeicingAreaTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeicingAreaTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeicingAreaType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeicingAreaTypeOrder {
+							stage.DeicingAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeicingAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedCurvePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ElevatedCurvePropertyTypeOrder {
+							stage.ElevatedCurvePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ElevatedCurvePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedCurveType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ElevatedCurveTypeOrder {
+							stage.ElevatedCurveTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ElevatedCurveType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedPointPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ElevatedPointPropertyTypeOrder {
+							stage.ElevatedPointPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ElevatedPointPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedPointType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ElevatedPointTypeOrder {
+							stage.ElevatedPointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ElevatedPointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedSurfacePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ElevatedSurfacePropertyTypeOrder {
+							stage.ElevatedSurfacePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ElevatedSurfacePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ElevatedSurfaceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ElevatedSurfaceTypeOrder {
+							stage.ElevatedSurfaceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ElevatedSurfaceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FlightCharacteristicPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FlightCharacteristicPropertyTypeOrder {
+							stage.FlightCharacteristicPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FlightCharacteristicPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FlightCharacteristicType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FlightCharacteristicTypeOrder {
+							stage.FlightCharacteristicTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FlightCharacteristicType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FloatingDockSitePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FloatingDockSitePropertyTypeOrder {
+							stage.FloatingDockSitePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FloatingDockSitePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FloatingDockSiteTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FloatingDockSiteTimeSlicePropertyTypeOrder {
+							stage.FloatingDockSiteTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FloatingDockSiteTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FloatingDockSiteTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FloatingDockSiteTimeSliceTypeOrder {
+							stage.FloatingDockSiteTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FloatingDockSiteTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "FloatingDockSiteType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.FloatingDockSiteTypeOrder {
+							stage.FloatingDockSiteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(FloatingDockSiteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GroundLightingAvailabilityPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GroundLightingAvailabilityPropertyTypeOrder {
+							stage.GroundLightingAvailabilityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GroundLightingAvailabilityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GroundLightingAvailabilityType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GroundLightingAvailabilityTypeOrder {
+							stage.GroundLightingAvailabilityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GroundLightingAvailabilityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineLightSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineLightSystemTimeSlicePropertyTypeOrder {
+							stage.GuidanceLineLightSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineLightSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineLightSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineLightSystemTimeSliceTypeOrder {
+							stage.GuidanceLineLightSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineLightSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineLightSystemTypeOrder {
+							stage.GuidanceLineLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineMarkingTimeSlicePropertyTypeOrder {
+							stage.GuidanceLineMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineMarkingTimeSliceTypeOrder {
+							stage.GuidanceLineMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineMarkingTypeOrder {
+							stage.GuidanceLineMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLinePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLinePropertyTypeOrder {
+							stage.GuidanceLinePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLinePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineTimeSlicePropertyTypeOrder {
+							stage.GuidanceLineTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineTimeSliceTypeOrder {
+							stage.GuidanceLineTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "GuidanceLineType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.GuidanceLineTypeOrder {
+							stage.GuidanceLineTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(GuidanceLineType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LightElementPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LightElementPropertyTypeOrder {
+							stage.LightElementPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(LightElementPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LightElementStatusPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LightElementStatusPropertyTypeOrder {
+							stage.LightElementStatusPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(LightElementStatusPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LightElementStatusType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LightElementStatusTypeOrder {
+							stage.LightElementStatusTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(LightElementStatusType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LightElementType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LightElementTypeOrder {
+							stage.LightElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(LightElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LinguisticNotePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LinguisticNotePropertyTypeOrder {
+							stage.LinguisticNotePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(LinguisticNotePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LinguisticNoteType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LinguisticNoteTypeOrder {
+							stage.LinguisticNoteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(LinguisticNoteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ManoeuvringAreaAvailabilityPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ManoeuvringAreaAvailabilityPropertyTypeOrder {
+							stage.ManoeuvringAreaAvailabilityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ManoeuvringAreaAvailabilityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ManoeuvringAreaAvailabilityType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ManoeuvringAreaAvailabilityTypeOrder {
+							stage.ManoeuvringAreaAvailabilityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ManoeuvringAreaAvailabilityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ManoeuvringAreaUsagePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ManoeuvringAreaUsagePropertyTypeOrder {
+							stage.ManoeuvringAreaUsagePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ManoeuvringAreaUsagePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ManoeuvringAreaUsageType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ManoeuvringAreaUsageTypeOrder {
+							stage.ManoeuvringAreaUsageTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ManoeuvringAreaUsageType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkingBuoyTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MarkingBuoyTimeSlicePropertyTypeOrder {
+							stage.MarkingBuoyTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MarkingBuoyTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkingBuoyTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MarkingBuoyTimeSliceTypeOrder {
+							stage.MarkingBuoyTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MarkingBuoyTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkingBuoyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MarkingBuoyTypeOrder {
+							stage.MarkingBuoyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MarkingBuoyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkingElementPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MarkingElementPropertyTypeOrder {
+							stage.MarkingElementPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MarkingElementPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MarkingElementType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MarkingElementTypeOrder {
+							stage.MarkingElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MarkingElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MeteorologyPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MeteorologyPropertyTypeOrder {
+							stage.MeteorologyPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MeteorologyPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "MeteorologyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MeteorologyTypeOrder {
+							stage.MeteorologyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MeteorologyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidEquipmentDistancePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NavaidEquipmentDistancePropertyTypeOrder {
+							stage.NavaidEquipmentDistancePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NavaidEquipmentDistancePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidEquipmentDistanceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NavaidEquipmentDistanceTypeOrder {
+							stage.NavaidEquipmentDistanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NavaidEquipmentDistanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NavaidEquipmentPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NavaidEquipmentPropertyTypeOrder {
+							stage.NavaidEquipmentPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NavaidEquipmentPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NonMovementAreaTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NonMovementAreaTimeSlicePropertyTypeOrder {
+							stage.NonMovementAreaTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NonMovementAreaTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NonMovementAreaTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NonMovementAreaTimeSliceTypeOrder {
+							stage.NonMovementAreaTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NonMovementAreaTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NonMovementAreaType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NonMovementAreaTypeOrder {
+							stage.NonMovementAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NonMovementAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NotePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NotePropertyTypeOrder {
+							stage.NotePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NotePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoteType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteTypeOrder {
+							stage.NoteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NoteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "OnlineContactPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.OnlineContactPropertyTypeOrder {
+							stage.OnlineContactPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(OnlineContactPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "OnlineContactType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.OnlineContactTypeOrder {
+							stage.OnlineContactTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(OnlineContactType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "OrganisationAuthorityPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.OrganisationAuthorityPropertyTypeOrder {
+							stage.OrganisationAuthorityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(OrganisationAuthorityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PassengerLoadingBridgeTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.PassengerLoadingBridgeTimeSlicePropertyTypeOrder {
+							stage.PassengerLoadingBridgeTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(PassengerLoadingBridgeTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PassengerLoadingBridgeTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.PassengerLoadingBridgeTimeSliceTypeOrder {
+							stage.PassengerLoadingBridgeTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(PassengerLoadingBridgeTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PassengerLoadingBridgeType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.PassengerLoadingBridgeTypeOrder {
+							stage.PassengerLoadingBridgeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(PassengerLoadingBridgeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PointType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.PointTypeOrder {
+							stage.PointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(PointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PostalAddressPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.PostalAddressPropertyTypeOrder {
+							stage.PostalAddressPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(PostalAddressPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "PostalAddressType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.PostalAddressTypeOrder {
+							stage.PostalAddressTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(PostalAddressType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RidgePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RidgePropertyTypeOrder {
+							stage.RidgePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RidgePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RidgeType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RidgeTypeOrder {
+							stage.RidgeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RidgeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RoadTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RoadTimeSlicePropertyTypeOrder {
+							stage.RoadTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RoadTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RoadTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RoadTimeSliceTypeOrder {
+							stage.RoadTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RoadTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RoadType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RoadTypeOrder {
+							stage.RoadTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RoadType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayBlastPadTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayBlastPadTimeSlicePropertyTypeOrder {
+							stage.RunwayBlastPadTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayBlastPadTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayBlastPadTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayBlastPadTimeSliceTypeOrder {
+							stage.RunwayBlastPadTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayBlastPadTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayBlastPadType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayBlastPadTypeOrder {
+							stage.RunwayBlastPadTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayBlastPadType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayCentrelinePointPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayCentrelinePointPropertyTypeOrder {
+							stage.RunwayCentrelinePointPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayCentrelinePointPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayCentrelinePointTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayCentrelinePointTimeSlicePropertyTypeOrder {
+							stage.RunwayCentrelinePointTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayCentrelinePointTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayCentrelinePointTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayCentrelinePointTimeSliceTypeOrder {
+							stage.RunwayCentrelinePointTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayCentrelinePointTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayCentrelinePointType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayCentrelinePointTypeOrder {
+							stage.RunwayCentrelinePointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayCentrelinePointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayContaminationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayContaminationPropertyTypeOrder {
+							stage.RunwayContaminationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayContaminationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayContaminationTypeOrder {
+							stage.RunwayContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDeclaredDistancePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDeclaredDistancePropertyTypeOrder {
+							stage.RunwayDeclaredDistancePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDeclaredDistancePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDeclaredDistanceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDeclaredDistanceTypeOrder {
+							stage.RunwayDeclaredDistanceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDeclaredDistanceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDeclaredDistanceValuePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDeclaredDistanceValuePropertyTypeOrder {
+							stage.RunwayDeclaredDistanceValuePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDeclaredDistanceValuePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDeclaredDistanceValueType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDeclaredDistanceValueTypeOrder {
+							stage.RunwayDeclaredDistanceValueTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDeclaredDistanceValueType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionLightSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDirectionLightSystemTimeSlicePropertyTypeOrder {
+							stage.RunwayDirectionLightSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDirectionLightSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionLightSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDirectionLightSystemTimeSliceTypeOrder {
+							stage.RunwayDirectionLightSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDirectionLightSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDirectionLightSystemTypeOrder {
+							stage.RunwayDirectionLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDirectionLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDirectionPropertyTypeOrder {
+							stage.RunwayDirectionPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDirectionPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDirectionTimeSlicePropertyTypeOrder {
+							stage.RunwayDirectionTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDirectionTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDirectionTimeSliceTypeOrder {
+							stage.RunwayDirectionTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDirectionTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayDirectionType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayDirectionTypeOrder {
+							stage.RunwayDirectionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayDirectionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayElementPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayElementPropertyTypeOrder {
+							stage.RunwayElementPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayElementPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayElementTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayElementTimeSlicePropertyTypeOrder {
+							stage.RunwayElementTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayElementTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayElementTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayElementTimeSliceTypeOrder {
+							stage.RunwayElementTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayElementTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayElementType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayElementTypeOrder {
+							stage.RunwayElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayMarkingTimeSlicePropertyTypeOrder {
+							stage.RunwayMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayMarkingTimeSliceTypeOrder {
+							stage.RunwayMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayMarkingTypeOrder {
+							stage.RunwayMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayPropertyTypeOrder {
+							stage.RunwayPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayProtectAreaLightSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayProtectAreaLightSystemTimeSlicePropertyTypeOrder {
+							stage.RunwayProtectAreaLightSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayProtectAreaLightSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayProtectAreaLightSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayProtectAreaLightSystemTimeSliceTypeOrder {
+							stage.RunwayProtectAreaLightSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayProtectAreaLightSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayProtectAreaLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayProtectAreaLightSystemTypeOrder {
+							stage.RunwayProtectAreaLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayProtectAreaLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayProtectAreaPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayProtectAreaPropertyTypeOrder {
+							stage.RunwayProtectAreaPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayProtectAreaPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayProtectAreaTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayProtectAreaTimeSlicePropertyTypeOrder {
+							stage.RunwayProtectAreaTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayProtectAreaTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayProtectAreaTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayProtectAreaTimeSliceTypeOrder {
+							stage.RunwayProtectAreaTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayProtectAreaTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayProtectAreaType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayProtectAreaTypeOrder {
+							stage.RunwayProtectAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayProtectAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwaySectionContaminationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwaySectionContaminationPropertyTypeOrder {
+							stage.RunwaySectionContaminationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwaySectionContaminationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwaySectionContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwaySectionContaminationTypeOrder {
+							stage.RunwaySectionContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwaySectionContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayTimeSlicePropertyTypeOrder {
+							stage.RunwayTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayTimeSliceTypeOrder {
+							stage.RunwayTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayTypeOrder {
+							stage.RunwayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayVisualRangeTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayVisualRangeTimeSlicePropertyTypeOrder {
+							stage.RunwayVisualRangeTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayVisualRangeTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayVisualRangeTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayVisualRangeTimeSliceTypeOrder {
+							stage.RunwayVisualRangeTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayVisualRangeTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RunwayVisualRangeType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RunwayVisualRangeTypeOrder {
+							stage.RunwayVisualRangeTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RunwayVisualRangeType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneLandingAreaPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneLandingAreaPropertyTypeOrder {
+							stage.SeaplaneLandingAreaPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneLandingAreaPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneLandingAreaTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneLandingAreaTimeSlicePropertyTypeOrder {
+							stage.SeaplaneLandingAreaTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneLandingAreaTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneLandingAreaTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneLandingAreaTimeSliceTypeOrder {
+							stage.SeaplaneLandingAreaTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneLandingAreaTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneLandingAreaType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneLandingAreaTypeOrder {
+							stage.SeaplaneLandingAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneLandingAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneRampSitePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneRampSitePropertyTypeOrder {
+							stage.SeaplaneRampSitePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneRampSitePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneRampSiteTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneRampSiteTimeSlicePropertyTypeOrder {
+							stage.SeaplaneRampSiteTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneRampSiteTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneRampSiteTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneRampSiteTimeSliceTypeOrder {
+							stage.SeaplaneRampSiteTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneRampSiteTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SeaplaneRampSiteType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SeaplaneRampSiteTypeOrder {
+							stage.SeaplaneRampSiteTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SeaplaneRampSiteType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StandMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StandMarkingTimeSlicePropertyTypeOrder {
+							stage.StandMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StandMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StandMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StandMarkingTimeSliceTypeOrder {
+							stage.StandMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StandMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StandMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StandMarkingTypeOrder {
+							stage.StandMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StandMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurfaceCharacteristicsPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurfaceCharacteristicsPropertyTypeOrder {
+							stage.SurfaceCharacteristicsPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurfaceCharacteristicsPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurfaceCharacteristicsType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurfaceCharacteristicsTypeOrder {
+							stage.SurfaceCharacteristicsTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurfaceCharacteristicsType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurfaceContaminationLayerPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurfaceContaminationLayerPropertyTypeOrder {
+							stage.SurfaceContaminationLayerPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurfaceContaminationLayerPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurfaceContaminationLayerType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurfaceContaminationLayerTypeOrder {
+							stage.SurfaceContaminationLayerTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurfaceContaminationLayerType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurfaceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurfaceTypeOrder {
+							stage.SurfaceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurfaceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurveyControlPointTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurveyControlPointTimeSlicePropertyTypeOrder {
+							stage.SurveyControlPointTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurveyControlPointTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurveyControlPointTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurveyControlPointTimeSliceTypeOrder {
+							stage.SurveyControlPointTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurveyControlPointTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SurveyControlPointType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SurveyControlPointTypeOrder {
+							stage.SurveyControlPointTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SurveyControlPointType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionLightSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionLightSystemTimeSlicePropertyTypeOrder {
+							stage.TaxiHoldingPositionLightSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionLightSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionLightSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionLightSystemTimeSliceTypeOrder {
+							stage.TaxiHoldingPositionLightSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionLightSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionLightSystemTypeOrder {
+							stage.TaxiHoldingPositionLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionMarkingTimeSlicePropertyTypeOrder {
+							stage.TaxiHoldingPositionMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionMarkingTimeSliceTypeOrder {
+							stage.TaxiHoldingPositionMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionMarkingTypeOrder {
+							stage.TaxiHoldingPositionMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionPropertyTypeOrder {
+							stage.TaxiHoldingPositionPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionTimeSlicePropertyTypeOrder {
+							stage.TaxiHoldingPositionTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionTimeSliceTypeOrder {
+							stage.TaxiHoldingPositionTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiHoldingPositionType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiHoldingPositionTypeOrder {
+							stage.TaxiHoldingPositionTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiHoldingPositionType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayContaminationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayContaminationPropertyTypeOrder {
+							stage.TaxiwayContaminationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayContaminationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayContaminationTypeOrder {
+							stage.TaxiwayContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayElementPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayElementPropertyTypeOrder {
+							stage.TaxiwayElementPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayElementPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayElementTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayElementTimeSlicePropertyTypeOrder {
+							stage.TaxiwayElementTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayElementTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayElementTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayElementTimeSliceTypeOrder {
+							stage.TaxiwayElementTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayElementTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayElementType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayElementTypeOrder {
+							stage.TaxiwayElementTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayElementType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayLightSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayLightSystemTimeSlicePropertyTypeOrder {
+							stage.TaxiwayLightSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayLightSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayLightSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayLightSystemTimeSliceTypeOrder {
+							stage.TaxiwayLightSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayLightSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayLightSystemTypeOrder {
+							stage.TaxiwayLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayMarkingTimeSlicePropertyTypeOrder {
+							stage.TaxiwayMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayMarkingTimeSliceTypeOrder {
+							stage.TaxiwayMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayMarkingTypeOrder {
+							stage.TaxiwayMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayPropertyTypeOrder {
+							stage.TaxiwayPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayTimeSlicePropertyTypeOrder {
+							stage.TaxiwayTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayTimeSliceTypeOrder {
+							stage.TaxiwayTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TaxiwayType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TaxiwayTypeOrder {
+							stage.TaxiwayTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TaxiwayType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TelephoneContactPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TelephoneContactPropertyTypeOrder {
+							stage.TelephoneContactPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TelephoneContactPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TelephoneContactType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TelephoneContactTypeOrder {
+							stage.TelephoneContactTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TelephoneContactType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimesheetPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TimesheetPropertyTypeOrder {
+							stage.TimesheetPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TimesheetPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TimesheetType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TimesheetTypeOrder {
+							stage.TimesheetTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TimesheetType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffContaminationPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffContaminationPropertyTypeOrder {
+							stage.TouchDownLiftOffContaminationPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffContaminationPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffContaminationType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffContaminationTypeOrder {
+							stage.TouchDownLiftOffContaminationTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffContaminationType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffLightSystemTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffLightSystemTimeSlicePropertyTypeOrder {
+							stage.TouchDownLiftOffLightSystemTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffLightSystemTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffLightSystemTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffLightSystemTimeSliceTypeOrder {
+							stage.TouchDownLiftOffLightSystemTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffLightSystemTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffLightSystemType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffLightSystemTypeOrder {
+							stage.TouchDownLiftOffLightSystemTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffLightSystemType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffMarkingTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffMarkingTimeSlicePropertyTypeOrder {
+							stage.TouchDownLiftOffMarkingTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffMarkingTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffMarkingTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffMarkingTimeSliceTypeOrder {
+							stage.TouchDownLiftOffMarkingTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffMarkingTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffMarkingType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffMarkingTypeOrder {
+							stage.TouchDownLiftOffMarkingTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffMarkingType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffPropertyTypeOrder {
+							stage.TouchDownLiftOffPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffSafeAreaTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffSafeAreaTimeSlicePropertyTypeOrder {
+							stage.TouchDownLiftOffSafeAreaTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffSafeAreaTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffSafeAreaTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffSafeAreaTimeSliceTypeOrder {
+							stage.TouchDownLiftOffSafeAreaTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffSafeAreaTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffSafeAreaType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffSafeAreaTypeOrder {
+							stage.TouchDownLiftOffSafeAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffSafeAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffTimeSlicePropertyTypeOrder {
+							stage.TouchDownLiftOffTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffTimeSliceTypeOrder {
+							stage.TouchDownLiftOffTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "TouchDownLiftOffType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.TouchDownLiftOffTypeOrder {
+							stage.TouchDownLiftOffTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(TouchDownLiftOffType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "VisualGlideSlopeIndicatorTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.VisualGlideSlopeIndicatorTimeSlicePropertyTypeOrder {
+							stage.VisualGlideSlopeIndicatorTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(VisualGlideSlopeIndicatorTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "VisualGlideSlopeIndicatorTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.VisualGlideSlopeIndicatorTimeSliceTypeOrder {
+							stage.VisualGlideSlopeIndicatorTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(VisualGlideSlopeIndicatorTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "VisualGlideSlopeIndicatorType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.VisualGlideSlopeIndicatorTypeOrder {
+							stage.VisualGlideSlopeIndicatorTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(VisualGlideSlopeIndicatorType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "WorkAreaTimeSlicePropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.WorkAreaTimeSlicePropertyTypeOrder {
+							stage.WorkAreaTimeSlicePropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(WorkAreaTimeSlicePropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "WorkAreaTimeSliceType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.WorkAreaTimeSliceTypeOrder {
+							stage.WorkAreaTimeSliceTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(WorkAreaTimeSliceType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "WorkAreaType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.WorkAreaTypeOrder {
+							stage.WorkAreaTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(WorkAreaType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "WorkareaActivityPropertyType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.WorkareaActivityPropertyTypeOrder {
+							stage.WorkareaActivityPropertyTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(WorkareaActivityPropertyType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "WorkareaActivityType":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.WorkareaActivityTypeOrder {
+							stage.WorkareaActivityTypeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(WorkareaActivityType)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		}
+	}
+
+	stagePreAllocated := func(localIdent string, expIdent string) bool {
+		preObj, exists := identifierMap[expIdent]
+		if !exists || preObj == nil {
+			return false
+		}
+		switch preInst := preObj.(type) {
+		case *xlink.Xlink_SchemaElement:
+			if stage.XlinkStage != nil {
+				__gong__stageExportedInit(preInst, stage.XlinkStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractCurveSegmentType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractCurveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractFeatureMemberType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractFeatureType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractGMLType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractGeometricPrimitiveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractGeometryType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractMetadataPropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractRingPropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractRingType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractSurfacePatchType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractSurfaceType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimeGeometricPrimitiveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimeObjectType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimePrimitiveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AbstractTimeSliceType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.AngleType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.ArcByCenterPointType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.ArcStringType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.ArcType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.BoundingShapeType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CircleByCenterPointType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CircleType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CodeType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CodeWithAuthorityType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CompositeCurveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CurvePropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CurveSegmentArrayPropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.CurveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.DirectPositionListType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.DirectPositionType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.DynamicFeatureType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.EnvelopeType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.GeodesicStringType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.GeodesicType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.LengthType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.LineStringSegmentType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.MeasureType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.OrientableCurveType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.PointPropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.PointType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.PolygonPatchType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.RingType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.SurfacePatchArrayPropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.SurfaceType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimeInstantType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimePeriodType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimePositionType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *gml.TimePrimitivePropertyType:
+			if stage.GmlStage != nil {
+				__gong__stageExportedInit(preInst, stage.GmlStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMMessageType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMObjectType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.AbstractExtensionType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.FeatureMetadataPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmabstractgmlobjecttypes.MessageMetadataPropertyType:
+			if stage.AixmabstractgmlobjecttypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmabstractgmlobjecttypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAircraftCategoryType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAircraftEngineNumberType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAircraftEngineType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAircraftICAOType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAircraftStandType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAircraftType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAircraftWingspanClassType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAirportHeliportCollocationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAirportHeliportDesignatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAirportHeliportType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAirportWarningType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeApproachGuidanceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeApproachLightingICAOType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeApproachLightingType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeApronElementType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeApronSectionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeArrestingGearEnergyAbsorbType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeArrestingGearEngageDeviceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeAuthorityRoleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeBuoyDesignatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeBuoyType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeColourType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeCommunicationModeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeContaminationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDayType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDeclaredDistanceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDirectionTurnType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeDirectionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeEquipmentAntiCollisionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeFlightOriginType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeFlightPurposeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeFlightRuleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeFlightStatusType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeFlightType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeFrictionDeviceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeFrictionEstimateType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeGradeSeparationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeGuidanceLineType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeHelicopterPerformanceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeHoldingCategoryType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeIATAType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeICAOType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeLightHoldingPositionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeLightIntensityType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeLightSourceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeLightingJARType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeLoadingBridgeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeLogicalOperatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMarkingConditionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMarkingStyleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMeteoConditionsType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMilitaryOperationsType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeMilitaryStatusType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNavigationEquipmentType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNavigationSpecificationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeNotePurposeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeOperationAirportHeliportType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeOperationManoeuvringAreaType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodePCNMethodType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodePCNPavementType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodePCNSubgradeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodePCNTyrePressureType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeProtectAreaSectionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRVRReadingType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRVSMType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRoadType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRunwayElementType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRunwayMarkingType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRunwayPointRoleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRunwayProtectionAreaType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRunwaySectionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeRunwayType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSideType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeStatusAirportType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeStatusOperationsType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSurfaceCompositionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSurfaceConditionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeSurfacePreparationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTLOFSectionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTaxiwayElementType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTaxiwaySectionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTaxiwayType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTelecomNetworkType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTimeEventCombinationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTimeEventType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTimeReferenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeTransponderType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeUsageLimitationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeVASISType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeValueInterpretationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeVerticalDatumType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeVisualDockingGuidanceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeWakeTurbulenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeWorkAreaType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.CodeYesNoType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.DateMonthDayType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.DateTimeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.DateType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.DateYearType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.NoNumberType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.NoSequenceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextAddressType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextDesignatorType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextInstructionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextNameType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextNoteType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextPhoneType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TextPropertyNameType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.TimeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValAngleType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValBearingType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDepthType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDistanceSignedType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDistanceType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDistanceVerticalType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValDurationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValFLType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValFrictionType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValLCNType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValLightIntensityType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValMagneticVariationChangeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValMagneticVariationType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValPCNType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValPercentType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValPressureType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValSlopeType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValSpeedType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValTemperatureType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *aixmdatatypes.ValWeightType:
+			if stage.AixmdatatypesStage != nil {
+				__gong__stageExportedInit(preInst, stage.AixmdatatypesStage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_1:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_10:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_11:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_12:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_13:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_14:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_15:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_16:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_17:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_18:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_19:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_2:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_20:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_21:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_22:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_23:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_24:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_25:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_26:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_27:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_28:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_29:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_3:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_30:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_31:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_32:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_33:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_34:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_35:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_36:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_37:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_38:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_39:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_4:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_40:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_41:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_42:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_43:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_44:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_45:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_46:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_47:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_48:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_49:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_5:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_50:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_51:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_52:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_53:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_54:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_55:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_56:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_57:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_58:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_59:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_6:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_60:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_61:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_62:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_63:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_64:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_65:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_66:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_67:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_68:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_69:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_7:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_70:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_71:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_72:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_73:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_74:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_75:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_76:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_77:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_78:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_79:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_8:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_80:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_81:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_82:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_83:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_84:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_85:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_86:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_87:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_88:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_89:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *A_extension_9:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AbstractAirportHeliportProtectionAreaType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AbstractGroundLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AbstractMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AbstractPropertiesWithScheduleType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AbstractSurfaceContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AbstractUsageConditionType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftCharacteristicPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftCharacteristicType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftStandContaminationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftStandContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftStandPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftStandTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftStandTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AircraftStandType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportAvailabilityPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportAvailabilityType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportCollocationTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportCollocationTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportCollocationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportContaminationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportProtectionAreaPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportResponsibilityOrganisationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportResponsibilityOrganisationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportUsagePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHeliportUsageType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHotSpotTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHotSpotTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportHotSpotType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportProtectionAreaMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportProtectionAreaMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportProtectionAreaMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AirportSuppliesServicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AltimeterSourcePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AltimeterSourceStatusPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AltimeterSourceStatusType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AltimeterSourceTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AltimeterSourceTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *AltimeterSourceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApproachLightingSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApproachLightingSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApproachLightingSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronAreaAvailabilityPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronAreaAvailabilityType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronAreaUsagePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronAreaUsageType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronContaminationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronElementPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronElementTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronElementTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronElementType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronLightSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronLightSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ApronType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ArrestingGearTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ArrestingGearTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ArrestingGearType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *CityPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *CityType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ConditionCombinationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ConditionCombinationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ContactInformationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ContactInformationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *CurveType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeicingAreaMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeicingAreaMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeicingAreaMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeicingAreaPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeicingAreaTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeicingAreaTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeicingAreaType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ElevatedCurvePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ElevatedCurveType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ElevatedPointPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ElevatedPointType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ElevatedSurfacePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ElevatedSurfaceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FlightCharacteristicPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FlightCharacteristicType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FloatingDockSitePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FloatingDockSiteTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FloatingDockSiteTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *FloatingDockSiteType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GroundLightingAvailabilityPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GroundLightingAvailabilityType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineLightSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineLightSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLinePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *GuidanceLineType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *LightElementPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *LightElementStatusPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *LightElementStatusType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *LightElementType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *LinguisticNotePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *LinguisticNoteType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ManoeuvringAreaAvailabilityPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ManoeuvringAreaAvailabilityType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ManoeuvringAreaUsagePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ManoeuvringAreaUsageType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MarkingBuoyTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MarkingBuoyTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MarkingBuoyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MarkingElementPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MarkingElementType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MeteorologyPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *MeteorologyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NavaidEquipmentDistancePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NavaidEquipmentDistanceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NavaidEquipmentPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NonMovementAreaTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NonMovementAreaTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NonMovementAreaType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NotePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NoteType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *OnlineContactPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *OnlineContactType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *OrganisationAuthorityPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *PassengerLoadingBridgeTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *PassengerLoadingBridgeTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *PassengerLoadingBridgeType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *PointType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *PostalAddressPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *PostalAddressType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RidgePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RidgeType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RoadTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RoadTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RoadType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayBlastPadTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayBlastPadTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayBlastPadType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayCentrelinePointPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayCentrelinePointTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayCentrelinePointTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayCentrelinePointType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayContaminationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDeclaredDistancePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDeclaredDistanceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDeclaredDistanceValuePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDeclaredDistanceValueType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDirectionLightSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDirectionLightSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDirectionLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDirectionPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDirectionTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDirectionTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayDirectionType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayElementPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayElementTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayElementTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayElementType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayProtectAreaLightSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayProtectAreaLightSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayProtectAreaLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayProtectAreaPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayProtectAreaTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayProtectAreaTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayProtectAreaType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwaySectionContaminationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwaySectionContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayVisualRangeTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayVisualRangeTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RunwayVisualRangeType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneLandingAreaPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneLandingAreaTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneLandingAreaTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneLandingAreaType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneRampSitePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneRampSiteTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneRampSiteTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SeaplaneRampSiteType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StandMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StandMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StandMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurfaceCharacteristicsPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurfaceCharacteristicsType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurfaceContaminationLayerPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurfaceContaminationLayerType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurfaceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurveyControlPointTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurveyControlPointTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SurveyControlPointType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionLightSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionLightSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiHoldingPositionType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayContaminationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayElementPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayElementTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayElementTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayElementType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayLightSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayLightSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TaxiwayType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TelephoneContactPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TelephoneContactType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TimesheetPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TimesheetType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffContaminationPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffContaminationType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffLightSystemTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffLightSystemTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffLightSystemType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffMarkingTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffMarkingTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffMarkingType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffSafeAreaTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffSafeAreaTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffSafeAreaType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *TouchDownLiftOffType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *VisualGlideSlopeIndicatorTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *VisualGlideSlopeIndicatorTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *VisualGlideSlopeIndicatorType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *WorkAreaTimeSlicePropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *WorkAreaTimeSliceType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *WorkAreaType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *WorkareaActivityPropertyType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *WorkareaActivityType:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		default:
+			_ = preInst
+			return false
+		}
+		if localIdent != "" {
+			identifierMap[localIdent] = preObj
+		}
+		return true
 	}
 
 	ast.Inspect(inFile, func(n ast.Node) bool {
@@ -157,6 +16659,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 1: Initialization ( := )
 			if node.Tok == token.DEFINE {
 				if ident, ok := node.Lhs[0].(*ast.Ident); ok {
+					if call, isCall := node.Rhs[0].(*ast.CallExpr); isCall {
+						if sel, isSel := call.Fun.(*ast.SelectorExpr); isSel && sel.Sel.Name == "Stage" {
+							if recvId, isId := sel.X.(*ast.Ident); isId {
+								if stagePreAllocated(ident.Name, recvId.Name) {
+									return false
+								}
+							}
+						}
+					}
+
 					var pkgAlias string
 					var typeName string
 					var instanceName string
@@ -185,11 +16697,405 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 
 					if canonical, ok := aliasToCanonical[pkgAlias]; ok {
 						pkgAlias = canonical
-					} else if pkgAlias == "" || pkgAlias == "aixmfeatures" || len(inFile.Imports) == 0 {
+					} else if pkgAlias == "" || pkgAlias == "aixmfeatures" || pkgAlias == "aixmfeatures" || len(inFile.Imports) == 0 {
 						pkgAlias = "aixmfeatures"
 					}
 
 					switch pkgAlias {
+			case "xlink":
+				switch typeName {
+				case "Xlink_SchemaElement":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(xlink.Xlink_SchemaElement), stage.XlinkStage, ident.Name, instanceName, preserveOrder)
+				}
+			case "gml":
+				switch typeName {
+				case "AbstractCurveSegmentType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractCurveSegmentType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractCurveType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractCurveType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractFeatureMemberType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractFeatureMemberType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractFeatureType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractFeatureType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractGMLType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractGMLType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractGeometricPrimitiveType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractGeometricPrimitiveType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractGeometryType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractGeometryType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractMetadataPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractMetadataPropertyType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractRingPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractRingPropertyType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractRingType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractRingType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractSurfacePatchType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractSurfacePatchType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractSurfaceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractSurfaceType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractTimeGeometricPrimitiveType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractTimeGeometricPrimitiveType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractTimeObjectType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractTimeObjectType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractTimePrimitiveType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractTimePrimitiveType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractTimeSliceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AbstractTimeSliceType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "AngleType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.AngleType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "ArcByCenterPointType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.ArcByCenterPointType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "ArcStringType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.ArcStringType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "ArcType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.ArcType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "BoundingShapeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.BoundingShapeType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CircleByCenterPointType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CircleByCenterPointType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CircleType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CircleType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CodeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CodeType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CodeWithAuthorityType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CodeWithAuthorityType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CompositeCurveType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CompositeCurveType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CurvePropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CurvePropertyType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CurveSegmentArrayPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CurveSegmentArrayPropertyType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "CurveType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.CurveType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "DirectPositionListType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.DirectPositionListType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "DirectPositionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.DirectPositionType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "DynamicFeatureType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.DynamicFeatureType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "EnvelopeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.EnvelopeType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "GeodesicStringType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.GeodesicStringType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "GeodesicType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.GeodesicType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "LengthType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.LengthType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "LineStringSegmentType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.LineStringSegmentType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "MeasureType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.MeasureType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "OrientableCurveType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.OrientableCurveType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "PointPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.PointPropertyType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "PointType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.PointType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "PolygonPatchType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.PolygonPatchType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "RingType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.RingType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "SurfacePatchArrayPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.SurfacePatchArrayPropertyType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "SurfaceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.SurfaceType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "TimeInstantType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.TimeInstantType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "TimePeriodType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.TimePeriodType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "TimePositionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.TimePositionType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				case "TimePrimitivePropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(gml.TimePrimitivePropertyType), stage.GmlStage, ident.Name, instanceName, preserveOrder)
+				}
+			case "aixmabstractgmlobjecttypes":
+				switch typeName {
+				case "AbstractAIXMFeatureBaseType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractAIXMFeatureType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMFeatureType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractAIXMMessageBaseType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractAIXMMessageType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMMessageType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractAIXMObjectType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMObjectType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractAIXMPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMPropertyType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractAIXMTimeSliceBaseType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractAIXMTimeSliceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "AbstractExtensionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.AbstractExtensionType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "FeatureMetadataPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.FeatureMetadataPropertyType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "FeatureTimeSliceMetadataPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				case "MessageMetadataPropertyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmabstractgmlobjecttypes.MessageMetadataPropertyType), stage.AixmabstractgmlobjecttypesStage, ident.Name, instanceName, preserveOrder)
+				}
+			case "aixmdatatypes":
+				switch typeName {
+				case "CodeAircraftCategoryType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAircraftCategoryType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAircraftEngineNumberType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAircraftEngineNumberType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAircraftEngineType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAircraftEngineType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAircraftICAOType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAircraftICAOType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAircraftStandType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAircraftStandType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAircraftType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAircraftType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAircraftWingspanClassType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAircraftWingspanClassType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAirportHeliportCollocationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAirportHeliportCollocationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAirportHeliportDesignatorType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAirportHeliportDesignatorType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAirportHeliportType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAirportHeliportType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAirportWarningType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAirportWarningType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeApproachGuidanceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeApproachGuidanceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeApproachLightingICAOType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeApproachLightingICAOType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeApproachLightingType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeApproachLightingType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeApronElementType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeApronElementType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeApronSectionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeApronSectionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeArrestingGearEnergyAbsorbType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeArrestingGearEnergyAbsorbType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeArrestingGearEngageDeviceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeArrestingGearEngageDeviceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeAuthorityRoleType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeAuthorityRoleType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeBuoyDesignatorType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeBuoyDesignatorType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeBuoyType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeBuoyType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeColourType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeColourType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeCommunicationModeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeCommunicationModeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeContaminationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeContaminationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeDayType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeDayType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeDeclaredDistanceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeDeclaredDistanceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeDirectionTurnType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeDirectionTurnType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeDirectionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeDirectionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeEquipmentAntiCollisionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeEquipmentAntiCollisionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeFlightOriginType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeFlightOriginType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeFlightPurposeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeFlightPurposeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeFlightRuleType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeFlightRuleType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeFlightStatusType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeFlightStatusType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeFlightType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeFlightType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeFrictionDeviceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeFrictionDeviceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeFrictionEstimateType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeFrictionEstimateType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeGradeSeparationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeGradeSeparationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeGuidanceLineType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeGuidanceLineType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeHelicopterPerformanceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeHelicopterPerformanceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeHoldingCategoryType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeHoldingCategoryType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeIATAType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeIATAType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeICAOType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeICAOType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeLightHoldingPositionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeLightHoldingPositionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeLightIntensityType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeLightIntensityType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeLightSourceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeLightSourceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeLightingJARType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeLightingJARType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeLoadingBridgeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeLoadingBridgeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeLogicalOperatorType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeLogicalOperatorType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeMarkingConditionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeMarkingConditionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeMarkingStyleType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeMarkingStyleType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeMeteoConditionsType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeMeteoConditionsType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeMilitaryOperationsType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeMilitaryOperationsType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeMilitaryStatusType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeMilitaryStatusType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeNavigationEquipmentType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeNavigationEquipmentType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeNavigationSpecificationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeNavigationSpecificationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeNotePurposeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeNotePurposeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeOperationAirportHeliportType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeOperationAirportHeliportType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeOperationManoeuvringAreaType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeOperationManoeuvringAreaType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodePCNMethodType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodePCNMethodType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodePCNPavementType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodePCNPavementType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodePCNSubgradeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodePCNSubgradeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodePCNTyrePressureType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodePCNTyrePressureType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeProtectAreaSectionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeProtectAreaSectionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRVRReadingType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRVRReadingType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRVSMType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRVSMType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRoadType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRoadType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRunwayElementType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRunwayElementType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRunwayMarkingType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRunwayMarkingType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRunwayPointRoleType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRunwayPointRoleType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRunwayProtectionAreaType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRunwayProtectionAreaType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRunwaySectionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRunwaySectionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeRunwayType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeRunwayType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeSideType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeSideType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeStatusAirportType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeStatusAirportType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeStatusOperationsType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeStatusOperationsType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeSurfaceCompositionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeSurfaceCompositionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeSurfaceConditionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeSurfaceConditionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeSurfacePreparationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeSurfacePreparationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTLOFSectionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTLOFSectionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTaxiwayElementType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTaxiwayElementType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTaxiwaySectionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTaxiwaySectionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTaxiwayType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTaxiwayType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTelecomNetworkType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTelecomNetworkType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTimeEventCombinationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTimeEventCombinationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTimeEventType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTimeEventType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTimeReferenceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTimeReferenceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeTransponderType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeTransponderType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeUsageLimitationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeUsageLimitationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeVASISType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeVASISType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeValueInterpretationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeValueInterpretationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeVerticalDatumType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeVerticalDatumType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeVisualDockingGuidanceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeVisualDockingGuidanceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeWakeTurbulenceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeWakeTurbulenceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeWorkAreaType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeWorkAreaType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "CodeYesNoType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.CodeYesNoType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "DateMonthDayType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.DateMonthDayType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "DateTimeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.DateTimeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "DateType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.DateType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "DateYearType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.DateYearType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "NoNumberType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.NoNumberType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "NoSequenceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.NoSequenceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TextAddressType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TextAddressType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TextDesignatorType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TextDesignatorType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TextInstructionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TextInstructionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TextNameType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TextNameType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TextNoteType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TextNoteType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TextPhoneType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TextPhoneType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TextPropertyNameType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TextPropertyNameType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "TimeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.TimeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValAngleType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValAngleType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValBearingType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValBearingType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValDepthType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValDepthType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValDistanceSignedType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValDistanceSignedType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValDistanceType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValDistanceType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValDistanceVerticalType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValDistanceVerticalType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValDurationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValDurationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValFLType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValFLType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValFrictionType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValFrictionType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValLCNType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValLCNType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValLightIntensityType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValLightIntensityType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValMagneticVariationChangeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValMagneticVariationChangeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValMagneticVariationType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValMagneticVariationType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValPCNType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValPCNType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValPercentType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValPercentType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValPressureType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValPressureType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValSlopeType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValSlopeType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValSpeedType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValSpeedType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValTemperatureType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValTemperatureType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				case "ValWeightType":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(aixmdatatypes.ValWeightType), stage.AixmdatatypesStage, ident.Name, instanceName, preserveOrder)
+				}
 			case "aixmfeatures":
 				switch typeName {
 				case "A_extension":
@@ -903,17 +17809,2068 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 2: Assignment ( = )
 			if node.Tok == token.ASSIGN {
 				if selExpr, ok := node.Lhs[0].(*ast.SelectorExpr); ok {
-					if ident, ok := selExpr.X.(*ast.Ident); ok {
-						if instance, exists := identifierMap[ident.Name]; exists {
+					if lhsKey, isNil, okKey := gong_runtime.ExtractIdentOrSelector(selExpr.X); okKey && !isNil {
+						if instance, exists := identifierMap[lhsKey]; exists {
 							fieldName := selExpr.Sel.Name
 							rhs := node.Rhs[0]
 							switch inst := instance.(type) {
+				case *xlink.Xlink_SchemaElement:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					}
+				case *gml.AbstractCurveSegmentType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					}
+				case *gml.AbstractCurveType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					}
+				case *gml.AbstractFeatureMemberType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					}
+				case *gml.AbstractFeatureType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					}
+				case *gml.AbstractGMLType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					}
+				case *gml.AbstractGeometricPrimitiveType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					}
+				case *gml.AbstractGeometryType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					}
+				case *gml.AbstractMetadataPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Owns":
+						inst.Owns = GongExtractBool(rhs)
+					}
+				case *gml.AbstractRingPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Ring":
+						__gong__assignPointer(&inst.Ring, rhs, identifierMap)
+					}
+				case *gml.AbstractRingType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					}
+				case *gml.AbstractSurfacePatchType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					}
+				case *gml.AbstractSurfaceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					}
+				case *gml.AbstractTimeGeometricPrimitiveType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Frame":
+						inst.Frame = GongExtractString(rhs)
+					}
+				case *gml.AbstractTimeObjectType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					}
+				case *gml.AbstractTimePrimitiveType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					}
+				case *gml.AbstractTimeSliceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
+					}
+				case *gml.AngleType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *gml.ArcByCenterPointType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "NumArc":
+						inst.NumArc = GongExtractInt(rhs)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignPointer(&inst.PointProperty, rhs, identifierMap)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					case "Radius":
+						__gong__assignPointer(&inst.Radius, rhs, identifierMap)
+					case "StartAngle":
+						__gong__assignPointer(&inst.StartAngle, rhs, identifierMap)
+					case "EndAngle":
+						__gong__assignPointer(&inst.EndAngle, rhs, identifierMap)
+					}
+				case *gml.ArcStringType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "NumArc":
+						inst.NumArc = GongExtractInt(rhs)
+					case "Pos":
+						__gong__assignSliceOfPointers(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignSliceOfPointers(&inst.PointProperty, rhs, identifierMap)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					}
+				case *gml.ArcType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "NumArc":
+						inst.NumArc = GongExtractInt(rhs)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignPointer(&inst.PointProperty, rhs, identifierMap)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					}
+				case *gml.BoundingShapeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "Envelope":
+						__gong__assignPointer(&inst.Envelope, rhs, identifierMap)
+					}
+				case *gml.CircleByCenterPointType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "NumArc":
+						inst.NumArc = GongExtractInt(rhs)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignPointer(&inst.PointProperty, rhs, identifierMap)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					case "Radius":
+						__gong__assignPointer(&inst.Radius, rhs, identifierMap)
+					}
+				case *gml.CircleType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "NumArc":
+						inst.NumArc = GongExtractInt(rhs)
+					case "Pos":
+						__gong__assignSliceOfPointers(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignSliceOfPointers(&inst.PointProperty, rhs, identifierMap)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					}
+				case *gml.CodeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "CodeSpace":
+						inst.CodeSpace = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *gml.CodeWithAuthorityType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "CodeSpace":
+						inst.CodeSpace = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *gml.CompositeCurveType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "AggregationType":
+						inst.AggregationType = GongExtractString(rhs)
+					case "CurveMember":
+						__gong__assignSliceOfPointers(&inst.CurveMember, rhs, identifierMap)
+					}
+				case *gml.CurvePropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "Type_XSD":
+						inst.Type_XSD = GongExtractString(rhs)
+					case "Href":
+						inst.Href = GongExtractString(rhs)
+					case "Role":
+						inst.Role = GongExtractString(rhs)
+					case "Arcrole":
+						inst.Arcrole = GongExtractString(rhs)
+					case "Title":
+						inst.Title = GongExtractString(rhs)
+					case "Show":
+						inst.Show = GongExtractString(rhs)
+					case "Actuate":
+						inst.Actuate = GongExtractString(rhs)
+					case "Curve":
+						__gong__assignPointer(&inst.Curve, rhs, identifierMap)
+					case "OrientableCurve":
+						__gong__assignPointer(&inst.OrientableCurve, rhs, identifierMap)
+					case "CompositeCurve":
+						__gong__assignPointer(&inst.CompositeCurve, rhs, identifierMap)
+					}
+				case *gml.CurveSegmentArrayPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "LineStringSegment":
+						__gong__assignSliceOfPointers(&inst.LineStringSegment, rhs, identifierMap)
+					case "ArcString":
+						__gong__assignSliceOfPointers(&inst.ArcString, rhs, identifierMap)
+					case "Arc":
+						__gong__assignSliceOfPointers(&inst.Arc, rhs, identifierMap)
+					case "Circle":
+						__gong__assignSliceOfPointers(&inst.Circle, rhs, identifierMap)
+					case "ArcByCenterPoint":
+						__gong__assignSliceOfPointers(&inst.ArcByCenterPoint, rhs, identifierMap)
+					case "CircleByCenterPoint":
+						__gong__assignSliceOfPointers(&inst.CircleByCenterPoint, rhs, identifierMap)
+					case "GeodesicString":
+						__gong__assignSliceOfPointers(&inst.GeodesicString, rhs, identifierMap)
+					case "Geodesic":
+						__gong__assignSliceOfPointers(&inst.Geodesic, rhs, identifierMap)
+					}
+				case *gml.CurveType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "Segments":
+						__gong__assignPointer(&inst.Segments, rhs, identifierMap)
+					}
+				case *gml.DirectPositionListType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *gml.DirectPositionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *gml.DynamicFeatureType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					}
+				case *gml.EnvelopeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "LowerCorner":
+						__gong__assignPointer(&inst.LowerCorner, rhs, identifierMap)
+					case "UpperCorner":
+						__gong__assignPointer(&inst.UpperCorner, rhs, identifierMap)
+					}
+				case *gml.GeodesicStringType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignPointer(&inst.PointProperty, rhs, identifierMap)
+					}
+				case *gml.GeodesicType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignPointer(&inst.PointProperty, rhs, identifierMap)
+					}
+				case *gml.LengthType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *gml.LineStringSegmentType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NumDerivativesAtStart":
+						inst.NumDerivativesAtStart = GongExtractInt(rhs)
+					case "NumDerivativesAtEnd":
+						inst.NumDerivativesAtEnd = GongExtractInt(rhs)
+					case "NumDerivativeInterior":
+						inst.NumDerivativeInterior = GongExtractInt(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "Pos":
+						__gong__assignSliceOfPointers(&inst.Pos, rhs, identifierMap)
+					case "PointProperty":
+						__gong__assignSliceOfPointers(&inst.PointProperty, rhs, identifierMap)
+					case "PosList":
+						__gong__assignPointer(&inst.PosList, rhs, identifierMap)
+					}
+				case *gml.MeasureType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractFloat(rhs)
+					}
+				case *gml.OrientableCurveType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "Orientation":
+						GongUnmarshallEnum(&inst.Orientation, rhs)
+					case "BaseCurve":
+						__gong__assignPointer(&inst.BaseCurve, rhs, identifierMap)
+					}
+				case *gml.PointPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "Type_XSD":
+						inst.Type_XSD = GongExtractString(rhs)
+					case "Href":
+						inst.Href = GongExtractString(rhs)
+					case "Role":
+						inst.Role = GongExtractString(rhs)
+					case "Arcrole":
+						inst.Arcrole = GongExtractString(rhs)
+					case "Title":
+						inst.Title = GongExtractString(rhs)
+					case "Show":
+						inst.Show = GongExtractString(rhs)
+					case "Actuate":
+						inst.Actuate = GongExtractString(rhs)
+					case "Point":
+						__gong__assignPointer(&inst.Point, rhs, identifierMap)
+					}
+				case *gml.PointType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					}
+				case *gml.PolygonPatchType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Interpolation":
+						GongUnmarshallEnum(&inst.Interpolation, rhs)
+					case "Exterior":
+						__gong__assignPointer(&inst.Exterior, rhs, identifierMap)
+					}
+				case *gml.RingType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "AggregationType":
+						inst.AggregationType = GongExtractString(rhs)
+					case "CurveMember":
+						__gong__assignSliceOfPointers(&inst.CurveMember, rhs, identifierMap)
+					}
+				case *gml.SurfacePatchArrayPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "PolygonPatch":
+						__gong__assignSliceOfPointers(&inst.PolygonPatch, rhs, identifierMap)
+					}
+				case *gml.SurfaceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "SrsName":
+						inst.SrsName = GongExtractString(rhs)
+					case "Patches":
+						__gong__assignPointer(&inst.Patches, rhs, identifierMap)
+					}
+				case *gml.TimeInstantType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Frame":
+						inst.Frame = GongExtractString(rhs)
+					case "TimePosition":
+						__gong__assignPointer(&inst.TimePosition, rhs, identifierMap)
+					}
+				case *gml.TimePeriodType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Frame":
+						inst.Frame = GongExtractString(rhs)
+					case "BeginPosition":
+						__gong__assignPointer(&inst.BeginPosition, rhs, identifierMap)
+					case "EndPosition":
+						__gong__assignPointer(&inst.EndPosition, rhs, identifierMap)
+					}
+				case *gml.TimePositionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Frame":
+						inst.Frame = GongExtractString(rhs)
+					case "IndeterminatePosition":
+						GongUnmarshallEnum(&inst.IndeterminatePosition, rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *gml.TimePrimitivePropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "Type_XSD":
+						inst.Type_XSD = GongExtractString(rhs)
+					case "Href":
+						inst.Href = GongExtractString(rhs)
+					case "Role":
+						inst.Role = GongExtractString(rhs)
+					case "Arcrole":
+						inst.Arcrole = GongExtractString(rhs)
+					case "Title":
+						inst.Title = GongExtractString(rhs)
+					case "Show":
+						inst.Show = GongExtractString(rhs)
+					case "Actuate":
+						inst.Actuate = GongExtractString(rhs)
+					case "TimeInstant":
+						__gong__assignPointer(&inst.TimeInstant, rhs, identifierMap)
+					case "TimePeriod":
+						__gong__assignPointer(&inst.TimePeriod, rhs, identifierMap)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "SequenceNumber":
+						inst.SequenceNumber = GongExtractInt(rhs)
+					case "MessageMetadata":
+						__gong__assignPointer(&inst.MessageMetadata, rhs, identifierMap)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMMessageType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "SequenceNumber":
+						inst.SequenceNumber = GongExtractInt(rhs)
+					case "MessageMetadata":
+						__gong__assignPointer(&inst.MessageMetadata, rhs, identifierMap)
+					case "AggregationType":
+						inst.AggregationType = GongExtractString(rhs)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMObjectType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
+					case "Interpretation":
+						GongUnmarshallEnum(&inst.Interpretation, rhs)
+					case "SequenceNumber":
+						inst.SequenceNumber = GongExtractInt(rhs)
+					case "CorrectionNumber":
+						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					}
+				case *aixmabstractgmlobjecttypes.AbstractExtensionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Id":
+						inst.Id = GongExtractString(rhs)
+					case "Description":
+						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					}
+				case *aixmabstractgmlobjecttypes.FeatureMetadataPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Owns":
+						inst.Owns = GongExtractBool(rhs)
+					}
+				case *aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Owns":
+						inst.Owns = GongExtractBool(rhs)
+					}
+				case *aixmabstractgmlobjecttypes.MessageMetadataPropertyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Owns":
+						inst.Owns = GongExtractBool(rhs)
+					}
+				case *aixmdatatypes.CodeAircraftCategoryType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAircraftEngineNumberType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAircraftEngineType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAircraftICAOType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAircraftStandType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAircraftType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAircraftWingspanClassType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAirportHeliportCollocationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAirportHeliportDesignatorType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAirportHeliportType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAirportWarningType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeApproachGuidanceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeApproachLightingICAOType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeApproachLightingType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeApronElementType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeApronSectionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeArrestingGearEnergyAbsorbType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeArrestingGearEngageDeviceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeAuthorityRoleType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeBuoyDesignatorType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeBuoyType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeColourType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeCommunicationModeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeContaminationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeDayType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeDeclaredDistanceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeDirectionTurnType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeDirectionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeEquipmentAntiCollisionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeFlightOriginType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeFlightPurposeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeFlightRuleType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeFlightStatusType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeFlightType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeFrictionDeviceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeFrictionEstimateType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeGradeSeparationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeGuidanceLineType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeHelicopterPerformanceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeHoldingCategoryType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeIATAType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeICAOType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeLightHoldingPositionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeLightIntensityType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeLightSourceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeLightingJARType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeLoadingBridgeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeLogicalOperatorType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeMarkingConditionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeMarkingStyleType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeMeteoConditionsType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeMilitaryOperationsType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeMilitaryStatusType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeNavigationEquipmentType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeNavigationSpecificationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeNotePurposeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeOperationAirportHeliportType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeOperationManoeuvringAreaType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodePCNMethodType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodePCNPavementType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodePCNSubgradeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodePCNTyrePressureType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeProtectAreaSectionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRVRReadingType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRVSMType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRoadType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRunwayElementType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRunwayMarkingType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRunwayPointRoleType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRunwayProtectionAreaType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRunwaySectionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeRunwayType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeSideType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeStatusAirportType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeStatusOperationsType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeSurfaceCompositionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeSurfaceConditionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeSurfacePreparationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTLOFSectionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTaxiwayElementType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTaxiwaySectionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTaxiwayType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTelecomNetworkType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTimeEventCombinationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTimeEventType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTimeReferenceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeTransponderType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeUsageLimitationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeVASISType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeValueInterpretationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeVerticalDatumType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeVisualDockingGuidanceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeWakeTurbulenceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeWorkAreaType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.CodeYesNoType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.DateMonthDayType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.DateTimeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.DateType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.DateYearType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.NoNumberType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractInt(rhs)
+					}
+				case *aixmdatatypes.NoSequenceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractInt(rhs)
+					}
+				case *aixmdatatypes.TextAddressType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.TextDesignatorType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.TextInstructionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.TextNameType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.TextNoteType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "Lang":
+						inst.Lang = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.TextPhoneType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.TextPropertyNameType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.TimeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValAngleType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValBearingType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValDepthType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValDistanceSignedType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValDistanceType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValDistanceVerticalType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValDurationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValFLType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractInt(rhs)
+					}
+				case *aixmdatatypes.ValFrictionType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValLCNType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValLightIntensityType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValMagneticVariationChangeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValMagneticVariationType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValPCNType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValPercentType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValPressureType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValSlopeType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValSpeedType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValTemperatureType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
+				case *aixmdatatypes.ValWeightType:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Uom":
+						inst.Uom = GongExtractString(rhs)
+					case "NilReason":
+						inst.NilReason = GongExtractString(rhs)
+					case "EnclosedText":
+						inst.EnclosedText = GongExtractString(rhs)
+					}
 				case *A_extension:
 					switch fieldName {
 					case "Name":
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractAirportHeliportExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportExtension, rhs, identifierMap)
 					}
 				case *A_extension_1:
 					switch fieldName {
@@ -921,6 +19878,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractAirportHeliportAvailabilityExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportAvailabilityExtension, rhs, identifierMap)
 					}
 				case *A_extension_10:
 					switch fieldName {
@@ -928,6 +19889,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractNonMovementAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractNonMovementAreaExtension, rhs, identifierMap)
 					}
 				case *A_extension_11:
 					switch fieldName {
@@ -935,6 +19898,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceCharacteristicsExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceCharacteristicsExtension, rhs, identifierMap)
 					}
 				case *A_extension_12:
 					switch fieldName {
@@ -942,6 +19907,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurveyControlPointExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurveyControlPointExtension, rhs, identifierMap)
 					}
 				case *A_extension_13:
 					switch fieldName {
@@ -949,6 +19916,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractWorkAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractWorkAreaExtension, rhs, identifierMap)
 					}
 				case *A_extension_14:
 					switch fieldName {
@@ -956,6 +19925,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractWorkareaActivityExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractWorkareaActivityExtension, rhs, identifierMap)
 					}
 				case *A_extension_15:
 					switch fieldName {
@@ -963,6 +19936,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractAircraftStandExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAircraftStandExtension, rhs, identifierMap)
 					}
 				case *A_extension_16:
 					switch fieldName {
@@ -970,6 +19945,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractApronExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApronExtension, rhs, identifierMap)
 					}
 				case *A_extension_17:
 					switch fieldName {
@@ -977,6 +19954,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractApronAreaAvailabilityExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApronAreaAvailabilityExtension, rhs, identifierMap)
 					}
 				case *A_extension_18:
 					switch fieldName {
@@ -984,6 +19965,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractUsageConditionExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractUsageConditionExtension, rhs, identifierMap)
+					case "AbstractApronAreaUsageExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApronAreaUsageExtension, rhs, identifierMap)
 					}
 				case *A_extension_19:
 					switch fieldName {
@@ -991,6 +19976,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractApronElementExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApronElementExtension, rhs, identifierMap)
 					}
 				case *A_extension_2:
 					switch fieldName {
@@ -998,6 +19985,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractAirportHeliportCollocationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportCollocationExtension, rhs, identifierMap)
 					}
 				case *A_extension_20:
 					switch fieldName {
@@ -1005,6 +19994,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractDeicingAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractDeicingAreaExtension, rhs, identifierMap)
 					}
 				case *A_extension_21:
 					switch fieldName {
@@ -1012,6 +20003,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPassengerLoadingBridgeExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPassengerLoadingBridgeExtension, rhs, identifierMap)
 					}
 				case *A_extension_22:
 					switch fieldName {
@@ -1019,6 +20012,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRoadExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRoadExtension, rhs, identifierMap)
 					}
 				case *A_extension_23:
 					switch fieldName {
@@ -1026,6 +20021,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTouchDownLiftOffExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTouchDownLiftOffExtension, rhs, identifierMap)
 					}
 				case *A_extension_24:
 					switch fieldName {
@@ -1033,6 +20030,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTouchDownLiftOffSafeAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTouchDownLiftOffSafeAreaExtension, rhs, identifierMap)
+					case "AbstractAirportHeliportProtectionAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportProtectionAreaExtension, rhs, identifierMap)
 					}
 				case *A_extension_25:
 					switch fieldName {
@@ -1040,6 +20041,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractApproachLightingSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApproachLightingSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_26:
 					switch fieldName {
@@ -1047,6 +20052,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractApronLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApronLightSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_27:
 					switch fieldName {
@@ -1054,6 +20063,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractGroundLightingAvailabilityExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightingAvailabilityExtension, rhs, identifierMap)
 					}
 				case *A_extension_28:
 					switch fieldName {
@@ -1061,6 +20074,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractGuidanceLineLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGuidanceLineLightSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_29:
 					switch fieldName {
@@ -1068,6 +20085,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayDirectionLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayDirectionLightSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_3:
 					switch fieldName {
@@ -1075,6 +20096,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractAirportHeliportResponsibilityOrganisationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportResponsibilityOrganisationExtension, rhs, identifierMap)
 					}
 				case *A_extension_30:
 					switch fieldName {
@@ -1082,6 +20107,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayProtectAreaLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayProtectAreaLightSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_31:
 					switch fieldName {
@@ -1089,6 +20118,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTaxiHoldingPositionLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiHoldingPositionLightSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_32:
 					switch fieldName {
@@ -1096,6 +20129,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTaxiwayLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiwayLightSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_33:
 					switch fieldName {
@@ -1103,6 +20140,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTouchDownLiftOffLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTouchDownLiftOffLightSystemExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_34:
 					switch fieldName {
@@ -1110,6 +20151,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractAirportProtectionAreaMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportProtectionAreaMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_35:
 					switch fieldName {
@@ -1117,6 +20162,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractApronMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApronMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_36:
 					switch fieldName {
@@ -1124,6 +20173,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractDeicingAreaMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractDeicingAreaMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_37:
 					switch fieldName {
@@ -1131,6 +20184,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractGuidanceLineMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGuidanceLineMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_38:
 					switch fieldName {
@@ -1138,6 +20195,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractMarkingElementExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingElementExtension, rhs, identifierMap)
 					}
 				case *A_extension_39:
 					switch fieldName {
@@ -1145,6 +20204,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_4:
 					switch fieldName {
@@ -1152,6 +20215,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractUsageConditionExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractUsageConditionExtension, rhs, identifierMap)
+					case "AbstractAirportHeliportUsageExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportUsageExtension, rhs, identifierMap)
 					}
 				case *A_extension_40:
 					switch fieldName {
@@ -1159,6 +20226,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractStandMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractStandMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_41:
 					switch fieldName {
@@ -1166,6 +20237,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTaxiHoldingPositionMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiHoldingPositionMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_42:
 					switch fieldName {
@@ -1173,6 +20248,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTaxiwayMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiwayMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_43:
 					switch fieldName {
@@ -1180,6 +20259,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTouchDownLiftOffMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTouchDownLiftOffMarkingExtension, rhs, identifierMap)
+					case "AbstractMarkingExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingExtension, rhs, identifierMap)
 					}
 				case *A_extension_44:
 					switch fieldName {
@@ -1187,6 +20270,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractArrestingGearExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractArrestingGearExtension, rhs, identifierMap)
 					}
 				case *A_extension_45:
 					switch fieldName {
@@ -1194,6 +20279,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractManoeuvringAreaAvailabilityExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractManoeuvringAreaAvailabilityExtension, rhs, identifierMap)
 					}
 				case *A_extension_46:
 					switch fieldName {
@@ -1201,6 +20290,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractUsageConditionExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractUsageConditionExtension, rhs, identifierMap)
+					case "AbstractManoeuvringAreaUsageExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractManoeuvringAreaUsageExtension, rhs, identifierMap)
 					}
 				case *A_extension_47:
 					switch fieldName {
@@ -1208,6 +20301,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractNavaidEquipmentDistanceExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractNavaidEquipmentDistanceExtension, rhs, identifierMap)
 					}
 				case *A_extension_48:
 					switch fieldName {
@@ -1215,6 +20310,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayExtension, rhs, identifierMap)
 					}
 				case *A_extension_49:
 					switch fieldName {
@@ -1222,6 +20319,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayBlastPadExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayBlastPadExtension, rhs, identifierMap)
 					}
 				case *A_extension_5:
 					switch fieldName {
@@ -1229,6 +20328,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractAirportHotSpotExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHotSpotExtension, rhs, identifierMap)
 					}
 				case *A_extension_50:
 					switch fieldName {
@@ -1236,6 +20337,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayCentrelinePointExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayCentrelinePointExtension, rhs, identifierMap)
 					}
 				case *A_extension_51:
 					switch fieldName {
@@ -1243,6 +20346,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayDeclaredDistanceExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayDeclaredDistanceExtension, rhs, identifierMap)
 					}
 				case *A_extension_52:
 					switch fieldName {
@@ -1250,6 +20355,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractRunwayDeclaredDistanceValueExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayDeclaredDistanceValueExtension, rhs, identifierMap)
 					}
 				case *A_extension_53:
 					switch fieldName {
@@ -1257,6 +20366,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayDirectionExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayDirectionExtension, rhs, identifierMap)
 					}
 				case *A_extension_54:
 					switch fieldName {
@@ -1264,6 +20375,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayElementExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayElementExtension, rhs, identifierMap)
 					}
 				case *A_extension_55:
 					switch fieldName {
@@ -1271,6 +20384,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayProtectAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayProtectAreaExtension, rhs, identifierMap)
+					case "AbstractAirportHeliportProtectionAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportProtectionAreaExtension, rhs, identifierMap)
 					}
 				case *A_extension_56:
 					switch fieldName {
@@ -1278,6 +20395,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRunwayVisualRangeExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayVisualRangeExtension, rhs, identifierMap)
 					}
 				case *A_extension_57:
 					switch fieldName {
@@ -1285,6 +20404,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractVisualGlideSlopeIndicatorExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractVisualGlideSlopeIndicatorExtension, rhs, identifierMap)
+					case "AbstractGroundLightSystemExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGroundLightSystemExtension, rhs, identifierMap)
 					}
 				case *A_extension_58:
 					switch fieldName {
@@ -1292,6 +20415,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractFloatingDockSiteExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractFloatingDockSiteExtension, rhs, identifierMap)
 					}
 				case *A_extension_59:
 					switch fieldName {
@@ -1299,6 +20424,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractMarkingBuoyExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMarkingBuoyExtension, rhs, identifierMap)
 					}
 				case *A_extension_6:
 					switch fieldName {
@@ -1306,6 +20433,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractAltimeterSourceExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAltimeterSourceExtension, rhs, identifierMap)
 					}
 				case *A_extension_60:
 					switch fieldName {
@@ -1313,6 +20442,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSeaplaneLandingAreaExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSeaplaneLandingAreaExtension, rhs, identifierMap)
 					}
 				case *A_extension_61:
 					switch fieldName {
@@ -1320,6 +20451,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSeaplaneRampSiteExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSeaplaneRampSiteExtension, rhs, identifierMap)
 					}
 				case *A_extension_62:
 					switch fieldName {
@@ -1327,6 +20460,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationExtension, rhs, identifierMap)
+					case "AbstractAircraftStandContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAircraftStandContaminationExtension, rhs, identifierMap)
 					}
 				case *A_extension_63:
 					switch fieldName {
@@ -1334,6 +20471,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationExtension, rhs, identifierMap)
+					case "AbstractAirportHeliportContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAirportHeliportContaminationExtension, rhs, identifierMap)
 					}
 				case *A_extension_64:
 					switch fieldName {
@@ -1341,6 +20482,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationExtension, rhs, identifierMap)
+					case "AbstractApronContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractApronContaminationExtension, rhs, identifierMap)
 					}
 				case *A_extension_65:
 					switch fieldName {
@@ -1348,6 +20493,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractRidgeExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRidgeExtension, rhs, identifierMap)
 					}
 				case *A_extension_66:
 					switch fieldName {
@@ -1355,6 +20502,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationExtension, rhs, identifierMap)
+					case "AbstractRunwayContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwayContaminationExtension, rhs, identifierMap)
 					}
 				case *A_extension_67:
 					switch fieldName {
@@ -1362,6 +20513,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationExtension, rhs, identifierMap)
+					case "AbstractRunwaySectionContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractRunwaySectionContaminationExtension, rhs, identifierMap)
 					}
 				case *A_extension_68:
 					switch fieldName {
@@ -1369,6 +20524,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationLayerExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationLayerExtension, rhs, identifierMap)
 					}
 				case *A_extension_69:
 					switch fieldName {
@@ -1376,6 +20533,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationExtension, rhs, identifierMap)
+					case "AbstractTaxiwayContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiwayContaminationExtension, rhs, identifierMap)
 					}
 				case *A_extension_7:
 					switch fieldName {
@@ -1383,6 +20544,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractAltimeterSourceStatusExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAltimeterSourceStatusExtension, rhs, identifierMap)
 					}
 				case *A_extension_70:
 					switch fieldName {
@@ -1390,6 +20555,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractSurfaceContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractSurfaceContaminationExtension, rhs, identifierMap)
+					case "AbstractTouchDownLiftOffContaminationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTouchDownLiftOffContaminationExtension, rhs, identifierMap)
 					}
 				case *A_extension_71:
 					switch fieldName {
@@ -1397,6 +20566,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractGuidanceLineExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractGuidanceLineExtension, rhs, identifierMap)
 					}
 				case *A_extension_72:
 					switch fieldName {
@@ -1404,6 +20575,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTaxiHoldingPositionExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiHoldingPositionExtension, rhs, identifierMap)
 					}
 				case *A_extension_73:
 					switch fieldName {
@@ -1411,6 +20584,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTaxiwayExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiwayExtension, rhs, identifierMap)
 					}
 				case *A_extension_74:
 					switch fieldName {
@@ -1418,6 +20593,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTaxiwayElementExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTaxiwayElementExtension, rhs, identifierMap)
 					}
 				case *A_extension_75:
 					switch fieldName {
@@ -1425,6 +20602,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractElevatedCurveExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractElevatedCurveExtension, rhs, identifierMap)
 					}
 				case *A_extension_76:
 					switch fieldName {
@@ -1432,6 +20611,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractElevatedPointExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractElevatedPointExtension, rhs, identifierMap)
 					}
 				case *A_extension_77:
 					switch fieldName {
@@ -1439,6 +20620,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractElevatedSurfaceExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractElevatedSurfaceExtension, rhs, identifierMap)
 					}
 				case *A_extension_78:
 					switch fieldName {
@@ -1446,6 +20629,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractLinguisticNoteExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractLinguisticNoteExtension, rhs, identifierMap)
 					}
 				case *A_extension_79:
 					switch fieldName {
@@ -1453,6 +20638,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractNoteExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractNoteExtension, rhs, identifierMap)
 					}
 				case *A_extension_8:
 					switch fieldName {
@@ -1460,6 +20647,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractCityExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractCityExtension, rhs, identifierMap)
 					}
 				case *A_extension_80:
 					switch fieldName {
@@ -1467,6 +20656,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractContactInformationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractContactInformationExtension, rhs, identifierMap)
 					}
 				case *A_extension_81:
 					switch fieldName {
@@ -1474,6 +20665,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractOnlineContactExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractOnlineContactExtension, rhs, identifierMap)
 					}
 				case *A_extension_82:
 					switch fieldName {
@@ -1481,6 +20676,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractPostalAddressExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPostalAddressExtension, rhs, identifierMap)
 					}
 				case *A_extension_83:
 					switch fieldName {
@@ -1488,6 +20687,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractTelephoneContactExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTelephoneContactExtension, rhs, identifierMap)
 					}
 				case *A_extension_84:
 					switch fieldName {
@@ -1495,6 +20698,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractAircraftCharacteristicExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractAircraftCharacteristicExtension, rhs, identifierMap)
 					}
 				case *A_extension_85:
 					switch fieldName {
@@ -1502,6 +20707,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractFlightCharacteristicExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractFlightCharacteristicExtension, rhs, identifierMap)
 					}
 				case *A_extension_86:
 					switch fieldName {
@@ -1509,6 +20716,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractLightElementExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractLightElementExtension, rhs, identifierMap)
 					}
 				case *A_extension_87:
 					switch fieldName {
@@ -1516,6 +20725,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractLightElementStatusExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractLightElementStatusExtension, rhs, identifierMap)
 					}
 				case *A_extension_88:
 					switch fieldName {
@@ -1523,6 +20736,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractMeteorologyExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractMeteorologyExtension, rhs, identifierMap)
 					}
 				case *A_extension_89:
 					switch fieldName {
@@ -1530,6 +20745,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractTimesheetExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractTimesheetExtension, rhs, identifierMap)
 					}
 				case *A_extension_9:
 					switch fieldName {
@@ -1537,6 +20754,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Owns":
 						inst.Owns = GongExtractBool(rhs)
+					case "AbstractPropertiesWithScheduleExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractPropertiesWithScheduleExtension, rhs, identifierMap)
+					case "AbstractConditionCombinationExtension":
+						__gong__assignSliceOfPointers(&inst.AbstractConditionCombinationExtension, rhs, identifierMap)
 					}
 				case *AbstractAirportHeliportProtectionAreaType:
 					switch fieldName {
@@ -1546,6 +20767,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					}
 				case *AbstractGroundLightSystemType:
 					switch fieldName {
@@ -1555,6 +20784,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					}
 				case *AbstractMarkingType:
 					switch fieldName {
@@ -1564,6 +20801,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					}
 				case *AbstractPropertiesWithScheduleType:
 					switch fieldName {
@@ -1573,6 +20818,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					}
 				case *AbstractSurfaceContaminationType:
 					switch fieldName {
@@ -1582,6 +20831,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					}
 				case *AbstractUsageConditionType:
 					switch fieldName {
@@ -1591,6 +20844,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					}
 				case *AircraftCharacteristicPropertyType:
 					switch fieldName {
@@ -1609,6 +20866,52 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Engine":
+						__gong__assignPointer(&inst.Engine, rhs, identifierMap)
+					case "NumberEngine":
+						__gong__assignPointer(&inst.NumberEngine, rhs, identifierMap)
+					case "TypeAircraftICAO":
+						__gong__assignPointer(&inst.TypeAircraftICAO, rhs, identifierMap)
+					case "AircraftLandingCategory":
+						__gong__assignPointer(&inst.AircraftLandingCategory, rhs, identifierMap)
+					case "WingSpan":
+						__gong__assignPointer(&inst.WingSpan, rhs, identifierMap)
+					case "WingSpanInterpretation":
+						__gong__assignPointer(&inst.WingSpanInterpretation, rhs, identifierMap)
+					case "ClassWingSpan":
+						__gong__assignPointer(&inst.ClassWingSpan, rhs, identifierMap)
+					case "Weight":
+						__gong__assignPointer(&inst.Weight, rhs, identifierMap)
+					case "WeightInterpretation":
+						__gong__assignPointer(&inst.WeightInterpretation, rhs, identifierMap)
+					case "Passengers":
+						__gong__assignPointer(&inst.Passengers, rhs, identifierMap)
+					case "PassengersInterpretation":
+						__gong__assignPointer(&inst.PassengersInterpretation, rhs, identifierMap)
+					case "Speed":
+						__gong__assignPointer(&inst.Speed, rhs, identifierMap)
+					case "SpeedInterpretation":
+						__gong__assignPointer(&inst.SpeedInterpretation, rhs, identifierMap)
+					case "WakeTurbulence":
+						__gong__assignPointer(&inst.WakeTurbulence, rhs, identifierMap)
+					case "NavigationEquipment":
+						__gong__assignPointer(&inst.NavigationEquipment, rhs, identifierMap)
+					case "NavigationSpecification":
+						__gong__assignPointer(&inst.NavigationSpecification, rhs, identifierMap)
+					case "VerticalSeparationCapability":
+						__gong__assignPointer(&inst.VerticalSeparationCapability, rhs, identifierMap)
+					case "AntiCollisionAndSeparationEquipment":
+						__gong__assignPointer(&inst.AntiCollisionAndSeparationEquipment, rhs, identifierMap)
+					case "CommunicationEquipment":
+						__gong__assignPointer(&inst.CommunicationEquipment, rhs, identifierMap)
+					case "SurveillanceEquipment":
+						__gong__assignPointer(&inst.SurveillanceEquipment, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "Extension":
@@ -1631,6 +20934,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ObservationTime":
+						__gong__assignPointer(&inst.ObservationTime, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
+					case "FrictionCoefficient":
+						__gong__assignPointer(&inst.FrictionCoefficient, rhs, identifierMap)
+					case "FrictionEstimation":
+						__gong__assignPointer(&inst.FrictionEstimation, rhs, identifierMap)
+					case "FrictionDevice":
+						__gong__assignPointer(&inst.FrictionDevice, rhs, identifierMap)
+					case "ObscuredLights":
+						__gong__assignPointer(&inst.ObscuredLights, rhs, identifierMap)
+					case "FurtherClearanceTime":
+						__gong__assignPointer(&inst.FurtherClearanceTime, rhs, identifierMap)
+					case "FurtherTotalClearance":
+						__gong__assignPointer(&inst.FurtherTotalClearance, rhs, identifierMap)
+					case "NextObservationTime":
+						__gong__assignPointer(&inst.NextObservationTime, rhs, identifierMap)
+					case "Proportion":
+						__gong__assignPointer(&inst.Proportion, rhs, identifierMap)
 					case "CriticalRidge":
 						__gong__assignSliceOfPointers(&inst.CriticalRidge, rhs, identifierMap)
 					case "Layer":
@@ -1680,12 +21007,28 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "VisualDockingSystem":
+						__gong__assignPointer(&inst.VisualDockingSystem, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "Location":
@@ -1711,6 +21054,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -1731,12 +21082,20 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "OperationalStatus":
+						__gong__assignPointer(&inst.OperationalStatus, rhs, identifierMap)
+					case "Warning":
+						__gong__assignPointer(&inst.Warning, rhs, identifierMap)
 					case "Usage":
 						__gong__assignSliceOfPointers(&inst.Usage, rhs, identifierMap)
 					case "Extension":
@@ -1759,12 +21118,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
 					case "HostAirport":
 						__gong__assignPointer(&inst.HostAirport, rhs, identifierMap)
 					case "DependentAirport":
@@ -1782,6 +21153,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -1802,6 +21181,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ObservationTime":
+						__gong__assignPointer(&inst.ObservationTime, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
+					case "FrictionCoefficient":
+						__gong__assignPointer(&inst.FrictionCoefficient, rhs, identifierMap)
+					case "FrictionEstimation":
+						__gong__assignPointer(&inst.FrictionEstimation, rhs, identifierMap)
+					case "FrictionDevice":
+						__gong__assignPointer(&inst.FrictionDevice, rhs, identifierMap)
+					case "ObscuredLights":
+						__gong__assignPointer(&inst.ObscuredLights, rhs, identifierMap)
+					case "FurtherClearanceTime":
+						__gong__assignPointer(&inst.FurtherClearanceTime, rhs, identifierMap)
+					case "FurtherTotalClearance":
+						__gong__assignPointer(&inst.FurtherTotalClearance, rhs, identifierMap)
+					case "NextObservationTime":
+						__gong__assignPointer(&inst.NextObservationTime, rhs, identifierMap)
+					case "Proportion":
+						__gong__assignPointer(&inst.Proportion, rhs, identifierMap)
 					case "CriticalRidge":
 						__gong__assignSliceOfPointers(&inst.CriticalRidge, rhs, identifierMap)
 					case "Layer":
@@ -1874,12 +21277,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "Role":
+						__gong__assignPointer(&inst.Role, rhs, identifierMap)
 					case "TheOrganisationAuthority":
 						__gong__assignPointer(&inst.TheOrganisationAuthority, rhs, identifierMap)
 					case "Extension":
@@ -1902,12 +21311,72 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "LocationIndicatorICAO":
+						__gong__assignPointer(&inst.LocationIndicatorICAO, rhs, identifierMap)
+					case "DesignatorIATA":
+						__gong__assignPointer(&inst.DesignatorIATA, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "CertifiedICAO":
+						__gong__assignPointer(&inst.CertifiedICAO, rhs, identifierMap)
+					case "PrivateUse":
+						__gong__assignPointer(&inst.PrivateUse, rhs, identifierMap)
+					case "ControlType":
+						__gong__assignPointer(&inst.ControlType, rhs, identifierMap)
+					case "FieldElevation":
+						__gong__assignPointer(&inst.FieldElevation, rhs, identifierMap)
+					case "FieldElevationAccuracy":
+						__gong__assignPointer(&inst.FieldElevationAccuracy, rhs, identifierMap)
+					case "VerticalDatum":
+						__gong__assignPointer(&inst.VerticalDatum, rhs, identifierMap)
+					case "MagneticVariation":
+						__gong__assignPointer(&inst.MagneticVariation, rhs, identifierMap)
+					case "MagneticVariationAccuracy":
+						__gong__assignPointer(&inst.MagneticVariationAccuracy, rhs, identifierMap)
+					case "DateMagneticVariation":
+						__gong__assignPointer(&inst.DateMagneticVariation, rhs, identifierMap)
+					case "MagneticVariationChange":
+						__gong__assignPointer(&inst.MagneticVariationChange, rhs, identifierMap)
+					case "ReferenceTemperature":
+						__gong__assignPointer(&inst.ReferenceTemperature, rhs, identifierMap)
+					case "AltimeterCheckLocation":
+						__gong__assignPointer(&inst.AltimeterCheckLocation, rhs, identifierMap)
+					case "SecondaryPowerSupply":
+						__gong__assignPointer(&inst.SecondaryPowerSupply, rhs, identifierMap)
+					case "WindDirectionIndicator":
+						__gong__assignPointer(&inst.WindDirectionIndicator, rhs, identifierMap)
+					case "LandingDirectionIndicator":
+						__gong__assignPointer(&inst.LandingDirectionIndicator, rhs, identifierMap)
+					case "TransitionAltitude":
+						__gong__assignPointer(&inst.TransitionAltitude, rhs, identifierMap)
+					case "TransitionLevel":
+						__gong__assignPointer(&inst.TransitionLevel, rhs, identifierMap)
+					case "LowestTemperature":
+						__gong__assignPointer(&inst.LowestTemperature, rhs, identifierMap)
+					case "Abandoned":
+						__gong__assignPointer(&inst.Abandoned, rhs, identifierMap)
+					case "CertificationDate":
+						__gong__assignPointer(&inst.CertificationDate, rhs, identifierMap)
+					case "CertificationExpirationDate":
+						__gong__assignPointer(&inst.CertificationExpirationDate, rhs, identifierMap)
 					case "Contaminant":
 						__gong__assignSliceOfPointers(&inst.Contaminant, rhs, identifierMap)
 					case "ServedCity":
@@ -1937,6 +21406,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -1957,12 +21434,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "PriorPermission":
+						__gong__assignPointer(&inst.PriorPermission, rhs, identifierMap)
 					case "Contact":
 						__gong__assignSliceOfPointers(&inst.Contact, rhs, identifierMap)
 					case "Selection":
 						__gong__assignPointer(&inst.Selection, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Operation":
+						__gong__assignPointer(&inst.Operation, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -1983,12 +21470,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Instruction":
+						__gong__assignPointer(&inst.Instruction, rhs, identifierMap)
 					case "Area":
 						__gong__assignPointer(&inst.Area, rhs, identifierMap)
 					case "AffectedAirport":
@@ -2006,6 +21507,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2026,16 +21535,32 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "MarkingLocation":
+						__gong__assignPointer(&inst.MarkingLocation, rhs, identifierMap)
 					case "MarkedProtectionArea":
 						__gong__assignPointer(&inst.MarkedProtectionArea, rhs, identifierMap)
 					case "Extension":
@@ -2049,6 +21574,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2115,12 +21648,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "OperationalStatus":
+						__gong__assignPointer(&inst.OperationalStatus, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -2141,12 +21680,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "IsRemote":
+						__gong__assignPointer(&inst.IsRemote, rhs, identifierMap)
+					case "IsPrimary":
+						__gong__assignPointer(&inst.IsPrimary, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
@@ -2162,6 +21715,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2182,18 +21743,44 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "ClassICAO":
+						__gong__assignPointer(&inst.ClassICAO, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "SequencedFlashing":
+						__gong__assignPointer(&inst.SequencedFlashing, rhs, identifierMap)
+					case "AlignmentIndicator":
+						__gong__assignPointer(&inst.AlignmentIndicator, rhs, identifierMap)
 					case "ServedRunwayDirection":
 						__gong__assignPointer(&inst.ServedRunwayDirection, rhs, identifierMap)
 					case "Extension":
@@ -2207,6 +21794,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2227,12 +21822,20 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "OperationalStatus":
+						__gong__assignPointer(&inst.OperationalStatus, rhs, identifierMap)
+					case "Warning":
+						__gong__assignPointer(&inst.Warning, rhs, identifierMap)
 					case "Usage":
 						__gong__assignSliceOfPointers(&inst.Usage, rhs, identifierMap)
 					case "Extension":
@@ -2255,6 +21858,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "PriorPermission":
+						__gong__assignPointer(&inst.PriorPermission, rhs, identifierMap)
 					case "Contact":
 						__gong__assignSliceOfPointers(&inst.Contact, rhs, identifierMap)
 					case "Selection":
@@ -2281,6 +21892,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ObservationTime":
+						__gong__assignPointer(&inst.ObservationTime, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
+					case "FrictionCoefficient":
+						__gong__assignPointer(&inst.FrictionCoefficient, rhs, identifierMap)
+					case "FrictionEstimation":
+						__gong__assignPointer(&inst.FrictionEstimation, rhs, identifierMap)
+					case "FrictionDevice":
+						__gong__assignPointer(&inst.FrictionDevice, rhs, identifierMap)
+					case "ObscuredLights":
+						__gong__assignPointer(&inst.ObscuredLights, rhs, identifierMap)
+					case "FurtherClearanceTime":
+						__gong__assignPointer(&inst.FurtherClearanceTime, rhs, identifierMap)
+					case "FurtherTotalClearance":
+						__gong__assignPointer(&inst.FurtherTotalClearance, rhs, identifierMap)
+					case "NextObservationTime":
+						__gong__assignPointer(&inst.NextObservationTime, rhs, identifierMap)
+					case "Proportion":
+						__gong__assignPointer(&inst.Proportion, rhs, identifierMap)
 					case "CriticalRidge":
 						__gong__assignSliceOfPointers(&inst.CriticalRidge, rhs, identifierMap)
 					case "Layer":
@@ -2330,12 +21965,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "JetwayAvailability":
+						__gong__assignPointer(&inst.JetwayAvailability, rhs, identifierMap)
+					case "TowingAvailability":
+						__gong__assignPointer(&inst.TowingAvailability, rhs, identifierMap)
+					case "DockingAvailability":
+						__gong__assignPointer(&inst.DockingAvailability, rhs, identifierMap)
+					case "GroundPowerAvailability":
+						__gong__assignPointer(&inst.GroundPowerAvailability, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
 					case "AssociatedApron":
 						__gong__assignPointer(&inst.AssociatedApron, rhs, identifierMap)
 					case "SurfaceProperties":
@@ -2359,6 +22018,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2379,18 +22046,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Position":
+						__gong__assignPointer(&inst.Position, rhs, identifierMap)
 					case "LightedApron":
 						__gong__assignPointer(&inst.LightedApron, rhs, identifierMap)
 					case "Extension":
@@ -2404,6 +22089,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2424,16 +22117,32 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "MarkingLocation":
+						__gong__assignPointer(&inst.MarkingLocation, rhs, identifierMap)
 					case "MarkedApron":
 						__gong__assignPointer(&inst.MarkedApron, rhs, identifierMap)
 					case "Extension":
@@ -2447,6 +22156,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2490,12 +22207,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Abandoned":
+						__gong__assignPointer(&inst.Abandoned, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "AssociatedAirportHeliport":
@@ -2517,6 +22246,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2537,12 +22274,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Status":
+						__gong__assignPointer(&inst.Status, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
+					case "EngageDevice":
+						__gong__assignPointer(&inst.EngageDevice, rhs, identifierMap)
+					case "AbsorbType":
+						__gong__assignPointer(&inst.AbsorbType, rhs, identifierMap)
+					case "Bidirectional":
+						__gong__assignPointer(&inst.Bidirectional, rhs, identifierMap)
+					case "Location":
+						__gong__assignPointer(&inst.Location, rhs, identifierMap)
 					case "RunwayDirection":
 						__gong__assignSliceOfPointers(&inst.RunwayDirection, rhs, identifierMap)
 					case "SurfaceProperties":
@@ -2566,6 +22327,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2586,6 +22355,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "Extension":
@@ -2608,12 +22381,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "LogicalOperator":
+						__gong__assignPointer(&inst.LogicalOperator, rhs, identifierMap)
 					case "Weather":
 						__gong__assignSliceOfPointers(&inst.Weather, rhs, identifierMap)
 					case "Aircraft":
@@ -2642,6 +22421,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Title":
+						__gong__assignPointer(&inst.Title, rhs, identifierMap)
 					case "Address":
 						__gong__assignSliceOfPointers(&inst.Address, rhs, identifierMap)
 					case "NetworkNode":
@@ -2661,8 +22446,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "SrsName":
 						inst.SrsName = GongExtractString(rhs)
+					case "Segments":
+						__gong__assignPointer(&inst.Segments, rhs, identifierMap)
+					case "HorizontalAccuracy":
+						__gong__assignPointer(&inst.HorizontalAccuracy, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					}
@@ -2683,12 +22476,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
@@ -2706,6 +22513,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2749,12 +22564,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
 					case "AssociatedApron":
 						__gong__assignPointer(&inst.AssociatedApron, rhs, identifierMap)
 					case "TaxiwayLocation":
@@ -2780,6 +22605,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2800,10 +22633,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "SrsName":
 						inst.SrsName = GongExtractString(rhs)
+					case "Segments":
+						__gong__assignPointer(&inst.Segments, rhs, identifierMap)
+					case "HorizontalAccuracy":
+						__gong__assignPointer(&inst.HorizontalAccuracy, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Elevation":
+						__gong__assignPointer(&inst.Elevation, rhs, identifierMap)
+					case "GeoidUndulation":
+						__gong__assignPointer(&inst.GeoidUndulation, rhs, identifierMap)
+					case "VerticalDatum":
+						__gong__assignPointer(&inst.VerticalDatum, rhs, identifierMap)
+					case "VerticalAccuracy":
+						__gong__assignPointer(&inst.VerticalAccuracy, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -2824,10 +22673,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "SrsName":
 						inst.SrsName = GongExtractString(rhs)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					case "HorizontalAccuracy":
+						__gong__assignPointer(&inst.HorizontalAccuracy, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Elevation":
+						__gong__assignPointer(&inst.Elevation, rhs, identifierMap)
+					case "GeoidUndulation":
+						__gong__assignPointer(&inst.GeoidUndulation, rhs, identifierMap)
+					case "VerticalDatum":
+						__gong__assignPointer(&inst.VerticalDatum, rhs, identifierMap)
+					case "VerticalAccuracy":
+						__gong__assignPointer(&inst.VerticalAccuracy, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -2848,10 +22713,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "SrsName":
 						inst.SrsName = GongExtractString(rhs)
+					case "Patches":
+						__gong__assignPointer(&inst.Patches, rhs, identifierMap)
+					case "HorizontalAccuracy":
+						__gong__assignPointer(&inst.HorizontalAccuracy, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Elevation":
+						__gong__assignPointer(&inst.Elevation, rhs, identifierMap)
+					case "GeoidUndulation":
+						__gong__assignPointer(&inst.GeoidUndulation, rhs, identifierMap)
+					case "VerticalDatum":
+						__gong__assignPointer(&inst.VerticalDatum, rhs, identifierMap)
+					case "VerticalAccuracy":
+						__gong__assignPointer(&inst.VerticalAccuracy, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -2872,6 +22753,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Rule":
+						__gong__assignPointer(&inst.Rule, rhs, identifierMap)
+					case "Status":
+						__gong__assignPointer(&inst.Status, rhs, identifierMap)
+					case "Military":
+						__gong__assignPointer(&inst.Military, rhs, identifierMap)
+					case "Origin":
+						__gong__assignPointer(&inst.Origin, rhs, identifierMap)
+					case "Purpose":
+						__gong__assignPointer(&inst.Purpose, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "Extension":
@@ -2917,12 +22814,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
 					case "Extent":
 						__gong__assignPointer(&inst.Extent, rhs, identifierMap)
 					case "Annotation":
@@ -2938,6 +22845,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -2958,12 +22873,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "OperationalStatus":
+						__gong__assignPointer(&inst.OperationalStatus, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -2984,12 +22905,28 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
@@ -3009,6 +22946,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3029,12 +22974,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
@@ -3052,6 +23011,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3095,12 +23062,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "MaxSpeed":
+						__gong__assignPointer(&inst.MaxSpeed, rhs, identifierMap)
+					case "UsageDirection":
+						__gong__assignPointer(&inst.UsageDirection, rhs, identifierMap)
 					case "ConnectedTouchDownLiftOff":
 						__gong__assignSliceOfPointers(&inst.ConnectedTouchDownLiftOff, rhs, identifierMap)
 					case "ConnectedRunwayCentrelinePoint":
@@ -3126,6 +23111,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3155,12 +23148,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "Status":
+						__gong__assignPointer(&inst.Status, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -3172,6 +23171,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Intensity":
+						__gong__assignPointer(&inst.Intensity, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
 					case "Location":
 						__gong__assignPointer(&inst.Location, rhs, identifierMap)
 					case "Annotation":
@@ -3198,6 +23209,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Note":
+						__gong__assignPointer(&inst.Note, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -3218,12 +23235,20 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "OperationalStatus":
+						__gong__assignPointer(&inst.OperationalStatus, rhs, identifierMap)
+					case "Warning":
+						__gong__assignPointer(&inst.Warning, rhs, identifierMap)
 					case "Usage":
 						__gong__assignSliceOfPointers(&inst.Usage, rhs, identifierMap)
 					case "Extension":
@@ -3246,12 +23271,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "PriorPermission":
+						__gong__assignPointer(&inst.PriorPermission, rhs, identifierMap)
 					case "Contact":
 						__gong__assignSliceOfPointers(&inst.Contact, rhs, identifierMap)
 					case "Selection":
 						__gong__assignPointer(&inst.Selection, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Operation":
+						__gong__assignPointer(&inst.Operation, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -3272,12 +23307,28 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "TheSeaplaneLandingArea":
 						__gong__assignPointer(&inst.TheSeaplaneLandingArea, rhs, identifierMap)
 					case "Location":
@@ -3295,6 +23346,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3315,6 +23374,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
+					case "Style":
+						__gong__assignPointer(&inst.Style, rhs, identifierMap)
 					case "Extent_curveExtent":
 						__gong__assignPointer(&inst.Extent_curveExtent, rhs, identifierMap)
 					case "Extent_surfaceExtent":
@@ -3343,6 +23410,20 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "FlightConditions":
+						__gong__assignPointer(&inst.FlightConditions, rhs, identifierMap)
+					case "Visibility":
+						__gong__assignPointer(&inst.Visibility, rhs, identifierMap)
+					case "VisibilityInterpretation":
+						__gong__assignPointer(&inst.VisibilityInterpretation, rhs, identifierMap)
+					case "RunwayVisualRange":
+						__gong__assignPointer(&inst.RunwayVisualRange, rhs, identifierMap)
+					case "RunwayVisualRangeInterpretation":
+						__gong__assignPointer(&inst.RunwayVisualRangeInterpretation, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "Extension":
@@ -3365,6 +23446,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Distance":
+						__gong__assignPointer(&inst.Distance, rhs, identifierMap)
+					case "DistanceAccuracy":
+						__gong__assignPointer(&inst.DistanceAccuracy, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "TheNavaidEquipment":
@@ -3412,12 +23501,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
 					case "AssociatedAirportHeliport":
 						__gong__assignPointer(&inst.AssociatedAirportHeliport, rhs, identifierMap)
 					case "Extent":
@@ -3435,6 +23534,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3455,6 +23562,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "PropertyName":
+						__gong__assignPointer(&inst.PropertyName, rhs, identifierMap)
+					case "Purpose":
+						__gong__assignPointer(&inst.Purpose, rhs, identifierMap)
 					case "TranslatedNote":
 						__gong__assignSliceOfPointers(&inst.TranslatedNote, rhs, identifierMap)
 					case "Extension":
@@ -3477,12 +23592,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "Network":
+						__gong__assignPointer(&inst.Network, rhs, identifierMap)
+					case "Linkage":
+						__gong__assignPointer(&inst.Linkage, rhs, identifierMap)
+					case "Protocol":
+						__gong__assignPointer(&inst.Protocol, rhs, identifierMap)
+					case "EMail":
+						__gong__assignPointer(&inst.EMail, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -3526,12 +23653,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
 					case "Extent":
 						__gong__assignPointer(&inst.Extent, rhs, identifierMap)
 					case "AssociatedStand":
@@ -3549,6 +23688,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3560,8 +23707,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "SrsName":
 						inst.SrsName = GongExtractString(rhs)
+					case "Pos":
+						__gong__assignPointer(&inst.Pos, rhs, identifierMap)
+					case "HorizontalAccuracy":
+						__gong__assignPointer(&inst.HorizontalAccuracy, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					}
@@ -3582,12 +23737,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "DeliveryPoint":
+						__gong__assignPointer(&inst.DeliveryPoint, rhs, identifierMap)
+					case "City":
+						__gong__assignPointer(&inst.City, rhs, identifierMap)
+					case "AdministrativeArea":
+						__gong__assignPointer(&inst.AdministrativeArea, rhs, identifierMap)
+					case "PostalCode":
+						__gong__assignPointer(&inst.PostalCode, rhs, identifierMap)
+					case "Country":
+						__gong__assignPointer(&inst.Country, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -3608,6 +23777,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Side":
+						__gong__assignPointer(&inst.Side, rhs, identifierMap)
+					case "Distance":
+						__gong__assignPointer(&inst.Distance, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "Extension":
@@ -3630,12 +23809,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Status":
+						__gong__assignPointer(&inst.Status, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Abandoned":
+						__gong__assignPointer(&inst.Abandoned, rhs, identifierMap)
 					case "AssociatedAirport":
 						__gong__assignPointer(&inst.AssociatedAirport, rhs, identifierMap)
 					case "SurfaceProperties":
@@ -3657,6 +23854,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3677,12 +23882,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Status":
+						__gong__assignPointer(&inst.Status, rhs, identifierMap)
 					case "UsedRunwayDirection":
 						__gong__assignPointer(&inst.UsedRunwayDirection, rhs, identifierMap)
 					case "Extent":
@@ -3702,6 +23921,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3745,12 +23972,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Role":
+						__gong__assignPointer(&inst.Role, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
 					case "Location":
 						__gong__assignPointer(&inst.Location, rhs, identifierMap)
 					case "OnRunway":
@@ -3772,6 +24013,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3792,12 +24041,54 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ObservationTime":
+						__gong__assignPointer(&inst.ObservationTime, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
+					case "FrictionCoefficient":
+						__gong__assignPointer(&inst.FrictionCoefficient, rhs, identifierMap)
+					case "FrictionEstimation":
+						__gong__assignPointer(&inst.FrictionEstimation, rhs, identifierMap)
+					case "FrictionDevice":
+						__gong__assignPointer(&inst.FrictionDevice, rhs, identifierMap)
+					case "ObscuredLights":
+						__gong__assignPointer(&inst.ObscuredLights, rhs, identifierMap)
+					case "FurtherClearanceTime":
+						__gong__assignPointer(&inst.FurtherClearanceTime, rhs, identifierMap)
+					case "FurtherTotalClearance":
+						__gong__assignPointer(&inst.FurtherTotalClearance, rhs, identifierMap)
+					case "NextObservationTime":
+						__gong__assignPointer(&inst.NextObservationTime, rhs, identifierMap)
+					case "Proportion":
+						__gong__assignPointer(&inst.Proportion, rhs, identifierMap)
 					case "CriticalRidge":
 						__gong__assignSliceOfPointers(&inst.CriticalRidge, rhs, identifierMap)
 					case "Layer":
 						__gong__assignSliceOfPointers(&inst.Layer, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "ClearedLength":
+						__gong__assignPointer(&inst.ClearedLength, rhs, identifierMap)
+					case "ClearedWidth":
+						__gong__assignPointer(&inst.ClearedWidth, rhs, identifierMap)
+					case "ClearedSide":
+						__gong__assignPointer(&inst.ClearedSide, rhs, identifierMap)
+					case "FurtherClearanceLength":
+						__gong__assignPointer(&inst.FurtherClearanceLength, rhs, identifierMap)
+					case "FurtherClearanceWidth":
+						__gong__assignPointer(&inst.FurtherClearanceWidth, rhs, identifierMap)
+					case "ObscuredLightsSide":
+						__gong__assignPointer(&inst.ObscuredLightsSide, rhs, identifierMap)
+					case "ClearedLengthBegin":
+						__gong__assignPointer(&inst.ClearedLengthBegin, rhs, identifierMap)
+					case "TaxiwayAvailable":
+						__gong__assignPointer(&inst.TaxiwayAvailable, rhs, identifierMap)
+					case "ApronAvailable":
+						__gong__assignPointer(&inst.ApronAvailable, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -3818,6 +24109,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
 					case "DeclaredValue":
 						__gong__assignSliceOfPointers(&inst.DeclaredValue, rhs, identifierMap)
 					case "Annotation":
@@ -3842,12 +24139,20 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "Distance":
+						__gong__assignPointer(&inst.Distance, rhs, identifierMap)
+					case "DistanceAccuracy":
+						__gong__assignPointer(&inst.DistanceAccuracy, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -3868,18 +24173,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Position":
+						__gong__assignPointer(&inst.Position, rhs, identifierMap)
 					case "AssociatedRunwayDirection":
 						__gong__assignPointer(&inst.AssociatedRunwayDirection, rhs, identifierMap)
 					case "Extension":
@@ -3893,6 +24216,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -3936,12 +24267,46 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "TrueBearing":
+						__gong__assignPointer(&inst.TrueBearing, rhs, identifierMap)
+					case "TrueBearingAccuracy":
+						__gong__assignPointer(&inst.TrueBearingAccuracy, rhs, identifierMap)
+					case "MagneticBearing":
+						__gong__assignPointer(&inst.MagneticBearing, rhs, identifierMap)
+					case "PatternVFR":
+						__gong__assignPointer(&inst.PatternVFR, rhs, identifierMap)
+					case "SlopeTDZ":
+						__gong__assignPointer(&inst.SlopeTDZ, rhs, identifierMap)
+					case "ElevationTDZ":
+						__gong__assignPointer(&inst.ElevationTDZ, rhs, identifierMap)
+					case "ElevationTDZAccuracy":
+						__gong__assignPointer(&inst.ElevationTDZAccuracy, rhs, identifierMap)
+					case "ApproachMarkingType":
+						__gong__assignPointer(&inst.ApproachMarkingType, rhs, identifierMap)
+					case "ApproachMarkingCondition":
+						__gong__assignPointer(&inst.ApproachMarkingCondition, rhs, identifierMap)
+					case "ClassLightingJAR":
+						__gong__assignPointer(&inst.ClassLightingJAR, rhs, identifierMap)
+					case "PrecisionApproachGuidance":
+						__gong__assignPointer(&inst.PrecisionApproachGuidance, rhs, identifierMap)
 					case "UsedRunway":
 						__gong__assignPointer(&inst.UsedRunway, rhs, identifierMap)
 					case "StartingElement":
@@ -3961,6 +24326,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4004,12 +24377,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
+					case "GradeSeparation":
+						__gong__assignPointer(&inst.GradeSeparation, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "AssociatedRunway":
@@ -4031,6 +24422,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4051,16 +24450,32 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "MarkingLocation":
+						__gong__assignPointer(&inst.MarkingLocation, rhs, identifierMap)
 					case "MarkedRunway":
 						__gong__assignPointer(&inst.MarkedRunway, rhs, identifierMap)
 					case "Extension":
@@ -4074,6 +24489,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4117,18 +24540,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Position":
+						__gong__assignPointer(&inst.Position, rhs, identifierMap)
 					case "LightedArea":
 						__gong__assignPointer(&inst.LightedArea, rhs, identifierMap)
 					case "Extension":
@@ -4142,6 +24583,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4185,18 +24634,40 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Lighting":
+						__gong__assignPointer(&inst.Lighting, rhs, identifierMap)
+					case "ObstacleFree":
+						__gong__assignPointer(&inst.ObstacleFree, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "Extent":
 						__gong__assignPointer(&inst.Extent, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Status":
+						__gong__assignPointer(&inst.Status, rhs, identifierMap)
 					case "ProtectedRunwayDirection":
 						__gong__assignPointer(&inst.ProtectedRunwayDirection, rhs, identifierMap)
 					case "Extension":
@@ -4210,6 +24681,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4230,12 +24709,38 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ObservationTime":
+						__gong__assignPointer(&inst.ObservationTime, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
+					case "FrictionCoefficient":
+						__gong__assignPointer(&inst.FrictionCoefficient, rhs, identifierMap)
+					case "FrictionEstimation":
+						__gong__assignPointer(&inst.FrictionEstimation, rhs, identifierMap)
+					case "FrictionDevice":
+						__gong__assignPointer(&inst.FrictionDevice, rhs, identifierMap)
+					case "ObscuredLights":
+						__gong__assignPointer(&inst.ObscuredLights, rhs, identifierMap)
+					case "FurtherClearanceTime":
+						__gong__assignPointer(&inst.FurtherClearanceTime, rhs, identifierMap)
+					case "FurtherTotalClearance":
+						__gong__assignPointer(&inst.FurtherTotalClearance, rhs, identifierMap)
+					case "NextObservationTime":
+						__gong__assignPointer(&inst.NextObservationTime, rhs, identifierMap)
+					case "Proportion":
+						__gong__assignPointer(&inst.Proportion, rhs, identifierMap)
 					case "CriticalRidge":
 						__gong__assignSliceOfPointers(&inst.CriticalRidge, rhs, identifierMap)
 					case "Layer":
 						__gong__assignSliceOfPointers(&inst.Layer, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Section":
+						__gong__assignPointer(&inst.Section, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -4256,12 +24761,46 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "NominalLength":
+						__gong__assignPointer(&inst.NominalLength, rhs, identifierMap)
+					case "LengthAccuracy":
+						__gong__assignPointer(&inst.LengthAccuracy, rhs, identifierMap)
+					case "NominalWidth":
+						__gong__assignPointer(&inst.NominalWidth, rhs, identifierMap)
+					case "WidthAccuracy":
+						__gong__assignPointer(&inst.WidthAccuracy, rhs, identifierMap)
+					case "WidthShoulder":
+						__gong__assignPointer(&inst.WidthShoulder, rhs, identifierMap)
+					case "LengthStrip":
+						__gong__assignPointer(&inst.LengthStrip, rhs, identifierMap)
+					case "WidthStrip":
+						__gong__assignPointer(&inst.WidthStrip, rhs, identifierMap)
+					case "LengthOffset":
+						__gong__assignPointer(&inst.LengthOffset, rhs, identifierMap)
+					case "WidthOffset":
+						__gong__assignPointer(&inst.WidthOffset, rhs, identifierMap)
+					case "Abandoned":
+						__gong__assignPointer(&inst.Abandoned, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "AssociatedAirportHeliport":
@@ -4283,6 +24822,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4303,12 +24850,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "ReadingPosition":
+						__gong__assignPointer(&inst.ReadingPosition, rhs, identifierMap)
 					case "AssociatedRunwayDirection":
 						__gong__assignSliceOfPointers(&inst.AssociatedRunwayDirection, rhs, identifierMap)
 					case "Location":
@@ -4326,6 +24885,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4369,12 +24936,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
 					case "RampSite":
 						__gong__assignSliceOfPointers(&inst.RampSite, rhs, identifierMap)
 					case "DockSite":
@@ -4396,6 +24973,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4439,12 +25024,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
 					case "Extent":
 						__gong__assignPointer(&inst.Extent, rhs, identifierMap)
 					case "Centreline":
@@ -4462,6 +25057,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4482,12 +25085,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
@@ -4505,6 +25122,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4525,6 +25150,34 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "Composition":
+						__gong__assignPointer(&inst.Composition, rhs, identifierMap)
+					case "Preparation":
+						__gong__assignPointer(&inst.Preparation, rhs, identifierMap)
+					case "SurfaceCondition":
+						__gong__assignPointer(&inst.SurfaceCondition, rhs, identifierMap)
+					case "ClassPCN":
+						__gong__assignPointer(&inst.ClassPCN, rhs, identifierMap)
+					case "PavementTypePCN":
+						__gong__assignPointer(&inst.PavementTypePCN, rhs, identifierMap)
+					case "PavementSubgradePCN":
+						__gong__assignPointer(&inst.PavementSubgradePCN, rhs, identifierMap)
+					case "MaxTyrePressurePCN":
+						__gong__assignPointer(&inst.MaxTyrePressurePCN, rhs, identifierMap)
+					case "EvaluationMethodPCN":
+						__gong__assignPointer(&inst.EvaluationMethodPCN, rhs, identifierMap)
+					case "ClassLCN":
+						__gong__assignPointer(&inst.ClassLCN, rhs, identifierMap)
+					case "WeightSIWL":
+						__gong__assignPointer(&inst.WeightSIWL, rhs, identifierMap)
+					case "TyrePressureSIWL":
+						__gong__assignPointer(&inst.TyrePressureSIWL, rhs, identifierMap)
+					case "WeightAUW":
+						__gong__assignPointer(&inst.WeightAUW, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "Extension":
@@ -4547,6 +25200,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "LayerOrder":
+						__gong__assignPointer(&inst.LayerOrder, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
 					case "Extent":
 						__gong__assignSliceOfPointers(&inst.Extent, rhs, identifierMap)
 					case "Annotation":
@@ -4562,8 +25223,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "SrsName":
 						inst.SrsName = GongExtractString(rhs)
+					case "Patches":
+						__gong__assignPointer(&inst.Patches, rhs, identifierMap)
+					case "HorizontalAccuracy":
+						__gong__assignPointer(&inst.HorizontalAccuracy, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					}
@@ -4584,12 +25253,24 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
 					case "AssociatedAirportHeliport":
 						__gong__assignPointer(&inst.AssociatedAirportHeliport, rhs, identifierMap)
 					case "Location":
@@ -4607,6 +25288,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4627,18 +25316,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
 					case "TaxiHolding":
 						__gong__assignPointer(&inst.TaxiHolding, rhs, identifierMap)
 					case "Extension":
@@ -4652,6 +25359,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4672,12 +25387,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
@@ -4695,6 +25424,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4738,12 +25475,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "LandingCategory":
+						__gong__assignPointer(&inst.LandingCategory, rhs, identifierMap)
+					case "Status":
+						__gong__assignPointer(&inst.Status, rhs, identifierMap)
 					case "AssociatedGuidanceLine":
 						__gong__assignPointer(&inst.AssociatedGuidanceLine, rhs, identifierMap)
 					case "ProtectedRunway":
@@ -4763,6 +25514,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4783,12 +25542,38 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ObservationTime":
+						__gong__assignPointer(&inst.ObservationTime, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
+					case "FrictionCoefficient":
+						__gong__assignPointer(&inst.FrictionCoefficient, rhs, identifierMap)
+					case "FrictionEstimation":
+						__gong__assignPointer(&inst.FrictionEstimation, rhs, identifierMap)
+					case "FrictionDevice":
+						__gong__assignPointer(&inst.FrictionDevice, rhs, identifierMap)
+					case "ObscuredLights":
+						__gong__assignPointer(&inst.ObscuredLights, rhs, identifierMap)
+					case "FurtherClearanceTime":
+						__gong__assignPointer(&inst.FurtherClearanceTime, rhs, identifierMap)
+					case "FurtherTotalClearance":
+						__gong__assignPointer(&inst.FurtherTotalClearance, rhs, identifierMap)
+					case "NextObservationTime":
+						__gong__assignPointer(&inst.NextObservationTime, rhs, identifierMap)
+					case "Proportion":
+						__gong__assignPointer(&inst.Proportion, rhs, identifierMap)
 					case "CriticalRidge":
 						__gong__assignSliceOfPointers(&inst.CriticalRidge, rhs, identifierMap)
 					case "Layer":
 						__gong__assignSliceOfPointers(&inst.Layer, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "ClearedWidth":
+						__gong__assignPointer(&inst.ClearedWidth, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -4832,12 +25617,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
+					case "GradeSeparation":
+						__gong__assignPointer(&inst.GradeSeparation, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "AssociatedTaxiway":
@@ -4859,6 +25662,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4879,18 +25690,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Position":
+						__gong__assignPointer(&inst.Position, rhs, identifierMap)
 					case "LightedTaxiway":
 						__gong__assignPointer(&inst.LightedTaxiway, rhs, identifierMap)
 					case "Extension":
@@ -4904,6 +25733,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4924,16 +25761,32 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "MarkingLocation":
+						__gong__assignPointer(&inst.MarkingLocation, rhs, identifierMap)
 					case "MarkedTaxiway":
 						__gong__assignPointer(&inst.MarkedTaxiway, rhs, identifierMap)
 					case "MarkedElement":
@@ -4949,6 +25802,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -4992,12 +25853,34 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
+					case "WidthShoulder":
+						__gong__assignPointer(&inst.WidthShoulder, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Abandoned":
+						__gong__assignPointer(&inst.Abandoned, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "AssociatedAirportHeliport":
@@ -5019,6 +25902,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -5039,12 +25930,20 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "Voice":
+						__gong__assignPointer(&inst.Voice, rhs, identifierMap)
+					case "Facsimile":
+						__gong__assignPointer(&inst.Facsimile, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -5065,6 +25964,40 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "TimeReference":
+						__gong__assignPointer(&inst.TimeReference, rhs, identifierMap)
+					case "StartDate":
+						__gong__assignPointer(&inst.StartDate, rhs, identifierMap)
+					case "EndDate":
+						__gong__assignPointer(&inst.EndDate, rhs, identifierMap)
+					case "Day":
+						__gong__assignPointer(&inst.Day, rhs, identifierMap)
+					case "DayTil":
+						__gong__assignPointer(&inst.DayTil, rhs, identifierMap)
+					case "StartTime":
+						__gong__assignPointer(&inst.StartTime, rhs, identifierMap)
+					case "StartEvent":
+						__gong__assignPointer(&inst.StartEvent, rhs, identifierMap)
+					case "StartTimeRelativeEvent":
+						__gong__assignPointer(&inst.StartTimeRelativeEvent, rhs, identifierMap)
+					case "StartEventInterpretation":
+						__gong__assignPointer(&inst.StartEventInterpretation, rhs, identifierMap)
+					case "EndTime":
+						__gong__assignPointer(&inst.EndTime, rhs, identifierMap)
+					case "EndEvent":
+						__gong__assignPointer(&inst.EndEvent, rhs, identifierMap)
+					case "EndTimeRelativeEvent":
+						__gong__assignPointer(&inst.EndTimeRelativeEvent, rhs, identifierMap)
+					case "EndEventInterpretation":
+						__gong__assignPointer(&inst.EndEventInterpretation, rhs, identifierMap)
+					case "DaylightSavingAdjust":
+						__gong__assignPointer(&inst.DaylightSavingAdjust, rhs, identifierMap)
+					case "Excluded":
+						__gong__assignPointer(&inst.Excluded, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "Extension":
@@ -5087,6 +26020,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ObservationTime":
+						__gong__assignPointer(&inst.ObservationTime, rhs, identifierMap)
+					case "Depth":
+						__gong__assignPointer(&inst.Depth, rhs, identifierMap)
+					case "FrictionCoefficient":
+						__gong__assignPointer(&inst.FrictionCoefficient, rhs, identifierMap)
+					case "FrictionEstimation":
+						__gong__assignPointer(&inst.FrictionEstimation, rhs, identifierMap)
+					case "FrictionDevice":
+						__gong__assignPointer(&inst.FrictionDevice, rhs, identifierMap)
+					case "ObscuredLights":
+						__gong__assignPointer(&inst.ObscuredLights, rhs, identifierMap)
+					case "FurtherClearanceTime":
+						__gong__assignPointer(&inst.FurtherClearanceTime, rhs, identifierMap)
+					case "FurtherTotalClearance":
+						__gong__assignPointer(&inst.FurtherTotalClearance, rhs, identifierMap)
+					case "NextObservationTime":
+						__gong__assignPointer(&inst.NextObservationTime, rhs, identifierMap)
+					case "Proportion":
+						__gong__assignPointer(&inst.Proportion, rhs, identifierMap)
 					case "CriticalRidge":
 						__gong__assignSliceOfPointers(&inst.CriticalRidge, rhs, identifierMap)
 					case "Layer":
@@ -5113,18 +26070,36 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Position":
+						__gong__assignPointer(&inst.Position, rhs, identifierMap)
 					case "LightedTouchDownLiftOff":
 						__gong__assignPointer(&inst.LightedTouchDownLiftOff, rhs, identifierMap)
 					case "Extension":
@@ -5138,6 +26113,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -5158,16 +26141,32 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "MarkingICAOStandard":
+						__gong__assignPointer(&inst.MarkingICAOStandard, rhs, identifierMap)
+					case "Condition":
+						__gong__assignPointer(&inst.Condition, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "MarkingLocation":
+						__gong__assignPointer(&inst.MarkingLocation, rhs, identifierMap)
 					case "MarkedTouchDownLiftOff":
 						__gong__assignPointer(&inst.MarkedTouchDownLiftOff, rhs, identifierMap)
 					case "Extension":
@@ -5181,6 +26180,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -5224,12 +26231,30 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Lighting":
+						__gong__assignPointer(&inst.Lighting, rhs, identifierMap)
+					case "ObstacleFree":
+						__gong__assignPointer(&inst.ObstacleFree, rhs, identifierMap)
 					case "SurfaceProperties":
 						__gong__assignPointer(&inst.SurfaceProperties, rhs, identifierMap)
 					case "Extent":
@@ -5249,6 +26274,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -5269,12 +26302,34 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Designator":
+						__gong__assignPointer(&inst.Designator, rhs, identifierMap)
+					case "Length":
+						__gong__assignPointer(&inst.Length, rhs, identifierMap)
+					case "Width":
+						__gong__assignPointer(&inst.Width, rhs, identifierMap)
+					case "Slope":
+						__gong__assignPointer(&inst.Slope, rhs, identifierMap)
+					case "HelicopterClass":
+						__gong__assignPointer(&inst.HelicopterClass, rhs, identifierMap)
+					case "Abandoned":
+						__gong__assignPointer(&inst.Abandoned, rhs, identifierMap)
 					case "AimingPoint":
 						__gong__assignPointer(&inst.AimingPoint, rhs, identifierMap)
 					case "Extent":
@@ -5302,6 +26357,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -5322,18 +26385,46 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "EmergencyLighting":
+						__gong__assignPointer(&inst.EmergencyLighting, rhs, identifierMap)
+					case "IntensityLevel":
+						__gong__assignPointer(&inst.IntensityLevel, rhs, identifierMap)
+					case "Colour":
+						__gong__assignPointer(&inst.Colour, rhs, identifierMap)
 					case "Element":
 						__gong__assignSliceOfPointers(&inst.Element, rhs, identifierMap)
 					case "Availability":
 						__gong__assignSliceOfPointers(&inst.Availability, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "Position":
+						__gong__assignPointer(&inst.Position, rhs, identifierMap)
+					case "NumberBox":
+						__gong__assignPointer(&inst.NumberBox, rhs, identifierMap)
+					case "Portable":
+						__gong__assignPointer(&inst.Portable, rhs, identifierMap)
+					case "SlopeAngle":
+						__gong__assignPointer(&inst.SlopeAngle, rhs, identifierMap)
+					case "MinimumEyeHeightOverThreshold":
+						__gong__assignPointer(&inst.MinimumEyeHeightOverThreshold, rhs, identifierMap)
 					case "RunwayDirection":
 						__gong__assignPointer(&inst.RunwayDirection, rhs, identifierMap)
 					case "Extension":
@@ -5347,6 +26438,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -5367,12 +26466,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "ValidTime":
+						__gong__assignPointer(&inst.ValidTime, rhs, identifierMap)
 					case "Interpretation":
 						inst.Interpretation = GongExtractString(rhs)
 					case "SequenceNumber":
 						inst.SequenceNumber = GongExtractInt(rhs)
 					case "CorrectionNumber":
 						inst.CorrectionNumber = GongExtractInt(rhs)
+					case "TimeSliceMetadata":
+						__gong__assignPointer(&inst.TimeSliceMetadata, rhs, identifierMap)
+					case "FeatureLifetime":
+						__gong__assignPointer(&inst.FeatureLifetime, rhs, identifierMap)
+					case "Type_XSD":
+						__gong__assignPointer(&inst.Type_XSD, rhs, identifierMap)
+					case "PlannedOperational":
+						__gong__assignPointer(&inst.PlannedOperational, rhs, identifierMap)
 					case "AssociatedAirportHeliport":
 						__gong__assignPointer(&inst.AssociatedAirportHeliport, rhs, identifierMap)
 					case "Extent":
@@ -5392,6 +26505,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
+					case "BoundedBy":
+						__gong__assignPointer(&inst.BoundedBy, rhs, identifierMap)
+					case "FeatureMetadata":
+						__gong__assignPointer(&inst.FeatureMetadata, rhs, identifierMap)
 					case "TimeSlice":
 						__gong__assignSliceOfPointers(&inst.TimeSlice, rhs, identifierMap)
 					}
@@ -5412,12 +26533,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Id = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Identifier":
+						__gong__assignPointer(&inst.Identifier, rhs, identifierMap)
+					case "NameXSD":
+						__gong__assignSliceOfPointers(&inst.NameXSD, rhs, identifierMap)
 					case "TimeInterval":
 						__gong__assignSliceOfPointers(&inst.TimeInterval, rhs, identifierMap)
 					case "Annotation":
 						__gong__assignSliceOfPointers(&inst.Annotation, rhs, identifierMap)
 					case "SpecialDateAuthority":
 						__gong__assignSliceOfPointers(&inst.SpecialDateAuthority, rhs, identifierMap)
+					case "IsActive":
+						__gong__assignPointer(&inst.IsActive, rhs, identifierMap)
 					case "Extension":
 						__gong__assignSliceOfPointers(&inst.Extension, rhs, identifierMap)
 					}
@@ -5429,9 +26556,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		case *ast.ExprStmt:
 			if call, ok := node.X.(*ast.CallExpr); ok {
 				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+					if sel.Sel.Name == "Stage" {
+						if recvId, ok := sel.X.(*ast.Ident); ok {
+							stagePreAllocated("", recvId.Name)
+						}
+					}
 					if sel.Sel.Name == "Unstage" {
 						if ident, ok := sel.X.(*ast.Ident); ok {
 							if instance, ok := identifierMap[ident.Name]; ok {
+								if inst, ok := instance.(xlink.GongstructIF); ok && stage.XlinkStage != nil {
+									inst.UnstageVoid(stage.XlinkStage)
+								}
+								if inst, ok := instance.(gml.GongstructIF); ok && stage.GmlStage != nil {
+									inst.UnstageVoid(stage.GmlStage)
+								}
+								if inst, ok := instance.(aixmabstractgmlobjecttypes.GongstructIF); ok && stage.AixmabstractgmlobjecttypesStage != nil {
+									inst.UnstageVoid(stage.AixmabstractgmlobjecttypesStage)
+								}
+								if inst, ok := instance.(aixmdatatypes.GongstructIF); ok && stage.AixmdatatypesStage != nil {
+									inst.UnstageVoid(stage.AixmdatatypesStage)
+								}
 								if inst, ok := instance.(GongstructIF); ok {
 									inst.UnstageVoid(stage)
 								}
@@ -5461,6 +26605,21 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		}
 		return true
 	})
+
+	stage.ResetMapStrings()
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.ResetMapStrings()
+	}
+	if stage.GmlStage != nil {
+		stage.GmlStage.ResetMapStrings()
+	}
+	if stage.AixmabstractgmlobjecttypesStage != nil {
+		stage.AixmabstractgmlobjecttypesStage.ResetMapStrings()
+	}
+	if stage.AixmdatatypesStage != nil {
+		stage.AixmdatatypesStage.ResetMapStrings()
+	}
+	stage.SyncReverseInterfaces()
 
 	return nil
 }
@@ -5497,64 +26656,33 @@ func __gong__stageSetInit[P interface {
 	return instance
 }
 
-func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
-	if rIdent, ok := rhs.(*ast.Ident); ok {
-		if rIdent.Name == "nil" {
-			*targetPtr = nil
+func __gong__stageExportedInit[P interface {
+	StageVoid(S)
+	StagePreserveOrder(S, uint)
+}, S any](instance P, stage S, localIdent string, expIdent string, preserveOrder bool) {
+	if !preserveOrder {
+		instance.StageVoid(stage)
+		return
+	}
+	if localIdent != "" {
+		if order, err := __gong__extractMiddleUint(localIdent); err == nil {
+			instance.StagePreserveOrder(stage, order)
 			return
 		}
-		if target, ok := identifierMap[rIdent.Name]; ok {
-			if typedTarget, ok := target.(*T); ok {
-				*targetPtr = typedTarget
-			}
-		}
 	}
+	if order, err := __gong__extractMiddleUint(expIdent); err == nil {
+		instance.StagePreserveOrder(stage, order)
+		return
+	}
+	instance.StageVoid(stage)
+}
+
+func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
+	gong_runtime.UnmarshallPointer(targetPtr, rhs, identifierMap)
 }
 
 func __gong__assignSliceOfPointers[T any](slice *[]*T, rhs ast.Expr, identifierMap map[string]any) {
-	if call, ok := rhs.(*ast.CallExpr); ok {
-		funcName := ""
-		var isSlices bool
-		if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-			if ident, ok := sel.X.(*ast.Ident); ok && ident.Name == "slices" {
-				isSlices = true
-				funcName = sel.Sel.Name
-			}
-		} else if ident, ok := call.Fun.(*ast.Ident); ok {
-			funcName = ident.Name
-		}
-
-		if isSlices {
-			if funcName == "Delete" && len(call.Args) == 3 {
-				start := GongExtractInt(call.Args[1])
-				end := GongExtractInt(call.Args[2])
-				if end <= len(*slice) {
-					*slice = slices.Delete(*slice, start, end)
-				}
-			} else if funcName == "Insert" && len(call.Args) == 3 {
-				index := GongExtractInt(call.Args[1])
-				if index <= len(*slice) {
-					if rIdent, ok := call.Args[2].(*ast.Ident); ok {
-						if target, ok := identifierMap[rIdent.Name]; ok {
-							if typedTarget, ok := target.(*T); ok {
-								*slice = slices.Insert(*slice, index, typedTarget)
-							}
-						}
-					}
-				}
-			}
-		} else if funcName == "append" && len(call.Args) >= 2 {
-			for i := 1; i < len(call.Args); i++ {
-				if rIdent, ok := call.Args[i].(*ast.Ident); ok {
-					if target, ok := identifierMap[rIdent.Name]; ok {
-						if typedTarget, ok := target.(*T); ok {
-							*slice = append(*slice, typedTarget)
-						}
-					}
-				}
-			}
-		}
-	}
+	_ = gong_runtime.UnmarshallSliceOfPointers(slice, rhs, identifierMap)
 }
 
 // GongUnmarshallSliceOfPointers handles append, slices.Delete, and slices.Insert for slice fields
@@ -5571,6 +26699,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	valueExpr ast.Expr,
 	identifierMap map[string]GongstructIF) {
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
 }
 
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)

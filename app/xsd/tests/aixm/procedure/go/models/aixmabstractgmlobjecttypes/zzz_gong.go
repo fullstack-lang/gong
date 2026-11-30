@@ -13,6 +13,8 @@ import (
 	"time"
 
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/procedure/go/models/gml"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/procedure/go/models/xlink"
 )
 
 // can be used for
@@ -316,6 +318,8 @@ type Stage struct {
 	// probeIF is the interface to the probe that allows log
 	// commit event to the probe
 	probeIF GongProbeIF
+	GmlStage *gml.Stage
+	XlinkStage *xlink.Stage
 }
 
 type GongStage = Stage
@@ -363,6 +367,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -407,35 +413,160 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.AbstractAIXMFeatureBaseTypes_reference, &stage.AbstractAIXMFeatureBaseTypes_instance, &stage.AbstractAIXMFeatureBaseTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractAIXMFeatureTypes_reference, &stage.AbstractAIXMFeatureTypes_instance, &stage.AbstractAIXMFeatureTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractAIXMMessageBaseTypes_reference, &stage.AbstractAIXMMessageBaseTypes_instance, &stage.AbstractAIXMMessageBaseTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractAIXMMessageTypes_reference, &stage.AbstractAIXMMessageTypes_instance, &stage.AbstractAIXMMessageTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractAIXMObjectTypes_reference, &stage.AbstractAIXMObjectTypes_instance, &stage.AbstractAIXMObjectTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractAIXMPropertyTypes_reference, &stage.AbstractAIXMPropertyTypes_instance, &stage.AbstractAIXMPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractAIXMTimeSliceBaseTypes_reference, &stage.AbstractAIXMTimeSliceBaseTypes_instance, &stage.AbstractAIXMTimeSliceBaseTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractAIXMTimeSliceTypes_reference, &stage.AbstractAIXMTimeSliceTypes_instance, &stage.AbstractAIXMTimeSliceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.AbstractExtensionTypes_reference, &stage.AbstractExtensionTypes_instance, &stage.AbstractExtensionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FeatureMetadataPropertyTypes_reference, &stage.FeatureMetadataPropertyTypes_instance, &stage.FeatureMetadataPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.FeatureTimeSliceMetadataPropertyTypes_reference, &stage.FeatureTimeSliceMetadataPropertyTypes_instance, &stage.FeatureTimeSliceMetadataPropertyTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.MessageMetadataPropertyTypes_reference, &stage.MessageMetadataPropertyTypes_instance, &stage.MessageMetadataPropertyTypes_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.AbstractAIXMFeatureBaseTypes, stage.AbstractAIXMFeatureBaseType_stagedOrder, stage.AbstractAIXMFeatureBaseType_orderStaged, &stage.AbstractAIXMFeatureBaseTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMFeatureBaseType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractAIXMFeatureTypes, stage.AbstractAIXMFeatureType_stagedOrder, stage.AbstractAIXMFeatureType_orderStaged, &stage.AbstractAIXMFeatureTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMFeatureType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractAIXMMessageBaseTypes, stage.AbstractAIXMMessageBaseType_stagedOrder, stage.AbstractAIXMMessageBaseType_orderStaged, &stage.AbstractAIXMMessageBaseTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMMessageBaseType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractAIXMMessageTypes, stage.AbstractAIXMMessageType_stagedOrder, stage.AbstractAIXMMessageType_orderStaged, &stage.AbstractAIXMMessageTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMMessageType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractAIXMObjectTypes, stage.AbstractAIXMObjectType_stagedOrder, stage.AbstractAIXMObjectType_orderStaged, &stage.AbstractAIXMObjectTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMObjectType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractAIXMPropertyTypes, stage.AbstractAIXMPropertyType_stagedOrder, stage.AbstractAIXMPropertyType_orderStaged, &stage.AbstractAIXMPropertyTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractAIXMTimeSliceBaseTypes, stage.AbstractAIXMTimeSliceBaseType_stagedOrder, stage.AbstractAIXMTimeSliceBaseType_orderStaged, &stage.AbstractAIXMTimeSliceBaseTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMTimeSliceBaseType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractAIXMTimeSliceTypes, stage.AbstractAIXMTimeSliceType_stagedOrder, stage.AbstractAIXMTimeSliceType_orderStaged, &stage.AbstractAIXMTimeSliceTypeOrder, "aixmabstractgmlobjecttypes", "AbstractAIXMTimeSliceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AbstractExtensionTypes, stage.AbstractExtensionType_stagedOrder, stage.AbstractExtensionType_orderStaged, &stage.AbstractExtensionTypeOrder, "aixmabstractgmlobjecttypes", "AbstractExtensionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FeatureMetadataPropertyTypes, stage.FeatureMetadataPropertyType_stagedOrder, stage.FeatureMetadataPropertyType_orderStaged, &stage.FeatureMetadataPropertyTypeOrder, "aixmabstractgmlobjecttypes", "FeatureMetadataPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FeatureTimeSliceMetadataPropertyTypes, stage.FeatureTimeSliceMetadataPropertyType_stagedOrder, stage.FeatureTimeSliceMetadataPropertyType_orderStaged, &stage.FeatureTimeSliceMetadataPropertyTypeOrder, "aixmabstractgmlobjecttypes", "FeatureTimeSliceMetadataPropertyType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MessageMetadataPropertyTypes, stage.MessageMetadataPropertyType_stagedOrder, stage.MessageMetadataPropertyType_orderStaged, &stage.MessageMetadataPropertyTypeOrder, "aixmabstractgmlobjecttypes", "MessageMetadataPropertyType", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.AbstractAIXMFeatureBaseTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMFeatureBaseType_stagedOrder)
+	stage.AbstractAIXMFeatureBaseTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMFeatureBaseType_stagedOrder)
 
-	stage.AbstractAIXMFeatureTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMFeatureType_stagedOrder)
+	stage.AbstractAIXMFeatureTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMFeatureType_stagedOrder)
 
-	stage.AbstractAIXMMessageBaseTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMMessageBaseType_stagedOrder)
+	stage.AbstractAIXMMessageBaseTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMMessageBaseType_stagedOrder)
 
-	stage.AbstractAIXMMessageTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMMessageType_stagedOrder)
+	stage.AbstractAIXMMessageTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMMessageType_stagedOrder)
 
-	stage.AbstractAIXMObjectTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMObjectType_stagedOrder)
+	stage.AbstractAIXMObjectTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMObjectType_stagedOrder)
 
-	stage.AbstractAIXMPropertyTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMPropertyType_stagedOrder)
+	stage.AbstractAIXMPropertyTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMPropertyType_stagedOrder)
 
-	stage.AbstractAIXMTimeSliceBaseTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMTimeSliceBaseType_stagedOrder)
+	stage.AbstractAIXMTimeSliceBaseTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMTimeSliceBaseType_stagedOrder)
 
-	stage.AbstractAIXMTimeSliceTypeOrder = __gong__recomputeOrder(stage.AbstractAIXMTimeSliceType_stagedOrder)
+	stage.AbstractAIXMTimeSliceTypeOrder = __gong__recomputeOrder(stage, stage.AbstractAIXMTimeSliceType_stagedOrder)
 
-	stage.AbstractExtensionTypeOrder = __gong__recomputeOrder(stage.AbstractExtensionType_stagedOrder)
+	stage.AbstractExtensionTypeOrder = __gong__recomputeOrder(stage, stage.AbstractExtensionType_stagedOrder)
 
-	stage.FeatureMetadataPropertyTypeOrder = __gong__recomputeOrder(stage.FeatureMetadataPropertyType_stagedOrder)
+	stage.FeatureMetadataPropertyTypeOrder = __gong__recomputeOrder(stage, stage.FeatureMetadataPropertyType_stagedOrder)
 
-	stage.FeatureTimeSliceMetadataPropertyTypeOrder = __gong__recomputeOrder(stage.FeatureTimeSliceMetadataPropertyType_stagedOrder)
+	stage.FeatureTimeSliceMetadataPropertyTypeOrder = __gong__recomputeOrder(stage, stage.FeatureTimeSliceMetadataPropertyType_stagedOrder)
 
-	stage.MessageMetadataPropertyTypeOrder = __gong__recomputeOrder(stage.MessageMetadataPropertyType_stagedOrder)
+	stage.MessageMetadataPropertyTypeOrder = __gong__recomputeOrder(stage, stage.MessageMetadataPropertyType_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -783,10 +914,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -796,6 +930,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -812,6 +951,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -997,6 +1229,17 @@ func NewStage(name string) (stage *Stage) {
 	}
 	stage.StageCore.SetName(name)
 	stage.StageCore.SetNavigationMode(GongNavigationModeNormal)
+	subPath_XlinkStage := "xlink"
+	if name != "" {
+		subPath_XlinkStage = name + "_xlink"
+	}
+	stage.XlinkStage = xlink.NewStage(subPath_XlinkStage)
+	subPath_GmlStage := "gml"
+	if name != "" {
+		subPath_GmlStage = name + "_gml"
+	}
+	stage.GmlStage = gml.NewStage(subPath_GmlStage)
+	stage.GmlStage.XlinkStage = stage.XlinkStage
 
 	return
 }
@@ -1029,13 +1272,37 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.XlinkStage.Commit()
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.GmlStage.Commit()
+		}
+	}
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -1047,6 +1314,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -1067,12 +1335,34 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
 
 func (stage *Stage) ComputeInstancesNb() {
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.ComputeInstancesNb()
+	}
+	if stage.GmlStage != nil {
+		stage.GmlStage.ComputeInstancesNb()
+	}
 	// insertion point for computing the map of number of instances per gongstruct
 	stage.Map_GongStructName_InstancesNb["AbstractAIXMFeatureBaseType"] = len(stage.AbstractAIXMFeatureBaseTypes)
 	stage.Map_GongStructName_InstancesNb["AbstractAIXMFeatureType"] = len(stage.AbstractAIXMFeatureTypes)
@@ -1089,6 +1379,28 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.XlinkStage.Checkout()
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.GmlStage.Checkout()
+		}
+	}
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -1158,6 +1470,9 @@ func (abstractaixmfeaturebasetype *AbstractAIXMFeatureBaseType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (abstractaixmfeaturebasetype *AbstractAIXMFeatureBaseType) GetName() (res string) {
+	if abstractaixmfeaturebasetype == nil {
+		return ""
+	}
 	return abstractaixmfeaturebasetype.Name
 }
 
@@ -1198,6 +1513,9 @@ func (abstractaixmfeaturetype *AbstractAIXMFeatureType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (abstractaixmfeaturetype *AbstractAIXMFeatureType) GetName() (res string) {
+	if abstractaixmfeaturetype == nil {
+		return ""
+	}
 	return abstractaixmfeaturetype.Name
 }
 
@@ -1238,6 +1556,9 @@ func (abstractaixmmessagebasetype *AbstractAIXMMessageBaseType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (abstractaixmmessagebasetype *AbstractAIXMMessageBaseType) GetName() (res string) {
+	if abstractaixmmessagebasetype == nil {
+		return ""
+	}
 	return abstractaixmmessagebasetype.Name
 }
 
@@ -1278,6 +1599,9 @@ func (abstractaixmmessagetype *AbstractAIXMMessageType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (abstractaixmmessagetype *AbstractAIXMMessageType) GetName() (res string) {
+	if abstractaixmmessagetype == nil {
+		return ""
+	}
 	return abstractaixmmessagetype.Name
 }
 
@@ -1318,6 +1642,9 @@ func (abstractaixmobjecttype *AbstractAIXMObjectType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstractaixmobjecttype *AbstractAIXMObjectType) GetName() (res string) {
+	if abstractaixmobjecttype == nil {
+		return ""
+	}
 	return abstractaixmobjecttype.Name
 }
 
@@ -1358,6 +1685,9 @@ func (abstractaixmpropertytype *AbstractAIXMPropertyType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (abstractaixmpropertytype *AbstractAIXMPropertyType) GetName() (res string) {
+	if abstractaixmpropertytype == nil {
+		return ""
+	}
 	return abstractaixmpropertytype.Name
 }
 
@@ -1398,6 +1728,9 @@ func (abstractaixmtimeslicebasetype *AbstractAIXMTimeSliceBaseType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (abstractaixmtimeslicebasetype *AbstractAIXMTimeSliceBaseType) GetName() (res string) {
+	if abstractaixmtimeslicebasetype == nil {
+		return ""
+	}
 	return abstractaixmtimeslicebasetype.Name
 }
 
@@ -1438,6 +1771,9 @@ func (abstractaixmtimeslicetype *AbstractAIXMTimeSliceType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (abstractaixmtimeslicetype *AbstractAIXMTimeSliceType) GetName() (res string) {
+	if abstractaixmtimeslicetype == nil {
+		return ""
+	}
 	return abstractaixmtimeslicetype.Name
 }
 
@@ -1478,6 +1814,9 @@ func (abstractextensiontype *AbstractExtensionType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (abstractextensiontype *AbstractExtensionType) GetName() (res string) {
+	if abstractextensiontype == nil {
+		return ""
+	}
 	return abstractextensiontype.Name
 }
 
@@ -1518,6 +1857,9 @@ func (featuremetadatapropertytype *FeatureMetadataPropertyType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (featuremetadatapropertytype *FeatureMetadataPropertyType) GetName() (res string) {
+	if featuremetadatapropertytype == nil {
+		return ""
+	}
 	return featuremetadatapropertytype.Name
 }
 
@@ -1558,6 +1900,9 @@ func (featuretimeslicemetadatapropertytype *FeatureTimeSliceMetadataPropertyType
 
 // for satisfaction of GongStruct interface
 func (featuretimeslicemetadatapropertytype *FeatureTimeSliceMetadataPropertyType) GetName() (res string) {
+	if featuretimeslicemetadatapropertytype == nil {
+		return ""
+	}
 	return featuretimeslicemetadatapropertytype.Name
 }
 
@@ -1598,6 +1943,9 @@ func (messagemetadatapropertytype *MessageMetadataPropertyType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (messagemetadatapropertytype *MessageMetadataPropertyType) GetName() (res string) {
+	if messagemetadatapropertytype == nil {
+		return ""
+	}
 	return messagemetadatapropertytype.Name
 }
 
@@ -1606,7 +1954,11 @@ func (messagemetadatapropertytype *MessageMetadataPropertyType) SetName(name str
 	messagemetadatapropertytype.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.AbstractAIXMFeatureBaseTypes, &stage.AbstractAIXMFeatureBaseTypes_mapString, &stage.AbstractAIXMFeatureBaseType_stagedOrder, &stage.AbstractAIXMFeatureBaseTypeOrder)
 
 	__gong__resetStageType(&stage.AbstractAIXMFeatureTypes, &stage.AbstractAIXMFeatureTypes_mapString, &stage.AbstractAIXMFeatureType_stagedOrder, &stage.AbstractAIXMFeatureTypeOrder)
@@ -1631,6 +1983,25 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.MessageMetadataPropertyTypes, &stage.MessageMetadataPropertyTypes_mapString, &stage.MessageMetadataPropertyType_stagedOrder, &stage.MessageMetadataPropertyTypeOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.XlinkStage.Reset()
+		}
+	}
+	if stage.GmlStage != nil {
+		if cs, ok := any(stage.GmlStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.GmlStage.Reset()
+		}
+	}
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -1691,6 +2062,93 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *AbstractAIXMFeatureBaseType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractAIXMFeatureType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractAIXMMessageBaseType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractAIXMMessageType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractAIXMObjectType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractAIXMPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractAIXMTimeSliceBaseType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractAIXMTimeSliceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AbstractExtensionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FeatureMetadataPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FeatureTimeSliceMetadataPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MessageMetadataPropertyType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

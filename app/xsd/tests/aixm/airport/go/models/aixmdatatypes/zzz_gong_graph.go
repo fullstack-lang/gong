@@ -10688,3 +10688,1397 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *CodeAircraftCategoryType:
+		if inst != nil {
+			return stage.CodeAircraftCategoryTypes_reference[inst]
+		}
+	case *CodeAircraftEngineNumberType:
+		if inst != nil {
+			return stage.CodeAircraftEngineNumberTypes_reference[inst]
+		}
+	case *CodeAircraftEngineType:
+		if inst != nil {
+			return stage.CodeAircraftEngineTypes_reference[inst]
+		}
+	case *CodeAircraftICAOType:
+		if inst != nil {
+			return stage.CodeAircraftICAOTypes_reference[inst]
+		}
+	case *CodeAircraftStandType:
+		if inst != nil {
+			return stage.CodeAircraftStandTypes_reference[inst]
+		}
+	case *CodeAircraftType:
+		if inst != nil {
+			return stage.CodeAircraftTypes_reference[inst]
+		}
+	case *CodeAircraftWingspanClassType:
+		if inst != nil {
+			return stage.CodeAircraftWingspanClassTypes_reference[inst]
+		}
+	case *CodeAirportHeliportCollocationType:
+		if inst != nil {
+			return stage.CodeAirportHeliportCollocationTypes_reference[inst]
+		}
+	case *CodeAirportHeliportDesignatorType:
+		if inst != nil {
+			return stage.CodeAirportHeliportDesignatorTypes_reference[inst]
+		}
+	case *CodeAirportHeliportType:
+		if inst != nil {
+			return stage.CodeAirportHeliportTypes_reference[inst]
+		}
+	case *CodeAirportWarningType:
+		if inst != nil {
+			return stage.CodeAirportWarningTypes_reference[inst]
+		}
+	case *CodeApproachGuidanceType:
+		if inst != nil {
+			return stage.CodeApproachGuidanceTypes_reference[inst]
+		}
+	case *CodeApproachLightingICAOType:
+		if inst != nil {
+			return stage.CodeApproachLightingICAOTypes_reference[inst]
+		}
+	case *CodeApproachLightingType:
+		if inst != nil {
+			return stage.CodeApproachLightingTypes_reference[inst]
+		}
+	case *CodeApronElementType:
+		if inst != nil {
+			return stage.CodeApronElementTypes_reference[inst]
+		}
+	case *CodeApronSectionType:
+		if inst != nil {
+			return stage.CodeApronSectionTypes_reference[inst]
+		}
+	case *CodeArrestingGearEnergyAbsorbType:
+		if inst != nil {
+			return stage.CodeArrestingGearEnergyAbsorbTypes_reference[inst]
+		}
+	case *CodeArrestingGearEngageDeviceType:
+		if inst != nil {
+			return stage.CodeArrestingGearEngageDeviceTypes_reference[inst]
+		}
+	case *CodeAuthorityRoleType:
+		if inst != nil {
+			return stage.CodeAuthorityRoleTypes_reference[inst]
+		}
+	case *CodeBuoyDesignatorType:
+		if inst != nil {
+			return stage.CodeBuoyDesignatorTypes_reference[inst]
+		}
+	case *CodeBuoyType:
+		if inst != nil {
+			return stage.CodeBuoyTypes_reference[inst]
+		}
+	case *CodeColourType:
+		if inst != nil {
+			return stage.CodeColourTypes_reference[inst]
+		}
+	case *CodeCommunicationModeType:
+		if inst != nil {
+			return stage.CodeCommunicationModeTypes_reference[inst]
+		}
+	case *CodeContaminationType:
+		if inst != nil {
+			return stage.CodeContaminationTypes_reference[inst]
+		}
+	case *CodeDayType:
+		if inst != nil {
+			return stage.CodeDayTypes_reference[inst]
+		}
+	case *CodeDeclaredDistanceType:
+		if inst != nil {
+			return stage.CodeDeclaredDistanceTypes_reference[inst]
+		}
+	case *CodeDirectionTurnType:
+		if inst != nil {
+			return stage.CodeDirectionTurnTypes_reference[inst]
+		}
+	case *CodeDirectionType:
+		if inst != nil {
+			return stage.CodeDirectionTypes_reference[inst]
+		}
+	case *CodeEquipmentAntiCollisionType:
+		if inst != nil {
+			return stage.CodeEquipmentAntiCollisionTypes_reference[inst]
+		}
+	case *CodeFlightOriginType:
+		if inst != nil {
+			return stage.CodeFlightOriginTypes_reference[inst]
+		}
+	case *CodeFlightPurposeType:
+		if inst != nil {
+			return stage.CodeFlightPurposeTypes_reference[inst]
+		}
+	case *CodeFlightRuleType:
+		if inst != nil {
+			return stage.CodeFlightRuleTypes_reference[inst]
+		}
+	case *CodeFlightStatusType:
+		if inst != nil {
+			return stage.CodeFlightStatusTypes_reference[inst]
+		}
+	case *CodeFlightType:
+		if inst != nil {
+			return stage.CodeFlightTypes_reference[inst]
+		}
+	case *CodeFrictionDeviceType:
+		if inst != nil {
+			return stage.CodeFrictionDeviceTypes_reference[inst]
+		}
+	case *CodeFrictionEstimateType:
+		if inst != nil {
+			return stage.CodeFrictionEstimateTypes_reference[inst]
+		}
+	case *CodeGradeSeparationType:
+		if inst != nil {
+			return stage.CodeGradeSeparationTypes_reference[inst]
+		}
+	case *CodeGuidanceLineType:
+		if inst != nil {
+			return stage.CodeGuidanceLineTypes_reference[inst]
+		}
+	case *CodeHelicopterPerformanceType:
+		if inst != nil {
+			return stage.CodeHelicopterPerformanceTypes_reference[inst]
+		}
+	case *CodeHoldingCategoryType:
+		if inst != nil {
+			return stage.CodeHoldingCategoryTypes_reference[inst]
+		}
+	case *CodeIATAType:
+		if inst != nil {
+			return stage.CodeIATATypes_reference[inst]
+		}
+	case *CodeICAOType:
+		if inst != nil {
+			return stage.CodeICAOTypes_reference[inst]
+		}
+	case *CodeLightHoldingPositionType:
+		if inst != nil {
+			return stage.CodeLightHoldingPositionTypes_reference[inst]
+		}
+	case *CodeLightIntensityType:
+		if inst != nil {
+			return stage.CodeLightIntensityTypes_reference[inst]
+		}
+	case *CodeLightSourceType:
+		if inst != nil {
+			return stage.CodeLightSourceTypes_reference[inst]
+		}
+	case *CodeLightingJARType:
+		if inst != nil {
+			return stage.CodeLightingJARTypes_reference[inst]
+		}
+	case *CodeLoadingBridgeType:
+		if inst != nil {
+			return stage.CodeLoadingBridgeTypes_reference[inst]
+		}
+	case *CodeLogicalOperatorType:
+		if inst != nil {
+			return stage.CodeLogicalOperatorTypes_reference[inst]
+		}
+	case *CodeMarkingConditionType:
+		if inst != nil {
+			return stage.CodeMarkingConditionTypes_reference[inst]
+		}
+	case *CodeMarkingStyleType:
+		if inst != nil {
+			return stage.CodeMarkingStyleTypes_reference[inst]
+		}
+	case *CodeMeteoConditionsType:
+		if inst != nil {
+			return stage.CodeMeteoConditionsTypes_reference[inst]
+		}
+	case *CodeMilitaryOperationsType:
+		if inst != nil {
+			return stage.CodeMilitaryOperationsTypes_reference[inst]
+		}
+	case *CodeMilitaryStatusType:
+		if inst != nil {
+			return stage.CodeMilitaryStatusTypes_reference[inst]
+		}
+	case *CodeNavigationEquipmentType:
+		if inst != nil {
+			return stage.CodeNavigationEquipmentTypes_reference[inst]
+		}
+	case *CodeNavigationSpecificationType:
+		if inst != nil {
+			return stage.CodeNavigationSpecificationTypes_reference[inst]
+		}
+	case *CodeNotePurposeType:
+		if inst != nil {
+			return stage.CodeNotePurposeTypes_reference[inst]
+		}
+	case *CodeOperationAirportHeliportType:
+		if inst != nil {
+			return stage.CodeOperationAirportHeliportTypes_reference[inst]
+		}
+	case *CodeOperationManoeuvringAreaType:
+		if inst != nil {
+			return stage.CodeOperationManoeuvringAreaTypes_reference[inst]
+		}
+	case *CodePCNMethodType:
+		if inst != nil {
+			return stage.CodePCNMethodTypes_reference[inst]
+		}
+	case *CodePCNPavementType:
+		if inst != nil {
+			return stage.CodePCNPavementTypes_reference[inst]
+		}
+	case *CodePCNSubgradeType:
+		if inst != nil {
+			return stage.CodePCNSubgradeTypes_reference[inst]
+		}
+	case *CodePCNTyrePressureType:
+		if inst != nil {
+			return stage.CodePCNTyrePressureTypes_reference[inst]
+		}
+	case *CodeProtectAreaSectionType:
+		if inst != nil {
+			return stage.CodeProtectAreaSectionTypes_reference[inst]
+		}
+	case *CodeRVRReadingType:
+		if inst != nil {
+			return stage.CodeRVRReadingTypes_reference[inst]
+		}
+	case *CodeRVSMType:
+		if inst != nil {
+			return stage.CodeRVSMTypes_reference[inst]
+		}
+	case *CodeRoadType:
+		if inst != nil {
+			return stage.CodeRoadTypes_reference[inst]
+		}
+	case *CodeRunwayElementType:
+		if inst != nil {
+			return stage.CodeRunwayElementTypes_reference[inst]
+		}
+	case *CodeRunwayMarkingType:
+		if inst != nil {
+			return stage.CodeRunwayMarkingTypes_reference[inst]
+		}
+	case *CodeRunwayPointRoleType:
+		if inst != nil {
+			return stage.CodeRunwayPointRoleTypes_reference[inst]
+		}
+	case *CodeRunwayProtectionAreaType:
+		if inst != nil {
+			return stage.CodeRunwayProtectionAreaTypes_reference[inst]
+		}
+	case *CodeRunwaySectionType:
+		if inst != nil {
+			return stage.CodeRunwaySectionTypes_reference[inst]
+		}
+	case *CodeRunwayType:
+		if inst != nil {
+			return stage.CodeRunwayTypes_reference[inst]
+		}
+	case *CodeSideType:
+		if inst != nil {
+			return stage.CodeSideTypes_reference[inst]
+		}
+	case *CodeStatusAirportType:
+		if inst != nil {
+			return stage.CodeStatusAirportTypes_reference[inst]
+		}
+	case *CodeStatusOperationsType:
+		if inst != nil {
+			return stage.CodeStatusOperationsTypes_reference[inst]
+		}
+	case *CodeSurfaceCompositionType:
+		if inst != nil {
+			return stage.CodeSurfaceCompositionTypes_reference[inst]
+		}
+	case *CodeSurfaceConditionType:
+		if inst != nil {
+			return stage.CodeSurfaceConditionTypes_reference[inst]
+		}
+	case *CodeSurfacePreparationType:
+		if inst != nil {
+			return stage.CodeSurfacePreparationTypes_reference[inst]
+		}
+	case *CodeTLOFSectionType:
+		if inst != nil {
+			return stage.CodeTLOFSectionTypes_reference[inst]
+		}
+	case *CodeTaxiwayElementType:
+		if inst != nil {
+			return stage.CodeTaxiwayElementTypes_reference[inst]
+		}
+	case *CodeTaxiwaySectionType:
+		if inst != nil {
+			return stage.CodeTaxiwaySectionTypes_reference[inst]
+		}
+	case *CodeTaxiwayType:
+		if inst != nil {
+			return stage.CodeTaxiwayTypes_reference[inst]
+		}
+	case *CodeTelecomNetworkType:
+		if inst != nil {
+			return stage.CodeTelecomNetworkTypes_reference[inst]
+		}
+	case *CodeTimeEventCombinationType:
+		if inst != nil {
+			return stage.CodeTimeEventCombinationTypes_reference[inst]
+		}
+	case *CodeTimeEventType:
+		if inst != nil {
+			return stage.CodeTimeEventTypes_reference[inst]
+		}
+	case *CodeTimeReferenceType:
+		if inst != nil {
+			return stage.CodeTimeReferenceTypes_reference[inst]
+		}
+	case *CodeTransponderType:
+		if inst != nil {
+			return stage.CodeTransponderTypes_reference[inst]
+		}
+	case *CodeUsageLimitationType:
+		if inst != nil {
+			return stage.CodeUsageLimitationTypes_reference[inst]
+		}
+	case *CodeVASISType:
+		if inst != nil {
+			return stage.CodeVASISTypes_reference[inst]
+		}
+	case *CodeValueInterpretationType:
+		if inst != nil {
+			return stage.CodeValueInterpretationTypes_reference[inst]
+		}
+	case *CodeVerticalDatumType:
+		if inst != nil {
+			return stage.CodeVerticalDatumTypes_reference[inst]
+		}
+	case *CodeVisualDockingGuidanceType:
+		if inst != nil {
+			return stage.CodeVisualDockingGuidanceTypes_reference[inst]
+		}
+	case *CodeWakeTurbulenceType:
+		if inst != nil {
+			return stage.CodeWakeTurbulenceTypes_reference[inst]
+		}
+	case *CodeWorkAreaType:
+		if inst != nil {
+			return stage.CodeWorkAreaTypes_reference[inst]
+		}
+	case *CodeYesNoType:
+		if inst != nil {
+			return stage.CodeYesNoTypes_reference[inst]
+		}
+	case *DateMonthDayType:
+		if inst != nil {
+			return stage.DateMonthDayTypes_reference[inst]
+		}
+	case *DateTimeType:
+		if inst != nil {
+			return stage.DateTimeTypes_reference[inst]
+		}
+	case *DateType:
+		if inst != nil {
+			return stage.DateTypes_reference[inst]
+		}
+	case *DateYearType:
+		if inst != nil {
+			return stage.DateYearTypes_reference[inst]
+		}
+	case *NoNumberType:
+		if inst != nil {
+			return stage.NoNumberTypes_reference[inst]
+		}
+	case *NoSequenceType:
+		if inst != nil {
+			return stage.NoSequenceTypes_reference[inst]
+		}
+	case *TextAddressType:
+		if inst != nil {
+			return stage.TextAddressTypes_reference[inst]
+		}
+	case *TextDesignatorType:
+		if inst != nil {
+			return stage.TextDesignatorTypes_reference[inst]
+		}
+	case *TextInstructionType:
+		if inst != nil {
+			return stage.TextInstructionTypes_reference[inst]
+		}
+	case *TextNameType:
+		if inst != nil {
+			return stage.TextNameTypes_reference[inst]
+		}
+	case *TextNoteType:
+		if inst != nil {
+			return stage.TextNoteTypes_reference[inst]
+		}
+	case *TextPhoneType:
+		if inst != nil {
+			return stage.TextPhoneTypes_reference[inst]
+		}
+	case *TextPropertyNameType:
+		if inst != nil {
+			return stage.TextPropertyNameTypes_reference[inst]
+		}
+	case *TimeType:
+		if inst != nil {
+			return stage.TimeTypes_reference[inst]
+		}
+	case *ValAngleType:
+		if inst != nil {
+			return stage.ValAngleTypes_reference[inst]
+		}
+	case *ValBearingType:
+		if inst != nil {
+			return stage.ValBearingTypes_reference[inst]
+		}
+	case *ValDepthType:
+		if inst != nil {
+			return stage.ValDepthTypes_reference[inst]
+		}
+	case *ValDistanceSignedType:
+		if inst != nil {
+			return stage.ValDistanceSignedTypes_reference[inst]
+		}
+	case *ValDistanceType:
+		if inst != nil {
+			return stage.ValDistanceTypes_reference[inst]
+		}
+	case *ValDistanceVerticalType:
+		if inst != nil {
+			return stage.ValDistanceVerticalTypes_reference[inst]
+		}
+	case *ValDurationType:
+		if inst != nil {
+			return stage.ValDurationTypes_reference[inst]
+		}
+	case *ValFLType:
+		if inst != nil {
+			return stage.ValFLTypes_reference[inst]
+		}
+	case *ValFrictionType:
+		if inst != nil {
+			return stage.ValFrictionTypes_reference[inst]
+		}
+	case *ValLCNType:
+		if inst != nil {
+			return stage.ValLCNTypes_reference[inst]
+		}
+	case *ValLightIntensityType:
+		if inst != nil {
+			return stage.ValLightIntensityTypes_reference[inst]
+		}
+	case *ValMagneticVariationChangeType:
+		if inst != nil {
+			return stage.ValMagneticVariationChangeTypes_reference[inst]
+		}
+	case *ValMagneticVariationType:
+		if inst != nil {
+			return stage.ValMagneticVariationTypes_reference[inst]
+		}
+	case *ValPCNType:
+		if inst != nil {
+			return stage.ValPCNTypes_reference[inst]
+		}
+	case *ValPercentType:
+		if inst != nil {
+			return stage.ValPercentTypes_reference[inst]
+		}
+	case *ValPressureType:
+		if inst != nil {
+			return stage.ValPressureTypes_reference[inst]
+		}
+	case *ValSlopeType:
+		if inst != nil {
+			return stage.ValSlopeTypes_reference[inst]
+		}
+	case *ValSpeedType:
+		if inst != nil {
+			return stage.ValSpeedTypes_reference[inst]
+		}
+	case *ValTemperatureType:
+		if inst != nil {
+			return stage.ValTemperatureTypes_reference[inst]
+		}
+	case *ValWeightType:
+		if inst != nil {
+			return stage.ValWeightTypes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *CodeAircraftCategoryType:
+		if ref != nil {
+			if inst, ok := stage.CodeAircraftCategoryTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAircraftEngineNumberType:
+		if ref != nil {
+			if inst, ok := stage.CodeAircraftEngineNumberTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAircraftEngineType:
+		if ref != nil {
+			if inst, ok := stage.CodeAircraftEngineTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAircraftICAOType:
+		if ref != nil {
+			if inst, ok := stage.CodeAircraftICAOTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAircraftStandType:
+		if ref != nil {
+			if inst, ok := stage.CodeAircraftStandTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAircraftType:
+		if ref != nil {
+			if inst, ok := stage.CodeAircraftTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAircraftWingspanClassType:
+		if ref != nil {
+			if inst, ok := stage.CodeAircraftWingspanClassTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAirportHeliportCollocationType:
+		if ref != nil {
+			if inst, ok := stage.CodeAirportHeliportCollocationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAirportHeliportDesignatorType:
+		if ref != nil {
+			if inst, ok := stage.CodeAirportHeliportDesignatorTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAirportHeliportType:
+		if ref != nil {
+			if inst, ok := stage.CodeAirportHeliportTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAirportWarningType:
+		if ref != nil {
+			if inst, ok := stage.CodeAirportWarningTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeApproachGuidanceType:
+		if ref != nil {
+			if inst, ok := stage.CodeApproachGuidanceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeApproachLightingICAOType:
+		if ref != nil {
+			if inst, ok := stage.CodeApproachLightingICAOTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeApproachLightingType:
+		if ref != nil {
+			if inst, ok := stage.CodeApproachLightingTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeApronElementType:
+		if ref != nil {
+			if inst, ok := stage.CodeApronElementTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeApronSectionType:
+		if ref != nil {
+			if inst, ok := stage.CodeApronSectionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeArrestingGearEnergyAbsorbType:
+		if ref != nil {
+			if inst, ok := stage.CodeArrestingGearEnergyAbsorbTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeArrestingGearEngageDeviceType:
+		if ref != nil {
+			if inst, ok := stage.CodeArrestingGearEngageDeviceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeAuthorityRoleType:
+		if ref != nil {
+			if inst, ok := stage.CodeAuthorityRoleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeBuoyDesignatorType:
+		if ref != nil {
+			if inst, ok := stage.CodeBuoyDesignatorTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeBuoyType:
+		if ref != nil {
+			if inst, ok := stage.CodeBuoyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeColourType:
+		if ref != nil {
+			if inst, ok := stage.CodeColourTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeCommunicationModeType:
+		if ref != nil {
+			if inst, ok := stage.CodeCommunicationModeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeContaminationType:
+		if ref != nil {
+			if inst, ok := stage.CodeContaminationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeDayType:
+		if ref != nil {
+			if inst, ok := stage.CodeDayTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeDeclaredDistanceType:
+		if ref != nil {
+			if inst, ok := stage.CodeDeclaredDistanceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeDirectionTurnType:
+		if ref != nil {
+			if inst, ok := stage.CodeDirectionTurnTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeDirectionType:
+		if ref != nil {
+			if inst, ok := stage.CodeDirectionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeEquipmentAntiCollisionType:
+		if ref != nil {
+			if inst, ok := stage.CodeEquipmentAntiCollisionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeFlightOriginType:
+		if ref != nil {
+			if inst, ok := stage.CodeFlightOriginTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeFlightPurposeType:
+		if ref != nil {
+			if inst, ok := stage.CodeFlightPurposeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeFlightRuleType:
+		if ref != nil {
+			if inst, ok := stage.CodeFlightRuleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeFlightStatusType:
+		if ref != nil {
+			if inst, ok := stage.CodeFlightStatusTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeFlightType:
+		if ref != nil {
+			if inst, ok := stage.CodeFlightTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeFrictionDeviceType:
+		if ref != nil {
+			if inst, ok := stage.CodeFrictionDeviceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeFrictionEstimateType:
+		if ref != nil {
+			if inst, ok := stage.CodeFrictionEstimateTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeGradeSeparationType:
+		if ref != nil {
+			if inst, ok := stage.CodeGradeSeparationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeGuidanceLineType:
+		if ref != nil {
+			if inst, ok := stage.CodeGuidanceLineTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeHelicopterPerformanceType:
+		if ref != nil {
+			if inst, ok := stage.CodeHelicopterPerformanceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeHoldingCategoryType:
+		if ref != nil {
+			if inst, ok := stage.CodeHoldingCategoryTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeIATAType:
+		if ref != nil {
+			if inst, ok := stage.CodeIATATypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeICAOType:
+		if ref != nil {
+			if inst, ok := stage.CodeICAOTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeLightHoldingPositionType:
+		if ref != nil {
+			if inst, ok := stage.CodeLightHoldingPositionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeLightIntensityType:
+		if ref != nil {
+			if inst, ok := stage.CodeLightIntensityTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeLightSourceType:
+		if ref != nil {
+			if inst, ok := stage.CodeLightSourceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeLightingJARType:
+		if ref != nil {
+			if inst, ok := stage.CodeLightingJARTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeLoadingBridgeType:
+		if ref != nil {
+			if inst, ok := stage.CodeLoadingBridgeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeLogicalOperatorType:
+		if ref != nil {
+			if inst, ok := stage.CodeLogicalOperatorTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeMarkingConditionType:
+		if ref != nil {
+			if inst, ok := stage.CodeMarkingConditionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeMarkingStyleType:
+		if ref != nil {
+			if inst, ok := stage.CodeMarkingStyleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeMeteoConditionsType:
+		if ref != nil {
+			if inst, ok := stage.CodeMeteoConditionsTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeMilitaryOperationsType:
+		if ref != nil {
+			if inst, ok := stage.CodeMilitaryOperationsTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeMilitaryStatusType:
+		if ref != nil {
+			if inst, ok := stage.CodeMilitaryStatusTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeNavigationEquipmentType:
+		if ref != nil {
+			if inst, ok := stage.CodeNavigationEquipmentTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeNavigationSpecificationType:
+		if ref != nil {
+			if inst, ok := stage.CodeNavigationSpecificationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeNotePurposeType:
+		if ref != nil {
+			if inst, ok := stage.CodeNotePurposeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeOperationAirportHeliportType:
+		if ref != nil {
+			if inst, ok := stage.CodeOperationAirportHeliportTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeOperationManoeuvringAreaType:
+		if ref != nil {
+			if inst, ok := stage.CodeOperationManoeuvringAreaTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodePCNMethodType:
+		if ref != nil {
+			if inst, ok := stage.CodePCNMethodTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodePCNPavementType:
+		if ref != nil {
+			if inst, ok := stage.CodePCNPavementTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodePCNSubgradeType:
+		if ref != nil {
+			if inst, ok := stage.CodePCNSubgradeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodePCNTyrePressureType:
+		if ref != nil {
+			if inst, ok := stage.CodePCNTyrePressureTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeProtectAreaSectionType:
+		if ref != nil {
+			if inst, ok := stage.CodeProtectAreaSectionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRVRReadingType:
+		if ref != nil {
+			if inst, ok := stage.CodeRVRReadingTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRVSMType:
+		if ref != nil {
+			if inst, ok := stage.CodeRVSMTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRoadType:
+		if ref != nil {
+			if inst, ok := stage.CodeRoadTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRunwayElementType:
+		if ref != nil {
+			if inst, ok := stage.CodeRunwayElementTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRunwayMarkingType:
+		if ref != nil {
+			if inst, ok := stage.CodeRunwayMarkingTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRunwayPointRoleType:
+		if ref != nil {
+			if inst, ok := stage.CodeRunwayPointRoleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRunwayProtectionAreaType:
+		if ref != nil {
+			if inst, ok := stage.CodeRunwayProtectionAreaTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRunwaySectionType:
+		if ref != nil {
+			if inst, ok := stage.CodeRunwaySectionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeRunwayType:
+		if ref != nil {
+			if inst, ok := stage.CodeRunwayTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeSideType:
+		if ref != nil {
+			if inst, ok := stage.CodeSideTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeStatusAirportType:
+		if ref != nil {
+			if inst, ok := stage.CodeStatusAirportTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeStatusOperationsType:
+		if ref != nil {
+			if inst, ok := stage.CodeStatusOperationsTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeSurfaceCompositionType:
+		if ref != nil {
+			if inst, ok := stage.CodeSurfaceCompositionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeSurfaceConditionType:
+		if ref != nil {
+			if inst, ok := stage.CodeSurfaceConditionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeSurfacePreparationType:
+		if ref != nil {
+			if inst, ok := stage.CodeSurfacePreparationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTLOFSectionType:
+		if ref != nil {
+			if inst, ok := stage.CodeTLOFSectionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTaxiwayElementType:
+		if ref != nil {
+			if inst, ok := stage.CodeTaxiwayElementTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTaxiwaySectionType:
+		if ref != nil {
+			if inst, ok := stage.CodeTaxiwaySectionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTaxiwayType:
+		if ref != nil {
+			if inst, ok := stage.CodeTaxiwayTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTelecomNetworkType:
+		if ref != nil {
+			if inst, ok := stage.CodeTelecomNetworkTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTimeEventCombinationType:
+		if ref != nil {
+			if inst, ok := stage.CodeTimeEventCombinationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTimeEventType:
+		if ref != nil {
+			if inst, ok := stage.CodeTimeEventTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTimeReferenceType:
+		if ref != nil {
+			if inst, ok := stage.CodeTimeReferenceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeTransponderType:
+		if ref != nil {
+			if inst, ok := stage.CodeTransponderTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeUsageLimitationType:
+		if ref != nil {
+			if inst, ok := stage.CodeUsageLimitationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeVASISType:
+		if ref != nil {
+			if inst, ok := stage.CodeVASISTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeValueInterpretationType:
+		if ref != nil {
+			if inst, ok := stage.CodeValueInterpretationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeVerticalDatumType:
+		if ref != nil {
+			if inst, ok := stage.CodeVerticalDatumTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeVisualDockingGuidanceType:
+		if ref != nil {
+			if inst, ok := stage.CodeVisualDockingGuidanceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeWakeTurbulenceType:
+		if ref != nil {
+			if inst, ok := stage.CodeWakeTurbulenceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeWorkAreaType:
+		if ref != nil {
+			if inst, ok := stage.CodeWorkAreaTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeYesNoType:
+		if ref != nil {
+			if inst, ok := stage.CodeYesNoTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DateMonthDayType:
+		if ref != nil {
+			if inst, ok := stage.DateMonthDayTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DateTimeType:
+		if ref != nil {
+			if inst, ok := stage.DateTimeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DateType:
+		if ref != nil {
+			if inst, ok := stage.DateTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DateYearType:
+		if ref != nil {
+			if inst, ok := stage.DateYearTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoNumberType:
+		if ref != nil {
+			if inst, ok := stage.NoNumberTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoSequenceType:
+		if ref != nil {
+			if inst, ok := stage.NoSequenceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TextAddressType:
+		if ref != nil {
+			if inst, ok := stage.TextAddressTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TextDesignatorType:
+		if ref != nil {
+			if inst, ok := stage.TextDesignatorTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TextInstructionType:
+		if ref != nil {
+			if inst, ok := stage.TextInstructionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TextNameType:
+		if ref != nil {
+			if inst, ok := stage.TextNameTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TextNoteType:
+		if ref != nil {
+			if inst, ok := stage.TextNoteTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TextPhoneType:
+		if ref != nil {
+			if inst, ok := stage.TextPhoneTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TextPropertyNameType:
+		if ref != nil {
+			if inst, ok := stage.TextPropertyNameTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TimeType:
+		if ref != nil {
+			if inst, ok := stage.TimeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValAngleType:
+		if ref != nil {
+			if inst, ok := stage.ValAngleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValBearingType:
+		if ref != nil {
+			if inst, ok := stage.ValBearingTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValDepthType:
+		if ref != nil {
+			if inst, ok := stage.ValDepthTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValDistanceSignedType:
+		if ref != nil {
+			if inst, ok := stage.ValDistanceSignedTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValDistanceType:
+		if ref != nil {
+			if inst, ok := stage.ValDistanceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValDistanceVerticalType:
+		if ref != nil {
+			if inst, ok := stage.ValDistanceVerticalTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValDurationType:
+		if ref != nil {
+			if inst, ok := stage.ValDurationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValFLType:
+		if ref != nil {
+			if inst, ok := stage.ValFLTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValFrictionType:
+		if ref != nil {
+			if inst, ok := stage.ValFrictionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValLCNType:
+		if ref != nil {
+			if inst, ok := stage.ValLCNTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValLightIntensityType:
+		if ref != nil {
+			if inst, ok := stage.ValLightIntensityTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValMagneticVariationChangeType:
+		if ref != nil {
+			if inst, ok := stage.ValMagneticVariationChangeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValMagneticVariationType:
+		if ref != nil {
+			if inst, ok := stage.ValMagneticVariationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValPCNType:
+		if ref != nil {
+			if inst, ok := stage.ValPCNTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValPercentType:
+		if ref != nil {
+			if inst, ok := stage.ValPercentTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValPressureType:
+		if ref != nil {
+			if inst, ok := stage.ValPressureTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValSlopeType:
+		if ref != nil {
+			if inst, ok := stage.ValSlopeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValSpeedType:
+		if ref != nil {
+			if inst, ok := stage.ValSpeedTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValTemperatureType:
+		if ref != nil {
+			if inst, ok := stage.ValTemperatureTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ValWeightType:
+		if ref != nil {
+			if inst, ok := stage.ValWeightTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

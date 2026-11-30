@@ -841,6 +841,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -935,85 +937,280 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.Alls_reference, &stage.Alls_instance, &stage.Alls_referenceOrder)
+
+	__gong__clearReferences(&stage.Annotations_reference, &stage.Annotations_instance, &stage.Annotations_referenceOrder)
+
+	__gong__clearReferences(&stage.Attributes_reference, &stage.Attributes_instance, &stage.Attributes_referenceOrder)
+
+	__gong__clearReferences(&stage.AttributeGroups_reference, &stage.AttributeGroups_instance, &stage.AttributeGroups_referenceOrder)
+
+	__gong__clearReferences(&stage.Choices_reference, &stage.Choices_instance, &stage.Choices_referenceOrder)
+
+	__gong__clearReferences(&stage.ComplexContents_reference, &stage.ComplexContents_instance, &stage.ComplexContents_referenceOrder)
+
+	__gong__clearReferences(&stage.ComplexTypes_reference, &stage.ComplexTypes_instance, &stage.ComplexTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.Documentations_reference, &stage.Documentations_instance, &stage.Documentations_referenceOrder)
+
+	__gong__clearReferences(&stage.Elements_reference, &stage.Elements_instance, &stage.Elements_referenceOrder)
+
+	__gong__clearReferences(&stage.Enumerations_reference, &stage.Enumerations_instance, &stage.Enumerations_referenceOrder)
+
+	__gong__clearReferences(&stage.Extensions_reference, &stage.Extensions_instance, &stage.Extensions_referenceOrder)
+
+	__gong__clearReferences(&stage.FieldXPaths_reference, &stage.FieldXPaths_instance, &stage.FieldXPaths_referenceOrder)
+
+	__gong__clearReferences(&stage.FractionDigits_reference, &stage.FractionDigits_instance, &stage.FractionDigits_referenceOrder)
+
+	__gong__clearReferences(&stage.Groups_reference, &stage.Groups_instance, &stage.Groups_referenceOrder)
+
+	__gong__clearReferences(&stage.Keys_reference, &stage.Keys_instance, &stage.Keys_referenceOrder)
+
+	__gong__clearReferences(&stage.KeyRefs_reference, &stage.KeyRefs_instance, &stage.KeyRefs_referenceOrder)
+
+	__gong__clearReferences(&stage.Lengths_reference, &stage.Lengths_instance, &stage.Lengths_referenceOrder)
+
+	__gong__clearReferences(&stage.Lists_reference, &stage.Lists_instance, &stage.Lists_referenceOrder)
+
+	__gong__clearReferences(&stage.MaxExclusives_reference, &stage.MaxExclusives_instance, &stage.MaxExclusives_referenceOrder)
+
+	__gong__clearReferences(&stage.MaxInclusives_reference, &stage.MaxInclusives_instance, &stage.MaxInclusives_referenceOrder)
+
+	__gong__clearReferences(&stage.MaxLengths_reference, &stage.MaxLengths_instance, &stage.MaxLengths_referenceOrder)
+
+	__gong__clearReferences(&stage.MinExclusives_reference, &stage.MinExclusives_instance, &stage.MinExclusives_referenceOrder)
+
+	__gong__clearReferences(&stage.MinInclusives_reference, &stage.MinInclusives_instance, &stage.MinInclusives_referenceOrder)
+
+	__gong__clearReferences(&stage.MinLengths_reference, &stage.MinLengths_instance, &stage.MinLengths_referenceOrder)
+
+	__gong__clearReferences(&stage.Patterns_reference, &stage.Patterns_instance, &stage.Patterns_referenceOrder)
+
+	__gong__clearReferences(&stage.Restrictions_reference, &stage.Restrictions_instance, &stage.Restrictions_referenceOrder)
+
+	__gong__clearReferences(&stage.Schemas_reference, &stage.Schemas_instance, &stage.Schemas_referenceOrder)
+
+	__gong__clearReferences(&stage.Selectors_reference, &stage.Selectors_instance, &stage.Selectors_referenceOrder)
+
+	__gong__clearReferences(&stage.Sequences_reference, &stage.Sequences_instance, &stage.Sequences_referenceOrder)
+
+	__gong__clearReferences(&stage.SimpleContents_reference, &stage.SimpleContents_instance, &stage.SimpleContents_referenceOrder)
+
+	__gong__clearReferences(&stage.SimpleTypes_reference, &stage.SimpleTypes_instance, &stage.SimpleTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TotalDigits_reference, &stage.TotalDigits_instance, &stage.TotalDigits_referenceOrder)
+
+	__gong__clearReferences(&stage.Unions_reference, &stage.Unions_instance, &stage.Unions_referenceOrder)
+
+	__gong__clearReferences(&stage.Uniques_reference, &stage.Uniques_instance, &stage.Uniques_referenceOrder)
+
+	__gong__clearReferences(&stage.WhiteSpaces_reference, &stage.WhiteSpaces_instance, &stage.WhiteSpaces_referenceOrder)
+
+	__gong__clearReferences(&stage.XSDImports_reference, &stage.XSDImports_instance, &stage.XSDImports_referenceOrder)
+
+	__gong__clearReferences(&stage.XSDIncludes_reference, &stage.XSDIncludes_instance, &stage.XSDIncludes_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.Alls, stage.All_stagedOrder, stage.All_orderStaged, &stage.AllOrder, "xsd", "All", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Annotations, stage.Annotation_stagedOrder, stage.Annotation_orderStaged, &stage.AnnotationOrder, "xsd", "Annotation", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Attributes, stage.Attribute_stagedOrder, stage.Attribute_orderStaged, &stage.AttributeOrder, "xsd", "Attribute", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AttributeGroups, stage.AttributeGroup_stagedOrder, stage.AttributeGroup_orderStaged, &stage.AttributeGroupOrder, "xsd", "AttributeGroup", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Choices, stage.Choice_stagedOrder, stage.Choice_orderStaged, &stage.ChoiceOrder, "xsd", "Choice", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ComplexContents, stage.ComplexContent_stagedOrder, stage.ComplexContent_orderStaged, &stage.ComplexContentOrder, "xsd", "ComplexContent", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ComplexTypes, stage.ComplexType_stagedOrder, stage.ComplexType_orderStaged, &stage.ComplexTypeOrder, "xsd", "ComplexType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Documentations, stage.Documentation_stagedOrder, stage.Documentation_orderStaged, &stage.DocumentationOrder, "xsd", "Documentation", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Elements, stage.Element_stagedOrder, stage.Element_orderStaged, &stage.ElementOrder, "xsd", "Element", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Enumerations, stage.Enumeration_stagedOrder, stage.Enumeration_orderStaged, &stage.EnumerationOrder, "xsd", "Enumeration", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Extensions, stage.Extension_stagedOrder, stage.Extension_orderStaged, &stage.ExtensionOrder, "xsd", "Extension", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FieldXPaths, stage.FieldXPath_stagedOrder, stage.FieldXPath_orderStaged, &stage.FieldXPathOrder, "xsd", "FieldXPath", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FractionDigits, stage.FractionDigit_stagedOrder, stage.FractionDigit_orderStaged, &stage.FractionDigitOrder, "xsd", "FractionDigit", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Groups, stage.Group_stagedOrder, stage.Group_orderStaged, &stage.GroupOrder, "xsd", "Group", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Keys, stage.Key_stagedOrder, stage.Key_orderStaged, &stage.KeyOrder, "xsd", "Key", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.KeyRefs, stage.KeyRef_stagedOrder, stage.KeyRef_orderStaged, &stage.KeyRefOrder, "xsd", "KeyRef", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Lengths, stage.Length_stagedOrder, stage.Length_orderStaged, &stage.LengthOrder, "xsd", "Length", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Lists, stage.List_stagedOrder, stage.List_orderStaged, &stage.ListOrder, "xsd", "List", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MaxExclusives, stage.MaxExclusive_stagedOrder, stage.MaxExclusive_orderStaged, &stage.MaxExclusiveOrder, "xsd", "MaxExclusive", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MaxInclusives, stage.MaxInclusive_stagedOrder, stage.MaxInclusive_orderStaged, &stage.MaxInclusiveOrder, "xsd", "MaxInclusive", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MaxLengths, stage.MaxLength_stagedOrder, stage.MaxLength_orderStaged, &stage.MaxLengthOrder, "xsd", "MaxLength", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MinExclusives, stage.MinExclusive_stagedOrder, stage.MinExclusive_orderStaged, &stage.MinExclusiveOrder, "xsd", "MinExclusive", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MinInclusives, stage.MinInclusive_stagedOrder, stage.MinInclusive_orderStaged, &stage.MinInclusiveOrder, "xsd", "MinInclusive", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MinLengths, stage.MinLength_stagedOrder, stage.MinLength_orderStaged, &stage.MinLengthOrder, "xsd", "MinLength", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Patterns, stage.Pattern_stagedOrder, stage.Pattern_orderStaged, &stage.PatternOrder, "xsd", "Pattern", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Restrictions, stage.Restriction_stagedOrder, stage.Restriction_orderStaged, &stage.RestrictionOrder, "xsd", "Restriction", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Schemas, stage.Schema_stagedOrder, stage.Schema_orderStaged, &stage.SchemaOrder, "xsd", "Schema", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Selectors, stage.Selector_stagedOrder, stage.Selector_orderStaged, &stage.SelectorOrder, "xsd", "Selector", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Sequences, stage.Sequence_stagedOrder, stage.Sequence_orderStaged, &stage.SequenceOrder, "xsd", "Sequence", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SimpleContents, stage.SimpleContent_stagedOrder, stage.SimpleContent_orderStaged, &stage.SimpleContentOrder, "xsd", "SimpleContent", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SimpleTypes, stage.SimpleType_stagedOrder, stage.SimpleType_orderStaged, &stage.SimpleTypeOrder, "xsd", "SimpleType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TotalDigits, stage.TotalDigit_stagedOrder, stage.TotalDigit_orderStaged, &stage.TotalDigitOrder, "xsd", "TotalDigit", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Unions, stage.Union_stagedOrder, stage.Union_orderStaged, &stage.UnionOrder, "xsd", "Union", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Uniques, stage.Unique_stagedOrder, stage.Unique_orderStaged, &stage.UniqueOrder, "xsd", "Unique", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.WhiteSpaces, stage.WhiteSpace_stagedOrder, stage.WhiteSpace_orderStaged, &stage.WhiteSpaceOrder, "xsd", "WhiteSpace", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XSDImports, stage.XSDImport_stagedOrder, stage.XSDImport_orderStaged, &stage.XSDImportOrder, "xsd", "XSDImport", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XSDIncludes, stage.XSDInclude_stagedOrder, stage.XSDInclude_orderStaged, &stage.XSDIncludeOrder, "xsd", "XSDInclude", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.AllOrder = __gong__recomputeOrder(stage.All_stagedOrder)
+	stage.AllOrder = __gong__recomputeOrder(stage, stage.All_stagedOrder)
 
-	stage.AnnotationOrder = __gong__recomputeOrder(stage.Annotation_stagedOrder)
+	stage.AnnotationOrder = __gong__recomputeOrder(stage, stage.Annotation_stagedOrder)
 
-	stage.AttributeOrder = __gong__recomputeOrder(stage.Attribute_stagedOrder)
+	stage.AttributeOrder = __gong__recomputeOrder(stage, stage.Attribute_stagedOrder)
 
-	stage.AttributeGroupOrder = __gong__recomputeOrder(stage.AttributeGroup_stagedOrder)
+	stage.AttributeGroupOrder = __gong__recomputeOrder(stage, stage.AttributeGroup_stagedOrder)
 
-	stage.ChoiceOrder = __gong__recomputeOrder(stage.Choice_stagedOrder)
+	stage.ChoiceOrder = __gong__recomputeOrder(stage, stage.Choice_stagedOrder)
 
-	stage.ComplexContentOrder = __gong__recomputeOrder(stage.ComplexContent_stagedOrder)
+	stage.ComplexContentOrder = __gong__recomputeOrder(stage, stage.ComplexContent_stagedOrder)
 
-	stage.ComplexTypeOrder = __gong__recomputeOrder(stage.ComplexType_stagedOrder)
+	stage.ComplexTypeOrder = __gong__recomputeOrder(stage, stage.ComplexType_stagedOrder)
 
-	stage.DocumentationOrder = __gong__recomputeOrder(stage.Documentation_stagedOrder)
+	stage.DocumentationOrder = __gong__recomputeOrder(stage, stage.Documentation_stagedOrder)
 
-	stage.ElementOrder = __gong__recomputeOrder(stage.Element_stagedOrder)
+	stage.ElementOrder = __gong__recomputeOrder(stage, stage.Element_stagedOrder)
 
-	stage.EnumerationOrder = __gong__recomputeOrder(stage.Enumeration_stagedOrder)
+	stage.EnumerationOrder = __gong__recomputeOrder(stage, stage.Enumeration_stagedOrder)
 
-	stage.ExtensionOrder = __gong__recomputeOrder(stage.Extension_stagedOrder)
+	stage.ExtensionOrder = __gong__recomputeOrder(stage, stage.Extension_stagedOrder)
 
-	stage.FieldXPathOrder = __gong__recomputeOrder(stage.FieldXPath_stagedOrder)
+	stage.FieldXPathOrder = __gong__recomputeOrder(stage, stage.FieldXPath_stagedOrder)
 
-	stage.FractionDigitOrder = __gong__recomputeOrder(stage.FractionDigit_stagedOrder)
+	stage.FractionDigitOrder = __gong__recomputeOrder(stage, stage.FractionDigit_stagedOrder)
 
-	stage.GroupOrder = __gong__recomputeOrder(stage.Group_stagedOrder)
+	stage.GroupOrder = __gong__recomputeOrder(stage, stage.Group_stagedOrder)
 
-	stage.KeyOrder = __gong__recomputeOrder(stage.Key_stagedOrder)
+	stage.KeyOrder = __gong__recomputeOrder(stage, stage.Key_stagedOrder)
 
-	stage.KeyRefOrder = __gong__recomputeOrder(stage.KeyRef_stagedOrder)
+	stage.KeyRefOrder = __gong__recomputeOrder(stage, stage.KeyRef_stagedOrder)
 
-	stage.LengthOrder = __gong__recomputeOrder(stage.Length_stagedOrder)
+	stage.LengthOrder = __gong__recomputeOrder(stage, stage.Length_stagedOrder)
 
-	stage.ListOrder = __gong__recomputeOrder(stage.List_stagedOrder)
+	stage.ListOrder = __gong__recomputeOrder(stage, stage.List_stagedOrder)
 
-	stage.MaxExclusiveOrder = __gong__recomputeOrder(stage.MaxExclusive_stagedOrder)
+	stage.MaxExclusiveOrder = __gong__recomputeOrder(stage, stage.MaxExclusive_stagedOrder)
 
-	stage.MaxInclusiveOrder = __gong__recomputeOrder(stage.MaxInclusive_stagedOrder)
+	stage.MaxInclusiveOrder = __gong__recomputeOrder(stage, stage.MaxInclusive_stagedOrder)
 
-	stage.MaxLengthOrder = __gong__recomputeOrder(stage.MaxLength_stagedOrder)
+	stage.MaxLengthOrder = __gong__recomputeOrder(stage, stage.MaxLength_stagedOrder)
 
-	stage.MinExclusiveOrder = __gong__recomputeOrder(stage.MinExclusive_stagedOrder)
+	stage.MinExclusiveOrder = __gong__recomputeOrder(stage, stage.MinExclusive_stagedOrder)
 
-	stage.MinInclusiveOrder = __gong__recomputeOrder(stage.MinInclusive_stagedOrder)
+	stage.MinInclusiveOrder = __gong__recomputeOrder(stage, stage.MinInclusive_stagedOrder)
 
-	stage.MinLengthOrder = __gong__recomputeOrder(stage.MinLength_stagedOrder)
+	stage.MinLengthOrder = __gong__recomputeOrder(stage, stage.MinLength_stagedOrder)
 
-	stage.PatternOrder = __gong__recomputeOrder(stage.Pattern_stagedOrder)
+	stage.PatternOrder = __gong__recomputeOrder(stage, stage.Pattern_stagedOrder)
 
-	stage.RestrictionOrder = __gong__recomputeOrder(stage.Restriction_stagedOrder)
+	stage.RestrictionOrder = __gong__recomputeOrder(stage, stage.Restriction_stagedOrder)
 
-	stage.SchemaOrder = __gong__recomputeOrder(stage.Schema_stagedOrder)
+	stage.SchemaOrder = __gong__recomputeOrder(stage, stage.Schema_stagedOrder)
 
-	stage.SelectorOrder = __gong__recomputeOrder(stage.Selector_stagedOrder)
+	stage.SelectorOrder = __gong__recomputeOrder(stage, stage.Selector_stagedOrder)
 
-	stage.SequenceOrder = __gong__recomputeOrder(stage.Sequence_stagedOrder)
+	stage.SequenceOrder = __gong__recomputeOrder(stage, stage.Sequence_stagedOrder)
 
-	stage.SimpleContentOrder = __gong__recomputeOrder(stage.SimpleContent_stagedOrder)
+	stage.SimpleContentOrder = __gong__recomputeOrder(stage, stage.SimpleContent_stagedOrder)
 
-	stage.SimpleTypeOrder = __gong__recomputeOrder(stage.SimpleType_stagedOrder)
+	stage.SimpleTypeOrder = __gong__recomputeOrder(stage, stage.SimpleType_stagedOrder)
 
-	stage.TotalDigitOrder = __gong__recomputeOrder(stage.TotalDigit_stagedOrder)
+	stage.TotalDigitOrder = __gong__recomputeOrder(stage, stage.TotalDigit_stagedOrder)
 
-	stage.UnionOrder = __gong__recomputeOrder(stage.Union_stagedOrder)
+	stage.UnionOrder = __gong__recomputeOrder(stage, stage.Union_stagedOrder)
 
-	stage.UniqueOrder = __gong__recomputeOrder(stage.Unique_stagedOrder)
+	stage.UniqueOrder = __gong__recomputeOrder(stage, stage.Unique_stagedOrder)
 
-	stage.WhiteSpaceOrder = __gong__recomputeOrder(stage.WhiteSpace_stagedOrder)
+	stage.WhiteSpaceOrder = __gong__recomputeOrder(stage, stage.WhiteSpace_stagedOrder)
 
-	stage.XSDImportOrder = __gong__recomputeOrder(stage.XSDImport_stagedOrder)
+	stage.XSDImportOrder = __gong__recomputeOrder(stage, stage.XSDImport_stagedOrder)
 
-	stage.XSDIncludeOrder = __gong__recomputeOrder(stage.XSDInclude_stagedOrder)
+	stage.XSDIncludeOrder = __gong__recomputeOrder(stage, stage.XSDInclude_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -1861,10 +2058,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -1874,6 +2074,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -1890,6 +2095,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -2332,13 +2630,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -2350,6 +2658,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -2370,7 +2679,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -2417,6 +2732,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -2486,6 +2809,9 @@ func (all *All) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (all *All) GetName() (res string) {
+	if all == nil {
+		return ""
+	}
 	return all.Name
 }
 
@@ -2526,6 +2852,9 @@ func (annotation *Annotation) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (annotation *Annotation) GetName() (res string) {
+	if annotation == nil {
+		return ""
+	}
 	return annotation.Name
 }
 
@@ -2566,6 +2895,9 @@ func (attribute *Attribute) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (attribute *Attribute) GetName() (res string) {
+	if attribute == nil {
+		return ""
+	}
 	return attribute.Name
 }
 
@@ -2606,6 +2938,9 @@ func (attributegroup *AttributeGroup) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (attributegroup *AttributeGroup) GetName() (res string) {
+	if attributegroup == nil {
+		return ""
+	}
 	return attributegroup.Name
 }
 
@@ -2646,6 +2981,9 @@ func (choice *Choice) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (choice *Choice) GetName() (res string) {
+	if choice == nil {
+		return ""
+	}
 	return choice.Name
 }
 
@@ -2686,6 +3024,9 @@ func (complexcontent *ComplexContent) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (complexcontent *ComplexContent) GetName() (res string) {
+	if complexcontent == nil {
+		return ""
+	}
 	return complexcontent.Name
 }
 
@@ -2726,6 +3067,9 @@ func (complextype *ComplexType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (complextype *ComplexType) GetName() (res string) {
+	if complextype == nil {
+		return ""
+	}
 	return complextype.Name
 }
 
@@ -2766,6 +3110,9 @@ func (documentation *Documentation) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (documentation *Documentation) GetName() (res string) {
+	if documentation == nil {
+		return ""
+	}
 	return documentation.Name
 }
 
@@ -2806,6 +3153,9 @@ func (element *Element) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (element *Element) GetName() (res string) {
+	if element == nil {
+		return ""
+	}
 	return element.Name
 }
 
@@ -2846,6 +3196,9 @@ func (enumeration *Enumeration) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (enumeration *Enumeration) GetName() (res string) {
+	if enumeration == nil {
+		return ""
+	}
 	return enumeration.Name
 }
 
@@ -2886,6 +3239,9 @@ func (extension *Extension) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (extension *Extension) GetName() (res string) {
+	if extension == nil {
+		return ""
+	}
 	return extension.Name
 }
 
@@ -2926,6 +3282,9 @@ func (fieldxpath *FieldXPath) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (fieldxpath *FieldXPath) GetName() (res string) {
+	if fieldxpath == nil {
+		return ""
+	}
 	return fieldxpath.Name
 }
 
@@ -2966,6 +3325,9 @@ func (fractiondigit *FractionDigit) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (fractiondigit *FractionDigit) GetName() (res string) {
+	if fractiondigit == nil {
+		return ""
+	}
 	return fractiondigit.Name
 }
 
@@ -3006,6 +3368,9 @@ func (group *Group) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (group *Group) GetName() (res string) {
+	if group == nil {
+		return ""
+	}
 	return group.Name
 }
 
@@ -3046,6 +3411,9 @@ func (key *Key) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (key *Key) GetName() (res string) {
+	if key == nil {
+		return ""
+	}
 	return key.Name
 }
 
@@ -3086,6 +3454,9 @@ func (keyref *KeyRef) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (keyref *KeyRef) GetName() (res string) {
+	if keyref == nil {
+		return ""
+	}
 	return keyref.Name
 }
 
@@ -3126,6 +3497,9 @@ func (length *Length) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (length *Length) GetName() (res string) {
+	if length == nil {
+		return ""
+	}
 	return length.Name
 }
 
@@ -3166,6 +3540,9 @@ func (list *List) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (list *List) GetName() (res string) {
+	if list == nil {
+		return ""
+	}
 	return list.Name
 }
 
@@ -3206,6 +3583,9 @@ func (maxexclusive *MaxExclusive) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (maxexclusive *MaxExclusive) GetName() (res string) {
+	if maxexclusive == nil {
+		return ""
+	}
 	return maxexclusive.Name
 }
 
@@ -3246,6 +3626,9 @@ func (maxinclusive *MaxInclusive) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (maxinclusive *MaxInclusive) GetName() (res string) {
+	if maxinclusive == nil {
+		return ""
+	}
 	return maxinclusive.Name
 }
 
@@ -3286,6 +3669,9 @@ func (maxlength *MaxLength) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (maxlength *MaxLength) GetName() (res string) {
+	if maxlength == nil {
+		return ""
+	}
 	return maxlength.Name
 }
 
@@ -3326,6 +3712,9 @@ func (minexclusive *MinExclusive) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (minexclusive *MinExclusive) GetName() (res string) {
+	if minexclusive == nil {
+		return ""
+	}
 	return minexclusive.Name
 }
 
@@ -3366,6 +3755,9 @@ func (mininclusive *MinInclusive) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (mininclusive *MinInclusive) GetName() (res string) {
+	if mininclusive == nil {
+		return ""
+	}
 	return mininclusive.Name
 }
 
@@ -3406,6 +3798,9 @@ func (minlength *MinLength) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (minlength *MinLength) GetName() (res string) {
+	if minlength == nil {
+		return ""
+	}
 	return minlength.Name
 }
 
@@ -3446,6 +3841,9 @@ func (pattern *Pattern) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pattern *Pattern) GetName() (res string) {
+	if pattern == nil {
+		return ""
+	}
 	return pattern.Name
 }
 
@@ -3486,6 +3884,9 @@ func (restriction *Restriction) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (restriction *Restriction) GetName() (res string) {
+	if restriction == nil {
+		return ""
+	}
 	return restriction.Name
 }
 
@@ -3526,6 +3927,9 @@ func (schema *Schema) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (schema *Schema) GetName() (res string) {
+	if schema == nil {
+		return ""
+	}
 	return schema.Name
 }
 
@@ -3566,6 +3970,9 @@ func (selector *Selector) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (selector *Selector) GetName() (res string) {
+	if selector == nil {
+		return ""
+	}
 	return selector.Name
 }
 
@@ -3606,6 +4013,9 @@ func (sequence *Sequence) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (sequence *Sequence) GetName() (res string) {
+	if sequence == nil {
+		return ""
+	}
 	return sequence.Name
 }
 
@@ -3646,6 +4056,9 @@ func (simplecontent *SimpleContent) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (simplecontent *SimpleContent) GetName() (res string) {
+	if simplecontent == nil {
+		return ""
+	}
 	return simplecontent.Name
 }
 
@@ -3686,6 +4099,9 @@ func (simpletype *SimpleType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (simpletype *SimpleType) GetName() (res string) {
+	if simpletype == nil {
+		return ""
+	}
 	return simpletype.Name
 }
 
@@ -3726,6 +4142,9 @@ func (totaldigit *TotalDigit) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (totaldigit *TotalDigit) GetName() (res string) {
+	if totaldigit == nil {
+		return ""
+	}
 	return totaldigit.Name
 }
 
@@ -3766,6 +4185,9 @@ func (union *Union) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (union *Union) GetName() (res string) {
+	if union == nil {
+		return ""
+	}
 	return union.Name
 }
 
@@ -3806,6 +4228,9 @@ func (unique *Unique) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (unique *Unique) GetName() (res string) {
+	if unique == nil {
+		return ""
+	}
 	return unique.Name
 }
 
@@ -3846,6 +4271,9 @@ func (whitespace *WhiteSpace) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (whitespace *WhiteSpace) GetName() (res string) {
+	if whitespace == nil {
+		return ""
+	}
 	return whitespace.Name
 }
 
@@ -3886,6 +4314,9 @@ func (xsdimport *XSDImport) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xsdimport *XSDImport) GetName() (res string) {
+	if xsdimport == nil {
+		return ""
+	}
 	return xsdimport.Name
 }
 
@@ -3926,6 +4357,9 @@ func (xsdinclude *XSDInclude) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xsdinclude *XSDInclude) GetName() (res string) {
+	if xsdinclude == nil {
+		return ""
+	}
 	return xsdinclude.Name
 }
 
@@ -3934,7 +4368,11 @@ func (xsdinclude *XSDInclude) SetName(name string) {
 	xsdinclude.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.Alls, &stage.Alls_mapString, &stage.All_stagedOrder, &stage.AllOrder)
 
 	__gong__resetStageType(&stage.Annotations, &stage.Annotations_mapString, &stage.Annotation_stagedOrder, &stage.AnnotationOrder)
@@ -4009,6 +4447,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.XSDIncludes, &stage.XSDIncludes_mapString, &stage.XSDInclude_stagedOrder, &stage.XSDIncludeOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -4069,6 +4512,218 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *All:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Annotation:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Attribute:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *AttributeGroup:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Choice:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ComplexContent:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ComplexType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Documentation:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Element:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Enumeration:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Extension:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FieldXPath:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FractionDigit:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Group:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Key:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *KeyRef:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Length:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *List:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MaxExclusive:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MaxInclusive:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MaxLength:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MinExclusive:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MinInclusive:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MinLength:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Pattern:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Restriction:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Schema:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Selector:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Sequence:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SimpleContent:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SimpleType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TotalDigit:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Union:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Unique:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *WhiteSpace:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XSDImport:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XSDInclude:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())
@@ -6947,6 +7602,16 @@ func (all *All) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
+		},
+		{
 			Name:               "MinOccurs",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -7047,6 +7712,16 @@ func (attribute *Attribute) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "Depth",
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
+		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
+		},
 	}
 	return
 }
@@ -7096,6 +7771,16 @@ func (attributegroup *AttributeGroup) GongGetFieldHeaders() (res []GongFieldHead
 		{
 			Name:               "Depth",
 			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
 		},
 	}
 	return
@@ -7151,6 +7836,16 @@ func (choice *Choice) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
+		},
+		{
 			Name:               "MinOccurs",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -7161,6 +7856,11 @@ func (choice *Choice) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "IsDuplicatedInXSD",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "OuterParticle",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
 		},
 	}
 	return
@@ -7267,6 +7967,16 @@ func (complextype *ComplexType) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
+		},
+		{
 			Name:               "MinOccurs",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -7302,6 +8012,11 @@ func (complextype *ComplexType) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "IsDuplicatedInXSD",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "OuterParticle",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
 		},
 	}
 	return
@@ -7344,6 +8059,16 @@ func (element *Element) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "Depth",
 			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
 		},
 		{
 			Name:               "HasNameConflict",
@@ -7441,6 +8166,11 @@ func (element *Element) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "KeyRef",
 		},
 		{
+			Name:                 "OuterParticle",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
 			Name:               "IsDuplicatedInXSD",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -7511,6 +8241,16 @@ func (extension *Extension) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "Depth",
 			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
 		},
 		{
 			Name:               "MinOccurs",
@@ -7650,6 +8390,16 @@ func (group *Group) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "Depth",
 			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
 		},
 		{
 			Name:               "MinOccurs",
@@ -8031,6 +8781,16 @@ func (restriction *Restriction) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
+		},
+		{
 			Name:               "MinOccurs",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -8163,6 +8923,16 @@ func (schema *Schema) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "Depth",
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
+		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
+		},
 	}
 	return
 }
@@ -8232,12 +9002,27 @@ func (sequence *Sequence) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
+		},
+		{
 			Name:               "MinOccurs",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
 			Name:               "MaxOccurs",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "OuterParticle",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
 		},
 	}
 	return
@@ -8310,6 +9095,16 @@ func (simpletype *SimpleType) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "Depth",
 			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
+			Name:                 "Parent",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Particle",
+		},
+		{
+			Name:                 "Children",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Particle",
 		},
 	}
 	return
@@ -8584,6 +9379,38 @@ func (all *All) GongGetFieldValue(fieldName string, stage *Stage) (res GongField
 		res.valueString = fmt.Sprintf("%d", all.Depth)
 		res.valueInt = all.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(all.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if all.Parent != nil {
+			if __named__, ok := any(all.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range all.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "MinOccurs":
 		res.valueString = all.MinOccurs
 	case "MaxOccurs":
@@ -8662,6 +9489,38 @@ func (attribute *Attribute) GongGetFieldValue(fieldName string, stage *Stage) (r
 		res.valueString = fmt.Sprintf("%d", attribute.Depth)
 		res.valueInt = attribute.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(attribute.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if attribute.Parent != nil {
+			if __named__, ok := any(attribute.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range attribute.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -8715,6 +9574,38 @@ func (attributegroup *AttributeGroup) GongGetFieldValue(fieldName string, stage 
 		res.valueString = fmt.Sprintf("%d", attributegroup.Depth)
 		res.valueInt = attributegroup.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(attributegroup.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if attributegroup.Parent != nil {
+			if __named__, ok := any(attributegroup.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range attributegroup.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -8790,6 +9681,38 @@ func (choice *Choice) GongGetFieldValue(fieldName string, stage *Stage) (res Gon
 		res.valueString = fmt.Sprintf("%d", choice.Depth)
 		res.valueInt = choice.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(choice.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if choice.Parent != nil {
+			if __named__, ok := any(choice.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range choice.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "MinOccurs":
 		res.valueString = choice.MinOccurs
 	case "MaxOccurs":
@@ -8798,6 +9721,16 @@ func (choice *Choice) GongGetFieldValue(fieldName string, stage *Stage) (res Gon
 		res.valueString = fmt.Sprintf("%t", choice.IsDuplicatedInXSD)
 		res.valueBool = choice.IsDuplicatedInXSD
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "OuterParticle":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(choice.OuterParticle); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if choice.OuterParticle != nil {
+			if __named__, ok := any(choice.OuterParticle).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
 	}
 	return
 }
@@ -8920,6 +9853,38 @@ func (complextype *ComplexType) GongGetFieldValue(fieldName string, stage *Stage
 		res.valueString = fmt.Sprintf("%d", complextype.Depth)
 		res.valueInt = complextype.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(complextype.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if complextype.Parent != nil {
+			if __named__, ok := any(complextype.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range complextype.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "MinOccurs":
 		res.valueString = complextype.MinOccurs
 	case "MaxOccurs":
@@ -8966,6 +9931,16 @@ func (complextype *ComplexType) GongGetFieldValue(fieldName string, stage *Stage
 		res.valueString = fmt.Sprintf("%t", complextype.IsDuplicatedInXSD)
 		res.valueBool = complextype.IsDuplicatedInXSD
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "OuterParticle":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(complextype.OuterParticle); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if complextype.OuterParticle != nil {
+			if __named__, ok := any(complextype.OuterParticle).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
 	}
 	return
 }
@@ -8998,6 +9973,38 @@ func (element *Element) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.valueString = fmt.Sprintf("%d", element.Depth)
 		res.valueInt = element.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(element.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if element.Parent != nil {
+			if __named__, ok := any(element.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range element.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "HasNameConflict":
 		res.valueString = fmt.Sprintf("%t", element.HasNameConflict)
 		res.valueBool = element.HasNameConflict
@@ -9087,6 +10094,16 @@ func (element *Element) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			}
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "OuterParticle":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(element.OuterParticle); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if element.OuterParticle != nil {
+			if __named__, ok := any(element.OuterParticle).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
 		}
 	case "IsDuplicatedInXSD":
 		res.valueString = fmt.Sprintf("%t", element.IsDuplicatedInXSD)
@@ -9178,6 +10195,38 @@ func (extension *Extension) GongGetFieldValue(fieldName string, stage *Stage) (r
 		res.valueString = fmt.Sprintf("%d", extension.Depth)
 		res.valueInt = extension.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(extension.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if extension.Parent != nil {
+			if __named__, ok := any(extension.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range extension.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "MinOccurs":
 		res.valueString = extension.MinOccurs
 	case "MaxOccurs":
@@ -9329,6 +10378,38 @@ func (group *Group) GongGetFieldValue(fieldName string, stage *Stage) (res GongF
 		res.valueString = fmt.Sprintf("%d", group.Depth)
 		res.valueInt = group.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(group.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if group.Parent != nil {
+			if __named__, ok := any(group.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range group.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "MinOccurs":
 		res.valueString = group.MinOccurs
 	case "MaxOccurs":
@@ -9719,6 +10800,38 @@ func (restriction *Restriction) GongGetFieldValue(fieldName string, stage *Stage
 		res.valueString = fmt.Sprintf("%d", restriction.Depth)
 		res.valueInt = restriction.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(restriction.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if restriction.Parent != nil {
+			if __named__, ok := any(restriction.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range restriction.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "MinOccurs":
 		res.valueString = restriction.MinOccurs
 	case "MaxOccurs":
@@ -9896,6 +11009,38 @@ func (schema *Schema) GongGetFieldValue(fieldName string, stage *Stage) (res Gon
 		res.valueString = fmt.Sprintf("%d", schema.Depth)
 		res.valueInt = schema.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(schema.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if schema.Parent != nil {
+			if __named__, ok := any(schema.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range schema.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -9982,10 +11127,52 @@ func (sequence *Sequence) GongGetFieldValue(fieldName string, stage *Stage) (res
 		res.valueString = fmt.Sprintf("%d", sequence.Depth)
 		res.valueInt = sequence.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(sequence.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if sequence.Parent != nil {
+			if __named__, ok := any(sequence.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range sequence.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "MinOccurs":
 		res.valueString = sequence.MinOccurs
 	case "MaxOccurs":
 		res.valueString = sequence.MaxOccurs
+	case "OuterParticle":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(sequence.OuterParticle); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if sequence.OuterParticle != nil {
+			if __named__, ok := any(sequence.OuterParticle).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
 	}
 	return
 }
@@ -10056,6 +11243,38 @@ func (simpletype *SimpleType) GongGetFieldValue(fieldName string, stage *Stage) 
 		res.valueString = fmt.Sprintf("%d", simpletype.Depth)
 		res.valueInt = simpletype.Depth
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "Parent":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if __inst__, ok := GongUnwrapInterface(simpletype.Parent); ok {
+			res.valueString = __inst__.GetName()
+			res.ids = __inst__.GongGetUUID(stage)
+		} else if simpletype.Parent != nil {
+			if __named__, ok := any(simpletype.Parent).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
+		}
+	case "Children":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range simpletype.Children {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }

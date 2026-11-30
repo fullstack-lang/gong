@@ -335,6 +335,25 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 	_ = lastStageVal
 	_ = lastStagePtr
 
+	if stage.XlinkStage != nil {
+		for _, xlink_schemaelement := range __gong__sortStageSetInstances(stage.XlinkStage.Xlink_SchemaElements, stage.XlinkStage.Xlink_SchemaElement_stagedOrder) {
+			if lastStageDecl != "XlinkStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "XlinkStage"
+			}
+			xlink_schemaelementIdent := xlink_schemaelement.GongGetIdentifier(stage.XlinkStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.Xlink_SchemaElement{Name: %s}).Stage(stage.XlinkStage)", xlink_schemaelementIdent, __gong__toRawStringLiteral(xlink_schemaelement.Name)))
+			if lastStageVal != "XlinkStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "XlinkStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xlink_schemaelementIdent, __gong__toRawStringLiteral(xlink_schemaelement.Name)))
+		}
+	}
 	if stage != nil {
 		for _, abstractcurvesegmenttype := range __gong__sortStageSetInstances(stage.AbstractCurveSegmentTypes, stage.AbstractCurveSegmentType_stagedOrder) {
 			if lastStageDecl != "Stage" {
@@ -2438,7 +2457,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/obstacle/go/models/gml"%s
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/obstacle/go/models/gml"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/obstacle/go/models/xlink"%s
 )
 
 var (
@@ -2446,6 +2466,7 @@ var (
 	_ = slices.Index[[]int, int]
 
 	_ *gml.Stage
+	_ *xlink.Stage
 )%s
 
 // function will stage objects across all coordinated stages
@@ -2472,63 +2493,267 @@ func _(stage *gml.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_obstacle.go exposing StageObstacle
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("gml", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_gml.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_gml.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_XlinkStage := make(map[any]bool)
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetForcedExportInstances(forced_XlinkStage)
+		defer stage.XlinkStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.XlinkStage != nil {
+		subFile := filepath.Join(dirPath, stage.XlinkStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.XlinkStage.HasLocalInstances() || len(stage.XlinkStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.XlinkStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_obstacle.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
 }
 
-// GetDirStageFileName returns the canonical stage file name for directory persistence.
-func (stage *Stage) GetDirStageFileName() string {
-	return "stage_obstacle.go"
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_gml.go"] = true
+	if stage.XlinkStage != nil {
+		managedFiles[stage.XlinkStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XlinkStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_obstacle.go and optionally go.mod), suitable for both native and WASM bridges.
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_gml.go"] = true
+	if stage.XlinkStage != nil {
+		managedFiles[stage.XlinkStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XlinkStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
+}
+
+// GetDirStageFileName returns the canonical stage file name for directory persistence.
+func (stage *Stage) GetDirStageFileName() string {
+	return "stage_gml.go"
+}
+
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_gml.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_XlinkStage := make(map[any]bool)
+	if stage.XlinkStage != nil {
+		stage.XlinkStage.SetForcedExportInstances(forced_XlinkStage)
+		defer stage.XlinkStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.XlinkStage != nil {
+		if stage.XlinkStage.HasLocalInstances() || len(stage.XlinkStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.XlinkStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.XlinkStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_gml.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -2537,47 +2762,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_obstacle.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
-// suitable for directory-based module persistence (exposing StageObstacle).
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
+// suitable for directory-based module persistence (exposing StageGml).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_gml.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
 	if stage != nil {
 		for _, abstractcurvesegmenttype := range __gong__sortStageSetInstances(stage.AbstractCurveSegmentTypes, stage.AbstractCurveSegmentType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractcurvesegmenttype) {
+				continue
 			}
-			abstractcurvesegmenttypeIdent := strings.Replace(abstractcurvesegmenttype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractCurveSegmentType{Name: %s}).Stage(stage)", abstractcurvesegmenttypeIdent, __gong__toRawStringLiteral(abstractcurvesegmenttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractcurvesegmenttypeIdent := abstractcurvesegmenttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractcurvesegmenttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractcurvesegmenttype)
+				stage.RecordKnownExport(expIdent, "AbstractCurveSegmentType", abstractcurvesegmenttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractCurveSegmentType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractcurvesegmenttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractCurveSegmentType{Name: %s}).Stage(stage)", abstractcurvesegmenttypeIdent, __gong__toRawStringLiteral(abstractcurvesegmenttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractcurvesegmenttypeIdent, __gong__toRawStringLiteral(abstractcurvesegmenttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", abstractcurvesegmenttypeIdent, abstractcurvesegmenttype.NumDerivativesAtStart))
@@ -2587,256 +2823,289 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, abstractcurvetype := range __gong__sortStageSetInstances(stage.AbstractCurveTypes, stage.AbstractCurveType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractcurvetype) {
+				continue
 			}
-			abstractcurvetypeIdent := strings.Replace(abstractcurvetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractCurveType{Name: %s}).Stage(stage)", abstractcurvetypeIdent, __gong__toRawStringLiteral(abstractcurvetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractcurvetypeIdent := abstractcurvetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractcurvetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractcurvetype)
+				stage.RecordKnownExport(expIdent, "AbstractCurveType", abstractcurvetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractCurveType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractcurvetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractCurveType{Name: %s}).Stage(stage)", abstractcurvetypeIdent, __gong__toRawStringLiteral(abstractcurvetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractcurvetypeIdent, __gong__toRawStringLiteral(abstractcurvetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstractcurvetypeIdent, __gong__toRawStringLiteral(abstractcurvetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstractcurvetypeIdent, __gong__toRawStringLiteral(abstractcurvetype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", abstractcurvetypeIdent, __gong__toRawStringLiteral(abstractcurvetype.SrsName)))
 			if abstractcurvetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractcurvetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractcurvetype.Identifier)
+				} else {
+					targetIdent = abstractcurvetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractcurvetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstractcurvetypeIdent, targetIdent))
 			}
 			for _, elem := range abstractcurvetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstractcurvetypeIdent, abstractcurvetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstractfeaturemembertype := range __gong__sortStageSetInstances(stage.AbstractFeatureMemberTypes, stage.AbstractFeatureMemberType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractfeaturemembertype) {
+				continue
 			}
-			abstractfeaturemembertypeIdent := strings.Replace(abstractfeaturemembertype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractFeatureMemberType{Name: %s}).Stage(stage)", abstractfeaturemembertypeIdent, __gong__toRawStringLiteral(abstractfeaturemembertype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractfeaturemembertypeIdent := abstractfeaturemembertype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractfeaturemembertype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractfeaturemembertype)
+				stage.RecordKnownExport(expIdent, "AbstractFeatureMemberType", abstractfeaturemembertype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractFeatureMemberType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractfeaturemembertypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractFeatureMemberType{Name: %s}).Stage(stage)", abstractfeaturemembertypeIdent, __gong__toRawStringLiteral(abstractfeaturemembertype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractfeaturemembertypeIdent, __gong__toRawStringLiteral(abstractfeaturemembertype.Name)))
 		}
 	}
 	if stage != nil {
 		for _, abstractfeaturetype := range __gong__sortStageSetInstances(stage.AbstractFeatureTypes, stage.AbstractFeatureType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractfeaturetype) {
+				continue
 			}
-			abstractfeaturetypeIdent := strings.Replace(abstractfeaturetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractFeatureType{Name: %s}).Stage(stage)", abstractfeaturetypeIdent, __gong__toRawStringLiteral(abstractfeaturetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractfeaturetypeIdent := abstractfeaturetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractfeaturetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractfeaturetype)
+				stage.RecordKnownExport(expIdent, "AbstractFeatureType", abstractfeaturetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractFeatureType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractfeaturetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractFeatureType{Name: %s}).Stage(stage)", abstractfeaturetypeIdent, __gong__toRawStringLiteral(abstractfeaturetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractfeaturetypeIdent, __gong__toRawStringLiteral(abstractfeaturetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstractfeaturetypeIdent, __gong__toRawStringLiteral(abstractfeaturetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstractfeaturetypeIdent, __gong__toRawStringLiteral(abstractfeaturetype.Description)))
 			if abstractfeaturetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractfeaturetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractfeaturetype.Identifier)
+				} else {
+					targetIdent = abstractfeaturetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractfeaturetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstractfeaturetypeIdent, targetIdent))
 			}
 			for _, elem := range abstractfeaturetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstractfeaturetypeIdent, abstractfeaturetypeIdent, targetIdent))
 			}
 			if abstractfeaturetype.BoundedBy != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractfeaturetype.BoundedBy); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractfeaturetype.BoundedBy)
+				} else {
+					targetIdent = abstractfeaturetype.BoundedBy.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractfeaturetype.BoundedBy.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BoundedBy = %s", abstractfeaturetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstractgmltype := range __gong__sortStageSetInstances(stage.AbstractGMLTypes, stage.AbstractGMLType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractgmltype) {
+				continue
 			}
-			abstractgmltypeIdent := strings.Replace(abstractgmltype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractGMLType{Name: %s}).Stage(stage)", abstractgmltypeIdent, __gong__toRawStringLiteral(abstractgmltype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractgmltypeIdent := abstractgmltype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractgmltype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractgmltype)
+				stage.RecordKnownExport(expIdent, "AbstractGMLType", abstractgmltype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractGMLType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractgmltypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractGMLType{Name: %s}).Stage(stage)", abstractgmltypeIdent, __gong__toRawStringLiteral(abstractgmltype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractgmltypeIdent, __gong__toRawStringLiteral(abstractgmltype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstractgmltypeIdent, __gong__toRawStringLiteral(abstractgmltype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstractgmltypeIdent, __gong__toRawStringLiteral(abstractgmltype.Description)))
 			if abstractgmltype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractgmltype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractgmltype.Identifier)
+				} else {
+					targetIdent = abstractgmltype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractgmltype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstractgmltypeIdent, targetIdent))
 			}
 			for _, elem := range abstractgmltype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstractgmltypeIdent, abstractgmltypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstractgeometricprimitivetype := range __gong__sortStageSetInstances(stage.AbstractGeometricPrimitiveTypes, stage.AbstractGeometricPrimitiveType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractgeometricprimitivetype) {
+				continue
 			}
-			abstractgeometricprimitivetypeIdent := strings.Replace(abstractgeometricprimitivetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractGeometricPrimitiveType{Name: %s}).Stage(stage)", abstractgeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstractgeometricprimitivetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractgeometricprimitivetypeIdent := abstractgeometricprimitivetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractgeometricprimitivetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractgeometricprimitivetype)
+				stage.RecordKnownExport(expIdent, "AbstractGeometricPrimitiveType", abstractgeometricprimitivetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractGeometricPrimitiveType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractgeometricprimitivetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractGeometricPrimitiveType{Name: %s}).Stage(stage)", abstractgeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstractgeometricprimitivetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractgeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstractgeometricprimitivetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstractgeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstractgeometricprimitivetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstractgeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstractgeometricprimitivetype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", abstractgeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstractgeometricprimitivetype.SrsName)))
 			if abstractgeometricprimitivetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractgeometricprimitivetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractgeometricprimitivetype.Identifier)
+				} else {
+					targetIdent = abstractgeometricprimitivetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractgeometricprimitivetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstractgeometricprimitivetypeIdent, targetIdent))
 			}
 			for _, elem := range abstractgeometricprimitivetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstractgeometricprimitivetypeIdent, abstractgeometricprimitivetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstractgeometrytype := range __gong__sortStageSetInstances(stage.AbstractGeometryTypes, stage.AbstractGeometryType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractgeometrytype) {
+				continue
 			}
-			abstractgeometrytypeIdent := strings.Replace(abstractgeometrytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractGeometryType{Name: %s}).Stage(stage)", abstractgeometrytypeIdent, __gong__toRawStringLiteral(abstractgeometrytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractgeometrytypeIdent := abstractgeometrytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractgeometrytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractgeometrytype)
+				stage.RecordKnownExport(expIdent, "AbstractGeometryType", abstractgeometrytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractGeometryType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractgeometrytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractGeometryType{Name: %s}).Stage(stage)", abstractgeometrytypeIdent, __gong__toRawStringLiteral(abstractgeometrytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractgeometrytypeIdent, __gong__toRawStringLiteral(abstractgeometrytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstractgeometrytypeIdent, __gong__toRawStringLiteral(abstractgeometrytype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstractgeometrytypeIdent, __gong__toRawStringLiteral(abstractgeometrytype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", abstractgeometrytypeIdent, __gong__toRawStringLiteral(abstractgeometrytype.SrsName)))
 			if abstractgeometrytype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractgeometrytype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractgeometrytype.Identifier)
+				} else {
+					targetIdent = abstractgeometrytype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractgeometrytype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstractgeometrytypeIdent, targetIdent))
 			}
 			for _, elem := range abstractgeometrytype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstractgeometrytypeIdent, abstractgeometrytypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstractmetadatapropertytype := range __gong__sortStageSetInstances(stage.AbstractMetadataPropertyTypes, stage.AbstractMetadataPropertyType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractmetadatapropertytype) {
+				continue
 			}
-			abstractmetadatapropertytypeIdent := strings.Replace(abstractmetadatapropertytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractMetadataPropertyType{Name: %s}).Stage(stage)", abstractmetadatapropertytypeIdent, __gong__toRawStringLiteral(abstractmetadatapropertytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractmetadatapropertytypeIdent := abstractmetadatapropertytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractmetadatapropertytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractmetadatapropertytype)
+				stage.RecordKnownExport(expIdent, "AbstractMetadataPropertyType", abstractmetadatapropertytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractMetadataPropertyType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractmetadatapropertytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractMetadataPropertyType{Name: %s}).Stage(stage)", abstractmetadatapropertytypeIdent, __gong__toRawStringLiteral(abstractmetadatapropertytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractmetadatapropertytypeIdent, __gong__toRawStringLiteral(abstractmetadatapropertytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Owns = %t", abstractmetadatapropertytypeIdent, abstractmetadatapropertytype.Owns))
@@ -2844,303 +3113,339 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, abstractringpropertytype := range __gong__sortStageSetInstances(stage.AbstractRingPropertyTypes, stage.AbstractRingPropertyType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractringpropertytype) {
+				continue
 			}
-			abstractringpropertytypeIdent := strings.Replace(abstractringpropertytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractRingPropertyType{Name: %s}).Stage(stage)", abstractringpropertytypeIdent, __gong__toRawStringLiteral(abstractringpropertytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractringpropertytypeIdent := abstractringpropertytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractringpropertytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractringpropertytype)
+				stage.RecordKnownExport(expIdent, "AbstractRingPropertyType", abstractringpropertytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractRingPropertyType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractringpropertytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractRingPropertyType{Name: %s}).Stage(stage)", abstractringpropertytypeIdent, __gong__toRawStringLiteral(abstractringpropertytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractringpropertytypeIdent, __gong__toRawStringLiteral(abstractringpropertytype.Name)))
 			if abstractringpropertytype.Ring != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractringpropertytype.Ring); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractringpropertytype.Ring)
+				} else {
+					targetIdent = abstractringpropertytype.Ring.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractringpropertytype.Ring.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Ring = %s", abstractringpropertytypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstractringtype := range __gong__sortStageSetInstances(stage.AbstractRingTypes, stage.AbstractRingType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractringtype) {
+				continue
 			}
-			abstractringtypeIdent := strings.Replace(abstractringtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractRingType{Name: %s}).Stage(stage)", abstractringtypeIdent, __gong__toRawStringLiteral(abstractringtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractringtypeIdent := abstractringtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractringtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractringtype)
+				stage.RecordKnownExport(expIdent, "AbstractRingType", abstractringtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractRingType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractringtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractRingType{Name: %s}).Stage(stage)", abstractringtypeIdent, __gong__toRawStringLiteral(abstractringtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractringtypeIdent, __gong__toRawStringLiteral(abstractringtype.Name)))
 		}
 	}
 	if stage != nil {
 		for _, abstractsurfacepatchtype := range __gong__sortStageSetInstances(stage.AbstractSurfacePatchTypes, stage.AbstractSurfacePatchType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractsurfacepatchtype) {
+				continue
 			}
-			abstractsurfacepatchtypeIdent := strings.Replace(abstractsurfacepatchtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractSurfacePatchType{Name: %s}).Stage(stage)", abstractsurfacepatchtypeIdent, __gong__toRawStringLiteral(abstractsurfacepatchtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractsurfacepatchtypeIdent := abstractsurfacepatchtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractsurfacepatchtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractsurfacepatchtype)
+				stage.RecordKnownExport(expIdent, "AbstractSurfacePatchType", abstractsurfacepatchtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractSurfacePatchType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractsurfacepatchtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractSurfacePatchType{Name: %s}).Stage(stage)", abstractsurfacepatchtypeIdent, __gong__toRawStringLiteral(abstractsurfacepatchtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractsurfacepatchtypeIdent, __gong__toRawStringLiteral(abstractsurfacepatchtype.Name)))
 		}
 	}
 	if stage != nil {
 		for _, abstractsurfacetype := range __gong__sortStageSetInstances(stage.AbstractSurfaceTypes, stage.AbstractSurfaceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstractsurfacetype) {
+				continue
 			}
-			abstractsurfacetypeIdent := strings.Replace(abstractsurfacetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractSurfaceType{Name: %s}).Stage(stage)", abstractsurfacetypeIdent, __gong__toRawStringLiteral(abstractsurfacetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstractsurfacetypeIdent := abstractsurfacetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstractsurfacetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstractsurfacetype)
+				stage.RecordKnownExport(expIdent, "AbstractSurfaceType", abstractsurfacetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractSurfaceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractsurfacetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractSurfaceType{Name: %s}).Stage(stage)", abstractsurfacetypeIdent, __gong__toRawStringLiteral(abstractsurfacetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstractsurfacetypeIdent, __gong__toRawStringLiteral(abstractsurfacetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstractsurfacetypeIdent, __gong__toRawStringLiteral(abstractsurfacetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstractsurfacetypeIdent, __gong__toRawStringLiteral(abstractsurfacetype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", abstractsurfacetypeIdent, __gong__toRawStringLiteral(abstractsurfacetype.SrsName)))
 			if abstractsurfacetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstractsurfacetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstractsurfacetype.Identifier)
+				} else {
+					targetIdent = abstractsurfacetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstractsurfacetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstractsurfacetypeIdent, targetIdent))
 			}
 			for _, elem := range abstractsurfacetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstractsurfacetypeIdent, abstractsurfacetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstracttimegeometricprimitivetype := range __gong__sortStageSetInstances(stage.AbstractTimeGeometricPrimitiveTypes, stage.AbstractTimeGeometricPrimitiveType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstracttimegeometricprimitivetype) {
+				continue
 			}
-			abstracttimegeometricprimitivetypeIdent := strings.Replace(abstracttimegeometricprimitivetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractTimeGeometricPrimitiveType{Name: %s}).Stage(stage)", abstracttimegeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimegeometricprimitivetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstracttimegeometricprimitivetypeIdent := abstracttimegeometricprimitivetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstracttimegeometricprimitivetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstracttimegeometricprimitivetype)
+				stage.RecordKnownExport(expIdent, "AbstractTimeGeometricPrimitiveType", abstracttimegeometricprimitivetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractTimeGeometricPrimitiveType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstracttimegeometricprimitivetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractTimeGeometricPrimitiveType{Name: %s}).Stage(stage)", abstracttimegeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimegeometricprimitivetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstracttimegeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimegeometricprimitivetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstracttimegeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimegeometricprimitivetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstracttimegeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimegeometricprimitivetype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Frame = %s", abstracttimegeometricprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimegeometricprimitivetype.Frame)))
 			if abstracttimegeometricprimitivetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstracttimegeometricprimitivetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstracttimegeometricprimitivetype.Identifier)
+				} else {
+					targetIdent = abstracttimegeometricprimitivetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstracttimegeometricprimitivetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstracttimegeometricprimitivetypeIdent, targetIdent))
 			}
 			for _, elem := range abstracttimegeometricprimitivetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstracttimegeometricprimitivetypeIdent, abstracttimegeometricprimitivetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstracttimeobjecttype := range __gong__sortStageSetInstances(stage.AbstractTimeObjectTypes, stage.AbstractTimeObjectType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstracttimeobjecttype) {
+				continue
 			}
-			abstracttimeobjecttypeIdent := strings.Replace(abstracttimeobjecttype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractTimeObjectType{Name: %s}).Stage(stage)", abstracttimeobjecttypeIdent, __gong__toRawStringLiteral(abstracttimeobjecttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstracttimeobjecttypeIdent := abstracttimeobjecttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstracttimeobjecttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstracttimeobjecttype)
+				stage.RecordKnownExport(expIdent, "AbstractTimeObjectType", abstracttimeobjecttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractTimeObjectType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstracttimeobjecttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractTimeObjectType{Name: %s}).Stage(stage)", abstracttimeobjecttypeIdent, __gong__toRawStringLiteral(abstracttimeobjecttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstracttimeobjecttypeIdent, __gong__toRawStringLiteral(abstracttimeobjecttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstracttimeobjecttypeIdent, __gong__toRawStringLiteral(abstracttimeobjecttype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstracttimeobjecttypeIdent, __gong__toRawStringLiteral(abstracttimeobjecttype.Description)))
 			if abstracttimeobjecttype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstracttimeobjecttype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstracttimeobjecttype.Identifier)
+				} else {
+					targetIdent = abstracttimeobjecttype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstracttimeobjecttype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstracttimeobjecttypeIdent, targetIdent))
 			}
 			for _, elem := range abstracttimeobjecttype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstracttimeobjecttypeIdent, abstracttimeobjecttypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstracttimeprimitivetype := range __gong__sortStageSetInstances(stage.AbstractTimePrimitiveTypes, stage.AbstractTimePrimitiveType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstracttimeprimitivetype) {
+				continue
 			}
-			abstracttimeprimitivetypeIdent := strings.Replace(abstracttimeprimitivetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractTimePrimitiveType{Name: %s}).Stage(stage)", abstracttimeprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimeprimitivetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstracttimeprimitivetypeIdent := abstracttimeprimitivetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstracttimeprimitivetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstracttimeprimitivetype)
+				stage.RecordKnownExport(expIdent, "AbstractTimePrimitiveType", abstracttimeprimitivetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractTimePrimitiveType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstracttimeprimitivetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractTimePrimitiveType{Name: %s}).Stage(stage)", abstracttimeprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimeprimitivetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstracttimeprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimeprimitivetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstracttimeprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimeprimitivetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstracttimeprimitivetypeIdent, __gong__toRawStringLiteral(abstracttimeprimitivetype.Description)))
 			if abstracttimeprimitivetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstracttimeprimitivetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstracttimeprimitivetype.Identifier)
+				} else {
+					targetIdent = abstracttimeprimitivetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstracttimeprimitivetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstracttimeprimitivetypeIdent, targetIdent))
 			}
 			for _, elem := range abstracttimeprimitivetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstracttimeprimitivetypeIdent, abstracttimeprimitivetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, abstracttimeslicetype := range __gong__sortStageSetInstances(stage.AbstractTimeSliceTypes, stage.AbstractTimeSliceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(abstracttimeslicetype) {
+				continue
 			}
-			abstracttimeslicetypeIdent := strings.Replace(abstracttimeslicetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AbstractTimeSliceType{Name: %s}).Stage(stage)", abstracttimeslicetypeIdent, __gong__toRawStringLiteral(abstracttimeslicetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			abstracttimeslicetypeIdent := abstracttimeslicetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(abstracttimeslicetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(abstracttimeslicetype)
+				stage.RecordKnownExport(expIdent, "AbstractTimeSliceType", abstracttimeslicetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AbstractTimeSliceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstracttimeslicetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AbstractTimeSliceType{Name: %s}).Stage(stage)", abstracttimeslicetypeIdent, __gong__toRawStringLiteral(abstracttimeslicetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", abstracttimeslicetypeIdent, __gong__toRawStringLiteral(abstracttimeslicetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", abstracttimeslicetypeIdent, __gong__toRawStringLiteral(abstracttimeslicetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", abstracttimeslicetypeIdent, __gong__toRawStringLiteral(abstracttimeslicetype.Description)))
 			if abstracttimeslicetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstracttimeslicetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstracttimeslicetype.Identifier)
+				} else {
+					targetIdent = abstracttimeslicetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstracttimeslicetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", abstracttimeslicetypeIdent, targetIdent))
 			}
 			for _, elem := range abstracttimeslicetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", abstracttimeslicetypeIdent, abstracttimeslicetypeIdent, targetIdent))
 			}
 			if abstracttimeslicetype.ValidTime != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(abstracttimeslicetype.ValidTime); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(abstracttimeslicetype.ValidTime)
+				} else {
+					targetIdent = abstracttimeslicetype.ValidTime.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(abstracttimeslicetype.ValidTime.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ValidTime = %s", abstracttimeslicetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, angletype := range __gong__sortStageSetInstances(stage.AngleTypes, stage.AngleType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(angletype) {
+				continue
 			}
-			angletypeIdent := strings.Replace(angletype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AngleType{Name: %s}).Stage(stage)", angletypeIdent, __gong__toRawStringLiteral(angletype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			angletypeIdent := angletype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(angletype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(angletype)
+				stage.RecordKnownExport(expIdent, "AngleType", angletype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.AngleType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", angletypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.AngleType{Name: %s}).Stage(stage)", angletypeIdent, __gong__toRawStringLiteral(angletype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", angletypeIdent, __gong__toRawStringLiteral(angletype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.EnclosedText = %s", angletypeIdent, __gong__toRawStringLiteral(angletype.EnclosedText)))
@@ -3148,379 +3453,418 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, arcbycenterpointtype := range __gong__sortStageSetInstances(stage.ArcByCenterPointTypes, stage.ArcByCenterPointType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(arcbycenterpointtype) {
+				continue
 			}
-			arcbycenterpointtypeIdent := strings.Replace(arcbycenterpointtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.ArcByCenterPointType{Name: %s}).Stage(stage)", arcbycenterpointtypeIdent, __gong__toRawStringLiteral(arcbycenterpointtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			arcbycenterpointtypeIdent := arcbycenterpointtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(arcbycenterpointtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(arcbycenterpointtype)
+				stage.RecordKnownExport(expIdent, "ArcByCenterPointType", arcbycenterpointtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.ArcByCenterPointType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arcbycenterpointtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.ArcByCenterPointType{Name: %s}).Stage(stage)", arcbycenterpointtypeIdent, __gong__toRawStringLiteral(arcbycenterpointtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", arcbycenterpointtypeIdent, __gong__toRawStringLiteral(arcbycenterpointtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", arcbycenterpointtypeIdent, arcbycenterpointtype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", arcbycenterpointtypeIdent, arcbycenterpointtype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", arcbycenterpointtypeIdent, arcbycenterpointtype.NumDerivativeInterior))
 			if arcbycenterpointtype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", arcbycenterpointtypeIdent, arcbycenterpointtype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", arcbycenterpointtypeIdent, arcbycenterpointtype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", arcbycenterpointtypeIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.NumArc = %d", arcbycenterpointtypeIdent, arcbycenterpointtype.NumArc))
 			if arcbycenterpointtype.Pos != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arcbycenterpointtype.Pos); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arcbycenterpointtype.Pos)
+				} else {
+					targetIdent = arcbycenterpointtype.Pos.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arcbycenterpointtype.Pos.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = %s", arcbycenterpointtypeIdent, targetIdent))
 			}
 			if arcbycenterpointtype.PointProperty != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arcbycenterpointtype.PointProperty); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arcbycenterpointtype.PointProperty)
+				} else {
+					targetIdent = arcbycenterpointtype.PointProperty.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arcbycenterpointtype.PointProperty.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = %s", arcbycenterpointtypeIdent, targetIdent))
 			}
 			if arcbycenterpointtype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arcbycenterpointtype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arcbycenterpointtype.PosList)
+				} else {
+					targetIdent = arcbycenterpointtype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arcbycenterpointtype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", arcbycenterpointtypeIdent, targetIdent))
 			}
 			if arcbycenterpointtype.Radius != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arcbycenterpointtype.Radius); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arcbycenterpointtype.Radius)
+				} else {
+					targetIdent = arcbycenterpointtype.Radius.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arcbycenterpointtype.Radius.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Radius = %s", arcbycenterpointtypeIdent, targetIdent))
 			}
 			if arcbycenterpointtype.StartAngle != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arcbycenterpointtype.StartAngle); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arcbycenterpointtype.StartAngle)
+				} else {
+					targetIdent = arcbycenterpointtype.StartAngle.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arcbycenterpointtype.StartAngle.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.StartAngle = %s", arcbycenterpointtypeIdent, targetIdent))
 			}
 			if arcbycenterpointtype.EndAngle != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arcbycenterpointtype.EndAngle); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arcbycenterpointtype.EndAngle)
+				} else {
+					targetIdent = arcbycenterpointtype.EndAngle.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arcbycenterpointtype.EndAngle.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EndAngle = %s", arcbycenterpointtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, arcstringtype := range __gong__sortStageSetInstances(stage.ArcStringTypes, stage.ArcStringType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(arcstringtype) {
+				continue
 			}
-			arcstringtypeIdent := strings.Replace(arcstringtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.ArcStringType{Name: %s}).Stage(stage)", arcstringtypeIdent, __gong__toRawStringLiteral(arcstringtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			arcstringtypeIdent := arcstringtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(arcstringtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(arcstringtype)
+				stage.RecordKnownExport(expIdent, "ArcStringType", arcstringtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.ArcStringType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arcstringtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.ArcStringType{Name: %s}).Stage(stage)", arcstringtypeIdent, __gong__toRawStringLiteral(arcstringtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", arcstringtypeIdent, __gong__toRawStringLiteral(arcstringtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", arcstringtypeIdent, arcstringtype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", arcstringtypeIdent, arcstringtype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", arcstringtypeIdent, arcstringtype.NumDerivativeInterior))
 			if arcstringtype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", arcstringtypeIdent, arcstringtype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", arcstringtypeIdent, arcstringtype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", arcstringtypeIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.NumArc = %d", arcstringtypeIdent, arcstringtype.NumArc))
 			for _, elem := range arcstringtype.Pos {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = append(%s.Pos, %s)", arcstringtypeIdent, arcstringtypeIdent, targetIdent))
 			}
 			for _, elem := range arcstringtype.PointProperty {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = append(%s.PointProperty, %s)", arcstringtypeIdent, arcstringtypeIdent, targetIdent))
 			}
 			if arcstringtype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arcstringtype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arcstringtype.PosList)
+				} else {
+					targetIdent = arcstringtype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arcstringtype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", arcstringtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, arctype := range __gong__sortStageSetInstances(stage.ArcTypes, stage.ArcType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(arctype) {
+				continue
 			}
-			arctypeIdent := strings.Replace(arctype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.ArcType{Name: %s}).Stage(stage)", arctypeIdent, __gong__toRawStringLiteral(arctype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			arctypeIdent := arctype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(arctype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(arctype)
+				stage.RecordKnownExport(expIdent, "ArcType", arctype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.ArcType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arctypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.ArcType{Name: %s}).Stage(stage)", arctypeIdent, __gong__toRawStringLiteral(arctype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", arctypeIdent, __gong__toRawStringLiteral(arctype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", arctypeIdent, arctype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", arctypeIdent, arctype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", arctypeIdent, arctype.NumDerivativeInterior))
 			if arctype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", arctypeIdent, arctype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", arctypeIdent, arctype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", arctypeIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.NumArc = %d", arctypeIdent, arctype.NumArc))
 			if arctype.Pos != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arctype.Pos); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arctype.Pos)
+				} else {
+					targetIdent = arctype.Pos.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arctype.Pos.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = %s", arctypeIdent, targetIdent))
 			}
 			if arctype.PointProperty != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arctype.PointProperty); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arctype.PointProperty)
+				} else {
+					targetIdent = arctype.PointProperty.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arctype.PointProperty.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = %s", arctypeIdent, targetIdent))
 			}
 			if arctype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(arctype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(arctype.PosList)
+				} else {
+					targetIdent = arctype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(arctype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", arctypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, boundingshapetype := range __gong__sortStageSetInstances(stage.BoundingShapeTypes, stage.BoundingShapeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(boundingshapetype) {
+				continue
 			}
-			boundingshapetypeIdent := strings.Replace(boundingshapetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.BoundingShapeType{Name: %s}).Stage(stage)", boundingshapetypeIdent, __gong__toRawStringLiteral(boundingshapetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			boundingshapetypeIdent := boundingshapetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(boundingshapetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(boundingshapetype)
+				stage.RecordKnownExport(expIdent, "BoundingShapeType", boundingshapetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.BoundingShapeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", boundingshapetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.BoundingShapeType{Name: %s}).Stage(stage)", boundingshapetypeIdent, __gong__toRawStringLiteral(boundingshapetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", boundingshapetypeIdent, __gong__toRawStringLiteral(boundingshapetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", boundingshapetypeIdent, __gong__toRawStringLiteral(boundingshapetype.NilReason)))
 			if boundingshapetype.Envelope != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(boundingshapetype.Envelope); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(boundingshapetype.Envelope)
+				} else {
+					targetIdent = boundingshapetype.Envelope.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(boundingshapetype.Envelope.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Envelope = %s", boundingshapetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, circlebycenterpointtype := range __gong__sortStageSetInstances(stage.CircleByCenterPointTypes, stage.CircleByCenterPointType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(circlebycenterpointtype) {
+				continue
 			}
-			circlebycenterpointtypeIdent := strings.Replace(circlebycenterpointtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CircleByCenterPointType{Name: %s}).Stage(stage)", circlebycenterpointtypeIdent, __gong__toRawStringLiteral(circlebycenterpointtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			circlebycenterpointtypeIdent := circlebycenterpointtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(circlebycenterpointtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(circlebycenterpointtype)
+				stage.RecordKnownExport(expIdent, "CircleByCenterPointType", circlebycenterpointtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CircleByCenterPointType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", circlebycenterpointtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CircleByCenterPointType{Name: %s}).Stage(stage)", circlebycenterpointtypeIdent, __gong__toRawStringLiteral(circlebycenterpointtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", circlebycenterpointtypeIdent, __gong__toRawStringLiteral(circlebycenterpointtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", circlebycenterpointtypeIdent, circlebycenterpointtype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", circlebycenterpointtypeIdent, circlebycenterpointtype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", circlebycenterpointtypeIdent, circlebycenterpointtype.NumDerivativeInterior))
 			if circlebycenterpointtype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", circlebycenterpointtypeIdent, circlebycenterpointtype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", circlebycenterpointtypeIdent, circlebycenterpointtype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", circlebycenterpointtypeIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.NumArc = %d", circlebycenterpointtypeIdent, circlebycenterpointtype.NumArc))
 			if circlebycenterpointtype.Pos != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(circlebycenterpointtype.Pos); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(circlebycenterpointtype.Pos)
+				} else {
+					targetIdent = circlebycenterpointtype.Pos.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(circlebycenterpointtype.Pos.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = %s", circlebycenterpointtypeIdent, targetIdent))
 			}
 			if circlebycenterpointtype.PointProperty != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(circlebycenterpointtype.PointProperty); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(circlebycenterpointtype.PointProperty)
+				} else {
+					targetIdent = circlebycenterpointtype.PointProperty.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(circlebycenterpointtype.PointProperty.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = %s", circlebycenterpointtypeIdent, targetIdent))
 			}
 			if circlebycenterpointtype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(circlebycenterpointtype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(circlebycenterpointtype.PosList)
+				} else {
+					targetIdent = circlebycenterpointtype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(circlebycenterpointtype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", circlebycenterpointtypeIdent, targetIdent))
 			}
 			if circlebycenterpointtype.Radius != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(circlebycenterpointtype.Radius); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(circlebycenterpointtype.Radius)
+				} else {
+					targetIdent = circlebycenterpointtype.Radius.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(circlebycenterpointtype.Radius.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Radius = %s", circlebycenterpointtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, circletype := range __gong__sortStageSetInstances(stage.CircleTypes, stage.CircleType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(circletype) {
+				continue
 			}
-			circletypeIdent := strings.Replace(circletype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CircleType{Name: %s}).Stage(stage)", circletypeIdent, __gong__toRawStringLiteral(circletype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			circletypeIdent := circletype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(circletype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(circletype)
+				stage.RecordKnownExport(expIdent, "CircleType", circletype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CircleType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", circletypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CircleType{Name: %s}).Stage(stage)", circletypeIdent, __gong__toRawStringLiteral(circletype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", circletypeIdent, __gong__toRawStringLiteral(circletype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", circletypeIdent, circletype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", circletypeIdent, circletype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", circletypeIdent, circletype.NumDerivativeInterior))
 			if circletype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", circletypeIdent, circletype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", circletypeIdent, circletype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", circletypeIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.NumArc = %d", circletypeIdent, circletype.NumArc))
 			for _, elem := range circletype.Pos {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = append(%s.Pos, %s)", circletypeIdent, circletypeIdent, targetIdent))
 			}
 			for _, elem := range circletype.PointProperty {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = append(%s.PointProperty, %s)", circletypeIdent, circletypeIdent, targetIdent))
 			}
 			if circletype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(circletype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(circletype.PosList)
+				} else {
+					targetIdent = circletype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(circletype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", circletypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, codetype := range __gong__sortStageSetInstances(stage.CodeTypes, stage.CodeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codetype) {
+				continue
 			}
-			codetypeIdent := strings.Replace(codetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CodeType{Name: %s}).Stage(stage)", codetypeIdent, __gong__toRawStringLiteral(codetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codetypeIdent := codetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codetype)
+				stage.RecordKnownExport(expIdent, "CodeType", codetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CodeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CodeType{Name: %s}).Stage(stage)", codetypeIdent, __gong__toRawStringLiteral(codetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codetypeIdent, __gong__toRawStringLiteral(codetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.CodeSpace = %s", codetypeIdent, __gong__toRawStringLiteral(codetype.CodeSpace)))
@@ -3529,19 +3873,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, codewithauthoritytype := range __gong__sortStageSetInstances(stage.CodeWithAuthorityTypes, stage.CodeWithAuthorityType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(codewithauthoritytype) {
+				continue
 			}
-			codewithauthoritytypeIdent := strings.Replace(codewithauthoritytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CodeWithAuthorityType{Name: %s}).Stage(stage)", codewithauthoritytypeIdent, __gong__toRawStringLiteral(codewithauthoritytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			codewithauthoritytypeIdent := codewithauthoritytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(codewithauthoritytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(codewithauthoritytype)
+				stage.RecordKnownExport(expIdent, "CodeWithAuthorityType", codewithauthoritytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CodeWithAuthorityType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codewithauthoritytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CodeWithAuthorityType{Name: %s}).Stage(stage)", codewithauthoritytypeIdent, __gong__toRawStringLiteral(codewithauthoritytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", codewithauthoritytypeIdent, __gong__toRawStringLiteral(codewithauthoritytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.CodeSpace = %s", codewithauthoritytypeIdent, __gong__toRawStringLiteral(codewithauthoritytype.CodeSpace)))
@@ -3550,19 +3895,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, compositecurvetype := range __gong__sortStageSetInstances(stage.CompositeCurveTypes, stage.CompositeCurveType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(compositecurvetype) {
+				continue
 			}
-			compositecurvetypeIdent := strings.Replace(compositecurvetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CompositeCurveType{Name: %s}).Stage(stage)", compositecurvetypeIdent, __gong__toRawStringLiteral(compositecurvetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			compositecurvetypeIdent := compositecurvetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(compositecurvetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(compositecurvetype)
+				stage.RecordKnownExport(expIdent, "CompositeCurveType", compositecurvetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CompositeCurveType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", compositecurvetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CompositeCurveType{Name: %s}).Stage(stage)", compositecurvetypeIdent, __gong__toRawStringLiteral(compositecurvetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", compositecurvetypeIdent, __gong__toRawStringLiteral(compositecurvetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", compositecurvetypeIdent, __gong__toRawStringLiteral(compositecurvetype.Id)))
@@ -3570,52 +3916,62 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", compositecurvetypeIdent, __gong__toRawStringLiteral(compositecurvetype.SrsName)))
 			values.WriteString(fmt.Sprintf("\n\t%s.AggregationType = %s", compositecurvetypeIdent, __gong__toRawStringLiteral(compositecurvetype.AggregationType)))
 			if compositecurvetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(compositecurvetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(compositecurvetype.Identifier)
+				} else {
+					targetIdent = compositecurvetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(compositecurvetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", compositecurvetypeIdent, targetIdent))
 			}
 			for _, elem := range compositecurvetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", compositecurvetypeIdent, compositecurvetypeIdent, targetIdent))
 			}
 			for _, elem := range compositecurvetype.CurveMember {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CurveMember = append(%s.CurveMember, %s)", compositecurvetypeIdent, compositecurvetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, curvepropertytype := range __gong__sortStageSetInstances(stage.CurvePropertyTypes, stage.CurvePropertyType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(curvepropertytype) {
+				continue
 			}
-			curvepropertytypeIdent := strings.Replace(curvepropertytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CurvePropertyType{Name: %s}).Stage(stage)", curvepropertytypeIdent, __gong__toRawStringLiteral(curvepropertytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			curvepropertytypeIdent := curvepropertytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(curvepropertytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(curvepropertytype)
+				stage.RecordKnownExport(expIdent, "CurvePropertyType", curvepropertytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CurvePropertyType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", curvepropertytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CurvePropertyType{Name: %s}).Stage(stage)", curvepropertytypeIdent, __gong__toRawStringLiteral(curvepropertytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", curvepropertytypeIdent, __gong__toRawStringLiteral(curvepropertytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", curvepropertytypeIdent, __gong__toRawStringLiteral(curvepropertytype.NilReason)))
@@ -3627,203 +3983,247 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Show = %s", curvepropertytypeIdent, __gong__toRawStringLiteral(curvepropertytype.Show)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Actuate = %s", curvepropertytypeIdent, __gong__toRawStringLiteral(curvepropertytype.Actuate)))
 			if curvepropertytype.Curve != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(curvepropertytype.Curve); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(curvepropertytype.Curve)
+				} else {
+					targetIdent = curvepropertytype.Curve.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(curvepropertytype.Curve.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Curve = %s", curvepropertytypeIdent, targetIdent))
 			}
 			if curvepropertytype.OrientableCurve != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(curvepropertytype.OrientableCurve); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(curvepropertytype.OrientableCurve)
+				} else {
+					targetIdent = curvepropertytype.OrientableCurve.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(curvepropertytype.OrientableCurve.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.OrientableCurve = %s", curvepropertytypeIdent, targetIdent))
 			}
 			if curvepropertytype.CompositeCurve != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(curvepropertytype.CompositeCurve); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(curvepropertytype.CompositeCurve)
+				} else {
+					targetIdent = curvepropertytype.CompositeCurve.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(curvepropertytype.CompositeCurve.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CompositeCurve = %s", curvepropertytypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, curvesegmentarraypropertytype := range __gong__sortStageSetInstances(stage.CurveSegmentArrayPropertyTypes, stage.CurveSegmentArrayPropertyType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(curvesegmentarraypropertytype) {
+				continue
 			}
-			curvesegmentarraypropertytypeIdent := strings.Replace(curvesegmentarraypropertytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CurveSegmentArrayPropertyType{Name: %s}).Stage(stage)", curvesegmentarraypropertytypeIdent, __gong__toRawStringLiteral(curvesegmentarraypropertytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			curvesegmentarraypropertytypeIdent := curvesegmentarraypropertytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(curvesegmentarraypropertytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(curvesegmentarraypropertytype)
+				stage.RecordKnownExport(expIdent, "CurveSegmentArrayPropertyType", curvesegmentarraypropertytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CurveSegmentArrayPropertyType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", curvesegmentarraypropertytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CurveSegmentArrayPropertyType{Name: %s}).Stage(stage)", curvesegmentarraypropertytypeIdent, __gong__toRawStringLiteral(curvesegmentarraypropertytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", curvesegmentarraypropertytypeIdent, __gong__toRawStringLiteral(curvesegmentarraypropertytype.Name)))
 			for _, elem := range curvesegmentarraypropertytype.LineStringSegment {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.LineStringSegment = append(%s.LineStringSegment, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 			for _, elem := range curvesegmentarraypropertytype.ArcString {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ArcString = append(%s.ArcString, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 			for _, elem := range curvesegmentarraypropertytype.Arc {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Arc = append(%s.Arc, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 			for _, elem := range curvesegmentarraypropertytype.Circle {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Circle = append(%s.Circle, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 			for _, elem := range curvesegmentarraypropertytype.ArcByCenterPoint {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ArcByCenterPoint = append(%s.ArcByCenterPoint, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 			for _, elem := range curvesegmentarraypropertytype.CircleByCenterPoint {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CircleByCenterPoint = append(%s.CircleByCenterPoint, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 			for _, elem := range curvesegmentarraypropertytype.GeodesicString {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GeodesicString = append(%s.GeodesicString, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 			for _, elem := range curvesegmentarraypropertytype.Geodesic {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Geodesic = append(%s.Geodesic, %s)", curvesegmentarraypropertytypeIdent, curvesegmentarraypropertytypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, curvetype := range __gong__sortStageSetInstances(stage.CurveTypes, stage.CurveType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(curvetype) {
+				continue
 			}
-			curvetypeIdent := strings.Replace(curvetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.CurveType{Name: %s}).Stage(stage)", curvetypeIdent, __gong__toRawStringLiteral(curvetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			curvetypeIdent := curvetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(curvetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(curvetype)
+				stage.RecordKnownExport(expIdent, "CurveType", curvetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.CurveType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", curvetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.CurveType{Name: %s}).Stage(stage)", curvetypeIdent, __gong__toRawStringLiteral(curvetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", curvetypeIdent, __gong__toRawStringLiteral(curvetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", curvetypeIdent, __gong__toRawStringLiteral(curvetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", curvetypeIdent, __gong__toRawStringLiteral(curvetype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", curvetypeIdent, __gong__toRawStringLiteral(curvetype.SrsName)))
 			if curvetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(curvetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(curvetype.Identifier)
+				} else {
+					targetIdent = curvetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(curvetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", curvetypeIdent, targetIdent))
 			}
 			for _, elem := range curvetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", curvetypeIdent, curvetypeIdent, targetIdent))
 			}
 			if curvetype.Segments != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(curvetype.Segments); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(curvetype.Segments)
+				} else {
+					targetIdent = curvetype.Segments.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(curvetype.Segments.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Segments = %s", curvetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, directpositionlisttype := range __gong__sortStageSetInstances(stage.DirectPositionListTypes, stage.DirectPositionListType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(directpositionlisttype) {
+				continue
 			}
-			directpositionlisttypeIdent := strings.Replace(directpositionlisttype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.DirectPositionListType{Name: %s}).Stage(stage)", directpositionlisttypeIdent, __gong__toRawStringLiteral(directpositionlisttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			directpositionlisttypeIdent := directpositionlisttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(directpositionlisttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(directpositionlisttype)
+				stage.RecordKnownExport(expIdent, "DirectPositionListType", directpositionlisttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.DirectPositionListType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directpositionlisttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.DirectPositionListType{Name: %s}).Stage(stage)", directpositionlisttypeIdent, __gong__toRawStringLiteral(directpositionlisttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", directpositionlisttypeIdent, __gong__toRawStringLiteral(directpositionlisttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", directpositionlisttypeIdent, __gong__toRawStringLiteral(directpositionlisttype.SrsName)))
@@ -3832,19 +4232,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, directpositiontype := range __gong__sortStageSetInstances(stage.DirectPositionTypes, stage.DirectPositionType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(directpositiontype) {
+				continue
 			}
-			directpositiontypeIdent := strings.Replace(directpositiontype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.DirectPositionType{Name: %s}).Stage(stage)", directpositiontypeIdent, __gong__toRawStringLiteral(directpositiontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			directpositiontypeIdent := directpositiontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(directpositiontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(directpositiontype)
+				stage.RecordKnownExport(expIdent, "DirectPositionType", directpositiontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.DirectPositionType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directpositiontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.DirectPositionType{Name: %s}).Stage(stage)", directpositiontypeIdent, __gong__toRawStringLiteral(directpositiontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", directpositiontypeIdent, __gong__toRawStringLiteral(directpositiontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", directpositiontypeIdent, __gong__toRawStringLiteral(directpositiontype.SrsName)))
@@ -3853,224 +4254,243 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, dynamicfeaturetype := range __gong__sortStageSetInstances(stage.DynamicFeatureTypes, stage.DynamicFeatureType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(dynamicfeaturetype) {
+				continue
 			}
-			dynamicfeaturetypeIdent := strings.Replace(dynamicfeaturetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.DynamicFeatureType{Name: %s}).Stage(stage)", dynamicfeaturetypeIdent, __gong__toRawStringLiteral(dynamicfeaturetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			dynamicfeaturetypeIdent := dynamicfeaturetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(dynamicfeaturetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(dynamicfeaturetype)
+				stage.RecordKnownExport(expIdent, "DynamicFeatureType", dynamicfeaturetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.DynamicFeatureType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dynamicfeaturetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.DynamicFeatureType{Name: %s}).Stage(stage)", dynamicfeaturetypeIdent, __gong__toRawStringLiteral(dynamicfeaturetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", dynamicfeaturetypeIdent, __gong__toRawStringLiteral(dynamicfeaturetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", dynamicfeaturetypeIdent, __gong__toRawStringLiteral(dynamicfeaturetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", dynamicfeaturetypeIdent, __gong__toRawStringLiteral(dynamicfeaturetype.Description)))
 			if dynamicfeaturetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(dynamicfeaturetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(dynamicfeaturetype.Identifier)
+				} else {
+					targetIdent = dynamicfeaturetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(dynamicfeaturetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", dynamicfeaturetypeIdent, targetIdent))
 			}
 			for _, elem := range dynamicfeaturetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", dynamicfeaturetypeIdent, dynamicfeaturetypeIdent, targetIdent))
 			}
 			if dynamicfeaturetype.BoundedBy != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(dynamicfeaturetype.BoundedBy); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(dynamicfeaturetype.BoundedBy)
+				} else {
+					targetIdent = dynamicfeaturetype.BoundedBy.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(dynamicfeaturetype.BoundedBy.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BoundedBy = %s", dynamicfeaturetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, envelopetype := range __gong__sortStageSetInstances(stage.EnvelopeTypes, stage.EnvelopeType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(envelopetype) {
+				continue
 			}
-			envelopetypeIdent := strings.Replace(envelopetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.EnvelopeType{Name: %s}).Stage(stage)", envelopetypeIdent, __gong__toRawStringLiteral(envelopetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			envelopetypeIdent := envelopetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(envelopetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(envelopetype)
+				stage.RecordKnownExport(expIdent, "EnvelopeType", envelopetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.EnvelopeType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", envelopetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.EnvelopeType{Name: %s}).Stage(stage)", envelopetypeIdent, __gong__toRawStringLiteral(envelopetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", envelopetypeIdent, __gong__toRawStringLiteral(envelopetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", envelopetypeIdent, __gong__toRawStringLiteral(envelopetype.SrsName)))
 			if envelopetype.LowerCorner != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(envelopetype.LowerCorner); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(envelopetype.LowerCorner)
+				} else {
+					targetIdent = envelopetype.LowerCorner.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(envelopetype.LowerCorner.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.LowerCorner = %s", envelopetypeIdent, targetIdent))
 			}
 			if envelopetype.UpperCorner != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(envelopetype.UpperCorner); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(envelopetype.UpperCorner)
+				} else {
+					targetIdent = envelopetype.UpperCorner.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(envelopetype.UpperCorner.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.UpperCorner = %s", envelopetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, geodesicstringtype := range __gong__sortStageSetInstances(stage.GeodesicStringTypes, stage.GeodesicStringType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(geodesicstringtype) {
+				continue
 			}
-			geodesicstringtypeIdent := strings.Replace(geodesicstringtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.GeodesicStringType{Name: %s}).Stage(stage)", geodesicstringtypeIdent, __gong__toRawStringLiteral(geodesicstringtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			geodesicstringtypeIdent := geodesicstringtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(geodesicstringtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(geodesicstringtype)
+				stage.RecordKnownExport(expIdent, "GeodesicStringType", geodesicstringtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.GeodesicStringType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", geodesicstringtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.GeodesicStringType{Name: %s}).Stage(stage)", geodesicstringtypeIdent, __gong__toRawStringLiteral(geodesicstringtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", geodesicstringtypeIdent, __gong__toRawStringLiteral(geodesicstringtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", geodesicstringtypeIdent, geodesicstringtype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", geodesicstringtypeIdent, geodesicstringtype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", geodesicstringtypeIdent, geodesicstringtype.NumDerivativeInterior))
 			if geodesicstringtype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", geodesicstringtypeIdent, geodesicstringtype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", geodesicstringtypeIdent, geodesicstringtype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", geodesicstringtypeIdent))
 			}
 			if geodesicstringtype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(geodesicstringtype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(geodesicstringtype.PosList)
+				} else {
+					targetIdent = geodesicstringtype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(geodesicstringtype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", geodesicstringtypeIdent, targetIdent))
 			}
 			if geodesicstringtype.Pos != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(geodesicstringtype.Pos); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(geodesicstringtype.Pos)
+				} else {
+					targetIdent = geodesicstringtype.Pos.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(geodesicstringtype.Pos.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = %s", geodesicstringtypeIdent, targetIdent))
 			}
 			if geodesicstringtype.PointProperty != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(geodesicstringtype.PointProperty); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(geodesicstringtype.PointProperty)
+				} else {
+					targetIdent = geodesicstringtype.PointProperty.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(geodesicstringtype.PointProperty.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = %s", geodesicstringtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, geodesictype := range __gong__sortStageSetInstances(stage.GeodesicTypes, stage.GeodesicType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(geodesictype) {
+				continue
 			}
-			geodesictypeIdent := strings.Replace(geodesictype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.GeodesicType{Name: %s}).Stage(stage)", geodesictypeIdent, __gong__toRawStringLiteral(geodesictype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			geodesictypeIdent := geodesictype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(geodesictype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(geodesictype)
+				stage.RecordKnownExport(expIdent, "GeodesicType", geodesictype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.GeodesicType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", geodesictypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.GeodesicType{Name: %s}).Stage(stage)", geodesictypeIdent, __gong__toRawStringLiteral(geodesictype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", geodesictypeIdent, __gong__toRawStringLiteral(geodesictype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", geodesictypeIdent, geodesictype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", geodesictypeIdent, geodesictype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", geodesictypeIdent, geodesictype.NumDerivativeInterior))
 			if geodesictype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", geodesictypeIdent, geodesictype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", geodesictypeIdent, geodesictype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", geodesictypeIdent))
 			}
 			if geodesictype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(geodesictype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(geodesictype.PosList)
+				} else {
+					targetIdent = geodesictype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(geodesictype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", geodesictypeIdent, targetIdent))
 			}
 			if geodesictype.Pos != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(geodesictype.Pos); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(geodesictype.Pos)
+				} else {
+					targetIdent = geodesictype.Pos.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(geodesictype.Pos.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = %s", geodesictypeIdent, targetIdent))
 			}
 			if geodesictype.PointProperty != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(geodesictype.PointProperty); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(geodesictype.PointProperty)
+				} else {
+					targetIdent = geodesictype.PointProperty.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(geodesictype.PointProperty.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = %s", geodesictypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, lengthtype := range __gong__sortStageSetInstances(stage.LengthTypes, stage.LengthType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(lengthtype) {
+				continue
 			}
-			lengthtypeIdent := strings.Replace(lengthtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.LengthType{Name: %s}).Stage(stage)", lengthtypeIdent, __gong__toRawStringLiteral(lengthtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			lengthtypeIdent := lengthtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(lengthtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(lengthtype)
+				stage.RecordKnownExport(expIdent, "LengthType", lengthtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.LengthType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lengthtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.LengthType{Name: %s}).Stage(stage)", lengthtypeIdent, __gong__toRawStringLiteral(lengthtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", lengthtypeIdent, __gong__toRawStringLiteral(lengthtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.EnclosedText = %s", lengthtypeIdent, __gong__toRawStringLiteral(lengthtype.EnclosedText)))
@@ -4078,76 +4498,87 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, linestringsegmenttype := range __gong__sortStageSetInstances(stage.LineStringSegmentTypes, stage.LineStringSegmentType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(linestringsegmenttype) {
+				continue
 			}
-			linestringsegmenttypeIdent := strings.Replace(linestringsegmenttype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.LineStringSegmentType{Name: %s}).Stage(stage)", linestringsegmenttypeIdent, __gong__toRawStringLiteral(linestringsegmenttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			linestringsegmenttypeIdent := linestringsegmenttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(linestringsegmenttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(linestringsegmenttype)
+				stage.RecordKnownExport(expIdent, "LineStringSegmentType", linestringsegmenttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.LineStringSegmentType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linestringsegmenttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.LineStringSegmentType{Name: %s}).Stage(stage)", linestringsegmenttypeIdent, __gong__toRawStringLiteral(linestringsegmenttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", linestringsegmenttypeIdent, __gong__toRawStringLiteral(linestringsegmenttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtStart = %d", linestringsegmenttypeIdent, linestringsegmenttype.NumDerivativesAtStart))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativesAtEnd = %d", linestringsegmenttypeIdent, linestringsegmenttype.NumDerivativesAtEnd))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumDerivativeInterior = %d", linestringsegmenttypeIdent, linestringsegmenttype.NumDerivativeInterior))
 			if linestringsegmenttype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", linestringsegmenttypeIdent, linestringsegmenttype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", linestringsegmenttypeIdent, linestringsegmenttype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", linestringsegmenttypeIdent))
 			}
 			for _, elem := range linestringsegmenttype.Pos {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = append(%s.Pos, %s)", linestringsegmenttypeIdent, linestringsegmenttypeIdent, targetIdent))
 			}
 			for _, elem := range linestringsegmenttype.PointProperty {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PointProperty = append(%s.PointProperty, %s)", linestringsegmenttypeIdent, linestringsegmenttypeIdent, targetIdent))
 			}
 			if linestringsegmenttype.PosList != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(linestringsegmenttype.PosList); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(linestringsegmenttype.PosList)
+				} else {
+					targetIdent = linestringsegmenttype.PosList.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(linestringsegmenttype.PosList.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PosList = %s", linestringsegmenttypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, measuretype := range __gong__sortStageSetInstances(stage.MeasureTypes, stage.MeasureType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(measuretype) {
+				continue
 			}
-			measuretypeIdent := strings.Replace(measuretype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.MeasureType{Name: %s}).Stage(stage)", measuretypeIdent, __gong__toRawStringLiteral(measuretype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			measuretypeIdent := measuretype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(measuretype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(measuretype)
+				stage.RecordKnownExport(expIdent, "MeasureType", measuretype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.MeasureType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measuretypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.MeasureType{Name: %s}).Stage(stage)", measuretypeIdent, __gong__toRawStringLiteral(measuretype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", measuretypeIdent, __gong__toRawStringLiteral(measuretype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Uom = %s", measuretypeIdent, __gong__toRawStringLiteral(measuretype.Uom)))
@@ -4156,76 +4587,84 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, orientablecurvetype := range __gong__sortStageSetInstances(stage.OrientableCurveTypes, stage.OrientableCurveType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(orientablecurvetype) {
+				continue
 			}
-			orientablecurvetypeIdent := strings.Replace(orientablecurvetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.OrientableCurveType{Name: %s}).Stage(stage)", orientablecurvetypeIdent, __gong__toRawStringLiteral(orientablecurvetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			orientablecurvetypeIdent := orientablecurvetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(orientablecurvetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(orientablecurvetype)
+				stage.RecordKnownExport(expIdent, "OrientableCurveType", orientablecurvetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.OrientableCurveType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", orientablecurvetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.OrientableCurveType{Name: %s}).Stage(stage)", orientablecurvetypeIdent, __gong__toRawStringLiteral(orientablecurvetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", orientablecurvetypeIdent, __gong__toRawStringLiteral(orientablecurvetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", orientablecurvetypeIdent, __gong__toRawStringLiteral(orientablecurvetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", orientablecurvetypeIdent, __gong__toRawStringLiteral(orientablecurvetype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", orientablecurvetypeIdent, __gong__toRawStringLiteral(orientablecurvetype.SrsName)))
 			if orientablecurvetype.Orientation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Orientation = obstacle.%s", orientablecurvetypeIdent, orientablecurvetype.Orientation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Orientation = gml.%s", orientablecurvetypeIdent, orientablecurvetype.Orientation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Orientation = \"\"", orientablecurvetypeIdent))
 			}
 			if orientablecurvetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(orientablecurvetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(orientablecurvetype.Identifier)
+				} else {
+					targetIdent = orientablecurvetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(orientablecurvetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", orientablecurvetypeIdent, targetIdent))
 			}
 			for _, elem := range orientablecurvetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", orientablecurvetypeIdent, orientablecurvetypeIdent, targetIdent))
 			}
 			if orientablecurvetype.BaseCurve != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(orientablecurvetype.BaseCurve); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(orientablecurvetype.BaseCurve)
+				} else {
+					targetIdent = orientablecurvetype.BaseCurve.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(orientablecurvetype.BaseCurve.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BaseCurve = %s", orientablecurvetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, pointpropertytype := range __gong__sortStageSetInstances(stage.PointPropertyTypes, stage.PointPropertyType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(pointpropertytype) {
+				continue
 			}
-			pointpropertytypeIdent := strings.Replace(pointpropertytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.PointPropertyType{Name: %s}).Stage(stage)", pointpropertytypeIdent, __gong__toRawStringLiteral(pointpropertytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			pointpropertytypeIdent := pointpropertytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(pointpropertytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(pointpropertytype)
+				stage.RecordKnownExport(expIdent, "PointPropertyType", pointpropertytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.PointPropertyType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pointpropertytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.PointPropertyType{Name: %s}).Stage(stage)", pointpropertytypeIdent, __gong__toRawStringLiteral(pointpropertytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", pointpropertytypeIdent, __gong__toRawStringLiteral(pointpropertytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", pointpropertytypeIdent, __gong__toRawStringLiteral(pointpropertytype.NilReason)))
@@ -4237,348 +4676,391 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Show = %s", pointpropertytypeIdent, __gong__toRawStringLiteral(pointpropertytype.Show)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Actuate = %s", pointpropertytypeIdent, __gong__toRawStringLiteral(pointpropertytype.Actuate)))
 			if pointpropertytype.Point != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(pointpropertytype.Point); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(pointpropertytype.Point)
+				} else {
+					targetIdent = pointpropertytype.Point.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(pointpropertytype.Point.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Point = %s", pointpropertytypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, pointtype := range __gong__sortStageSetInstances(stage.PointTypes, stage.PointType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(pointtype) {
+				continue
 			}
-			pointtypeIdent := strings.Replace(pointtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.PointType{Name: %s}).Stage(stage)", pointtypeIdent, __gong__toRawStringLiteral(pointtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			pointtypeIdent := pointtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(pointtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(pointtype)
+				stage.RecordKnownExport(expIdent, "PointType", pointtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.PointType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pointtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.PointType{Name: %s}).Stage(stage)", pointtypeIdent, __gong__toRawStringLiteral(pointtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", pointtypeIdent, __gong__toRawStringLiteral(pointtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", pointtypeIdent, __gong__toRawStringLiteral(pointtype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", pointtypeIdent, __gong__toRawStringLiteral(pointtype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", pointtypeIdent, __gong__toRawStringLiteral(pointtype.SrsName)))
 			if pointtype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(pointtype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(pointtype.Identifier)
+				} else {
+					targetIdent = pointtype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(pointtype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", pointtypeIdent, targetIdent))
 			}
 			for _, elem := range pointtype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", pointtypeIdent, pointtypeIdent, targetIdent))
 			}
 			if pointtype.Pos != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(pointtype.Pos); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(pointtype.Pos)
+				} else {
+					targetIdent = pointtype.Pos.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(pointtype.Pos.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Pos = %s", pointtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, polygonpatchtype := range __gong__sortStageSetInstances(stage.PolygonPatchTypes, stage.PolygonPatchType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(polygonpatchtype) {
+				continue
 			}
-			polygonpatchtypeIdent := strings.Replace(polygonpatchtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.PolygonPatchType{Name: %s}).Stage(stage)", polygonpatchtypeIdent, __gong__toRawStringLiteral(polygonpatchtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			polygonpatchtypeIdent := polygonpatchtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(polygonpatchtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(polygonpatchtype)
+				stage.RecordKnownExport(expIdent, "PolygonPatchType", polygonpatchtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.PolygonPatchType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", polygonpatchtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.PolygonPatchType{Name: %s}).Stage(stage)", polygonpatchtypeIdent, __gong__toRawStringLiteral(polygonpatchtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", polygonpatchtypeIdent, __gong__toRawStringLiteral(polygonpatchtype.Name)))
 			if polygonpatchtype.Interpolation.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = obstacle.%s", polygonpatchtypeIdent, polygonpatchtype.Interpolation.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = gml.%s", polygonpatchtypeIdent, polygonpatchtype.Interpolation.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.Interpolation = \"\"", polygonpatchtypeIdent))
 			}
 			if polygonpatchtype.Exterior != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(polygonpatchtype.Exterior); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(polygonpatchtype.Exterior)
+				} else {
+					targetIdent = polygonpatchtype.Exterior.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(polygonpatchtype.Exterior.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Exterior = %s", polygonpatchtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, ringtype := range __gong__sortStageSetInstances(stage.RingTypes, stage.RingType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(ringtype) {
+				continue
 			}
-			ringtypeIdent := strings.Replace(ringtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.RingType{Name: %s}).Stage(stage)", ringtypeIdent, __gong__toRawStringLiteral(ringtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			ringtypeIdent := ringtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(ringtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(ringtype)
+				stage.RecordKnownExport(expIdent, "RingType", ringtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.RingType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ringtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.RingType{Name: %s}).Stage(stage)", ringtypeIdent, __gong__toRawStringLiteral(ringtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", ringtypeIdent, __gong__toRawStringLiteral(ringtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.AggregationType = %s", ringtypeIdent, __gong__toRawStringLiteral(ringtype.AggregationType)))
 			for _, elem := range ringtype.CurveMember {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CurveMember = append(%s.CurveMember, %s)", ringtypeIdent, ringtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, surfacepatcharraypropertytype := range __gong__sortStageSetInstances(stage.SurfacePatchArrayPropertyTypes, stage.SurfacePatchArrayPropertyType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(surfacepatcharraypropertytype) {
+				continue
 			}
-			surfacepatcharraypropertytypeIdent := strings.Replace(surfacepatcharraypropertytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.SurfacePatchArrayPropertyType{Name: %s}).Stage(stage)", surfacepatcharraypropertytypeIdent, __gong__toRawStringLiteral(surfacepatcharraypropertytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			surfacepatcharraypropertytypeIdent := surfacepatcharraypropertytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(surfacepatcharraypropertytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(surfacepatcharraypropertytype)
+				stage.RecordKnownExport(expIdent, "SurfacePatchArrayPropertyType", surfacepatcharraypropertytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.SurfacePatchArrayPropertyType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", surfacepatcharraypropertytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.SurfacePatchArrayPropertyType{Name: %s}).Stage(stage)", surfacepatcharraypropertytypeIdent, __gong__toRawStringLiteral(surfacepatcharraypropertytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", surfacepatcharraypropertytypeIdent, __gong__toRawStringLiteral(surfacepatcharraypropertytype.Name)))
 			for _, elem := range surfacepatcharraypropertytype.PolygonPatch {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PolygonPatch = append(%s.PolygonPatch, %s)", surfacepatcharraypropertytypeIdent, surfacepatcharraypropertytypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, surfacetype := range __gong__sortStageSetInstances(stage.SurfaceTypes, stage.SurfaceType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(surfacetype) {
+				continue
 			}
-			surfacetypeIdent := strings.Replace(surfacetype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.SurfaceType{Name: %s}).Stage(stage)", surfacetypeIdent, __gong__toRawStringLiteral(surfacetype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			surfacetypeIdent := surfacetype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(surfacetype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(surfacetype)
+				stage.RecordKnownExport(expIdent, "SurfaceType", surfacetype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.SurfaceType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", surfacetypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.SurfaceType{Name: %s}).Stage(stage)", surfacetypeIdent, __gong__toRawStringLiteral(surfacetype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", surfacetypeIdent, __gong__toRawStringLiteral(surfacetype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", surfacetypeIdent, __gong__toRawStringLiteral(surfacetype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", surfacetypeIdent, __gong__toRawStringLiteral(surfacetype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SrsName = %s", surfacetypeIdent, __gong__toRawStringLiteral(surfacetype.SrsName)))
 			if surfacetype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(surfacetype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(surfacetype.Identifier)
+				} else {
+					targetIdent = surfacetype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(surfacetype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", surfacetypeIdent, targetIdent))
 			}
 			for _, elem := range surfacetype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", surfacetypeIdent, surfacetypeIdent, targetIdent))
 			}
 			if surfacetype.Patches != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(surfacetype.Patches); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(surfacetype.Patches)
+				} else {
+					targetIdent = surfacetype.Patches.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(surfacetype.Patches.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Patches = %s", surfacetypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, timeinstanttype := range __gong__sortStageSetInstances(stage.TimeInstantTypes, stage.TimeInstantType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(timeinstanttype) {
+				continue
 			}
-			timeinstanttypeIdent := strings.Replace(timeinstanttype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.TimeInstantType{Name: %s}).Stage(stage)", timeinstanttypeIdent, __gong__toRawStringLiteral(timeinstanttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			timeinstanttypeIdent := timeinstanttype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(timeinstanttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(timeinstanttype)
+				stage.RecordKnownExport(expIdent, "TimeInstantType", timeinstanttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.TimeInstantType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timeinstanttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.TimeInstantType{Name: %s}).Stage(stage)", timeinstanttypeIdent, __gong__toRawStringLiteral(timeinstanttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", timeinstanttypeIdent, __gong__toRawStringLiteral(timeinstanttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", timeinstanttypeIdent, __gong__toRawStringLiteral(timeinstanttype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", timeinstanttypeIdent, __gong__toRawStringLiteral(timeinstanttype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Frame = %s", timeinstanttypeIdent, __gong__toRawStringLiteral(timeinstanttype.Frame)))
 			if timeinstanttype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(timeinstanttype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(timeinstanttype.Identifier)
+				} else {
+					targetIdent = timeinstanttype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(timeinstanttype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", timeinstanttypeIdent, targetIdent))
 			}
 			for _, elem := range timeinstanttype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", timeinstanttypeIdent, timeinstanttypeIdent, targetIdent))
 			}
 			if timeinstanttype.TimePosition != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(timeinstanttype.TimePosition); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(timeinstanttype.TimePosition)
+				} else {
+					targetIdent = timeinstanttype.TimePosition.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(timeinstanttype.TimePosition.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TimePosition = %s", timeinstanttypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, timeperiodtype := range __gong__sortStageSetInstances(stage.TimePeriodTypes, stage.TimePeriodType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(timeperiodtype) {
+				continue
 			}
-			timeperiodtypeIdent := strings.Replace(timeperiodtype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.TimePeriodType{Name: %s}).Stage(stage)", timeperiodtypeIdent, __gong__toRawStringLiteral(timeperiodtype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			timeperiodtypeIdent := timeperiodtype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(timeperiodtype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(timeperiodtype)
+				stage.RecordKnownExport(expIdent, "TimePeriodType", timeperiodtype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.TimePeriodType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timeperiodtypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.TimePeriodType{Name: %s}).Stage(stage)", timeperiodtypeIdent, __gong__toRawStringLiteral(timeperiodtype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", timeperiodtypeIdent, __gong__toRawStringLiteral(timeperiodtype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Id = %s", timeperiodtypeIdent, __gong__toRawStringLiteral(timeperiodtype.Id)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", timeperiodtypeIdent, __gong__toRawStringLiteral(timeperiodtype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Frame = %s", timeperiodtypeIdent, __gong__toRawStringLiteral(timeperiodtype.Frame)))
 			if timeperiodtype.Identifier != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(timeperiodtype.Identifier); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(timeperiodtype.Identifier)
+				} else {
+					targetIdent = timeperiodtype.Identifier.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(timeperiodtype.Identifier.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", timeperiodtypeIdent, targetIdent))
 			}
 			for _, elem := range timeperiodtype.NameXSD {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = elem.GongGetIdentifier(stage)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NameXSD = append(%s.NameXSD, %s)", timeperiodtypeIdent, timeperiodtypeIdent, targetIdent))
 			}
 			if timeperiodtype.BeginPosition != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(timeperiodtype.BeginPosition); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(timeperiodtype.BeginPosition)
+				} else {
+					targetIdent = timeperiodtype.BeginPosition.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(timeperiodtype.BeginPosition.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BeginPosition = %s", timeperiodtypeIdent, targetIdent))
 			}
 			if timeperiodtype.EndPosition != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(timeperiodtype.EndPosition); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(timeperiodtype.EndPosition)
+				} else {
+					targetIdent = timeperiodtype.EndPosition.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(timeperiodtype.EndPosition.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EndPosition = %s", timeperiodtypeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, timepositiontype := range __gong__sortStageSetInstances(stage.TimePositionTypes, stage.TimePositionType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(timepositiontype) {
+				continue
 			}
-			timepositiontypeIdent := strings.Replace(timepositiontype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.TimePositionType{Name: %s}).Stage(stage)", timepositiontypeIdent, __gong__toRawStringLiteral(timepositiontype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			timepositiontypeIdent := timepositiontype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(timepositiontype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(timepositiontype)
+				stage.RecordKnownExport(expIdent, "TimePositionType", timepositiontype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.TimePositionType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timepositiontypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.TimePositionType{Name: %s}).Stage(stage)", timepositiontypeIdent, __gong__toRawStringLiteral(timepositiontype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", timepositiontypeIdent, __gong__toRawStringLiteral(timepositiontype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Frame = %s", timepositiontypeIdent, __gong__toRawStringLiteral(timepositiontype.Frame)))
 			if timepositiontype.IndeterminatePosition.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.IndeterminatePosition = obstacle.%s", timepositiontypeIdent, timepositiontype.IndeterminatePosition.ToCodeString()))
+				values.WriteString(fmt.Sprintf("\n\t%s.IndeterminatePosition = gml.%s", timepositiontypeIdent, timepositiontype.IndeterminatePosition.ToCodeString()))
 			} else {
 				values.WriteString(fmt.Sprintf("\n\t%s.IndeterminatePosition = \"\"", timepositiontypeIdent))
 			}
@@ -4587,19 +5069,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, timeprimitivepropertytype := range __gong__sortStageSetInstances(stage.TimePrimitivePropertyTypes, stage.TimePrimitivePropertyType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(timeprimitivepropertytype) {
+				continue
 			}
-			timeprimitivepropertytypeIdent := strings.Replace(timeprimitivepropertytype.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.TimePrimitivePropertyType{Name: %s}).Stage(stage)", timeprimitivepropertytypeIdent, __gong__toRawStringLiteral(timeprimitivepropertytype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			timeprimitivepropertytypeIdent := timeprimitivepropertytype.GongGetIdentifier(stage)
+			isInstExported := stage.IsForcedExportInstance(timeprimitivepropertytype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(timeprimitivepropertytype)
+				stage.RecordKnownExport(expIdent, "TimePrimitivePropertyType", timeprimitivepropertytype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gml.TimePrimitivePropertyType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timeprimitivepropertytypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gml.TimePrimitivePropertyType{Name: %s}).Stage(stage)", timeprimitivepropertytypeIdent, __gong__toRawStringLiteral(timeprimitivepropertytype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", timeprimitivepropertytypeIdent, __gong__toRawStringLiteral(timeprimitivepropertytype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NilReason = %s", timeprimitivepropertytypeIdent, __gong__toRawStringLiteral(timeprimitivepropertytype.NilReason)))
@@ -4611,26 +5094,72 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Show = %s", timeprimitivepropertytypeIdent, __gong__toRawStringLiteral(timeprimitivepropertytype.Show)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Actuate = %s", timeprimitivepropertytypeIdent, __gong__toRawStringLiteral(timeprimitivepropertytype.Actuate)))
 			if timeprimitivepropertytype.TimeInstant != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(timeprimitivepropertytype.TimeInstant); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(timeprimitivepropertytype.TimeInstant)
+				} else {
+					targetIdent = timeprimitivepropertytype.TimeInstant.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(timeprimitivepropertytype.TimeInstant.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TimeInstant = %s", timeprimitivepropertytypeIdent, targetIdent))
 			}
 			if timeprimitivepropertytype.TimePeriod != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(timeprimitivepropertytype.TimePeriod); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(timeprimitivepropertytype.TimePeriod)
+				} else {
+					targetIdent = timeprimitivepropertytype.TimePeriod.GongGetIdentifier(stage)
 				}
-				targetIdent := strings.Replace(timeprimitivepropertytype.TimePeriod.GongGetIdentifier(stage), "__gml__", "__obstacle__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TimePeriod = %s", timeprimitivepropertytypeIdent, targetIdent))
 			}
 		}
+	}
+	validLocalStructs := map[string]bool{"AbstractCurveSegmentType": true, "AbstractCurveType": true, "AbstractFeatureMemberType": true, "AbstractFeatureType": true, "AbstractGMLType": true, "AbstractGeometricPrimitiveType": true, "AbstractGeometryType": true, "AbstractMetadataPropertyType": true, "AbstractRingPropertyType": true, "AbstractRingType": true, "AbstractSurfacePatchType": true, "AbstractSurfaceType": true, "AbstractTimeGeometricPrimitiveType": true, "AbstractTimeObjectType": true, "AbstractTimePrimitiveType": true, "AbstractTimeSliceType": true, "AngleType": true, "ArcByCenterPointType": true, "ArcStringType": true, "ArcType": true, "BoundingShapeType": true, "CircleByCenterPointType": true, "CircleType": true, "CodeType": true, "CodeWithAuthorityType": true, "CompositeCurveType": true, "CurvePropertyType": true, "CurveSegmentArrayPropertyType": true, "CurveType": true, "DirectPositionListType": true, "DirectPositionType": true, "DynamicFeatureType": true, "EnvelopeType": true, "GeodesicStringType": true, "GeodesicType": true, "LengthType": true, "LineStringSegmentType": true, "MeasureType": true, "OrientableCurveType": true, "PointPropertyType": true, "PointType": true, "PolygonPatchType": true, "RingType": true, "SurfacePatchArrayPropertyType": true, "SurfaceType": true, "TimeInstantType": true, "TimePeriodType": true, "TimePositionType": true, "TimePrimitivePropertyType": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *gml.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -4658,18 +5187,20 @@ import (
 	"slices"
 	"time"
 
-	obstacle "github.com/fullstack-lang/gong/app/xsd/tests/aixm/obstacle/go/models/gml"%s
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/obstacle/go/models/gml"
+	"github.com/fullstack-lang/gong/app/xsd/tests/aixm/obstacle/go/models/xlink"%s%s
 )
 
 var (
 	_ time.Time
 	_ = slices.Index[[]int, int]
 
-	_ *obstacle.Stage
-)%s
+	_ *gml.Stage
+	_ *xlink.Stage
+)%s%s
 
-// StageObstacle stages objects into stage
-func StageObstacle(stage *obstacle.Stage) {
+// StageGml stages objects into stage
+func StageGml(stage *gml.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 1: Declarations (in topological order: leaves first)
@@ -4681,11 +5212,11 @@ func StageObstacle(stage *obstacle.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

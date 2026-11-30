@@ -14,6 +14,17 @@ import (
 	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
 
+// StageSetUnwrapNamed extracts GetName() from a non-nil interface value without reflect
+func StageSetUnwrapNamed(v any) (string, bool) {
+	if v == nil {
+		return "", false
+	}
+	if named, ok := v.(interface{ GetName() string }); ok {
+		return named.GetName(), true
+	}
+	return "", false
+}
+
 // StageSetBasicFieldtoForm appends a basic field to the form
 func StageSetBasicFieldtoForm(
 	fieldName string,

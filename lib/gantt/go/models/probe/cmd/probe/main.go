@@ -12,6 +12,7 @@ import (
 
 	"github.com/fullstack-lang/gong/lib/gantt/go/level1stack"
 	"github.com/fullstack-lang/gong/lib/gantt/go/models"
+	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
 
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
 	split_stack "github.com/fullstack-lang/gong/lib/split/go/stack"
@@ -86,7 +87,30 @@ var (
 	migrateOut       string
 	migrateDir       bool
 	migrateSkipGoMod bool
+	squashSkipGoMod  bool
 )
+
+var squashCmd = &cobra.Command{
+	Use:   "squash [dir_or_file]",
+	Short: "Squash persistence directory or stage file, cleaning dangling links and tombstones",
+	Args:  cobra.ExactArgs(1),
+	Run: func(cmd *cobra.Command, args []string) {
+		target := args[0]
+		stage := models.NewStage("")
+		if err := stage.ParseAstFile(target, true); err != nil {
+			log.Fatalf("failed to parse stage target %s: %v", target, err)
+		}
+		if gong_runtime.IsDirectoryPath(target) {
+			if err := stage.SquashDirectory(target, squashSkipGoMod); err != nil {
+				log.Fatalf("failed to squash stage directory %s: %v", target, err)
+			}
+		} else {
+			stage.Clean()
+			stage.MarshallFile(target, "main")
+		}
+		log.Printf("Successfully squashed %s", target)
+	},
+}
 
 var migrateCmd = &cobra.Command{
 	Use:   "migrate [data/stage.go]",
@@ -146,6 +170,8 @@ func main() {
 	migrateCmd.Flags().BoolVarP(&migrateDir, "dir", "d", false, "migrate into a Go module directory")
 	migrateCmd.Flags().BoolVar(&migrateSkipGoMod, "skip-go-mod", false, "do not generate go.mod in directory persistence mode")
 	rootCmd.AddCommand(migrateCmd)
+	squashCmd.Flags().BoolVar(&squashSkipGoMod, "skip-go-mod", false, "do not generate go.mod in directory persistence mode")
+	rootCmd.AddCommand(squashCmd)
 	rootCmd.PersistentFlags().BoolVar(&embeddedDiagrams, "embedded-diagrams", true, "parse/analysis go/models and go/embeddedDiagrams")
 	rootCmd.PersistentFlags().IntVar(&port, "port", 8080, "port server")
 

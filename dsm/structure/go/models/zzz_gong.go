@@ -6963,6 +6963,11 @@ func (data *Data) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "InverseAppliedScaling",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
+		{
+			Name:                 "IF_to_data_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_data_correspondence",
+		},
 	}
 	return
 }
@@ -8165,6 +8170,11 @@ func (part *Part) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "IsTypeDataFlowsNodeExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
+		{
+			Name:                 "IF_to_allocations",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_allocation",
+		},
 	}
 	return
 }
@@ -8848,6 +8858,11 @@ func (system *System) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Part",
 		},
+		{
+			Name:                 "IF_to_allocations",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_allocation",
+		},
 	}
 	return
 }
@@ -9185,6 +9200,28 @@ func (data *Data) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.valueString = fmt.Sprintf("%f", data.InverseAppliedScaling)
 		res.valueFloat = data.InverseAppliedScaling
 		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IF_to_data_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range data.IF_to_data_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -10567,6 +10604,28 @@ func (part *Part) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.valueString = fmt.Sprintf("%t", part.IsTypeDataFlowsNodeExpanded)
 		res.valueBool = part.IsTypeDataFlowsNodeExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IF_to_allocations":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range part.IF_to_allocations {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -11216,6 +11275,28 @@ func (system *System) GongGetFieldValue(fieldName string, stage *Stage) (res Gon
 			}
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "IF_to_allocations":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range system.IF_to_allocations {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
 		}
 	}
 	return

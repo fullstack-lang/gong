@@ -160,3 +160,82 @@ func FormDivReverseSliceOfPointersToField[OwnerType models.PointerToGongstruct, 
 		}
 	}
 }
+
+func FormDivInterfaceFieldToField[TF any](
+	field *TF,
+	stageOfInterest *models.Stage,
+	getCandidates func(*models.Stage) []TF,
+	formDiv *form.FormDiv,
+) {
+	var zero TF
+	candidates := getCandidates(stageOfInterest)
+
+	if formDiv.FormEditAssocButton != nil && formDiv.FormEditAssocButton.HasChanged {
+		rowIDs, err := DecodeStringToIntSlice(formDiv.FormEditAssocButton.AssociationStorage)
+		if err != nil {
+			log.Panic("not a good storage", formDiv.FormEditAssocButton.AssociationStorage)
+		}
+		if len(rowIDs) == 0 {
+			*field = zero
+			return
+		}
+		lastRowID := int(rowIDs[len(rowIDs)-1])
+		if lastRowID >= 0 && lastRowID < len(candidates) {
+			*field = candidates[lastRowID]
+			return
+		}
+		*field = zero
+		return
+	}
+
+	if len(formDiv.FormFields) == 0 || formDiv.FormFields[0].FormFieldSelect == nil || formDiv.FormFields[0].FormFieldSelect.Value == nil {
+		*field = zero
+		return
+	}
+
+	selectedValue := formDiv.FormFields[0].FormFieldSelect.Value.GetName()
+	typeNameCount := make(map[string]int)
+	for _, cand := range candidates {
+		if inst, ok := models.GongUnwrapInterface(cand); ok {
+			typeNameCount[inst.GongGetGongstructName()+":"+inst.GetName()]++
+		}
+	}
+	for _, cand := range candidates {
+		if inst, ok := models.GongUnwrapInterface(cand); ok {
+			if GetInterfaceAssociationOptionName(inst, stageOfInterest, typeNameCount) == selectedValue {
+				*field = cand
+				return
+			}
+		}
+	}
+	*field = zero
+}
+
+func FormDivSliceOfInterfacesToField[AssocType any](
+	owner any,
+	fieldName string,
+	sliceField *[]AssocType,
+	getCandidates func(*models.Stage) []AssocType,
+	formDiv *form.FormDiv,
+	probe *Probe,
+) {
+	if formDiv.FormEditAssocButton == nil {
+		return
+	}
+	candidates := getCandidates(probe.stageOfInterest)
+	rowIDs, err := DecodeStringToIntSlice(formDiv.FormEditAssocButton.AssociationStorage)
+	if err != nil {
+		log.Panic("not a good storage", formDiv.FormEditAssocButton.AssociationStorage)
+	}
+	instanceSlice := make([]AssocType, 0, len(rowIDs))
+	for _, rowID := range rowIDs {
+		idx := int(rowID)
+		if idx >= 0 && idx < len(candidates) {
+			instanceSlice = append(instanceSlice, candidates[idx])
+		} else {
+			log.Panic("not a good storage", formDiv.FormEditAssocButton.AssociationStorage, "unkown row id", rowID)
+		}
+	}
+	*sliceField = instanceSlice
+	probe.UpdateSliceOfPointersCallback(owner, fieldName, sliceField)
+}

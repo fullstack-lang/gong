@@ -1961,3 +1961,267 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *Body:
+		if inst != nil {
+			return stage.Bodys_reference[inst]
+		}
+	case *Document:
+		if inst != nil {
+			return stage.Documents_reference[inst]
+		}
+	case *Docx:
+		if inst != nil {
+			return stage.Docxs_reference[inst]
+		}
+	case *File:
+		if inst != nil {
+			return stage.Files_reference[inst]
+		}
+	case *Node:
+		if inst != nil {
+			return stage.Nodes_reference[inst]
+		}
+	case *Paragraph:
+		if inst != nil {
+			return stage.Paragraphs_reference[inst]
+		}
+	case *ParagraphProperties:
+		if inst != nil {
+			return stage.ParagraphPropertiess_reference[inst]
+		}
+	case *ParagraphStyle:
+		if inst != nil {
+			return stage.ParagraphStyles_reference[inst]
+		}
+	case *Rune:
+		if inst != nil {
+			return stage.Runes_reference[inst]
+		}
+	case *RuneProperties:
+		if inst != nil {
+			return stage.RunePropertiess_reference[inst]
+		}
+	case *Table:
+		if inst != nil {
+			return stage.Tables_reference[inst]
+		}
+	case *TableColumn:
+		if inst != nil {
+			return stage.TableColumns_reference[inst]
+		}
+	case *TableProperties:
+		if inst != nil {
+			return stage.TablePropertiess_reference[inst]
+		}
+	case *TableRow:
+		if inst != nil {
+			return stage.TableRows_reference[inst]
+		}
+	case *TableStyle:
+		if inst != nil {
+			return stage.TableStyles_reference[inst]
+		}
+	case *Text:
+		if inst != nil {
+			return stage.Texts_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *Body:
+		if ref != nil {
+			if inst, ok := stage.Bodys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Document:
+		if ref != nil {
+			if inst, ok := stage.Documents_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Docx:
+		if ref != nil {
+			if inst, ok := stage.Docxs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *File:
+		if ref != nil {
+			if inst, ok := stage.Files_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Node:
+		if ref != nil {
+			if inst, ok := stage.Nodes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Paragraph:
+		if ref != nil {
+			if inst, ok := stage.Paragraphs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParagraphProperties:
+		if ref != nil {
+			if inst, ok := stage.ParagraphPropertiess_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ParagraphStyle:
+		if ref != nil {
+			if inst, ok := stage.ParagraphStyles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Rune:
+		if ref != nil {
+			if inst, ok := stage.Runes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RuneProperties:
+		if ref != nil {
+			if inst, ok := stage.RunePropertiess_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Table:
+		if ref != nil {
+			if inst, ok := stage.Tables_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TableColumn:
+		if ref != nil {
+			if inst, ok := stage.TableColumns_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TableProperties:
+		if ref != nil {
+			if inst, ok := stage.TablePropertiess_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TableRow:
+		if ref != nil {
+			if inst, ok := stage.TableRows_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TableStyle:
+		if ref != nil {
+			if inst, ok := stage.TableStyles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Text:
+		if ref != nil {
+			if inst, ok := stage.Texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

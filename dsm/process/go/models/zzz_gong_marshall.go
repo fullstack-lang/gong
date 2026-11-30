@@ -2718,7 +2718,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			dataIdent := strings.Replace(data.GongGetIdentifier(stage), "__models__", "__process__", 1)
-			isInstExported := stage.IsForcedExportInstance(data)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(data)
 				stage.RecordKnownExport(expIdent, "Data", data.GongGetOrder(stage))
@@ -4224,7 +4224,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			participantIdent := strings.Replace(participant.GongGetIdentifier(stage), "__models__", "__process__", 1)
-			isInstExported := stage.IsForcedExportInstance(participant)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(participant)
 				stage.RecordKnownExport(expIdent, "Participant", participant.GongGetOrder(stage))
@@ -4586,7 +4586,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			resourceIdent := strings.Replace(resource.GongGetIdentifier(stage), "__models__", "__process__", 1)
-			isInstExported := stage.IsForcedExportInstance(resource)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(resource)
 				stage.RecordKnownExport(expIdent, "Resource", resource.GongGetOrder(stage))
@@ -4962,6 +4962,8 @@ func (data *Data) GongMarshallField(stage *Stage, fieldName string) (res string)
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "SubDatas", _data.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_data_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Data", fieldName)
 	}
@@ -6003,6 +6005,8 @@ func (participant *Participant) GongMarshallField(stage *Stage, fieldName string
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "TaskWhoseInDataFlowsNodeIsExpanded", _task.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_allocations":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Participant", fieldName)
 	}
@@ -6207,6 +6211,8 @@ func (resource *Resource) GongMarshallField(stage *Stage, fieldName string) (res
 	case "SVG":
 		res = __gong__marshallString(ident, "SVG", resource.SVG)
 
+	case "IF_to_allocations":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Resource", fieldName)
 	}

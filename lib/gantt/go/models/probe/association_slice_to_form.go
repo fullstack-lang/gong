@@ -194,3 +194,126 @@ func (onAssocEditon *OnAssocEditon[InstanceType, FieldType]) OnButtonPressed() {
 
 	tableStageForSelection.Commit()
 }
+
+// InterfaceSliceToForm adds selection and drag-drop sorting buttons for a slice-of-interface field
+func InterfaceSliceToForm[InstanceType models.PointerToGongstruct, FieldType any](
+	fieldName string,
+	instance InstanceType,
+	field *[]FieldType,
+	getCandidates func(*models.Stage) []FieldType,
+	interfaceName string,
+	formGroup *form.FormGroup,
+	probe *Probe,
+) {
+	formDiv := (&form.FormDiv{
+		Name: fieldName,
+	}).Stage(probe.formStage)
+	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
+
+	candidates := getCandidates(probe.stageOfInterest)
+
+	rowIDsOfInstancesInField := make([]uint, 0, len(*field))
+	for _, elem := range *field {
+		for rowIdx, cand := range candidates {
+			if models.GongEqualInterface(cand, elem) {
+				rowIDsOfInstancesInField = append(rowIDsOfInstancesInField, uint(rowIdx))
+				break
+			}
+		}
+	}
+
+	storage, err := EncodeIntSliceToString(rowIDsOfInstancesInField)
+	if err != nil {
+		log.Panic("Unable to encode association")
+	}
+
+	formEditAssocButton := (&form.FormEditAssocButton{
+		Name:                fieldName,
+		Label:               fieldName,
+		AssociationStorage:  storage,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit list of the instances implementing " + interfaceName + " associated to this field",
+	}).Stage(probe.formStage)
+	formDiv.FormEditAssocButton = formEditAssocButton
+	formEditAssocButton.OnAssocEditon = &OnInterfaceAssocEdition[InstanceType, FieldType]{
+		instance:      instance,
+		field:         field,
+		getCandidates: getCandidates,
+		probe:         probe,
+	}
+
+	formSortAssocButton := (&form.FormSortAssocButton{
+		Name:                fieldName,
+		Label:               fieldName,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit order within the list of instances implementing " + interfaceName + " associated to this field",
+		FormEditAssocButton: formEditAssocButton,
+	}).Stage(probe.formStage)
+	formDiv.FormSortAssocButton = formSortAssocButton
+	formSortAssocButton.OnSortEdition = NewOnInterfaceSortingEdition(instance, field, getCandidates, probe)
+}
+
+type OnInterfaceAssocEdition[InstanceType models.PointerToGongstruct, FieldType any] struct {
+	instance      InstanceType
+	field         *[]FieldType
+	getCandidates func(*models.Stage) []FieldType
+	probe         *Probe
+}
+
+func (onAssocEdition *OnInterfaceAssocEdition[InstanceType, FieldType]) OnButtonPressed() {
+	tableStackName := onAssocEdition.probe.formStage.GetName() + string(table.StackNamePostFixForTableForAssociation)
+
+	tableStageForSelection, _ := gongtable_fullstack.NewStackInstance(onAssocEdition.probe.r, tableStackName)
+	tableStageForSelection.Reset()
+
+	candidates := onAssocEdition.getCandidates(onAssocEdition.probe.stageOfInterest)
+
+	instancesTable := new(table.Table).Stage(tableStageForSelection)
+	instancesTable.Name = string(table.TableSelectExtraName)
+	instancesTable.HasColumnSorting = true
+	instancesTable.HasFiltering = true
+	instancesTable.HasPaginator = false
+	instancesTable.HasCheckableRows = true
+	instancesTable.HasSaveButton = true
+
+	for _, colName := range []string{"ID", "Type", "Name"} {
+		col := new(table.DisplayedColumn).Stage(tableStageForSelection)
+		col.Name = colName
+		instancesTable.DisplayedColumns = append(instancesTable.DisplayedColumns, col)
+	}
+
+	for _, cand := range candidates {
+		inst, ok := models.GongUnwrapInterface(cand)
+		if !ok {
+			continue
+		}
+		row := new(table.Row).Stage(tableStageForSelection)
+		row.Name = inst.GetName()
+		instancesTable.Rows = append(instancesTable.Rows, row)
+
+		cellID := (&table.Cell{Name: "ID"}).Stage(tableStageForSelection)
+		cellID.CellInt = (&table.CellInt{
+			Name:  "ID",
+			Value: int(onAssocEdition.probe.stageOfInterest.GetOrder(inst)),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellID)
+
+		cellType := (&table.Cell{Name: "Type"}).Stage(tableStageForSelection)
+		cellType.CellString = (&table.CellString{
+			Name:  inst.GongGetGongstructName(),
+			Value: inst.GongGetGongstructName(),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellType)
+
+		cellName := (&table.Cell{Name: "Name"}).Stage(tableStageForSelection)
+		cellName.CellString = (&table.CellString{
+			Name:  inst.GetName(),
+			Value: inst.GetName(),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellName)
+	}
+
+	tableStageForSelection.Commit()
+}

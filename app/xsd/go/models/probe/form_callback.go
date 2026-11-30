@@ -133,6 +133,10 @@ func saveAllFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "MinOccurs":
 			FormDivBasicFieldToField(&(_instance.MinOccurs), formDiv)
 		case "MaxOccurs":
@@ -243,6 +247,10 @@ func saveAttributeFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "AttributeGroup:Attributes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Attributes", func(owner *models.AttributeGroup) *[]*models.Attribute { return &owner.Attributes })
 		case "ComplexType:Attributes":
@@ -300,6 +308,10 @@ func saveAttributeGroupFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "AttributeGroup:AttributeGroups":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "AttributeGroups", func(owner *models.AttributeGroup) *[]*models.AttributeGroup { return &owner.AttributeGroups })
 		case "ComplexType:AttributeGroups":
@@ -357,12 +369,18 @@ func saveChoiceFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "MinOccurs":
 			FormDivBasicFieldToField(&(_instance.MinOccurs), formDiv)
 		case "MaxOccurs":
 			FormDivBasicFieldToField(&(_instance.MaxOccurs), formDiv)
 		case "IsDuplicatedInXSD":
 			FormDivBasicFieldToField(&(_instance.IsDuplicatedInXSD), formDiv)
+		case "OuterParticle":
+			FormDivInterfaceFieldToField(&(_instance.OuterParticle), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
 		case "All:Choices":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Choices", func(owner *models.All) *[]*models.Choice { return &owner.Choices })
 		case "Choice:Choices":
@@ -471,6 +489,10 @@ func saveComplexTypeFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "MinOccurs":
 			FormDivBasicFieldToField(&(_instance.MinOccurs), formDiv)
 		case "MaxOccurs":
@@ -487,6 +509,8 @@ func saveComplexTypeFields(
 			FormDivSliceOfPointersToField(_instance, "AttributeGroups", &(_instance.AttributeGroups), formDiv, probe)
 		case "IsDuplicatedInXSD":
 			FormDivBasicFieldToField(&(_instance.IsDuplicatedInXSD), formDiv)
+		case "OuterParticle":
+			FormDivInterfaceFieldToField(&(_instance.OuterParticle), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
 		case "Schema:ComplexTypes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ComplexTypes", func(owner *models.Schema) *[]*models.ComplexType { return &owner.ComplexTypes })
 		}
@@ -559,6 +583,10 @@ func saveElementFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "HasNameConflict":
 			FormDivBasicFieldToField(&(_instance.HasNameConflict), formDiv)
 		case "GoIdentifier":
@@ -603,6 +631,8 @@ func saveElementFields(
 			FormDivSliceOfPointersToField(_instance, "Uniques", &(_instance.Uniques), formDiv, probe)
 		case "KeyRefs":
 			FormDivSliceOfPointersToField(_instance, "KeyRefs", &(_instance.KeyRefs), formDiv, probe)
+		case "OuterParticle":
+			FormDivInterfaceFieldToField(&(_instance.OuterParticle), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
 		case "IsDuplicatedInXSD":
 			FormDivBasicFieldToField(&(_instance.IsDuplicatedInXSD), formDiv)
 		case "All:Elements":
@@ -701,6 +731,10 @@ func saveExtensionFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "MinOccurs":
 			FormDivBasicFieldToField(&(_instance.MinOccurs), formDiv)
 		case "MaxOccurs":
@@ -842,6 +876,10 @@ func saveGroupFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "MinOccurs":
 			FormDivBasicFieldToField(&(_instance.MinOccurs), formDiv)
 		case "MaxOccurs":
@@ -1322,6 +1360,10 @@ func saveRestrictionFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "MinOccurs":
 			FormDivBasicFieldToField(&(_instance.MinOccurs), formDiv)
 		case "MaxOccurs":
@@ -1405,6 +1447,10 @@ func saveSchemaFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		}
 	}
 }
@@ -1483,10 +1529,16 @@ func saveSequenceFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "MinOccurs":
 			FormDivBasicFieldToField(&(_instance.MinOccurs), formDiv)
 		case "MaxOccurs":
 			FormDivBasicFieldToField(&(_instance.MaxOccurs), formDiv)
+		case "OuterParticle":
+			FormDivInterfaceFieldToField(&(_instance.OuterParticle), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
 		case "All:Sequences":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Sequences", func(owner *models.All) *[]*models.Sequence { return &owner.Sequences })
 		case "Choice:Sequences":
@@ -1581,6 +1633,10 @@ func saveSimpleTypeFields(
 			FormDivBasicFieldToField(&(_instance.Order), formDiv)
 		case "Depth":
 			FormDivBasicFieldToField(&(_instance.Depth), formDiv)
+		case "Parent":
+			FormDivInterfaceFieldToField(&(_instance.Parent), probe.stageOfInterest, __gong__getCandidates_Particle, formDiv)
+		case "Children":
+			FormDivSliceOfInterfacesToField(_instance, "Children", &(_instance.Children), __gong__getCandidates_Particle, formDiv, probe)
 		case "Schema:SimpleTypes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "SimpleTypes", func(owner *models.Schema) *[]*models.SimpleType { return &owner.SimpleTypes })
 		case "Union:SimpleTypes":

@@ -235,3 +235,158 @@ func AssociationReverseFieldToForm[OwnerType models.PointerToGongstruct, FieldTy
 			append(formField.FormFieldSelect.Options, option)
 	}
 }
+
+func GetInterfaceAssociationOptionName(
+	instance models.GongstructIF,
+	stageOfInterest *models.Stage,
+	typeNameCount map[string]int,
+) string {
+	typeName := instance.GongGetGongstructName()
+	name := instance.GetName()
+	id := stageOfInterest.GetOrder(instance)
+	if name == "" {
+		return fmt.Sprintf("[%s] [Unnamed] (ID: %d)", typeName, id)
+	}
+	if typeNameCount[typeName+":"+name] > 1 {
+		return fmt.Sprintf("[%s] %s (ID: %d)", typeName, name, id)
+	}
+	return fmt.Sprintf("[%s] %s", typeName, name)
+}
+
+// InterfaceFieldToForm appends a dropdown and table picker for a polymorphic scalar GongInterfaceField
+func InterfaceFieldToForm[FieldType any](
+	fieldName string,
+	field FieldType,
+	getCandidates func(*models.Stage) []FieldType,
+	interfaceName string,
+	formGroup *form.FormGroup,
+	probe *Probe,
+) {
+	formDiv := (&form.FormDiv{
+		Name: fieldName,
+	}).Stage(probe.formStage)
+	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
+
+	formField := (&form.FormField{
+		Name:        fieldName,
+		Label:       fieldName,
+		Placeholder: "",
+	}).Stage(probe.formStage)
+	formDiv.FormFields = append(formDiv.FormFields, formField)
+
+	formFieldSelect := (&form.FormFieldSelect{
+		Name:                 "association",
+		CanBeEmpty:           true,
+		PreserveInitialOrder: true,
+	}).Stage(probe.formStage)
+	formField.FormFieldSelect = formFieldSelect
+
+	candidates := getCandidates(probe.stageOfInterest)
+
+	typeNameCount := make(map[string]int)
+	for _, cand := range candidates {
+		if inst, ok := models.GongUnwrapInterface(cand); ok {
+			typeNameCount[inst.GongGetGongstructName()+":"+inst.GetName()]++
+		}
+	}
+
+	rowIDsOfInstancesInField := make([]uint, 0)
+	formField.FormFieldSelect.Options = make([]*form.Option, 0, len(candidates))
+	for rowIdx, cand := range candidates {
+		inst, ok := models.GongUnwrapInterface(cand)
+		if !ok {
+			continue
+		}
+		optionName := GetInterfaceAssociationOptionName(inst, probe.stageOfInterest, typeNameCount)
+		option := (&form.Option{
+			Name: optionName,
+		}).Stage(probe.formStage)
+
+		if models.GongEqualInterface(cand, field) {
+			formFieldSelect.Value = option
+			rowIDsOfInstancesInField = append(rowIDsOfInstancesInField, uint(rowIdx))
+		}
+
+		formField.FormFieldSelect.Options = append(formField.FormFieldSelect.Options, option)
+	}
+
+	storage, err := EncodeIntSliceToString(rowIDsOfInstancesInField)
+	if err != nil {
+		log.Panic("Unable to encode association")
+	}
+
+	formEditAssocButton := (&form.FormEditAssocButton{
+		Name:                fieldName,
+		Label:               "",
+		AssociationStorage:  storage,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Select " + interfaceName + " from table",
+	}).Stage(probe.formStage)
+	formDiv.FormEditAssocButton = formEditAssocButton
+	formEditAssocButton.OnAssocEditon = &OnInterfaceAssocEditionSingle[FieldType]{
+		getCandidates: getCandidates,
+		probe:         probe,
+	}
+}
+
+type OnInterfaceAssocEditionSingle[FieldType any] struct {
+	getCandidates func(*models.Stage) []FieldType
+	probe         *Probe
+}
+
+func (onAssocEdition *OnInterfaceAssocEditionSingle[FieldType]) OnButtonPressed() {
+	tableStackName := onAssocEdition.probe.formStage.GetName() + string(table.StackNamePostFixForTableForAssociation)
+
+	tableStageForSelection, _ := gongtable_fullstack.NewStackInstance(onAssocEdition.probe.r, tableStackName)
+	tableStageForSelection.Reset()
+
+	candidates := onAssocEdition.getCandidates(onAssocEdition.probe.stageOfInterest)
+
+	instancesTable := new(table.Table).Stage(tableStageForSelection)
+	instancesTable.Name = string(table.TableSelectExtraName)
+	instancesTable.HasColumnSorting = true
+	instancesTable.HasFiltering = true
+	instancesTable.HasPaginator = false
+	instancesTable.HasCheckableRows = true
+	instancesTable.HasSaveButton = true
+
+	for _, colName := range []string{"ID", "Type", "Name"} {
+		col := new(table.DisplayedColumn).Stage(tableStageForSelection)
+		col.Name = colName
+		instancesTable.DisplayedColumns = append(instancesTable.DisplayedColumns, col)
+	}
+
+	for _, cand := range candidates {
+		inst, ok := models.GongUnwrapInterface(cand)
+		if !ok {
+			continue
+		}
+		row := new(table.Row).Stage(tableStageForSelection)
+		row.Name = inst.GetName()
+		instancesTable.Rows = append(instancesTable.Rows, row)
+
+		cellID := (&table.Cell{Name: "ID"}).Stage(tableStageForSelection)
+		cellID.CellInt = (&table.CellInt{
+			Name:  "ID",
+			Value: int(onAssocEdition.probe.stageOfInterest.GetOrder(inst)),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellID)
+
+		cellType := (&table.Cell{Name: "Type"}).Stage(tableStageForSelection)
+		cellType.CellString = (&table.CellString{
+			Name:  inst.GongGetGongstructName(),
+			Value: inst.GongGetGongstructName(),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellType)
+
+		cellName := (&table.Cell{Name: "Name"}).Stage(tableStageForSelection)
+		cellName.CellString = (&table.CellString{
+			Name:  inst.GetName(),
+			Value: inst.GetName(),
+		}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellName)
+	}
+
+	tableStageForSelection.Commit()
+}

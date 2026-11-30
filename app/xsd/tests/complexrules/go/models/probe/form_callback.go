@@ -31,6 +31,8 @@ func saveStageSet_Catalog_Stage(
 		switch formDiv.Name {
 		case "Name":
 			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Target":
+			StageSetFormDivSliceOfPointersToField(inst, "Target", &inst.Target, func() []*refs.RefTargetType { return probe.stageOfInterest.RefsStage.GetInstancesByOrder[*refs.RefTargetType]() }, formDiv, probe)
 		case "Item":
 			FormDivSliceOfPointersToField(inst, "Item", &inst.Item, formDiv, probe)
 		}

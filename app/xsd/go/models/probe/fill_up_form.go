@@ -2,12 +2,16 @@
 package probe
 
 import (
+	"strings"
+
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
 
 	"github.com/fullstack-lang/gong/app/xsd/go/models"
 )
 
 const FormName = "Form"
+
+var _ = strings.Join
 
 func FillUpForm(
 	instance any,
@@ -33,6 +37,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("MinOccurs", instanceWithInferedType.MinOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MaxOccurs", instanceWithInferedType.MaxOccurs, instanceWithInferedType, probe.formStage, formGroup,
@@ -151,6 +157,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -221,6 +229,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -288,12 +298,15 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("MinOccurs", instanceWithInferedType.MinOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MaxOccurs", instanceWithInferedType.MaxOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsDuplicatedInXSD", instanceWithInferedType.IsDuplicatedInXSD, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("OuterParticle", instanceWithInferedType.OuterParticle, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -403,6 +416,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("MinOccurs", instanceWithInferedType.MinOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MaxOccurs", instanceWithInferedType.MaxOccurs, instanceWithInferedType, probe.formStage, formGroup,
@@ -414,6 +429,7 @@ func FillUpForm(
 		AssociationSliceToForm("AttributeGroups", instanceWithInferedType, &instanceWithInferedType.AttributeGroups, formGroup, probe)
 		BasicFieldtoForm("IsDuplicatedInXSD", instanceWithInferedType.IsDuplicatedInXSD, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("OuterParticle", instanceWithInferedType.OuterParticle, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -462,6 +478,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("HasNameConflict", instanceWithInferedType.HasNameConflict, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("GoIdentifier", instanceWithInferedType.GoIdentifier, instanceWithInferedType, probe.formStage, formGroup,
@@ -499,6 +517,7 @@ func FillUpForm(
 		AssociationSliceToForm("Keys", instanceWithInferedType, &instanceWithInferedType.Keys, formGroup, probe)
 		AssociationSliceToForm("Uniques", instanceWithInferedType, &instanceWithInferedType.Uniques, formGroup, probe)
 		AssociationSliceToForm("KeyRefs", instanceWithInferedType, &instanceWithInferedType.KeyRefs, formGroup, probe)
+		InterfaceFieldToForm("OuterParticle", instanceWithInferedType.OuterParticle, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("IsDuplicatedInXSD", instanceWithInferedType.IsDuplicatedInXSD, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		formDivDivider := (&form.FormDiv{
@@ -616,6 +635,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("MinOccurs", instanceWithInferedType.MinOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MaxOccurs", instanceWithInferedType.MaxOccurs, instanceWithInferedType, probe.formStage, formGroup,
@@ -711,6 +732,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("MinOccurs", instanceWithInferedType.MinOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MaxOccurs", instanceWithInferedType.MaxOccurs, instanceWithInferedType, probe.formStage, formGroup,
@@ -1019,6 +1042,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("MinOccurs", instanceWithInferedType.MinOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MaxOccurs", instanceWithInferedType.MaxOccurs, instanceWithInferedType, probe.formStage, formGroup,
@@ -1069,6 +1094,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1103,10 +1130,13 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		BasicFieldtoForm("MinOccurs", instanceWithInferedType.MinOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MaxOccurs", instanceWithInferedType.MaxOccurs, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("OuterParticle", instanceWithInferedType.OuterParticle, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1206,6 +1236,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Depth", instanceWithInferedType.Depth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		InterfaceFieldToForm("Parent", instanceWithInferedType.Parent, __gong__getCandidates_Particle, "Particle", formGroup, probe)
+		InterfaceSliceToForm("Children", instanceWithInferedType, &instanceWithInferedType.Children, __gong__getCandidates_Particle, "Particle", formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1352,4 +1384,44 @@ func FillUpForm(
 	default:
 		_ = instanceWithInferedType
 	}
+}
+
+func __gong__getCandidates_Particle(stage *models.Stage) (res []models.Particle) {
+	for _, inst := range stage.GetInstancesByOrder[*models.All]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Attribute]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.AttributeGroup]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Choice]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.ComplexType]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Element]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Extension]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Group]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Restriction]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Schema]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.Sequence]() {
+		res = append(res, inst)
+	}
+	for _, inst := range stage.GetInstancesByOrder[*models.SimpleType]() {
+		res = append(res, inst)
+	}
+	return
 }

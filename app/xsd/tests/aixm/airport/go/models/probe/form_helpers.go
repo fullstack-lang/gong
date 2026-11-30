@@ -3,12 +3,27 @@ package probe
 
 import (
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"time"
 
+	gongtable_fullstack "github.com/fullstack-lang/gong/lib/table/go/fullstack"
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
+	table "github.com/fullstack-lang/gong/lib/table/go/models"
+	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
+
+// StageSetUnwrapNamed extracts GetName() from a non-nil interface value without reflect
+func StageSetUnwrapNamed(v any) (string, bool) {
+	if v == nil {
+		return "", false
+	}
+	if named, ok := v.(interface{ GetName() string }); ok {
+		return named.GetName(), true
+	}
+	return "", false
+}
 
 // StageSetBasicFieldtoForm appends a basic field to the form
 func StageSetBasicFieldtoForm(
@@ -226,6 +241,201 @@ func StageSetFormDivSelectFieldToField[T interface {
 			}
 		}
 	}
+}
+
+// StageSetAssociationSliceToForm appends selection and drag-drop sorting buttons for a slice-of-pointers field
+// (supporting both intra-stage and cross-stage associations).
+func StageSetAssociationSliceToForm[T interface {
+	GetName() string
+	comparable
+}](
+	fieldName string,
+	field *[]T,
+	getCandidates func() []T,
+	targetTypeLabel string,
+	formGroup *form.FormGroup,
+	probe *Probe,
+) {
+	formDiv := (&form.FormDiv{
+		Name: fieldName,
+	}).Stage(probe.formStage)
+	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
+
+	candidates := getCandidates()
+	rowIDs := make([]uint, 0, len(*field))
+	for _, elem := range *field {
+		for idx, cand := range candidates {
+			if cand == elem {
+				rowIDs = append(rowIDs, uint(idx))
+				break
+			}
+		}
+	}
+
+	storage, err := gongprobe.EncodeIntSliceToString(rowIDs)
+	if err != nil {
+		log.Panic("Unable to encode association")
+	}
+
+	formEditAssocButton := (&form.FormEditAssocButton{
+		Name:                fieldName,
+		Label:               fieldName,
+		AssociationStorage:  storage,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit list of instances of " + targetTypeLabel + " associated to this field",
+	}).Stage(probe.formStage)
+	formDiv.FormEditAssocButton = formEditAssocButton
+	formEditAssocButton.OnAssocEditon = &stageSetOnAssocEdition[T]{
+		getCandidates: getCandidates,
+		typeLabel:     targetTypeLabel,
+		probe:         probe,
+	}
+
+	formSortAssocButton := (&form.FormSortAssocButton{
+		Name:                fieldName,
+		Label:               fieldName,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit order within the list of instances of " + targetTypeLabel + " associated to this field",
+		FormEditAssocButton: formEditAssocButton,
+	}).Stage(probe.formStage)
+	formDiv.FormSortAssocButton = formSortAssocButton
+	formSortAssocButton.OnSortEdition = &stageSetOnSortingEdition[T]{
+		getCandidates: getCandidates,
+		typeLabel:     targetTypeLabel,
+		probe:         probe,
+	}
+}
+
+type stageSetOnAssocEdition[T interface {
+	GetName() string
+	comparable
+}] struct {
+	getCandidates func() []T
+	typeLabel     string
+	probe         *Probe
+}
+
+func (e *stageSetOnAssocEdition[T]) OnButtonPressed() {
+	tableStackName := e.probe.formStage.GetName() + string(table.StackNamePostFixForTableForAssociation)
+	tableStageForSelection, _ := gongtable_fullstack.NewStackInstance(e.probe.r, tableStackName)
+	tableStageForSelection.Reset()
+
+	candidates := e.getCandidates()
+	instancesTable := new(table.Table).Stage(tableStageForSelection)
+	instancesTable.Name = string(table.TableSelectExtraName)
+	instancesTable.HasColumnSorting = true
+	instancesTable.HasFiltering = true
+	instancesTable.HasPaginator = false
+	instancesTable.HasCheckableRows = true
+	instancesTable.HasSaveButton = true
+
+	for _, colName := range []string{"ID", "Type", "Name"} {
+		col := new(table.DisplayedColumn).Stage(tableStageForSelection)
+		col.Name = colName
+		instancesTable.DisplayedColumns = append(instancesTable.DisplayedColumns, col)
+	}
+
+	for idx, cand := range candidates {
+		row := new(table.Row).Stage(tableStageForSelection)
+		row.Name = cand.GetName()
+		instancesTable.Rows = append(instancesTable.Rows, row)
+
+		cellID := (&table.Cell{Name: "ID"}).Stage(tableStageForSelection)
+		cellID.CellInt = (&table.CellInt{Name: "ID", Value: idx}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellID)
+
+		cellType := (&table.Cell{Name: "Type"}).Stage(tableStageForSelection)
+		cellType.CellString = (&table.CellString{Name: e.typeLabel, Value: e.typeLabel}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellType)
+
+		cellName := (&table.Cell{Name: "Name"}).Stage(tableStageForSelection)
+		cellName.CellString = (&table.CellString{Name: cand.GetName(), Value: cand.GetName()}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellName)
+	}
+
+	tableStageForSelection.Commit()
+}
+
+type stageSetOnSortingEdition[T interface {
+	GetName() string
+	comparable
+}] struct {
+	getCandidates func() []T
+	typeLabel     string
+	probe         *Probe
+}
+
+func (e *stageSetOnSortingEdition[T]) OnButtonPressed() {
+	tableStackName := e.probe.formStage.GetName() + string(table.StackNamePostFixForTableForAssociationSorting)
+	tableStageForSelection, _ := gongtable_fullstack.NewStackInstance(e.probe.r, tableStackName)
+	tableStageForSelection.Reset()
+
+	selectedInstancesTable := new(table.Table).Stage(tableStageForSelection)
+	selectedInstancesTable.Name = string(table.TableSortExtraName)
+	selectedInstancesTable.HasColumnSorting = false
+	selectedInstancesTable.HasFiltering = false
+	selectedInstancesTable.HasPaginator = false
+	selectedInstancesTable.HasCheckableRows = false
+	selectedInstancesTable.HasSaveButton = true
+	selectedInstancesTable.SaveButtonLabel = "Close form"
+	selectedInstancesTable.CanDragDropRows = true
+
+	for _, colName := range []string{"ID", "Type", "Name"} {
+		col := new(table.DisplayedColumn).Stage(tableStageForSelection)
+		col.Name = colName
+		selectedInstancesTable.DisplayedColumns = append(selectedInstancesTable.DisplayedColumns, col)
+	}
+
+	candidates := e.getCandidates()
+	for idx, cand := range candidates {
+		row := new(table.Row).Stage(tableStageForSelection)
+		row.Name = cand.GetName()
+		selectedInstancesTable.Rows = append(selectedInstancesTable.Rows, row)
+
+		cellID := (&table.Cell{Name: "ID"}).Stage(tableStageForSelection)
+		cellID.CellInt = (&table.CellInt{Name: "ID", Value: idx}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellID)
+
+		cellType := (&table.Cell{Name: "Type"}).Stage(tableStageForSelection)
+		cellType.CellString = (&table.CellString{Name: e.typeLabel, Value: e.typeLabel}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellType)
+
+		cellName := (&table.Cell{Name: "Name"}).Stage(tableStageForSelection)
+		cellName.CellString = (&table.CellString{Name: cand.GetName(), Value: cand.GetName()}).Stage(tableStageForSelection)
+		row.Cells = append(row.Cells, cellName)
+	}
+
+	tableStageForSelection.Commit()
+}
+
+// StageSetFormDivSliceOfPointersToField updates a slice-of-pointers field from AssociationStorage
+func StageSetFormDivSliceOfPointersToField[T comparable](
+	owner any,
+	fieldName string,
+	sliceField *[]T,
+	getCandidates func() []T,
+	formDiv *form.FormDiv,
+	probe *Probe,
+) {
+	if formDiv.FormEditAssocButton == nil {
+		return
+	}
+	candidates := getCandidates()
+	rowIDs, err := gongprobe.DecodeStringToIntSlice(formDiv.FormEditAssocButton.AssociationStorage)
+	if err != nil {
+		log.Panic("not a good storage", formDiv.FormEditAssocButton.AssociationStorage)
+	}
+	res := make([]T, 0, len(rowIDs))
+	for _, rowID := range rowIDs {
+		idx := int(rowID)
+		if idx >= 0 && idx < len(candidates) {
+			res = append(res, candidates[idx])
+		}
+	}
+	*sliceField = res
+	probe.UpdateSliceOfPointersCallback(owner, fieldName, sliceField)
 }
 
 // StageSetAssociationReverseFieldToForm shows reverse references pointing to this instance

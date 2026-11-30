@@ -27,26 +27,7 @@ func FillUpForm(
 	switch inst := instance.(type) {
 	case *models.Catalog:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: Target
-			div := (&form.FormDiv{Name: "Target"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Target {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Target",
-				Label: "Target",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Target", &inst.Target, func() []*refs.RefTargetType { return probe.stageOfInterest.RefsStage.GetInstancesByOrder[*refs.RefTargetType]() }, "refs.RefTargetType", formGroup, probe)
 		AssociationSliceToForm("Item", inst, &inst.Item, formGroup, probe)
 	case *models.DerivedItemType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)

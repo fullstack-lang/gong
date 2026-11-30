@@ -5755,3 +5755,607 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *AbstractCurveSegmentType:
+		if inst != nil {
+			return stage.AbstractCurveSegmentTypes_reference[inst]
+		}
+	case *AbstractCurveType:
+		if inst != nil {
+			return stage.AbstractCurveTypes_reference[inst]
+		}
+	case *AbstractFeatureMemberType:
+		if inst != nil {
+			return stage.AbstractFeatureMemberTypes_reference[inst]
+		}
+	case *AbstractFeatureType:
+		if inst != nil {
+			return stage.AbstractFeatureTypes_reference[inst]
+		}
+	case *AbstractGMLType:
+		if inst != nil {
+			return stage.AbstractGMLTypes_reference[inst]
+		}
+	case *AbstractGeometricPrimitiveType:
+		if inst != nil {
+			return stage.AbstractGeometricPrimitiveTypes_reference[inst]
+		}
+	case *AbstractGeometryType:
+		if inst != nil {
+			return stage.AbstractGeometryTypes_reference[inst]
+		}
+	case *AbstractMetadataPropertyType:
+		if inst != nil {
+			return stage.AbstractMetadataPropertyTypes_reference[inst]
+		}
+	case *AbstractRingPropertyType:
+		if inst != nil {
+			return stage.AbstractRingPropertyTypes_reference[inst]
+		}
+	case *AbstractRingType:
+		if inst != nil {
+			return stage.AbstractRingTypes_reference[inst]
+		}
+	case *AbstractSurfacePatchType:
+		if inst != nil {
+			return stage.AbstractSurfacePatchTypes_reference[inst]
+		}
+	case *AbstractSurfaceType:
+		if inst != nil {
+			return stage.AbstractSurfaceTypes_reference[inst]
+		}
+	case *AbstractTimeGeometricPrimitiveType:
+		if inst != nil {
+			return stage.AbstractTimeGeometricPrimitiveTypes_reference[inst]
+		}
+	case *AbstractTimeObjectType:
+		if inst != nil {
+			return stage.AbstractTimeObjectTypes_reference[inst]
+		}
+	case *AbstractTimePrimitiveType:
+		if inst != nil {
+			return stage.AbstractTimePrimitiveTypes_reference[inst]
+		}
+	case *AbstractTimeSliceType:
+		if inst != nil {
+			return stage.AbstractTimeSliceTypes_reference[inst]
+		}
+	case *AngleType:
+		if inst != nil {
+			return stage.AngleTypes_reference[inst]
+		}
+	case *ArcByCenterPointType:
+		if inst != nil {
+			return stage.ArcByCenterPointTypes_reference[inst]
+		}
+	case *ArcStringType:
+		if inst != nil {
+			return stage.ArcStringTypes_reference[inst]
+		}
+	case *ArcType:
+		if inst != nil {
+			return stage.ArcTypes_reference[inst]
+		}
+	case *BoundingShapeType:
+		if inst != nil {
+			return stage.BoundingShapeTypes_reference[inst]
+		}
+	case *CircleByCenterPointType:
+		if inst != nil {
+			return stage.CircleByCenterPointTypes_reference[inst]
+		}
+	case *CircleType:
+		if inst != nil {
+			return stage.CircleTypes_reference[inst]
+		}
+	case *CodeType:
+		if inst != nil {
+			return stage.CodeTypes_reference[inst]
+		}
+	case *CodeWithAuthorityType:
+		if inst != nil {
+			return stage.CodeWithAuthorityTypes_reference[inst]
+		}
+	case *CompositeCurveType:
+		if inst != nil {
+			return stage.CompositeCurveTypes_reference[inst]
+		}
+	case *CurvePropertyType:
+		if inst != nil {
+			return stage.CurvePropertyTypes_reference[inst]
+		}
+	case *CurveSegmentArrayPropertyType:
+		if inst != nil {
+			return stage.CurveSegmentArrayPropertyTypes_reference[inst]
+		}
+	case *CurveType:
+		if inst != nil {
+			return stage.CurveTypes_reference[inst]
+		}
+	case *DirectPositionListType:
+		if inst != nil {
+			return stage.DirectPositionListTypes_reference[inst]
+		}
+	case *DirectPositionType:
+		if inst != nil {
+			return stage.DirectPositionTypes_reference[inst]
+		}
+	case *DynamicFeatureType:
+		if inst != nil {
+			return stage.DynamicFeatureTypes_reference[inst]
+		}
+	case *EnvelopeType:
+		if inst != nil {
+			return stage.EnvelopeTypes_reference[inst]
+		}
+	case *GeodesicStringType:
+		if inst != nil {
+			return stage.GeodesicStringTypes_reference[inst]
+		}
+	case *GeodesicType:
+		if inst != nil {
+			return stage.GeodesicTypes_reference[inst]
+		}
+	case *LengthType:
+		if inst != nil {
+			return stage.LengthTypes_reference[inst]
+		}
+	case *LineStringSegmentType:
+		if inst != nil {
+			return stage.LineStringSegmentTypes_reference[inst]
+		}
+	case *LinearRingType:
+		if inst != nil {
+			return stage.LinearRingTypes_reference[inst]
+		}
+	case *MeasureType:
+		if inst != nil {
+			return stage.MeasureTypes_reference[inst]
+		}
+	case *OrientableCurveType:
+		if inst != nil {
+			return stage.OrientableCurveTypes_reference[inst]
+		}
+	case *PointPropertyType:
+		if inst != nil {
+			return stage.PointPropertyTypes_reference[inst]
+		}
+	case *PointType:
+		if inst != nil {
+			return stage.PointTypes_reference[inst]
+		}
+	case *PolygonPatchType:
+		if inst != nil {
+			return stage.PolygonPatchTypes_reference[inst]
+		}
+	case *RingType:
+		if inst != nil {
+			return stage.RingTypes_reference[inst]
+		}
+	case *SurfacePatchArrayPropertyType:
+		if inst != nil {
+			return stage.SurfacePatchArrayPropertyTypes_reference[inst]
+		}
+	case *SurfaceType:
+		if inst != nil {
+			return stage.SurfaceTypes_reference[inst]
+		}
+	case *TimeInstantType:
+		if inst != nil {
+			return stage.TimeInstantTypes_reference[inst]
+		}
+	case *TimePeriodType:
+		if inst != nil {
+			return stage.TimePeriodTypes_reference[inst]
+		}
+	case *TimePositionType:
+		if inst != nil {
+			return stage.TimePositionTypes_reference[inst]
+		}
+	case *TimePrimitivePropertyType:
+		if inst != nil {
+			return stage.TimePrimitivePropertyTypes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *AbstractCurveSegmentType:
+		if ref != nil {
+			if inst, ok := stage.AbstractCurveSegmentTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractCurveType:
+		if ref != nil {
+			if inst, ok := stage.AbstractCurveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractFeatureMemberType:
+		if ref != nil {
+			if inst, ok := stage.AbstractFeatureMemberTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractFeatureType:
+		if ref != nil {
+			if inst, ok := stage.AbstractFeatureTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractGMLType:
+		if ref != nil {
+			if inst, ok := stage.AbstractGMLTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractGeometricPrimitiveType:
+		if ref != nil {
+			if inst, ok := stage.AbstractGeometricPrimitiveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractGeometryType:
+		if ref != nil {
+			if inst, ok := stage.AbstractGeometryTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractMetadataPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AbstractMetadataPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractRingPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AbstractRingPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractRingType:
+		if ref != nil {
+			if inst, ok := stage.AbstractRingTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractSurfacePatchType:
+		if ref != nil {
+			if inst, ok := stage.AbstractSurfacePatchTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractSurfaceType:
+		if ref != nil {
+			if inst, ok := stage.AbstractSurfaceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractTimeGeometricPrimitiveType:
+		if ref != nil {
+			if inst, ok := stage.AbstractTimeGeometricPrimitiveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractTimeObjectType:
+		if ref != nil {
+			if inst, ok := stage.AbstractTimeObjectTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractTimePrimitiveType:
+		if ref != nil {
+			if inst, ok := stage.AbstractTimePrimitiveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractTimeSliceType:
+		if ref != nil {
+			if inst, ok := stage.AbstractTimeSliceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AngleType:
+		if ref != nil {
+			if inst, ok := stage.AngleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ArcByCenterPointType:
+		if ref != nil {
+			if inst, ok := stage.ArcByCenterPointTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ArcStringType:
+		if ref != nil {
+			if inst, ok := stage.ArcStringTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ArcType:
+		if ref != nil {
+			if inst, ok := stage.ArcTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *BoundingShapeType:
+		if ref != nil {
+			if inst, ok := stage.BoundingShapeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CircleByCenterPointType:
+		if ref != nil {
+			if inst, ok := stage.CircleByCenterPointTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CircleType:
+		if ref != nil {
+			if inst, ok := stage.CircleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeType:
+		if ref != nil {
+			if inst, ok := stage.CodeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CodeWithAuthorityType:
+		if ref != nil {
+			if inst, ok := stage.CodeWithAuthorityTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CompositeCurveType:
+		if ref != nil {
+			if inst, ok := stage.CompositeCurveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CurvePropertyType:
+		if ref != nil {
+			if inst, ok := stage.CurvePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CurveSegmentArrayPropertyType:
+		if ref != nil {
+			if inst, ok := stage.CurveSegmentArrayPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CurveType:
+		if ref != nil {
+			if inst, ok := stage.CurveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DirectPositionListType:
+		if ref != nil {
+			if inst, ok := stage.DirectPositionListTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DirectPositionType:
+		if ref != nil {
+			if inst, ok := stage.DirectPositionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DynamicFeatureType:
+		if ref != nil {
+			if inst, ok := stage.DynamicFeatureTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *EnvelopeType:
+		if ref != nil {
+			if inst, ok := stage.EnvelopeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GeodesicStringType:
+		if ref != nil {
+			if inst, ok := stage.GeodesicStringTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GeodesicType:
+		if ref != nil {
+			if inst, ok := stage.GeodesicTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LengthType:
+		if ref != nil {
+			if inst, ok := stage.LengthTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LineStringSegmentType:
+		if ref != nil {
+			if inst, ok := stage.LineStringSegmentTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LinearRingType:
+		if ref != nil {
+			if inst, ok := stage.LinearRingTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MeasureType:
+		if ref != nil {
+			if inst, ok := stage.MeasureTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *OrientableCurveType:
+		if ref != nil {
+			if inst, ok := stage.OrientableCurveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PointPropertyType:
+		if ref != nil {
+			if inst, ok := stage.PointPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PointType:
+		if ref != nil {
+			if inst, ok := stage.PointTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PolygonPatchType:
+		if ref != nil {
+			if inst, ok := stage.PolygonPatchTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RingType:
+		if ref != nil {
+			if inst, ok := stage.RingTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SurfacePatchArrayPropertyType:
+		if ref != nil {
+			if inst, ok := stage.SurfacePatchArrayPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SurfaceType:
+		if ref != nil {
+			if inst, ok := stage.SurfaceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TimeInstantType:
+		if ref != nil {
+			if inst, ok := stage.TimeInstantTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TimePeriodType:
+		if ref != nil {
+			if inst, ok := stage.TimePeriodTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TimePositionType:
+		if ref != nil {
+			if inst, ok := stage.TimePositionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TimePrimitivePropertyType:
+		if ref != nil {
+			if inst, ok := stage.TimePrimitivePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

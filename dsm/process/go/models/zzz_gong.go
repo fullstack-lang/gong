@@ -5971,6 +5971,11 @@ func (data *Data) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "SVG",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
+		{
+			Name:                 "IF_to_data_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_data_correspondence",
+		},
 	}
 	return
 }
@@ -7270,6 +7275,11 @@ func (participant *Participant) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Task",
 		},
+		{
+			Name:                 "IF_to_allocations",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_allocation",
+		},
 	}
 	return
 }
@@ -7547,6 +7557,11 @@ func (resource *Resource) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "SVG",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "IF_to_allocations",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_allocation",
 		},
 	}
 	return
@@ -7932,6 +7947,28 @@ func (data *Data) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "SVG":
 		res.valueString = data.SVG
+	case "IF_to_data_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range data.IF_to_data_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -9394,6 +9431,28 @@ func (participant *Participant) GongGetFieldValue(fieldName string, stage *Stage
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IF_to_allocations":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range participant.IF_to_allocations {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -9668,6 +9727,28 @@ func (resource *Resource) GongGetFieldValue(fieldName string, stage *Stage) (res
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "SVG":
 		res.valueString = resource.SVG
+	case "IF_to_allocations":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range resource.IF_to_allocations {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }

@@ -221,6 +221,9 @@ func (all *All) GongStageBranch(stage *Stage) {
 	if all.Annotation != nil {
 		stage.StageBranch(all.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(all.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range all.Sequences {
@@ -237,6 +240,11 @@ func (all *All) GongStageBranch(stage *Stage) {
 	}
 	for _, _element := range all.Elements {
 		stage.StageBranch(_element)
+	}
+	for _, __raw__ := range all.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 
 }
@@ -275,8 +283,16 @@ func (attribute *Attribute) GongStageBranch(stage *Stage) {
 	if attribute.InnerSimpleType != nil {
 		stage.StageBranch(attribute.InnerSimpleType)
 	}
+	if __inst__, ok := GongUnwrapInterface(attribute.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __raw__ := range attribute.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
+	}
 
 }
 
@@ -293,6 +309,9 @@ func (attributegroup *AttributeGroup) GongStageBranch(stage *Stage) {
 	if attributegroup.Annotation != nil {
 		stage.StageBranch(attributegroup.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(attributegroup.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _attributegroup := range attributegroup.AttributeGroups {
@@ -300,6 +319,11 @@ func (attributegroup *AttributeGroup) GongStageBranch(stage *Stage) {
 	}
 	for _, _attribute := range attributegroup.Attributes {
 		stage.StageBranch(_attribute)
+	}
+	for _, __raw__ := range attributegroup.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 
 }
@@ -317,6 +341,12 @@ func (choice *Choice) GongStageBranch(stage *Stage) {
 	if choice.Annotation != nil {
 		stage.StageBranch(choice.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(choice.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
+	if __inst__, ok := GongUnwrapInterface(choice.OuterParticle); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range choice.Sequences {
@@ -333,6 +363,11 @@ func (choice *Choice) GongStageBranch(stage *Stage) {
 	}
 	for _, _element := range choice.Elements {
 		stage.StageBranch(_element)
+	}
+	for _, __raw__ := range choice.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 
 }
@@ -377,6 +412,9 @@ func (complextype *ComplexType) GongStageBranch(stage *Stage) {
 	if complextype.Annotation != nil {
 		stage.StageBranch(complextype.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(complextype.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 	if complextype.Extension != nil {
 		stage.StageBranch(complextype.Extension)
 	}
@@ -385,6 +423,9 @@ func (complextype *ComplexType) GongStageBranch(stage *Stage) {
 	}
 	if complextype.ComplexContent != nil {
 		stage.StageBranch(complextype.ComplexContent)
+	}
+	if __inst__, ok := GongUnwrapInterface(complextype.OuterParticle); ok {
+		stage.StageBranch(__inst__)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -402,6 +443,11 @@ func (complextype *ComplexType) GongStageBranch(stage *Stage) {
 	}
 	for _, _element := range complextype.Elements {
 		stage.StageBranch(_element)
+	}
+	for _, __raw__ := range complextype.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 	for _, _attribute := range complextype.Attributes {
 		stage.StageBranch(_attribute)
@@ -437,6 +483,9 @@ func (element *Element) GongStageBranch(stage *Stage) {
 	element.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
+	if __inst__, ok := GongUnwrapInterface(element.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 	if element.Annotation != nil {
 		stage.StageBranch(element.Annotation)
 	}
@@ -446,8 +495,16 @@ func (element *Element) GongStageBranch(stage *Stage) {
 	if element.ComplexType != nil {
 		stage.StageBranch(element.ComplexType)
 	}
+	if __inst__, ok := GongUnwrapInterface(element.OuterParticle); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __raw__ := range element.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
+	}
 	for _, _group := range element.Groups {
 		stage.StageBranch(_group)
 	}
@@ -491,6 +548,9 @@ func (extension *Extension) GongStageBranch(stage *Stage) {
 	extension.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
+	if __inst__, ok := GongUnwrapInterface(extension.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range extension.Sequences {
@@ -507,6 +567,11 @@ func (extension *Extension) GongStageBranch(stage *Stage) {
 	}
 	for _, _element := range extension.Elements {
 		stage.StageBranch(_element)
+	}
+	for _, __raw__ := range extension.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 	for _, _attribute := range extension.Attributes {
 		stage.StageBranch(_attribute)
@@ -566,6 +631,9 @@ func (group *Group) GongStageBranch(stage *Stage) {
 	if group.OuterElement != nil {
 		stage.StageBranch(group.OuterElement)
 	}
+	if __inst__, ok := GongUnwrapInterface(group.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range group.Sequences {
@@ -582,6 +650,11 @@ func (group *Group) GongStageBranch(stage *Stage) {
 	}
 	for _, _element := range group.Elements {
 		stage.StageBranch(_element)
+	}
+	for _, __raw__ := range group.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 
 }
@@ -848,6 +921,9 @@ func (restriction *Restriction) GongStageBranch(stage *Stage) {
 	if restriction.FractionDigit != nil {
 		stage.StageBranch(restriction.FractionDigit)
 	}
+	if __inst__, ok := GongUnwrapInterface(restriction.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _enumeration := range restriction.Enumerations {
@@ -867,6 +943,11 @@ func (restriction *Restriction) GongStageBranch(stage *Stage) {
 	}
 	for _, _element := range restriction.Elements {
 		stage.StageBranch(_element)
+	}
+	for _, __raw__ := range restriction.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 	for _, _attribute := range restriction.Attributes {
 		stage.StageBranch(_attribute)
@@ -889,6 +970,9 @@ func (schema *Schema) GongStageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by pointers
 	if schema.Annotation != nil {
 		stage.StageBranch(schema.Annotation)
+	}
+	if __inst__, ok := GongUnwrapInterface(schema.Parent); ok {
+		stage.StageBranch(__inst__)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -925,6 +1009,11 @@ func (schema *Schema) GongStageBranch(stage *Stage) {
 	for _, _keyref := range schema.KeyRefs {
 		stage.StageBranch(_keyref)
 	}
+	for _, __raw__ := range schema.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
+	}
 
 }
 
@@ -956,6 +1045,12 @@ func (sequence *Sequence) GongStageBranch(stage *Stage) {
 	if sequence.Annotation != nil {
 		stage.StageBranch(sequence.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(sequence.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
+	if __inst__, ok := GongUnwrapInterface(sequence.OuterParticle); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range sequence.Sequences {
@@ -972,6 +1067,11 @@ func (sequence *Sequence) GongStageBranch(stage *Stage) {
 	}
 	for _, _element := range sequence.Elements {
 		stage.StageBranch(_element)
+	}
+	for _, __raw__ := range sequence.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
 	}
 
 }
@@ -1019,8 +1119,16 @@ func (simpletype *SimpleType) GongStageBranch(stage *Stage) {
 	if simpletype.List != nil {
 		stage.StageBranch(simpletype.List)
 	}
+	if __inst__, ok := GongUnwrapInterface(simpletype.Parent); ok {
+		stage.StageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __raw__ := range simpletype.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.StageBranch(__inst__)
+		}
+	}
 
 }
 
@@ -1319,6 +1427,56 @@ func GongCopyBranchAll(mapOrigCopy map[any]any, allFrom *All) (allTo *All) {
 	if allFrom.Annotation != nil {
 		allTo.Annotation = GongCopyBranchAnnotation(mapOrigCopy, allFrom.Annotation)
 	}
+	switch __from__ := allFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			allTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range allFrom.Sequences {
@@ -1335,6 +1493,58 @@ func GongCopyBranchAll(mapOrigCopy map[any]any, allFrom *All) (allTo *All) {
 	}
 	for _, _element := range allFrom.Elements {
 		allTo.Elements = append(allTo.Elements, GongCopyBranchElement(mapOrigCopy, _element))
+	}
+	for _, __elem__ := range allFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				allTo.Children = append(allTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 
 	return
@@ -1373,8 +1583,110 @@ func GongCopyBranchAttribute(mapOrigCopy map[any]any, attributeFrom *Attribute) 
 	if attributeFrom.InnerSimpleType != nil {
 		attributeTo.InnerSimpleType = GongCopyBranchSimpleType(mapOrigCopy, attributeFrom.InnerSimpleType)
 	}
+	switch __from__ := attributeFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			attributeTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __elem__ := range attributeFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				attributeTo.Children = append(attributeTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
+	}
 
 	return
 }
@@ -1391,6 +1703,56 @@ func GongCopyBranchAttributeGroup(mapOrigCopy map[any]any, attributegroupFrom *A
 	if attributegroupFrom.Annotation != nil {
 		attributegroupTo.Annotation = GongCopyBranchAnnotation(mapOrigCopy, attributegroupFrom.Annotation)
 	}
+	switch __from__ := attributegroupFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			attributegroupTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _attributegroup := range attributegroupFrom.AttributeGroups {
@@ -1398,6 +1760,58 @@ func GongCopyBranchAttributeGroup(mapOrigCopy map[any]any, attributegroupFrom *A
 	}
 	for _, _attribute := range attributegroupFrom.Attributes {
 		attributegroupTo.Attributes = append(attributegroupTo.Attributes, GongCopyBranchAttribute(mapOrigCopy, _attribute))
+	}
+	for _, __elem__ := range attributegroupFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				attributegroupTo.Children = append(attributegroupTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 
 	return
@@ -1415,6 +1829,106 @@ func GongCopyBranchChoice(mapOrigCopy map[any]any, choiceFrom *Choice) (choiceTo
 	if choiceFrom.Annotation != nil {
 		choiceTo.Annotation = GongCopyBranchAnnotation(mapOrigCopy, choiceFrom.Annotation)
 	}
+	switch __from__ := choiceFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			choiceTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
+	switch __from__ := choiceFrom.OuterParticle.(type) {
+	case *All:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			choiceTo.OuterParticle = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range choiceFrom.Sequences {
@@ -1431,6 +1945,58 @@ func GongCopyBranchChoice(mapOrigCopy map[any]any, choiceFrom *Choice) (choiceTo
 	}
 	for _, _element := range choiceFrom.Elements {
 		choiceTo.Elements = append(choiceTo.Elements, GongCopyBranchElement(mapOrigCopy, _element))
+	}
+	for _, __elem__ := range choiceFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				choiceTo.Children = append(choiceTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 
 	return
@@ -1475,6 +2041,56 @@ func GongCopyBranchComplexType(mapOrigCopy map[any]any, complextypeFrom *Complex
 	if complextypeFrom.Annotation != nil {
 		complextypeTo.Annotation = GongCopyBranchAnnotation(mapOrigCopy, complextypeFrom.Annotation)
 	}
+	switch __from__ := complextypeFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			complextypeTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 	if complextypeFrom.Extension != nil {
 		complextypeTo.Extension = GongCopyBranchExtension(mapOrigCopy, complextypeFrom.Extension)
 	}
@@ -1483,6 +2099,56 @@ func GongCopyBranchComplexType(mapOrigCopy map[any]any, complextypeFrom *Complex
 	}
 	if complextypeFrom.ComplexContent != nil {
 		complextypeTo.ComplexContent = GongCopyBranchComplexContent(mapOrigCopy, complextypeFrom.ComplexContent)
+	}
+	switch __from__ := complextypeFrom.OuterParticle.(type) {
+	case *All:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			complextypeTo.OuterParticle = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -1500,6 +2166,58 @@ func GongCopyBranchComplexType(mapOrigCopy map[any]any, complextypeFrom *Complex
 	}
 	for _, _element := range complextypeFrom.Elements {
 		complextypeTo.Elements = append(complextypeTo.Elements, GongCopyBranchElement(mapOrigCopy, _element))
+	}
+	for _, __elem__ := range complextypeFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				complextypeTo.Children = append(complextypeTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 	for _, _attribute := range complextypeFrom.Attributes {
 		complextypeTo.Attributes = append(complextypeTo.Attributes, GongCopyBranchAttribute(mapOrigCopy, _attribute))
@@ -1535,6 +2253,56 @@ func GongCopyBranchElement(mapOrigCopy map[any]any, elementFrom *Element) (eleme
 	elementFrom.GongCopyBasicFields(elementTo)
 
 	//insertion point for the staging of instances referenced by pointers
+	switch __from__ := elementFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			elementTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 	if elementFrom.Annotation != nil {
 		elementTo.Annotation = GongCopyBranchAnnotation(mapOrigCopy, elementFrom.Annotation)
 	}
@@ -1544,8 +2312,110 @@ func GongCopyBranchElement(mapOrigCopy map[any]any, elementFrom *Element) (eleme
 	if elementFrom.ComplexType != nil {
 		elementTo.ComplexType = GongCopyBranchComplexType(mapOrigCopy, elementFrom.ComplexType)
 	}
+	switch __from__ := elementFrom.OuterParticle.(type) {
+	case *All:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			elementTo.OuterParticle = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __elem__ := range elementFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				elementTo.Children = append(elementTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
+	}
 	for _, _group := range elementFrom.Groups {
 		elementTo.Groups = append(elementTo.Groups, GongCopyBranchGroup(mapOrigCopy, _group))
 	}
@@ -1589,6 +2459,56 @@ func GongCopyBranchExtension(mapOrigCopy map[any]any, extensionFrom *Extension) 
 	extensionFrom.GongCopyBasicFields(extensionTo)
 
 	//insertion point for the staging of instances referenced by pointers
+	switch __from__ := extensionFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			extensionTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range extensionFrom.Sequences {
@@ -1605,6 +2525,58 @@ func GongCopyBranchExtension(mapOrigCopy map[any]any, extensionFrom *Extension) 
 	}
 	for _, _element := range extensionFrom.Elements {
 		extensionTo.Elements = append(extensionTo.Elements, GongCopyBranchElement(mapOrigCopy, _element))
+	}
+	for _, __elem__ := range extensionFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				extensionTo.Children = append(extensionTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 	for _, _attribute := range extensionFrom.Attributes {
 		extensionTo.Attributes = append(extensionTo.Attributes, GongCopyBranchAttribute(mapOrigCopy, _attribute))
@@ -1664,6 +2636,56 @@ func GongCopyBranchGroup(mapOrigCopy map[any]any, groupFrom *Group) (groupTo *Gr
 	if groupFrom.OuterElement != nil {
 		groupTo.OuterElement = GongCopyBranchElement(mapOrigCopy, groupFrom.OuterElement)
 	}
+	switch __from__ := groupFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			groupTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range groupFrom.Sequences {
@@ -1680,6 +2702,58 @@ func GongCopyBranchGroup(mapOrigCopy map[any]any, groupFrom *Group) (groupTo *Gr
 	}
 	for _, _element := range groupFrom.Elements {
 		groupTo.Elements = append(groupTo.Elements, GongCopyBranchElement(mapOrigCopy, _element))
+	}
+	for _, __elem__ := range groupFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				groupTo.Children = append(groupTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 
 	return
@@ -1946,6 +3020,56 @@ func GongCopyBranchRestriction(mapOrigCopy map[any]any, restrictionFrom *Restric
 	if restrictionFrom.FractionDigit != nil {
 		restrictionTo.FractionDigit = GongCopyBranchFractionDigit(mapOrigCopy, restrictionFrom.FractionDigit)
 	}
+	switch __from__ := restrictionFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			restrictionTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _enumeration := range restrictionFrom.Enumerations {
@@ -1965,6 +3089,58 @@ func GongCopyBranchRestriction(mapOrigCopy map[any]any, restrictionFrom *Restric
 	}
 	for _, _element := range restrictionFrom.Elements {
 		restrictionTo.Elements = append(restrictionTo.Elements, GongCopyBranchElement(mapOrigCopy, _element))
+	}
+	for _, __elem__ := range restrictionFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				restrictionTo.Children = append(restrictionTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 	for _, _attribute := range restrictionFrom.Attributes {
 		restrictionTo.Attributes = append(restrictionTo.Attributes, GongCopyBranchAttribute(mapOrigCopy, _attribute))
@@ -1987,6 +3163,56 @@ func GongCopyBranchSchema(mapOrigCopy map[any]any, schemaFrom *Schema) (schemaTo
 	//insertion point for the staging of instances referenced by pointers
 	if schemaFrom.Annotation != nil {
 		schemaTo.Annotation = GongCopyBranchAnnotation(mapOrigCopy, schemaFrom.Annotation)
+	}
+	switch __from__ := schemaFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			schemaTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -2023,6 +3249,58 @@ func GongCopyBranchSchema(mapOrigCopy map[any]any, schemaFrom *Schema) (schemaTo
 	for _, _keyref := range schemaFrom.KeyRefs {
 		schemaTo.KeyRefs = append(schemaTo.KeyRefs, GongCopyBranchKeyRef(mapOrigCopy, _keyref))
 	}
+	for _, __elem__ := range schemaFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				schemaTo.Children = append(schemaTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
+	}
 
 	return
 }
@@ -2054,6 +3332,106 @@ func GongCopyBranchSequence(mapOrigCopy map[any]any, sequenceFrom *Sequence) (se
 	if sequenceFrom.Annotation != nil {
 		sequenceTo.Annotation = GongCopyBranchAnnotation(mapOrigCopy, sequenceFrom.Annotation)
 	}
+	switch __from__ := sequenceFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			sequenceTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
+	switch __from__ := sequenceFrom.OuterParticle.(type) {
+	case *All:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			sequenceTo.OuterParticle = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range sequenceFrom.Sequences {
@@ -2070,6 +3448,58 @@ func GongCopyBranchSequence(mapOrigCopy map[any]any, sequenceFrom *Sequence) (se
 	}
 	for _, _element := range sequenceFrom.Elements {
 		sequenceTo.Elements = append(sequenceTo.Elements, GongCopyBranchElement(mapOrigCopy, _element))
+	}
+	for _, __elem__ := range sequenceFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				sequenceTo.Children = append(sequenceTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
 	}
 
 	return
@@ -2117,8 +3547,110 @@ func GongCopyBranchSimpleType(mapOrigCopy map[any]any, simpletypeFrom *SimpleTyp
 	if simpletypeFrom.List != nil {
 		simpletypeTo.List = GongCopyBranchList(mapOrigCopy, simpletypeFrom.List)
 	}
+	switch __from__ := simpletypeFrom.Parent.(type) {
+	case *All:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchAll(mapOrigCopy, __from__)
+		}
+	case *Attribute:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchAttribute(mapOrigCopy, __from__)
+		}
+	case *AttributeGroup:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchAttributeGroup(mapOrigCopy, __from__)
+		}
+	case *Choice:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchChoice(mapOrigCopy, __from__)
+		}
+	case *ComplexType:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchComplexType(mapOrigCopy, __from__)
+		}
+	case *Element:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchElement(mapOrigCopy, __from__)
+		}
+	case *Extension:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchExtension(mapOrigCopy, __from__)
+		}
+	case *Group:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchGroup(mapOrigCopy, __from__)
+		}
+	case *Restriction:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchRestriction(mapOrigCopy, __from__)
+		}
+	case *Schema:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchSchema(mapOrigCopy, __from__)
+		}
+	case *Sequence:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchSequence(mapOrigCopy, __from__)
+		}
+	case *SimpleType:
+		if __from__ != nil {
+			simpletypeTo.Parent = GongCopyBranchSimpleType(mapOrigCopy, __from__)
+		}
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __elem__ := range simpletypeFrom.Children {
+		switch __from__ := __elem__.(type) {
+		case *All:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchAll(mapOrigCopy, __from__))
+			}
+		case *Attribute:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchAttribute(mapOrigCopy, __from__))
+			}
+		case *AttributeGroup:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchAttributeGroup(mapOrigCopy, __from__))
+			}
+		case *Choice:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchChoice(mapOrigCopy, __from__))
+			}
+		case *ComplexType:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchComplexType(mapOrigCopy, __from__))
+			}
+		case *Element:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchElement(mapOrigCopy, __from__))
+			}
+		case *Extension:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchExtension(mapOrigCopy, __from__))
+			}
+		case *Group:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchGroup(mapOrigCopy, __from__))
+			}
+		case *Restriction:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchRestriction(mapOrigCopy, __from__))
+			}
+		case *Schema:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchSchema(mapOrigCopy, __from__))
+			}
+		case *Sequence:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchSequence(mapOrigCopy, __from__))
+			}
+		case *SimpleType:
+			if __from__ != nil {
+				simpletypeTo.Children = append(simpletypeTo.Children, GongCopyBranchSimpleType(mapOrigCopy, __from__))
+			}
+		}
+	}
 
 	return
 }
@@ -2265,6 +3797,9 @@ func (all *All) GongUnstageBranch(stage *Stage) {
 	if all.Annotation != nil {
 		stage.UnstageBranch(all.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(all.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range all.Sequences {
@@ -2281,6 +3816,11 @@ func (all *All) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _element := range all.Elements {
 		stage.UnstageBranch(_element)
+	}
+	for _, __raw__ := range all.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 
 }
@@ -2319,8 +3859,16 @@ func (attribute *Attribute) GongUnstageBranch(stage *Stage) {
 	if attribute.InnerSimpleType != nil {
 		stage.UnstageBranch(attribute.InnerSimpleType)
 	}
+	if __inst__, ok := GongUnwrapInterface(attribute.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __raw__ := range attribute.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
+	}
 
 }
 
@@ -2337,6 +3885,9 @@ func (attributegroup *AttributeGroup) GongUnstageBranch(stage *Stage) {
 	if attributegroup.Annotation != nil {
 		stage.UnstageBranch(attributegroup.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(attributegroup.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _attributegroup := range attributegroup.AttributeGroups {
@@ -2344,6 +3895,11 @@ func (attributegroup *AttributeGroup) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _attribute := range attributegroup.Attributes {
 		stage.UnstageBranch(_attribute)
+	}
+	for _, __raw__ := range attributegroup.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 
 }
@@ -2361,6 +3917,12 @@ func (choice *Choice) GongUnstageBranch(stage *Stage) {
 	if choice.Annotation != nil {
 		stage.UnstageBranch(choice.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(choice.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
+	if __inst__, ok := GongUnwrapInterface(choice.OuterParticle); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range choice.Sequences {
@@ -2377,6 +3939,11 @@ func (choice *Choice) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _element := range choice.Elements {
 		stage.UnstageBranch(_element)
+	}
+	for _, __raw__ := range choice.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 
 }
@@ -2421,6 +3988,9 @@ func (complextype *ComplexType) GongUnstageBranch(stage *Stage) {
 	if complextype.Annotation != nil {
 		stage.UnstageBranch(complextype.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(complextype.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 	if complextype.Extension != nil {
 		stage.UnstageBranch(complextype.Extension)
 	}
@@ -2429,6 +3999,9 @@ func (complextype *ComplexType) GongUnstageBranch(stage *Stage) {
 	}
 	if complextype.ComplexContent != nil {
 		stage.UnstageBranch(complextype.ComplexContent)
+	}
+	if __inst__, ok := GongUnwrapInterface(complextype.OuterParticle); ok {
+		stage.UnstageBranch(__inst__)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -2446,6 +4019,11 @@ func (complextype *ComplexType) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _element := range complextype.Elements {
 		stage.UnstageBranch(_element)
+	}
+	for _, __raw__ := range complextype.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 	for _, _attribute := range complextype.Attributes {
 		stage.UnstageBranch(_attribute)
@@ -2481,6 +4059,9 @@ func (element *Element) GongUnstageBranch(stage *Stage) {
 	element.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
+	if __inst__, ok := GongUnwrapInterface(element.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 	if element.Annotation != nil {
 		stage.UnstageBranch(element.Annotation)
 	}
@@ -2490,8 +4071,16 @@ func (element *Element) GongUnstageBranch(stage *Stage) {
 	if element.ComplexType != nil {
 		stage.UnstageBranch(element.ComplexType)
 	}
+	if __inst__, ok := GongUnwrapInterface(element.OuterParticle); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __raw__ := range element.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
+	}
 	for _, _group := range element.Groups {
 		stage.UnstageBranch(_group)
 	}
@@ -2535,6 +4124,9 @@ func (extension *Extension) GongUnstageBranch(stage *Stage) {
 	extension.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
+	if __inst__, ok := GongUnwrapInterface(extension.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range extension.Sequences {
@@ -2551,6 +4143,11 @@ func (extension *Extension) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _element := range extension.Elements {
 		stage.UnstageBranch(_element)
+	}
+	for _, __raw__ := range extension.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 	for _, _attribute := range extension.Attributes {
 		stage.UnstageBranch(_attribute)
@@ -2610,6 +4207,9 @@ func (group *Group) GongUnstageBranch(stage *Stage) {
 	if group.OuterElement != nil {
 		stage.UnstageBranch(group.OuterElement)
 	}
+	if __inst__, ok := GongUnwrapInterface(group.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range group.Sequences {
@@ -2626,6 +4226,11 @@ func (group *Group) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _element := range group.Elements {
 		stage.UnstageBranch(_element)
+	}
+	for _, __raw__ := range group.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 
 }
@@ -2892,6 +4497,9 @@ func (restriction *Restriction) GongUnstageBranch(stage *Stage) {
 	if restriction.FractionDigit != nil {
 		stage.UnstageBranch(restriction.FractionDigit)
 	}
+	if __inst__, ok := GongUnwrapInterface(restriction.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _enumeration := range restriction.Enumerations {
@@ -2911,6 +4519,11 @@ func (restriction *Restriction) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _element := range restriction.Elements {
 		stage.UnstageBranch(_element)
+	}
+	for _, __raw__ := range restriction.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 	for _, _attribute := range restriction.Attributes {
 		stage.UnstageBranch(_attribute)
@@ -2933,6 +4546,9 @@ func (schema *Schema) GongUnstageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by pointers
 	if schema.Annotation != nil {
 		stage.UnstageBranch(schema.Annotation)
+	}
+	if __inst__, ok := GongUnwrapInterface(schema.Parent); ok {
+		stage.UnstageBranch(__inst__)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -2969,6 +4585,11 @@ func (schema *Schema) GongUnstageBranch(stage *Stage) {
 	for _, _keyref := range schema.KeyRefs {
 		stage.UnstageBranch(_keyref)
 	}
+	for _, __raw__ := range schema.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
+	}
 
 }
 
@@ -3000,6 +4621,12 @@ func (sequence *Sequence) GongUnstageBranch(stage *Stage) {
 	if sequence.Annotation != nil {
 		stage.UnstageBranch(sequence.Annotation)
 	}
+	if __inst__, ok := GongUnwrapInterface(sequence.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
+	if __inst__, ok := GongUnwrapInterface(sequence.OuterParticle); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _sequence := range sequence.Sequences {
@@ -3016,6 +4643,11 @@ func (sequence *Sequence) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _element := range sequence.Elements {
 		stage.UnstageBranch(_element)
+	}
+	for _, __raw__ := range sequence.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
 	}
 
 }
@@ -3063,8 +4695,16 @@ func (simpletype *SimpleType) GongUnstageBranch(stage *Stage) {
 	if simpletype.List != nil {
 		stage.UnstageBranch(simpletype.List)
 	}
+	if __inst__, ok := GongUnwrapInterface(simpletype.Parent); ok {
+		stage.UnstageBranch(__inst__)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, __raw__ := range simpletype.Children {
+		if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+			stage.UnstageBranch(__inst__)
+		}
+	}
 
 }
 
@@ -3189,12 +4829,14 @@ func (xsdinclude *XSDInclude) GongUnstageBranch(stage *Stage) {
 func (reference *All) GongReconstructPointersFromReferences(stage *Stage, instance *All) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Sequences, stage.Sequences_reference, instance.Sequences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Alls, stage.Alls_reference, instance.Alls)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Choices, stage.Choices_reference, instance.Choices)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Elements, stage.Elements_reference, instance.Elements)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *Annotation) GongReconstructPointersFromReferences(stage *Stage, instance *Annotation) {
@@ -3207,26 +4849,33 @@ func (reference *Attribute) GongReconstructPointersFromReferences(stage *Stage, 
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
 	__gong__reconstructPointer(&reference.InnerSimpleType, stage.SimpleTypes_reference, instance.InnerSimpleType)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *AttributeGroup) GongReconstructPointersFromReferences(stage *Stage, instance *AttributeGroup) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.AttributeGroups, stage.AttributeGroups_reference, instance.AttributeGroups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Attributes, stage.Attributes_reference, instance.Attributes)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *Choice) GongReconstructPointersFromReferences(stage *Stage, instance *Choice) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.OuterParticle, instance.OuterParticle)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Sequences, stage.Sequences_reference, instance.Sequences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Alls, stage.Alls_reference, instance.Alls)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Choices, stage.Choices_reference, instance.Choices)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Elements, stage.Elements_reference, instance.Elements)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *ComplexContent) GongReconstructPointersFromReferences(stage *Stage, instance *ComplexContent) {
@@ -3241,15 +4890,18 @@ func (reference *ComplexType) GongReconstructPointersFromReferences(stage *Stage
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.OuterElement, stage.Elements_reference, instance.OuterElement)
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	__gong__reconstructPointer(&reference.Extension, stage.Extensions_reference, instance.Extension)
 	__gong__reconstructPointer(&reference.SimpleContent, stage.SimpleContents_reference, instance.SimpleContent)
 	__gong__reconstructPointer(&reference.ComplexContent, stage.ComplexContents_reference, instance.ComplexContent)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.OuterParticle, instance.OuterParticle)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Sequences, stage.Sequences_reference, instance.Sequences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Alls, stage.Alls_reference, instance.Alls)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Choices, stage.Choices_reference, instance.Choices)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Elements, stage.Elements_reference, instance.Elements)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Attributes, stage.Attributes_reference, instance.Attributes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.AttributeGroups, stage.AttributeGroups_reference, instance.AttributeGroups)
 }
@@ -3261,10 +4913,13 @@ func (reference *Documentation) GongReconstructPointersFromReferences(stage *Sta
 
 func (reference *Element) GongReconstructPointersFromReferences(stage *Stage, instance *Element) {
 	// insertion point for pointers field
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
 	__gong__reconstructPointer(&reference.SimpleType, stage.SimpleTypes_reference, instance.SimpleType)
 	__gong__reconstructPointer(&reference.ComplexType, stage.ComplexTypes_reference, instance.ComplexType)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.OuterParticle, instance.OuterParticle)
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Keys, stage.Keys_reference, instance.Keys)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Uniques, stage.Uniques_reference, instance.Uniques)
@@ -3279,12 +4934,14 @@ func (reference *Enumeration) GongReconstructPointersFromReferences(stage *Stage
 
 func (reference *Extension) GongReconstructPointersFromReferences(stage *Stage, instance *Extension) {
 	// insertion point for pointers field
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Sequences, stage.Sequences_reference, instance.Sequences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Alls, stage.Alls_reference, instance.Alls)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Choices, stage.Choices_reference, instance.Choices)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Elements, stage.Elements_reference, instance.Elements)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Attributes, stage.Attributes_reference, instance.Attributes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.AttributeGroups, stage.AttributeGroups_reference, instance.AttributeGroups)
 }
@@ -3304,12 +4961,14 @@ func (reference *Group) GongReconstructPointersFromReferences(stage *Stage, inst
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
 	__gong__reconstructPointer(&reference.OuterElement, stage.Elements_reference, instance.OuterElement)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Sequences, stage.Sequences_reference, instance.Sequences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Alls, stage.Alls_reference, instance.Alls)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Choices, stage.Choices_reference, instance.Choices)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Elements, stage.Elements_reference, instance.Elements)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *Key) GongReconstructPointersFromReferences(stage *Stage, instance *Key) {
@@ -3398,6 +5057,7 @@ func (reference *Restriction) GongReconstructPointersFromReferences(stage *Stage
 	__gong__reconstructPointer(&reference.Length, stage.Lengths_reference, instance.Length)
 	__gong__reconstructPointer(&reference.TotalDigit, stage.TotalDigits_reference, instance.TotalDigit)
 	__gong__reconstructPointer(&reference.FractionDigit, stage.FractionDigits_reference, instance.FractionDigit)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Enumerations, stage.Enumerations_reference, instance.Enumerations)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Sequences, stage.Sequences_reference, instance.Sequences)
@@ -3405,6 +5065,7 @@ func (reference *Restriction) GongReconstructPointersFromReferences(stage *Stage
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Choices, stage.Choices_reference, instance.Choices)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Elements, stage.Elements_reference, instance.Elements)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Attributes, stage.Attributes_reference, instance.Attributes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.AttributeGroups, stage.AttributeGroups_reference, instance.AttributeGroups)
 }
@@ -3412,6 +5073,7 @@ func (reference *Restriction) GongReconstructPointersFromReferences(stage *Stage
 func (reference *Schema) GongReconstructPointersFromReferences(stage *Stage, instance *Schema) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Imports, stage.XSDImports_reference, instance.Imports)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Includes, stage.XSDIncludes_reference, instance.Includes)
@@ -3424,6 +5086,7 @@ func (reference *Schema) GongReconstructPointersFromReferences(stage *Stage, ins
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Keys, stage.Keys_reference, instance.Keys)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Uniques, stage.Uniques_reference, instance.Uniques)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.KeyRefs, stage.KeyRefs_reference, instance.KeyRefs)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *Selector) GongReconstructPointersFromReferences(stage *Stage, instance *Selector) {
@@ -3434,12 +5097,15 @@ func (reference *Selector) GongReconstructPointersFromReferences(stage *Stage, i
 func (reference *Sequence) GongReconstructPointersFromReferences(stage *Stage, instance *Sequence) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Annotation, stage.Annotations_reference, instance.Annotation)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.OuterParticle, instance.OuterParticle)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Sequences, stage.Sequences_reference, instance.Sequences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Alls, stage.Alls_reference, instance.Alls)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Choices, stage.Choices_reference, instance.Choices)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Groups, stage.Groups_reference, instance.Groups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Elements, stage.Elements_reference, instance.Elements)
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *SimpleContent) GongReconstructPointersFromReferences(stage *Stage, instance *SimpleContent) {
@@ -3455,7 +5121,9 @@ func (reference *SimpleType) GongReconstructPointersFromReferences(stage *Stage,
 	__gong__reconstructPointer(&reference.Restriction, stage.Restrictions_reference, instance.Restriction)
 	__gong__reconstructPointer(&reference.Union, stage.Unions_reference, instance.Union)
 	__gong__reconstructPointer(&reference.List, stage.Lists_reference, instance.List)
+	__gong__reconstructInterfaceFromReferences(stage, &reference.Parent, instance.Parent)
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfInterfacesFromReferences(stage, &reference.Children, instance.Children)
 }
 
 func (reference *TotalDigit) GongReconstructPointersFromReferences(stage *Stage, instance *TotalDigit) {
@@ -3501,12 +5169,14 @@ func (reference *XSDInclude) GongReconstructPointersFromReferences(stage *Stage,
 func (reference *All) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Sequences, stage.Sequences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Alls, stage.Alls_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Choices, stage.Choices_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Elements, stage.Elements_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *Annotation) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3519,26 +5189,33 @@ func (reference *Attribute) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
 	__gong__reconstructPointerFromInstance(&reference.InnerSimpleType, stage.SimpleTypes_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *AttributeGroup) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.AttributeGroups, stage.AttributeGroups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Attributes, stage.Attributes_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *Choice) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.OuterParticle)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Sequences, stage.Sequences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Alls, stage.Alls_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Choices, stage.Choices_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Elements, stage.Elements_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *ComplexContent) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3553,15 +5230,18 @@ func (reference *ComplexType) GongReconstructPointersFromInstances(stage *Stage)
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.OuterElement, stage.Elements_instance)
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	__gong__reconstructPointerFromInstance(&reference.Extension, stage.Extensions_instance)
 	__gong__reconstructPointerFromInstance(&reference.SimpleContent, stage.SimpleContents_instance)
 	__gong__reconstructPointerFromInstance(&reference.ComplexContent, stage.ComplexContents_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.OuterParticle)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Sequences, stage.Sequences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Alls, stage.Alls_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Choices, stage.Choices_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Elements, stage.Elements_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Attributes, stage.Attributes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.AttributeGroups, stage.AttributeGroups_instance)
 }
@@ -3573,10 +5253,13 @@ func (reference *Documentation) GongReconstructPointersFromInstances(stage *Stag
 
 func (reference *Element) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
 	__gong__reconstructPointerFromInstance(&reference.SimpleType, stage.SimpleTypes_instance)
 	__gong__reconstructPointerFromInstance(&reference.ComplexType, stage.ComplexTypes_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.OuterParticle)
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Keys, stage.Keys_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Uniques, stage.Uniques_instance)
@@ -3591,12 +5274,14 @@ func (reference *Enumeration) GongReconstructPointersFromInstances(stage *Stage)
 
 func (reference *Extension) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Sequences, stage.Sequences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Alls, stage.Alls_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Choices, stage.Choices_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Elements, stage.Elements_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Attributes, stage.Attributes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.AttributeGroups, stage.AttributeGroups_instance)
 }
@@ -3616,12 +5301,14 @@ func (reference *Group) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
 	__gong__reconstructPointerFromInstance(&reference.OuterElement, stage.Elements_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Sequences, stage.Sequences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Alls, stage.Alls_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Choices, stage.Choices_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Elements, stage.Elements_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *Key) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3710,6 +5397,7 @@ func (reference *Restriction) GongReconstructPointersFromInstances(stage *Stage)
 	__gong__reconstructPointerFromInstance(&reference.Length, stage.Lengths_instance)
 	__gong__reconstructPointerFromInstance(&reference.TotalDigit, stage.TotalDigits_instance)
 	__gong__reconstructPointerFromInstance(&reference.FractionDigit, stage.FractionDigits_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Enumerations, stage.Enumerations_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Sequences, stage.Sequences_instance)
@@ -3717,6 +5405,7 @@ func (reference *Restriction) GongReconstructPointersFromInstances(stage *Stage)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Choices, stage.Choices_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Elements, stage.Elements_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Attributes, stage.Attributes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.AttributeGroups, stage.AttributeGroups_instance)
 }
@@ -3724,6 +5413,7 @@ func (reference *Restriction) GongReconstructPointersFromInstances(stage *Stage)
 func (reference *Schema) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Imports, stage.XSDImports_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Includes, stage.XSDIncludes_instance)
@@ -3736,6 +5426,7 @@ func (reference *Schema) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Keys, stage.Keys_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Uniques, stage.Uniques_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.KeyRefs, stage.KeyRefs_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *Selector) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3746,12 +5437,15 @@ func (reference *Selector) GongReconstructPointersFromInstances(stage *Stage) {
 func (reference *Sequence) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Annotation, stage.Annotations_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.OuterParticle)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Sequences, stage.Sequences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Alls, stage.Alls_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Choices, stage.Choices_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Groups, stage.Groups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Elements, stage.Elements_instance)
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *SimpleContent) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3767,7 +5461,9 @@ func (reference *SimpleType) GongReconstructPointersFromInstances(stage *Stage) 
 	__gong__reconstructPointerFromInstance(&reference.Restriction, stage.Restrictions_instance)
 	__gong__reconstructPointerFromInstance(&reference.Union, stage.Unions_instance)
 	__gong__reconstructPointerFromInstance(&reference.List, stage.Lists_instance)
+	__gong__reconstructInterfaceFromInstances(stage, &reference.Parent)
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfInterfacesFromInstances(stage, &reference.Children)
 }
 
 func (reference *TotalDigit) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3843,6 +5539,12 @@ func (all *All) GongDiff(stage *Stage, allOther *All) (diffs []string) {
 	}
 	if all.Depth != allOther.Depth {
 		diffs = append(diffs, all.GongMarshallField(stage, "Depth"))
+	}
+	if !GongEqualInterface(all.Parent, allOther.Parent) {
+		diffs = append(diffs, all.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, all, "Children", allOther.Children, all.Children); ops != "" {
+		diffs = append(diffs, ops)
 	}
 	if all.MinOccurs != allOther.MinOccurs {
 		diffs = append(diffs, all.GongMarshallField(stage, "MinOccurs"))
@@ -3923,6 +5625,12 @@ func (attribute *Attribute) GongDiff(stage *Stage, attributeOther *Attribute) (d
 	if attribute.Depth != attributeOther.Depth {
 		diffs = append(diffs, attribute.GongMarshallField(stage, "Depth"))
 	}
+	if !GongEqualInterface(attribute.Parent, attributeOther.Parent) {
+		diffs = append(diffs, attribute.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, attribute, "Children", attributeOther.Children, attribute.Children); ops != "" {
+		diffs = append(diffs, ops)
+	}
 
 	return
 }
@@ -3960,6 +5668,12 @@ func (attributegroup *AttributeGroup) GongDiff(stage *Stage, attributegroupOther
 	}
 	if attributegroup.Depth != attributegroupOther.Depth {
 		diffs = append(diffs, attributegroup.GongMarshallField(stage, "Depth"))
+	}
+	if !GongEqualInterface(attributegroup.Parent, attributegroupOther.Parent) {
+		diffs = append(diffs, attributegroup.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, attributegroup, "Children", attributegroupOther.Children, attributegroup.Children); ops != "" {
+		diffs = append(diffs, ops)
 	}
 
 	return
@@ -3999,6 +5713,12 @@ func (choice *Choice) GongDiff(stage *Stage, choiceOther *Choice) (diffs []strin
 	if choice.Depth != choiceOther.Depth {
 		diffs = append(diffs, choice.GongMarshallField(stage, "Depth"))
 	}
+	if !GongEqualInterface(choice.Parent, choiceOther.Parent) {
+		diffs = append(diffs, choice.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, choice, "Children", choiceOther.Children, choice.Children); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if choice.MinOccurs != choiceOther.MinOccurs {
 		diffs = append(diffs, choice.GongMarshallField(stage, "MinOccurs"))
 	}
@@ -4007,6 +5727,9 @@ func (choice *Choice) GongDiff(stage *Stage, choiceOther *Choice) (diffs []strin
 	}
 	if choice.IsDuplicatedInXSD != choiceOther.IsDuplicatedInXSD {
 		diffs = append(diffs, choice.GongMarshallField(stage, "IsDuplicatedInXSD"))
+	}
+	if !GongEqualInterface(choice.OuterParticle, choiceOther.OuterParticle) {
+		diffs = append(diffs, choice.GongMarshallField(stage, "OuterParticle"))
 	}
 
 	return
@@ -4084,6 +5807,12 @@ func (complextype *ComplexType) GongDiff(stage *Stage, complextypeOther *Complex
 	if complextype.Depth != complextypeOther.Depth {
 		diffs = append(diffs, complextype.GongMarshallField(stage, "Depth"))
 	}
+	if !GongEqualInterface(complextype.Parent, complextypeOther.Parent) {
+		diffs = append(diffs, complextype.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, complextype, "Children", complextypeOther.Children, complextype.Children); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if complextype.MinOccurs != complextypeOther.MinOccurs {
 		diffs = append(diffs, complextype.GongMarshallField(stage, "MinOccurs"))
 	}
@@ -4107,6 +5836,9 @@ func (complextype *ComplexType) GongDiff(stage *Stage, complextypeOther *Complex
 	}
 	if complextype.IsDuplicatedInXSD != complextypeOther.IsDuplicatedInXSD {
 		diffs = append(diffs, complextype.GongMarshallField(stage, "IsDuplicatedInXSD"))
+	}
+	if !GongEqualInterface(complextype.OuterParticle, complextypeOther.OuterParticle) {
+		diffs = append(diffs, complextype.GongMarshallField(stage, "OuterParticle"))
 	}
 
 	return
@@ -4144,6 +5876,12 @@ func (element *Element) GongDiff(stage *Stage, elementOther *Element) (diffs []s
 	}
 	if element.Depth != elementOther.Depth {
 		diffs = append(diffs, element.GongMarshallField(stage, "Depth"))
+	}
+	if !GongEqualInterface(element.Parent, elementOther.Parent) {
+		diffs = append(diffs, element.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, element, "Children", elementOther.Children, element.Children); ops != "" {
+		diffs = append(diffs, ops)
 	}
 	if element.HasNameConflict != elementOther.HasNameConflict {
 		diffs = append(diffs, element.GongMarshallField(stage, "HasNameConflict"))
@@ -4211,6 +5949,9 @@ func (element *Element) GongDiff(stage *Stage, elementOther *Element) (diffs []s
 	if ops := __gong__diffSliceOfPointers(stage, element, "KeyRefs", elementOther.KeyRefs, element.KeyRefs); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if !GongEqualInterface(element.OuterParticle, elementOther.OuterParticle) {
+		diffs = append(diffs, element.GongMarshallField(stage, "OuterParticle"))
+	}
 	if element.IsDuplicatedInXSD != elementOther.IsDuplicatedInXSD {
 		diffs = append(diffs, element.GongMarshallField(stage, "IsDuplicatedInXSD"))
 	}
@@ -4265,6 +6006,12 @@ func (extension *Extension) GongDiff(stage *Stage, extensionOther *Extension) (d
 	}
 	if extension.Depth != extensionOther.Depth {
 		diffs = append(diffs, extension.GongMarshallField(stage, "Depth"))
+	}
+	if !GongEqualInterface(extension.Parent, extensionOther.Parent) {
+		diffs = append(diffs, extension.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, extension, "Children", extensionOther.Children, extension.Children); ops != "" {
+		diffs = append(diffs, ops)
 	}
 	if extension.MinOccurs != extensionOther.MinOccurs {
 		diffs = append(diffs, extension.GongMarshallField(stage, "MinOccurs"))
@@ -4370,6 +6117,12 @@ func (group *Group) GongDiff(stage *Stage, groupOther *Group) (diffs []string) {
 	}
 	if group.Depth != groupOther.Depth {
 		diffs = append(diffs, group.GongMarshallField(stage, "Depth"))
+	}
+	if !GongEqualInterface(group.Parent, groupOther.Parent) {
+		diffs = append(diffs, group.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, group, "Children", groupOther.Children, group.Children); ops != "" {
+		diffs = append(diffs, ops)
 	}
 	if group.MinOccurs != groupOther.MinOccurs {
 		diffs = append(diffs, group.GongMarshallField(stage, "MinOccurs"))
@@ -4662,6 +6415,12 @@ func (restriction *Restriction) GongDiff(stage *Stage, restrictionOther *Restric
 	if restriction.Depth != restrictionOther.Depth {
 		diffs = append(diffs, restriction.GongMarshallField(stage, "Depth"))
 	}
+	if !GongEqualInterface(restriction.Parent, restrictionOther.Parent) {
+		diffs = append(diffs, restriction.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, restriction, "Children", restrictionOther.Children, restriction.Children); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if restriction.MinOccurs != restrictionOther.MinOccurs {
 		diffs = append(diffs, restriction.GongMarshallField(stage, "MinOccurs"))
 	}
@@ -4754,6 +6513,12 @@ func (schema *Schema) GongDiff(stage *Stage, schemaOther *Schema) (diffs []strin
 	if schema.Depth != schemaOther.Depth {
 		diffs = append(diffs, schema.GongMarshallField(stage, "Depth"))
 	}
+	if !GongEqualInterface(schema.Parent, schemaOther.Parent) {
+		diffs = append(diffs, schema.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, schema, "Children", schemaOther.Children, schema.Children); ops != "" {
+		diffs = append(diffs, ops)
+	}
 
 	return
 }
@@ -4806,11 +6571,20 @@ func (sequence *Sequence) GongDiff(stage *Stage, sequenceOther *Sequence) (diffs
 	if sequence.Depth != sequenceOther.Depth {
 		diffs = append(diffs, sequence.GongMarshallField(stage, "Depth"))
 	}
+	if !GongEqualInterface(sequence.Parent, sequenceOther.Parent) {
+		diffs = append(diffs, sequence.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, sequence, "Children", sequenceOther.Children, sequence.Children); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if sequence.MinOccurs != sequenceOther.MinOccurs {
 		diffs = append(diffs, sequence.GongMarshallField(stage, "MinOccurs"))
 	}
 	if sequence.MaxOccurs != sequenceOther.MaxOccurs {
 		diffs = append(diffs, sequence.GongMarshallField(stage, "MaxOccurs"))
+	}
+	if !GongEqualInterface(sequence.OuterParticle, sequenceOther.OuterParticle) {
+		diffs = append(diffs, sequence.GongMarshallField(stage, "OuterParticle"))
 	}
 
 	return
@@ -4866,6 +6640,12 @@ func (simpletype *SimpleType) GongDiff(stage *Stage, simpletypeOther *SimpleType
 	}
 	if simpletype.Depth != simpletypeOther.Depth {
 		diffs = append(diffs, simpletype.GongMarshallField(stage, "Depth"))
+	}
+	if !GongEqualInterface(simpletype.Parent, simpletypeOther.Parent) {
+		diffs = append(diffs, simpletype.GongMarshallField(stage, "Parent"))
+	}
+	if ops := __gong__diffSliceOfInterfaces(stage, simpletype, "Children", simpletypeOther.Children, simpletype.Children); ops != "" {
+		diffs = append(diffs, ops)
 	}
 
 	return
@@ -5129,6 +6909,480 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 		func(j int) string {
 			return newSlice[j].GongGetIdentifier(stage)
+		},
+	)
+}
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *All:
+		if inst != nil {
+			return stage.Alls_reference[inst]
+		}
+	case *Annotation:
+		if inst != nil {
+			return stage.Annotations_reference[inst]
+		}
+	case *Attribute:
+		if inst != nil {
+			return stage.Attributes_reference[inst]
+		}
+	case *AttributeGroup:
+		if inst != nil {
+			return stage.AttributeGroups_reference[inst]
+		}
+	case *Choice:
+		if inst != nil {
+			return stage.Choices_reference[inst]
+		}
+	case *ComplexContent:
+		if inst != nil {
+			return stage.ComplexContents_reference[inst]
+		}
+	case *ComplexType:
+		if inst != nil {
+			return stage.ComplexTypes_reference[inst]
+		}
+	case *Documentation:
+		if inst != nil {
+			return stage.Documentations_reference[inst]
+		}
+	case *Element:
+		if inst != nil {
+			return stage.Elements_reference[inst]
+		}
+	case *Enumeration:
+		if inst != nil {
+			return stage.Enumerations_reference[inst]
+		}
+	case *Extension:
+		if inst != nil {
+			return stage.Extensions_reference[inst]
+		}
+	case *FieldXPath:
+		if inst != nil {
+			return stage.FieldXPaths_reference[inst]
+		}
+	case *FractionDigit:
+		if inst != nil {
+			return stage.FractionDigits_reference[inst]
+		}
+	case *Group:
+		if inst != nil {
+			return stage.Groups_reference[inst]
+		}
+	case *Key:
+		if inst != nil {
+			return stage.Keys_reference[inst]
+		}
+	case *KeyRef:
+		if inst != nil {
+			return stage.KeyRefs_reference[inst]
+		}
+	case *Length:
+		if inst != nil {
+			return stage.Lengths_reference[inst]
+		}
+	case *List:
+		if inst != nil {
+			return stage.Lists_reference[inst]
+		}
+	case *MaxExclusive:
+		if inst != nil {
+			return stage.MaxExclusives_reference[inst]
+		}
+	case *MaxInclusive:
+		if inst != nil {
+			return stage.MaxInclusives_reference[inst]
+		}
+	case *MaxLength:
+		if inst != nil {
+			return stage.MaxLengths_reference[inst]
+		}
+	case *MinExclusive:
+		if inst != nil {
+			return stage.MinExclusives_reference[inst]
+		}
+	case *MinInclusive:
+		if inst != nil {
+			return stage.MinInclusives_reference[inst]
+		}
+	case *MinLength:
+		if inst != nil {
+			return stage.MinLengths_reference[inst]
+		}
+	case *Pattern:
+		if inst != nil {
+			return stage.Patterns_reference[inst]
+		}
+	case *Restriction:
+		if inst != nil {
+			return stage.Restrictions_reference[inst]
+		}
+	case *Schema:
+		if inst != nil {
+			return stage.Schemas_reference[inst]
+		}
+	case *Selector:
+		if inst != nil {
+			return stage.Selectors_reference[inst]
+		}
+	case *Sequence:
+		if inst != nil {
+			return stage.Sequences_reference[inst]
+		}
+	case *SimpleContent:
+		if inst != nil {
+			return stage.SimpleContents_reference[inst]
+		}
+	case *SimpleType:
+		if inst != nil {
+			return stage.SimpleTypes_reference[inst]
+		}
+	case *TotalDigit:
+		if inst != nil {
+			return stage.TotalDigits_reference[inst]
+		}
+	case *Union:
+		if inst != nil {
+			return stage.Unions_reference[inst]
+		}
+	case *Unique:
+		if inst != nil {
+			return stage.Uniques_reference[inst]
+		}
+	case *WhiteSpace:
+		if inst != nil {
+			return stage.WhiteSpaces_reference[inst]
+		}
+	case *XSDImport:
+		if inst != nil {
+			return stage.XSDImports_reference[inst]
+		}
+	case *XSDInclude:
+		if inst != nil {
+			return stage.XSDIncludes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *All:
+		if ref != nil {
+			if inst, ok := stage.Alls_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Annotation:
+		if ref != nil {
+			if inst, ok := stage.Annotations_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Attribute:
+		if ref != nil {
+			if inst, ok := stage.Attributes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AttributeGroup:
+		if ref != nil {
+			if inst, ok := stage.AttributeGroups_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Choice:
+		if ref != nil {
+			if inst, ok := stage.Choices_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ComplexContent:
+		if ref != nil {
+			if inst, ok := stage.ComplexContents_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ComplexType:
+		if ref != nil {
+			if inst, ok := stage.ComplexTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Documentation:
+		if ref != nil {
+			if inst, ok := stage.Documentations_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Element:
+		if ref != nil {
+			if inst, ok := stage.Elements_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Enumeration:
+		if ref != nil {
+			if inst, ok := stage.Enumerations_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Extension:
+		if ref != nil {
+			if inst, ok := stage.Extensions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FieldXPath:
+		if ref != nil {
+			if inst, ok := stage.FieldXPaths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FractionDigit:
+		if ref != nil {
+			if inst, ok := stage.FractionDigits_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Group:
+		if ref != nil {
+			if inst, ok := stage.Groups_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Key:
+		if ref != nil {
+			if inst, ok := stage.Keys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *KeyRef:
+		if ref != nil {
+			if inst, ok := stage.KeyRefs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Length:
+		if ref != nil {
+			if inst, ok := stage.Lengths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *List:
+		if ref != nil {
+			if inst, ok := stage.Lists_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MaxExclusive:
+		if ref != nil {
+			if inst, ok := stage.MaxExclusives_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MaxInclusive:
+		if ref != nil {
+			if inst, ok := stage.MaxInclusives_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MaxLength:
+		if ref != nil {
+			if inst, ok := stage.MaxLengths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MinExclusive:
+		if ref != nil {
+			if inst, ok := stage.MinExclusives_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MinInclusive:
+		if ref != nil {
+			if inst, ok := stage.MinInclusives_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MinLength:
+		if ref != nil {
+			if inst, ok := stage.MinLengths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Pattern:
+		if ref != nil {
+			if inst, ok := stage.Patterns_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Restriction:
+		if ref != nil {
+			if inst, ok := stage.Restrictions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Schema:
+		if ref != nil {
+			if inst, ok := stage.Schemas_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Selector:
+		if ref != nil {
+			if inst, ok := stage.Selectors_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Sequence:
+		if ref != nil {
+			if inst, ok := stage.Sequences_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SimpleContent:
+		if ref != nil {
+			if inst, ok := stage.SimpleContents_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SimpleType:
+		if ref != nil {
+			if inst, ok := stage.SimpleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TotalDigit:
+		if ref != nil {
+			if inst, ok := stage.TotalDigits_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Union:
+		if ref != nil {
+			if inst, ok := stage.Unions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Unique:
+		if ref != nil {
+			if inst, ok := stage.Uniques_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *WhiteSpace:
+		if ref != nil {
+			if inst, ok := stage.WhiteSpaces_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *XSDImport:
+		if ref != nil {
+			if inst, ok := stage.XSDImports_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *XSDInclude:
+		if ref != nil {
+			if inst, ok := stage.XSDIncludes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
 		},
 	)
 }

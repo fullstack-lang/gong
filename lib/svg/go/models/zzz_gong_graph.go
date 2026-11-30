@@ -3470,3 +3470,347 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *Animate:
+		if inst != nil {
+			return stage.Animates_reference[inst]
+		}
+	case *Circle:
+		if inst != nil {
+			return stage.Circles_reference[inst]
+		}
+	case *Condition:
+		if inst != nil {
+			return stage.Conditions_reference[inst]
+		}
+	case *ControlPoint:
+		if inst != nil {
+			return stage.ControlPoints_reference[inst]
+		}
+	case *Ellipse:
+		if inst != nil {
+			return stage.Ellipses_reference[inst]
+		}
+	case *FileToDownload:
+		if inst != nil {
+			return stage.FileToDownloads_reference[inst]
+		}
+	case *Layer:
+		if inst != nil {
+			return stage.Layers_reference[inst]
+		}
+	case *Line:
+		if inst != nil {
+			return stage.Lines_reference[inst]
+		}
+	case *Link:
+		if inst != nil {
+			return stage.Links_reference[inst]
+		}
+	case *LinkAnchoredPath:
+		if inst != nil {
+			return stage.LinkAnchoredPaths_reference[inst]
+		}
+	case *LinkAnchoredText:
+		if inst != nil {
+			return stage.LinkAnchoredTexts_reference[inst]
+		}
+	case *Path:
+		if inst != nil {
+			return stage.Paths_reference[inst]
+		}
+	case *Point:
+		if inst != nil {
+			return stage.Points_reference[inst]
+		}
+	case *Polygone:
+		if inst != nil {
+			return stage.Polygones_reference[inst]
+		}
+	case *Polyline:
+		if inst != nil {
+			return stage.Polylines_reference[inst]
+		}
+	case *Rect:
+		if inst != nil {
+			return stage.Rects_reference[inst]
+		}
+	case *RectAnchoredPath:
+		if inst != nil {
+			return stage.RectAnchoredPaths_reference[inst]
+		}
+	case *RectAnchoredPngImage:
+		if inst != nil {
+			return stage.RectAnchoredPngImages_reference[inst]
+		}
+	case *RectAnchoredRect:
+		if inst != nil {
+			return stage.RectAnchoredRects_reference[inst]
+		}
+	case *RectAnchoredText:
+		if inst != nil {
+			return stage.RectAnchoredTexts_reference[inst]
+		}
+	case *RectLinkLink:
+		if inst != nil {
+			return stage.RectLinkLinks_reference[inst]
+		}
+	case *SVG:
+		if inst != nil {
+			return stage.SVGs_reference[inst]
+		}
+	case *SvgText:
+		if inst != nil {
+			return stage.SvgTexts_reference[inst]
+		}
+	case *Text:
+		if inst != nil {
+			return stage.Texts_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *Animate:
+		if ref != nil {
+			if inst, ok := stage.Animates_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Circle:
+		if ref != nil {
+			if inst, ok := stage.Circles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Condition:
+		if ref != nil {
+			if inst, ok := stage.Conditions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ControlPoint:
+		if ref != nil {
+			if inst, ok := stage.ControlPoints_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Ellipse:
+		if ref != nil {
+			if inst, ok := stage.Ellipses_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FileToDownload:
+		if ref != nil {
+			if inst, ok := stage.FileToDownloads_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Layer:
+		if ref != nil {
+			if inst, ok := stage.Layers_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Line:
+		if ref != nil {
+			if inst, ok := stage.Lines_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Link:
+		if ref != nil {
+			if inst, ok := stage.Links_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LinkAnchoredPath:
+		if ref != nil {
+			if inst, ok := stage.LinkAnchoredPaths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LinkAnchoredText:
+		if ref != nil {
+			if inst, ok := stage.LinkAnchoredTexts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Path:
+		if ref != nil {
+			if inst, ok := stage.Paths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Point:
+		if ref != nil {
+			if inst, ok := stage.Points_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Polygone:
+		if ref != nil {
+			if inst, ok := stage.Polygones_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Polyline:
+		if ref != nil {
+			if inst, ok := stage.Polylines_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Rect:
+		if ref != nil {
+			if inst, ok := stage.Rects_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RectAnchoredPath:
+		if ref != nil {
+			if inst, ok := stage.RectAnchoredPaths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RectAnchoredPngImage:
+		if ref != nil {
+			if inst, ok := stage.RectAnchoredPngImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RectAnchoredRect:
+		if ref != nil {
+			if inst, ok := stage.RectAnchoredRects_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RectAnchoredText:
+		if ref != nil {
+			if inst, ok := stage.RectAnchoredTexts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RectLinkLink:
+		if ref != nil {
+			if inst, ok := stage.RectLinkLinks_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SVG:
+		if ref != nil {
+			if inst, ok := stage.SVGs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SvgText:
+		if ref != nil {
+			if inst, ok := stage.SvgTexts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Text:
+		if ref != nil {
+			if inst, ok := stage.Texts_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

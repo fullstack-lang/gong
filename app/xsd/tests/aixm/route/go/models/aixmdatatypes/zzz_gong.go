@@ -1455,6 +1455,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -1655,191 +1657,598 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.CodeATCReportingTypes_reference, &stage.CodeATCReportingTypes_instance, &stage.CodeATCReportingTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAerialRefuellingPointTypes_reference, &stage.CodeAerialRefuellingPointTypes_instance, &stage.CodeAerialRefuellingPointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAerialRefuellingPrefixTypes_reference, &stage.CodeAerialRefuellingPrefixTypes_instance, &stage.CodeAerialRefuellingPrefixTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAerialRefuellingTypes_reference, &stage.CodeAerialRefuellingTypes_instance, &stage.CodeAerialRefuellingTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAircraftCategoryTypes_reference, &stage.CodeAircraftCategoryTypes_instance, &stage.CodeAircraftCategoryTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAircraftEngineNumberTypes_reference, &stage.CodeAircraftEngineNumberTypes_instance, &stage.CodeAircraftEngineNumberTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAircraftEngineTypes_reference, &stage.CodeAircraftEngineTypes_instance, &stage.CodeAircraftEngineTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAircraftICAOTypes_reference, &stage.CodeAircraftICAOTypes_instance, &stage.CodeAircraftICAOTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAircraftTypes_reference, &stage.CodeAircraftTypes_instance, &stage.CodeAircraftTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAircraftWingspanClassTypes_reference, &stage.CodeAircraftWingspanClassTypes_instance, &stage.CodeAircraftWingspanClassTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAltitudeAdjustmentTypes_reference, &stage.CodeAltitudeAdjustmentTypes_instance, &stage.CodeAltitudeAdjustmentTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAltitudeUseTypes_reference, &stage.CodeAltitudeUseTypes_instance, &stage.CodeAltitudeUseTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeAuthorityTypes_reference, &stage.CodeAuthorityTypes_instance, &stage.CodeAuthorityTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeCardinalDirectionTypes_reference, &stage.CodeCardinalDirectionTypes_instance, &stage.CodeCardinalDirectionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeCommunicationModeTypes_reference, &stage.CodeCommunicationModeTypes_instance, &stage.CodeCommunicationModeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeComparisonTypes_reference, &stage.CodeComparisonTypes_instance, &stage.CodeComparisonTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeCourseTypes_reference, &stage.CodeCourseTypes_instance, &stage.CodeCourseTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeDayTypes_reference, &stage.CodeDayTypes_instance, &stage.CodeDayTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeDirectionTurnTypes_reference, &stage.CodeDirectionTurnTypes_instance, &stage.CodeDirectionTurnTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeDirectionTypes_reference, &stage.CodeDirectionTypes_instance, &stage.CodeDirectionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeEquipmentAntiCollisionTypes_reference, &stage.CodeEquipmentAntiCollisionTypes_instance, &stage.CodeEquipmentAntiCollisionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlightOriginTypes_reference, &stage.CodeFlightOriginTypes_instance, &stage.CodeFlightOriginTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlightPurposeTypes_reference, &stage.CodeFlightPurposeTypes_instance, &stage.CodeFlightPurposeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlightRestrictionDesignatorTypes_reference, &stage.CodeFlightRestrictionDesignatorTypes_instance, &stage.CodeFlightRestrictionDesignatorTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlightRestrictionTypes_reference, &stage.CodeFlightRestrictionTypes_instance, &stage.CodeFlightRestrictionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlightRuleTypes_reference, &stage.CodeFlightRuleTypes_instance, &stage.CodeFlightRuleTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlightStatusTypes_reference, &stage.CodeFlightStatusTypes_instance, &stage.CodeFlightStatusTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlightTypes_reference, &stage.CodeFlightTypes_instance, &stage.CodeFlightTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFlowConditionOperationTypes_reference, &stage.CodeFlowConditionOperationTypes_instance, &stage.CodeFlowConditionOperationTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeFreeFlightTypes_reference, &stage.CodeFreeFlightTypes_instance, &stage.CodeFreeFlightTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeLevelTypes_reference, &stage.CodeLevelTypes_instance, &stage.CodeLevelTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeLocationQualifierTypes_reference, &stage.CodeLocationQualifierTypes_instance, &stage.CodeLocationQualifierTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeMeteoConditionsTypes_reference, &stage.CodeMeteoConditionsTypes_instance, &stage.CodeMeteoConditionsTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeMilitaryRoutePointTypes_reference, &stage.CodeMilitaryRoutePointTypes_instance, &stage.CodeMilitaryRoutePointTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeMilitaryStatusTypes_reference, &stage.CodeMilitaryStatusTypes_instance, &stage.CodeMilitaryStatusTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeMilitaryTrainingTypes_reference, &stage.CodeMilitaryTrainingTypes_instance, &stage.CodeMilitaryTrainingTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeNavigationEquipmentTypes_reference, &stage.CodeNavigationEquipmentTypes_instance, &stage.CodeNavigationEquipmentTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeNavigationSpecificationTypes_reference, &stage.CodeNavigationSpecificationTypes_instance, &stage.CodeNavigationSpecificationTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeNotePurposeTypes_reference, &stage.CodeNotePurposeTypes_instance, &stage.CodeNotePurposeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeObstacleAssessmentSurfaceTypes_reference, &stage.CodeObstacleAssessmentSurfaceTypes_instance, &stage.CodeObstacleAssessmentSurfaceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeObstructionIdSurfaceZoneTypes_reference, &stage.CodeObstructionIdSurfaceZoneTypes_instance, &stage.CodeObstructionIdSurfaceZoneTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRNPTypes_reference, &stage.CodeRNPTypes_instance, &stage.CodeRNPTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRVSMPointRoleTypes_reference, &stage.CodeRVSMPointRoleTypes_instance, &stage.CodeRVSMPointRoleTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRVSMTypes_reference, &stage.CodeRVSMTypes_instance, &stage.CodeRVSMTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeReferenceRoleTypes_reference, &stage.CodeReferenceRoleTypes_instance, &stage.CodeReferenceRoleTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteAvailabilityTypes_reference, &stage.CodeRouteAvailabilityTypes_instance, &stage.CodeRouteAvailabilityTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteDesignatorLetterTypes_reference, &stage.CodeRouteDesignatorLetterTypes_instance, &stage.CodeRouteDesignatorLetterTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteDesignatorPrefixTypes_reference, &stage.CodeRouteDesignatorPrefixTypes_instance, &stage.CodeRouteDesignatorPrefixTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteDesignatorSuffixTypes_reference, &stage.CodeRouteDesignatorSuffixTypes_instance, &stage.CodeRouteDesignatorSuffixTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteNavigationTypes_reference, &stage.CodeRouteNavigationTypes_instance, &stage.CodeRouteNavigationTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteOriginTypes_reference, &stage.CodeRouteOriginTypes_instance, &stage.CodeRouteOriginTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteSegmentPathTypes_reference, &stage.CodeRouteSegmentPathTypes_instance, &stage.CodeRouteSegmentPathTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRouteTypes_reference, &stage.CodeRouteTypes_instance, &stage.CodeRouteTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRuleProcedureTitleTypes_reference, &stage.CodeRuleProcedureTitleTypes_instance, &stage.CodeRuleProcedureTitleTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeRuleProcedureTypes_reference, &stage.CodeRuleProcedureTypes_instance, &stage.CodeRuleProcedureTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeSideTypes_reference, &stage.CodeSideTypes_instance, &stage.CodeSideTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeSpeedReferenceTypes_reference, &stage.CodeSpeedReferenceTypes_instance, &stage.CodeSpeedReferenceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeTACANChannelTypes_reference, &stage.CodeTACANChannelTypes_instance, &stage.CodeTACANChannelTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeTelecomNetworkTypes_reference, &stage.CodeTelecomNetworkTypes_instance, &stage.CodeTelecomNetworkTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeTimeEventCombinationTypes_reference, &stage.CodeTimeEventCombinationTypes_instance, &stage.CodeTimeEventCombinationTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeTimeEventTypes_reference, &stage.CodeTimeEventTypes_instance, &stage.CodeTimeEventTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeTimeReferenceTypes_reference, &stage.CodeTimeReferenceTypes_instance, &stage.CodeTimeReferenceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeTransponderTypes_reference, &stage.CodeTransponderTypes_instance, &stage.CodeTransponderTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeUpperAlphaTypes_reference, &stage.CodeUpperAlphaTypes_instance, &stage.CodeUpperAlphaTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeValueInterpretationTypes_reference, &stage.CodeValueInterpretationTypes_instance, &stage.CodeValueInterpretationTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeVerticalDatumTypes_reference, &stage.CodeVerticalDatumTypes_instance, &stage.CodeVerticalDatumTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeVerticalReferenceTypes_reference, &stage.CodeVerticalReferenceTypes_instance, &stage.CodeVerticalReferenceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeWakeTurbulenceTypes_reference, &stage.CodeWakeTurbulenceTypes_instance, &stage.CodeWakeTurbulenceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.CodeYesNoTypes_reference, &stage.CodeYesNoTypes_instance, &stage.CodeYesNoTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.DateMonthDayTypes_reference, &stage.DateMonthDayTypes_instance, &stage.DateMonthDayTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoNumberTypes_reference, &stage.NoNumberTypes_instance, &stage.NoNumberTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoSequenceTypes_reference, &stage.NoSequenceTypes_instance, &stage.NoSequenceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TextAddressTypes_reference, &stage.TextAddressTypes_instance, &stage.TextAddressTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TextDesignatorTypes_reference, &stage.TextDesignatorTypes_instance, &stage.TextDesignatorTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TextInstructionTypes_reference, &stage.TextInstructionTypes_instance, &stage.TextInstructionTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TextNameTypes_reference, &stage.TextNameTypes_instance, &stage.TextNameTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TextNoteTypes_reference, &stage.TextNoteTypes_instance, &stage.TextNoteTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TextPhoneTypes_reference, &stage.TextPhoneTypes_instance, &stage.TextPhoneTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TextPropertyNameTypes_reference, &stage.TextPropertyNameTypes_instance, &stage.TextPropertyNameTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.TimeTypes_reference, &stage.TimeTypes_instance, &stage.TimeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValAngleTypes_reference, &stage.ValAngleTypes_instance, &stage.ValAngleTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValBearingTypes_reference, &stage.ValBearingTypes_instance, &stage.ValBearingTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValDistanceSignedTypes_reference, &stage.ValDistanceSignedTypes_instance, &stage.ValDistanceSignedTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValDistanceTypes_reference, &stage.ValDistanceTypes_instance, &stage.ValDistanceTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValDistanceVerticalTypes_reference, &stage.ValDistanceVerticalTypes_instance, &stage.ValDistanceVerticalTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValDurationTypes_reference, &stage.ValDurationTypes_instance, &stage.ValDurationTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValSlopeTypes_reference, &stage.ValSlopeTypes_instance, &stage.ValSlopeTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValSpeedTypes_reference, &stage.ValSpeedTypes_instance, &stage.ValSpeedTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.ValWeightTypes_reference, &stage.ValWeightTypes_instance, &stage.ValWeightTypes_referenceOrder)
+
+	__gong__clearReferences(&stage.XHTMLTypes_reference, &stage.XHTMLTypes_instance, &stage.XHTMLTypes_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.CodeATCReportingTypes, stage.CodeATCReportingType_stagedOrder, stage.CodeATCReportingType_orderStaged, &stage.CodeATCReportingTypeOrder, "aixmdatatypes", "CodeATCReportingType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAerialRefuellingPointTypes, stage.CodeAerialRefuellingPointType_stagedOrder, stage.CodeAerialRefuellingPointType_orderStaged, &stage.CodeAerialRefuellingPointTypeOrder, "aixmdatatypes", "CodeAerialRefuellingPointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAerialRefuellingPrefixTypes, stage.CodeAerialRefuellingPrefixType_stagedOrder, stage.CodeAerialRefuellingPrefixType_orderStaged, &stage.CodeAerialRefuellingPrefixTypeOrder, "aixmdatatypes", "CodeAerialRefuellingPrefixType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAerialRefuellingTypes, stage.CodeAerialRefuellingType_stagedOrder, stage.CodeAerialRefuellingType_orderStaged, &stage.CodeAerialRefuellingTypeOrder, "aixmdatatypes", "CodeAerialRefuellingType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAircraftCategoryTypes, stage.CodeAircraftCategoryType_stagedOrder, stage.CodeAircraftCategoryType_orderStaged, &stage.CodeAircraftCategoryTypeOrder, "aixmdatatypes", "CodeAircraftCategoryType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAircraftEngineNumberTypes, stage.CodeAircraftEngineNumberType_stagedOrder, stage.CodeAircraftEngineNumberType_orderStaged, &stage.CodeAircraftEngineNumberTypeOrder, "aixmdatatypes", "CodeAircraftEngineNumberType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAircraftEngineTypes, stage.CodeAircraftEngineType_stagedOrder, stage.CodeAircraftEngineType_orderStaged, &stage.CodeAircraftEngineTypeOrder, "aixmdatatypes", "CodeAircraftEngineType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAircraftICAOTypes, stage.CodeAircraftICAOType_stagedOrder, stage.CodeAircraftICAOType_orderStaged, &stage.CodeAircraftICAOTypeOrder, "aixmdatatypes", "CodeAircraftICAOType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAircraftTypes, stage.CodeAircraftType_stagedOrder, stage.CodeAircraftType_orderStaged, &stage.CodeAircraftTypeOrder, "aixmdatatypes", "CodeAircraftType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAircraftWingspanClassTypes, stage.CodeAircraftWingspanClassType_stagedOrder, stage.CodeAircraftWingspanClassType_orderStaged, &stage.CodeAircraftWingspanClassTypeOrder, "aixmdatatypes", "CodeAircraftWingspanClassType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAltitudeAdjustmentTypes, stage.CodeAltitudeAdjustmentType_stagedOrder, stage.CodeAltitudeAdjustmentType_orderStaged, &stage.CodeAltitudeAdjustmentTypeOrder, "aixmdatatypes", "CodeAltitudeAdjustmentType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAltitudeUseTypes, stage.CodeAltitudeUseType_stagedOrder, stage.CodeAltitudeUseType_orderStaged, &stage.CodeAltitudeUseTypeOrder, "aixmdatatypes", "CodeAltitudeUseType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeAuthorityTypes, stage.CodeAuthorityType_stagedOrder, stage.CodeAuthorityType_orderStaged, &stage.CodeAuthorityTypeOrder, "aixmdatatypes", "CodeAuthorityType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeCardinalDirectionTypes, stage.CodeCardinalDirectionType_stagedOrder, stage.CodeCardinalDirectionType_orderStaged, &stage.CodeCardinalDirectionTypeOrder, "aixmdatatypes", "CodeCardinalDirectionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeCommunicationModeTypes, stage.CodeCommunicationModeType_stagedOrder, stage.CodeCommunicationModeType_orderStaged, &stage.CodeCommunicationModeTypeOrder, "aixmdatatypes", "CodeCommunicationModeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeComparisonTypes, stage.CodeComparisonType_stagedOrder, stage.CodeComparisonType_orderStaged, &stage.CodeComparisonTypeOrder, "aixmdatatypes", "CodeComparisonType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeCourseTypes, stage.CodeCourseType_stagedOrder, stage.CodeCourseType_orderStaged, &stage.CodeCourseTypeOrder, "aixmdatatypes", "CodeCourseType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeDayTypes, stage.CodeDayType_stagedOrder, stage.CodeDayType_orderStaged, &stage.CodeDayTypeOrder, "aixmdatatypes", "CodeDayType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeDirectionTurnTypes, stage.CodeDirectionTurnType_stagedOrder, stage.CodeDirectionTurnType_orderStaged, &stage.CodeDirectionTurnTypeOrder, "aixmdatatypes", "CodeDirectionTurnType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeDirectionTypes, stage.CodeDirectionType_stagedOrder, stage.CodeDirectionType_orderStaged, &stage.CodeDirectionTypeOrder, "aixmdatatypes", "CodeDirectionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeEquipmentAntiCollisionTypes, stage.CodeEquipmentAntiCollisionType_stagedOrder, stage.CodeEquipmentAntiCollisionType_orderStaged, &stage.CodeEquipmentAntiCollisionTypeOrder, "aixmdatatypes", "CodeEquipmentAntiCollisionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlightOriginTypes, stage.CodeFlightOriginType_stagedOrder, stage.CodeFlightOriginType_orderStaged, &stage.CodeFlightOriginTypeOrder, "aixmdatatypes", "CodeFlightOriginType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlightPurposeTypes, stage.CodeFlightPurposeType_stagedOrder, stage.CodeFlightPurposeType_orderStaged, &stage.CodeFlightPurposeTypeOrder, "aixmdatatypes", "CodeFlightPurposeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlightRestrictionDesignatorTypes, stage.CodeFlightRestrictionDesignatorType_stagedOrder, stage.CodeFlightRestrictionDesignatorType_orderStaged, &stage.CodeFlightRestrictionDesignatorTypeOrder, "aixmdatatypes", "CodeFlightRestrictionDesignatorType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlightRestrictionTypes, stage.CodeFlightRestrictionType_stagedOrder, stage.CodeFlightRestrictionType_orderStaged, &stage.CodeFlightRestrictionTypeOrder, "aixmdatatypes", "CodeFlightRestrictionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlightRuleTypes, stage.CodeFlightRuleType_stagedOrder, stage.CodeFlightRuleType_orderStaged, &stage.CodeFlightRuleTypeOrder, "aixmdatatypes", "CodeFlightRuleType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlightStatusTypes, stage.CodeFlightStatusType_stagedOrder, stage.CodeFlightStatusType_orderStaged, &stage.CodeFlightStatusTypeOrder, "aixmdatatypes", "CodeFlightStatusType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlightTypes, stage.CodeFlightType_stagedOrder, stage.CodeFlightType_orderStaged, &stage.CodeFlightTypeOrder, "aixmdatatypes", "CodeFlightType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFlowConditionOperationTypes, stage.CodeFlowConditionOperationType_stagedOrder, stage.CodeFlowConditionOperationType_orderStaged, &stage.CodeFlowConditionOperationTypeOrder, "aixmdatatypes", "CodeFlowConditionOperationType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeFreeFlightTypes, stage.CodeFreeFlightType_stagedOrder, stage.CodeFreeFlightType_orderStaged, &stage.CodeFreeFlightTypeOrder, "aixmdatatypes", "CodeFreeFlightType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeLevelTypes, stage.CodeLevelType_stagedOrder, stage.CodeLevelType_orderStaged, &stage.CodeLevelTypeOrder, "aixmdatatypes", "CodeLevelType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeLocationQualifierTypes, stage.CodeLocationQualifierType_stagedOrder, stage.CodeLocationQualifierType_orderStaged, &stage.CodeLocationQualifierTypeOrder, "aixmdatatypes", "CodeLocationQualifierType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeMeteoConditionsTypes, stage.CodeMeteoConditionsType_stagedOrder, stage.CodeMeteoConditionsType_orderStaged, &stage.CodeMeteoConditionsTypeOrder, "aixmdatatypes", "CodeMeteoConditionsType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeMilitaryRoutePointTypes, stage.CodeMilitaryRoutePointType_stagedOrder, stage.CodeMilitaryRoutePointType_orderStaged, &stage.CodeMilitaryRoutePointTypeOrder, "aixmdatatypes", "CodeMilitaryRoutePointType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeMilitaryStatusTypes, stage.CodeMilitaryStatusType_stagedOrder, stage.CodeMilitaryStatusType_orderStaged, &stage.CodeMilitaryStatusTypeOrder, "aixmdatatypes", "CodeMilitaryStatusType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeMilitaryTrainingTypes, stage.CodeMilitaryTrainingType_stagedOrder, stage.CodeMilitaryTrainingType_orderStaged, &stage.CodeMilitaryTrainingTypeOrder, "aixmdatatypes", "CodeMilitaryTrainingType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeNavigationEquipmentTypes, stage.CodeNavigationEquipmentType_stagedOrder, stage.CodeNavigationEquipmentType_orderStaged, &stage.CodeNavigationEquipmentTypeOrder, "aixmdatatypes", "CodeNavigationEquipmentType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeNavigationSpecificationTypes, stage.CodeNavigationSpecificationType_stagedOrder, stage.CodeNavigationSpecificationType_orderStaged, &stage.CodeNavigationSpecificationTypeOrder, "aixmdatatypes", "CodeNavigationSpecificationType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeNotePurposeTypes, stage.CodeNotePurposeType_stagedOrder, stage.CodeNotePurposeType_orderStaged, &stage.CodeNotePurposeTypeOrder, "aixmdatatypes", "CodeNotePurposeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeObstacleAssessmentSurfaceTypes, stage.CodeObstacleAssessmentSurfaceType_stagedOrder, stage.CodeObstacleAssessmentSurfaceType_orderStaged, &stage.CodeObstacleAssessmentSurfaceTypeOrder, "aixmdatatypes", "CodeObstacleAssessmentSurfaceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeObstructionIdSurfaceZoneTypes, stage.CodeObstructionIdSurfaceZoneType_stagedOrder, stage.CodeObstructionIdSurfaceZoneType_orderStaged, &stage.CodeObstructionIdSurfaceZoneTypeOrder, "aixmdatatypes", "CodeObstructionIdSurfaceZoneType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRNPTypes, stage.CodeRNPType_stagedOrder, stage.CodeRNPType_orderStaged, &stage.CodeRNPTypeOrder, "aixmdatatypes", "CodeRNPType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRVSMPointRoleTypes, stage.CodeRVSMPointRoleType_stagedOrder, stage.CodeRVSMPointRoleType_orderStaged, &stage.CodeRVSMPointRoleTypeOrder, "aixmdatatypes", "CodeRVSMPointRoleType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRVSMTypes, stage.CodeRVSMType_stagedOrder, stage.CodeRVSMType_orderStaged, &stage.CodeRVSMTypeOrder, "aixmdatatypes", "CodeRVSMType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeReferenceRoleTypes, stage.CodeReferenceRoleType_stagedOrder, stage.CodeReferenceRoleType_orderStaged, &stage.CodeReferenceRoleTypeOrder, "aixmdatatypes", "CodeReferenceRoleType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteAvailabilityTypes, stage.CodeRouteAvailabilityType_stagedOrder, stage.CodeRouteAvailabilityType_orderStaged, &stage.CodeRouteAvailabilityTypeOrder, "aixmdatatypes", "CodeRouteAvailabilityType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteDesignatorLetterTypes, stage.CodeRouteDesignatorLetterType_stagedOrder, stage.CodeRouteDesignatorLetterType_orderStaged, &stage.CodeRouteDesignatorLetterTypeOrder, "aixmdatatypes", "CodeRouteDesignatorLetterType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteDesignatorPrefixTypes, stage.CodeRouteDesignatorPrefixType_stagedOrder, stage.CodeRouteDesignatorPrefixType_orderStaged, &stage.CodeRouteDesignatorPrefixTypeOrder, "aixmdatatypes", "CodeRouteDesignatorPrefixType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteDesignatorSuffixTypes, stage.CodeRouteDesignatorSuffixType_stagedOrder, stage.CodeRouteDesignatorSuffixType_orderStaged, &stage.CodeRouteDesignatorSuffixTypeOrder, "aixmdatatypes", "CodeRouteDesignatorSuffixType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteNavigationTypes, stage.CodeRouteNavigationType_stagedOrder, stage.CodeRouteNavigationType_orderStaged, &stage.CodeRouteNavigationTypeOrder, "aixmdatatypes", "CodeRouteNavigationType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteOriginTypes, stage.CodeRouteOriginType_stagedOrder, stage.CodeRouteOriginType_orderStaged, &stage.CodeRouteOriginTypeOrder, "aixmdatatypes", "CodeRouteOriginType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteSegmentPathTypes, stage.CodeRouteSegmentPathType_stagedOrder, stage.CodeRouteSegmentPathType_orderStaged, &stage.CodeRouteSegmentPathTypeOrder, "aixmdatatypes", "CodeRouteSegmentPathType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRouteTypes, stage.CodeRouteType_stagedOrder, stage.CodeRouteType_orderStaged, &stage.CodeRouteTypeOrder, "aixmdatatypes", "CodeRouteType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRuleProcedureTitleTypes, stage.CodeRuleProcedureTitleType_stagedOrder, stage.CodeRuleProcedureTitleType_orderStaged, &stage.CodeRuleProcedureTitleTypeOrder, "aixmdatatypes", "CodeRuleProcedureTitleType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeRuleProcedureTypes, stage.CodeRuleProcedureType_stagedOrder, stage.CodeRuleProcedureType_orderStaged, &stage.CodeRuleProcedureTypeOrder, "aixmdatatypes", "CodeRuleProcedureType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeSideTypes, stage.CodeSideType_stagedOrder, stage.CodeSideType_orderStaged, &stage.CodeSideTypeOrder, "aixmdatatypes", "CodeSideType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeSpeedReferenceTypes, stage.CodeSpeedReferenceType_stagedOrder, stage.CodeSpeedReferenceType_orderStaged, &stage.CodeSpeedReferenceTypeOrder, "aixmdatatypes", "CodeSpeedReferenceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeTACANChannelTypes, stage.CodeTACANChannelType_stagedOrder, stage.CodeTACANChannelType_orderStaged, &stage.CodeTACANChannelTypeOrder, "aixmdatatypes", "CodeTACANChannelType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeTelecomNetworkTypes, stage.CodeTelecomNetworkType_stagedOrder, stage.CodeTelecomNetworkType_orderStaged, &stage.CodeTelecomNetworkTypeOrder, "aixmdatatypes", "CodeTelecomNetworkType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeTimeEventCombinationTypes, stage.CodeTimeEventCombinationType_stagedOrder, stage.CodeTimeEventCombinationType_orderStaged, &stage.CodeTimeEventCombinationTypeOrder, "aixmdatatypes", "CodeTimeEventCombinationType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeTimeEventTypes, stage.CodeTimeEventType_stagedOrder, stage.CodeTimeEventType_orderStaged, &stage.CodeTimeEventTypeOrder, "aixmdatatypes", "CodeTimeEventType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeTimeReferenceTypes, stage.CodeTimeReferenceType_stagedOrder, stage.CodeTimeReferenceType_orderStaged, &stage.CodeTimeReferenceTypeOrder, "aixmdatatypes", "CodeTimeReferenceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeTransponderTypes, stage.CodeTransponderType_stagedOrder, stage.CodeTransponderType_orderStaged, &stage.CodeTransponderTypeOrder, "aixmdatatypes", "CodeTransponderType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeUpperAlphaTypes, stage.CodeUpperAlphaType_stagedOrder, stage.CodeUpperAlphaType_orderStaged, &stage.CodeUpperAlphaTypeOrder, "aixmdatatypes", "CodeUpperAlphaType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeValueInterpretationTypes, stage.CodeValueInterpretationType_stagedOrder, stage.CodeValueInterpretationType_orderStaged, &stage.CodeValueInterpretationTypeOrder, "aixmdatatypes", "CodeValueInterpretationType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeVerticalDatumTypes, stage.CodeVerticalDatumType_stagedOrder, stage.CodeVerticalDatumType_orderStaged, &stage.CodeVerticalDatumTypeOrder, "aixmdatatypes", "CodeVerticalDatumType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeVerticalReferenceTypes, stage.CodeVerticalReferenceType_stagedOrder, stage.CodeVerticalReferenceType_orderStaged, &stage.CodeVerticalReferenceTypeOrder, "aixmdatatypes", "CodeVerticalReferenceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeWakeTurbulenceTypes, stage.CodeWakeTurbulenceType_stagedOrder, stage.CodeWakeTurbulenceType_orderStaged, &stage.CodeWakeTurbulenceTypeOrder, "aixmdatatypes", "CodeWakeTurbulenceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CodeYesNoTypes, stage.CodeYesNoType_stagedOrder, stage.CodeYesNoType_orderStaged, &stage.CodeYesNoTypeOrder, "aixmdatatypes", "CodeYesNoType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DateMonthDayTypes, stage.DateMonthDayType_stagedOrder, stage.DateMonthDayType_orderStaged, &stage.DateMonthDayTypeOrder, "aixmdatatypes", "DateMonthDayType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoNumberTypes, stage.NoNumberType_stagedOrder, stage.NoNumberType_orderStaged, &stage.NoNumberTypeOrder, "aixmdatatypes", "NoNumberType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoSequenceTypes, stage.NoSequenceType_stagedOrder, stage.NoSequenceType_orderStaged, &stage.NoSequenceTypeOrder, "aixmdatatypes", "NoSequenceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TextAddressTypes, stage.TextAddressType_stagedOrder, stage.TextAddressType_orderStaged, &stage.TextAddressTypeOrder, "aixmdatatypes", "TextAddressType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TextDesignatorTypes, stage.TextDesignatorType_stagedOrder, stage.TextDesignatorType_orderStaged, &stage.TextDesignatorTypeOrder, "aixmdatatypes", "TextDesignatorType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TextInstructionTypes, stage.TextInstructionType_stagedOrder, stage.TextInstructionType_orderStaged, &stage.TextInstructionTypeOrder, "aixmdatatypes", "TextInstructionType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TextNameTypes, stage.TextNameType_stagedOrder, stage.TextNameType_orderStaged, &stage.TextNameTypeOrder, "aixmdatatypes", "TextNameType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TextNoteTypes, stage.TextNoteType_stagedOrder, stage.TextNoteType_orderStaged, &stage.TextNoteTypeOrder, "aixmdatatypes", "TextNoteType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TextPhoneTypes, stage.TextPhoneType_stagedOrder, stage.TextPhoneType_orderStaged, &stage.TextPhoneTypeOrder, "aixmdatatypes", "TextPhoneType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TextPropertyNameTypes, stage.TextPropertyNameType_stagedOrder, stage.TextPropertyNameType_orderStaged, &stage.TextPropertyNameTypeOrder, "aixmdatatypes", "TextPropertyNameType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TimeTypes, stage.TimeType_stagedOrder, stage.TimeType_orderStaged, &stage.TimeTypeOrder, "aixmdatatypes", "TimeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValAngleTypes, stage.ValAngleType_stagedOrder, stage.ValAngleType_orderStaged, &stage.ValAngleTypeOrder, "aixmdatatypes", "ValAngleType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValBearingTypes, stage.ValBearingType_stagedOrder, stage.ValBearingType_orderStaged, &stage.ValBearingTypeOrder, "aixmdatatypes", "ValBearingType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValDistanceSignedTypes, stage.ValDistanceSignedType_stagedOrder, stage.ValDistanceSignedType_orderStaged, &stage.ValDistanceSignedTypeOrder, "aixmdatatypes", "ValDistanceSignedType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValDistanceTypes, stage.ValDistanceType_stagedOrder, stage.ValDistanceType_orderStaged, &stage.ValDistanceTypeOrder, "aixmdatatypes", "ValDistanceType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValDistanceVerticalTypes, stage.ValDistanceVerticalType_stagedOrder, stage.ValDistanceVerticalType_orderStaged, &stage.ValDistanceVerticalTypeOrder, "aixmdatatypes", "ValDistanceVerticalType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValDurationTypes, stage.ValDurationType_stagedOrder, stage.ValDurationType_orderStaged, &stage.ValDurationTypeOrder, "aixmdatatypes", "ValDurationType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValSlopeTypes, stage.ValSlopeType_stagedOrder, stage.ValSlopeType_orderStaged, &stage.ValSlopeTypeOrder, "aixmdatatypes", "ValSlopeType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValSpeedTypes, stage.ValSpeedType_stagedOrder, stage.ValSpeedType_orderStaged, &stage.ValSpeedTypeOrder, "aixmdatatypes", "ValSpeedType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ValWeightTypes, stage.ValWeightType_stagedOrder, stage.ValWeightType_orderStaged, &stage.ValWeightTypeOrder, "aixmdatatypes", "ValWeightType", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XHTMLTypes, stage.XHTMLType_stagedOrder, stage.XHTMLType_orderStaged, &stage.XHTMLTypeOrder, "aixmdatatypes", "XHTMLType", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.CodeATCReportingTypeOrder = __gong__recomputeOrder(stage.CodeATCReportingType_stagedOrder)
+	stage.CodeATCReportingTypeOrder = __gong__recomputeOrder(stage, stage.CodeATCReportingType_stagedOrder)
 
-	stage.CodeAerialRefuellingPointTypeOrder = __gong__recomputeOrder(stage.CodeAerialRefuellingPointType_stagedOrder)
+	stage.CodeAerialRefuellingPointTypeOrder = __gong__recomputeOrder(stage, stage.CodeAerialRefuellingPointType_stagedOrder)
 
-	stage.CodeAerialRefuellingPrefixTypeOrder = __gong__recomputeOrder(stage.CodeAerialRefuellingPrefixType_stagedOrder)
+	stage.CodeAerialRefuellingPrefixTypeOrder = __gong__recomputeOrder(stage, stage.CodeAerialRefuellingPrefixType_stagedOrder)
 
-	stage.CodeAerialRefuellingTypeOrder = __gong__recomputeOrder(stage.CodeAerialRefuellingType_stagedOrder)
+	stage.CodeAerialRefuellingTypeOrder = __gong__recomputeOrder(stage, stage.CodeAerialRefuellingType_stagedOrder)
 
-	stage.CodeAircraftCategoryTypeOrder = __gong__recomputeOrder(stage.CodeAircraftCategoryType_stagedOrder)
+	stage.CodeAircraftCategoryTypeOrder = __gong__recomputeOrder(stage, stage.CodeAircraftCategoryType_stagedOrder)
 
-	stage.CodeAircraftEngineNumberTypeOrder = __gong__recomputeOrder(stage.CodeAircraftEngineNumberType_stagedOrder)
+	stage.CodeAircraftEngineNumberTypeOrder = __gong__recomputeOrder(stage, stage.CodeAircraftEngineNumberType_stagedOrder)
 
-	stage.CodeAircraftEngineTypeOrder = __gong__recomputeOrder(stage.CodeAircraftEngineType_stagedOrder)
+	stage.CodeAircraftEngineTypeOrder = __gong__recomputeOrder(stage, stage.CodeAircraftEngineType_stagedOrder)
 
-	stage.CodeAircraftICAOTypeOrder = __gong__recomputeOrder(stage.CodeAircraftICAOType_stagedOrder)
+	stage.CodeAircraftICAOTypeOrder = __gong__recomputeOrder(stage, stage.CodeAircraftICAOType_stagedOrder)
 
-	stage.CodeAircraftTypeOrder = __gong__recomputeOrder(stage.CodeAircraftType_stagedOrder)
+	stage.CodeAircraftTypeOrder = __gong__recomputeOrder(stage, stage.CodeAircraftType_stagedOrder)
 
-	stage.CodeAircraftWingspanClassTypeOrder = __gong__recomputeOrder(stage.CodeAircraftWingspanClassType_stagedOrder)
+	stage.CodeAircraftWingspanClassTypeOrder = __gong__recomputeOrder(stage, stage.CodeAircraftWingspanClassType_stagedOrder)
 
-	stage.CodeAltitudeAdjustmentTypeOrder = __gong__recomputeOrder(stage.CodeAltitudeAdjustmentType_stagedOrder)
+	stage.CodeAltitudeAdjustmentTypeOrder = __gong__recomputeOrder(stage, stage.CodeAltitudeAdjustmentType_stagedOrder)
 
-	stage.CodeAltitudeUseTypeOrder = __gong__recomputeOrder(stage.CodeAltitudeUseType_stagedOrder)
+	stage.CodeAltitudeUseTypeOrder = __gong__recomputeOrder(stage, stage.CodeAltitudeUseType_stagedOrder)
 
-	stage.CodeAuthorityTypeOrder = __gong__recomputeOrder(stage.CodeAuthorityType_stagedOrder)
+	stage.CodeAuthorityTypeOrder = __gong__recomputeOrder(stage, stage.CodeAuthorityType_stagedOrder)
 
-	stage.CodeCardinalDirectionTypeOrder = __gong__recomputeOrder(stage.CodeCardinalDirectionType_stagedOrder)
+	stage.CodeCardinalDirectionTypeOrder = __gong__recomputeOrder(stage, stage.CodeCardinalDirectionType_stagedOrder)
 
-	stage.CodeCommunicationModeTypeOrder = __gong__recomputeOrder(stage.CodeCommunicationModeType_stagedOrder)
+	stage.CodeCommunicationModeTypeOrder = __gong__recomputeOrder(stage, stage.CodeCommunicationModeType_stagedOrder)
 
-	stage.CodeComparisonTypeOrder = __gong__recomputeOrder(stage.CodeComparisonType_stagedOrder)
+	stage.CodeComparisonTypeOrder = __gong__recomputeOrder(stage, stage.CodeComparisonType_stagedOrder)
 
-	stage.CodeCourseTypeOrder = __gong__recomputeOrder(stage.CodeCourseType_stagedOrder)
+	stage.CodeCourseTypeOrder = __gong__recomputeOrder(stage, stage.CodeCourseType_stagedOrder)
 
-	stage.CodeDayTypeOrder = __gong__recomputeOrder(stage.CodeDayType_stagedOrder)
+	stage.CodeDayTypeOrder = __gong__recomputeOrder(stage, stage.CodeDayType_stagedOrder)
 
-	stage.CodeDirectionTurnTypeOrder = __gong__recomputeOrder(stage.CodeDirectionTurnType_stagedOrder)
+	stage.CodeDirectionTurnTypeOrder = __gong__recomputeOrder(stage, stage.CodeDirectionTurnType_stagedOrder)
 
-	stage.CodeDirectionTypeOrder = __gong__recomputeOrder(stage.CodeDirectionType_stagedOrder)
+	stage.CodeDirectionTypeOrder = __gong__recomputeOrder(stage, stage.CodeDirectionType_stagedOrder)
 
-	stage.CodeEquipmentAntiCollisionTypeOrder = __gong__recomputeOrder(stage.CodeEquipmentAntiCollisionType_stagedOrder)
+	stage.CodeEquipmentAntiCollisionTypeOrder = __gong__recomputeOrder(stage, stage.CodeEquipmentAntiCollisionType_stagedOrder)
 
-	stage.CodeFlightOriginTypeOrder = __gong__recomputeOrder(stage.CodeFlightOriginType_stagedOrder)
+	stage.CodeFlightOriginTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlightOriginType_stagedOrder)
 
-	stage.CodeFlightPurposeTypeOrder = __gong__recomputeOrder(stage.CodeFlightPurposeType_stagedOrder)
+	stage.CodeFlightPurposeTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlightPurposeType_stagedOrder)
 
-	stage.CodeFlightRestrictionDesignatorTypeOrder = __gong__recomputeOrder(stage.CodeFlightRestrictionDesignatorType_stagedOrder)
+	stage.CodeFlightRestrictionDesignatorTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlightRestrictionDesignatorType_stagedOrder)
 
-	stage.CodeFlightRestrictionTypeOrder = __gong__recomputeOrder(stage.CodeFlightRestrictionType_stagedOrder)
+	stage.CodeFlightRestrictionTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlightRestrictionType_stagedOrder)
 
-	stage.CodeFlightRuleTypeOrder = __gong__recomputeOrder(stage.CodeFlightRuleType_stagedOrder)
+	stage.CodeFlightRuleTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlightRuleType_stagedOrder)
 
-	stage.CodeFlightStatusTypeOrder = __gong__recomputeOrder(stage.CodeFlightStatusType_stagedOrder)
+	stage.CodeFlightStatusTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlightStatusType_stagedOrder)
 
-	stage.CodeFlightTypeOrder = __gong__recomputeOrder(stage.CodeFlightType_stagedOrder)
+	stage.CodeFlightTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlightType_stagedOrder)
 
-	stage.CodeFlowConditionOperationTypeOrder = __gong__recomputeOrder(stage.CodeFlowConditionOperationType_stagedOrder)
+	stage.CodeFlowConditionOperationTypeOrder = __gong__recomputeOrder(stage, stage.CodeFlowConditionOperationType_stagedOrder)
 
-	stage.CodeFreeFlightTypeOrder = __gong__recomputeOrder(stage.CodeFreeFlightType_stagedOrder)
+	stage.CodeFreeFlightTypeOrder = __gong__recomputeOrder(stage, stage.CodeFreeFlightType_stagedOrder)
 
-	stage.CodeLevelTypeOrder = __gong__recomputeOrder(stage.CodeLevelType_stagedOrder)
+	stage.CodeLevelTypeOrder = __gong__recomputeOrder(stage, stage.CodeLevelType_stagedOrder)
 
-	stage.CodeLocationQualifierTypeOrder = __gong__recomputeOrder(stage.CodeLocationQualifierType_stagedOrder)
+	stage.CodeLocationQualifierTypeOrder = __gong__recomputeOrder(stage, stage.CodeLocationQualifierType_stagedOrder)
 
-	stage.CodeMeteoConditionsTypeOrder = __gong__recomputeOrder(stage.CodeMeteoConditionsType_stagedOrder)
+	stage.CodeMeteoConditionsTypeOrder = __gong__recomputeOrder(stage, stage.CodeMeteoConditionsType_stagedOrder)
 
-	stage.CodeMilitaryRoutePointTypeOrder = __gong__recomputeOrder(stage.CodeMilitaryRoutePointType_stagedOrder)
+	stage.CodeMilitaryRoutePointTypeOrder = __gong__recomputeOrder(stage, stage.CodeMilitaryRoutePointType_stagedOrder)
 
-	stage.CodeMilitaryStatusTypeOrder = __gong__recomputeOrder(stage.CodeMilitaryStatusType_stagedOrder)
+	stage.CodeMilitaryStatusTypeOrder = __gong__recomputeOrder(stage, stage.CodeMilitaryStatusType_stagedOrder)
 
-	stage.CodeMilitaryTrainingTypeOrder = __gong__recomputeOrder(stage.CodeMilitaryTrainingType_stagedOrder)
+	stage.CodeMilitaryTrainingTypeOrder = __gong__recomputeOrder(stage, stage.CodeMilitaryTrainingType_stagedOrder)
 
-	stage.CodeNavigationEquipmentTypeOrder = __gong__recomputeOrder(stage.CodeNavigationEquipmentType_stagedOrder)
+	stage.CodeNavigationEquipmentTypeOrder = __gong__recomputeOrder(stage, stage.CodeNavigationEquipmentType_stagedOrder)
 
-	stage.CodeNavigationSpecificationTypeOrder = __gong__recomputeOrder(stage.CodeNavigationSpecificationType_stagedOrder)
+	stage.CodeNavigationSpecificationTypeOrder = __gong__recomputeOrder(stage, stage.CodeNavigationSpecificationType_stagedOrder)
 
-	stage.CodeNotePurposeTypeOrder = __gong__recomputeOrder(stage.CodeNotePurposeType_stagedOrder)
+	stage.CodeNotePurposeTypeOrder = __gong__recomputeOrder(stage, stage.CodeNotePurposeType_stagedOrder)
 
-	stage.CodeObstacleAssessmentSurfaceTypeOrder = __gong__recomputeOrder(stage.CodeObstacleAssessmentSurfaceType_stagedOrder)
+	stage.CodeObstacleAssessmentSurfaceTypeOrder = __gong__recomputeOrder(stage, stage.CodeObstacleAssessmentSurfaceType_stagedOrder)
 
-	stage.CodeObstructionIdSurfaceZoneTypeOrder = __gong__recomputeOrder(stage.CodeObstructionIdSurfaceZoneType_stagedOrder)
+	stage.CodeObstructionIdSurfaceZoneTypeOrder = __gong__recomputeOrder(stage, stage.CodeObstructionIdSurfaceZoneType_stagedOrder)
 
-	stage.CodeRNPTypeOrder = __gong__recomputeOrder(stage.CodeRNPType_stagedOrder)
+	stage.CodeRNPTypeOrder = __gong__recomputeOrder(stage, stage.CodeRNPType_stagedOrder)
 
-	stage.CodeRVSMPointRoleTypeOrder = __gong__recomputeOrder(stage.CodeRVSMPointRoleType_stagedOrder)
+	stage.CodeRVSMPointRoleTypeOrder = __gong__recomputeOrder(stage, stage.CodeRVSMPointRoleType_stagedOrder)
 
-	stage.CodeRVSMTypeOrder = __gong__recomputeOrder(stage.CodeRVSMType_stagedOrder)
+	stage.CodeRVSMTypeOrder = __gong__recomputeOrder(stage, stage.CodeRVSMType_stagedOrder)
 
-	stage.CodeReferenceRoleTypeOrder = __gong__recomputeOrder(stage.CodeReferenceRoleType_stagedOrder)
+	stage.CodeReferenceRoleTypeOrder = __gong__recomputeOrder(stage, stage.CodeReferenceRoleType_stagedOrder)
 
-	stage.CodeRouteAvailabilityTypeOrder = __gong__recomputeOrder(stage.CodeRouteAvailabilityType_stagedOrder)
+	stage.CodeRouteAvailabilityTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteAvailabilityType_stagedOrder)
 
-	stage.CodeRouteDesignatorLetterTypeOrder = __gong__recomputeOrder(stage.CodeRouteDesignatorLetterType_stagedOrder)
+	stage.CodeRouteDesignatorLetterTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteDesignatorLetterType_stagedOrder)
 
-	stage.CodeRouteDesignatorPrefixTypeOrder = __gong__recomputeOrder(stage.CodeRouteDesignatorPrefixType_stagedOrder)
+	stage.CodeRouteDesignatorPrefixTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteDesignatorPrefixType_stagedOrder)
 
-	stage.CodeRouteDesignatorSuffixTypeOrder = __gong__recomputeOrder(stage.CodeRouteDesignatorSuffixType_stagedOrder)
+	stage.CodeRouteDesignatorSuffixTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteDesignatorSuffixType_stagedOrder)
 
-	stage.CodeRouteNavigationTypeOrder = __gong__recomputeOrder(stage.CodeRouteNavigationType_stagedOrder)
+	stage.CodeRouteNavigationTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteNavigationType_stagedOrder)
 
-	stage.CodeRouteOriginTypeOrder = __gong__recomputeOrder(stage.CodeRouteOriginType_stagedOrder)
+	stage.CodeRouteOriginTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteOriginType_stagedOrder)
 
-	stage.CodeRouteSegmentPathTypeOrder = __gong__recomputeOrder(stage.CodeRouteSegmentPathType_stagedOrder)
+	stage.CodeRouteSegmentPathTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteSegmentPathType_stagedOrder)
 
-	stage.CodeRouteTypeOrder = __gong__recomputeOrder(stage.CodeRouteType_stagedOrder)
+	stage.CodeRouteTypeOrder = __gong__recomputeOrder(stage, stage.CodeRouteType_stagedOrder)
 
-	stage.CodeRuleProcedureTitleTypeOrder = __gong__recomputeOrder(stage.CodeRuleProcedureTitleType_stagedOrder)
+	stage.CodeRuleProcedureTitleTypeOrder = __gong__recomputeOrder(stage, stage.CodeRuleProcedureTitleType_stagedOrder)
 
-	stage.CodeRuleProcedureTypeOrder = __gong__recomputeOrder(stage.CodeRuleProcedureType_stagedOrder)
+	stage.CodeRuleProcedureTypeOrder = __gong__recomputeOrder(stage, stage.CodeRuleProcedureType_stagedOrder)
 
-	stage.CodeSideTypeOrder = __gong__recomputeOrder(stage.CodeSideType_stagedOrder)
+	stage.CodeSideTypeOrder = __gong__recomputeOrder(stage, stage.CodeSideType_stagedOrder)
 
-	stage.CodeSpeedReferenceTypeOrder = __gong__recomputeOrder(stage.CodeSpeedReferenceType_stagedOrder)
+	stage.CodeSpeedReferenceTypeOrder = __gong__recomputeOrder(stage, stage.CodeSpeedReferenceType_stagedOrder)
 
-	stage.CodeTACANChannelTypeOrder = __gong__recomputeOrder(stage.CodeTACANChannelType_stagedOrder)
+	stage.CodeTACANChannelTypeOrder = __gong__recomputeOrder(stage, stage.CodeTACANChannelType_stagedOrder)
 
-	stage.CodeTelecomNetworkTypeOrder = __gong__recomputeOrder(stage.CodeTelecomNetworkType_stagedOrder)
+	stage.CodeTelecomNetworkTypeOrder = __gong__recomputeOrder(stage, stage.CodeTelecomNetworkType_stagedOrder)
 
-	stage.CodeTimeEventCombinationTypeOrder = __gong__recomputeOrder(stage.CodeTimeEventCombinationType_stagedOrder)
+	stage.CodeTimeEventCombinationTypeOrder = __gong__recomputeOrder(stage, stage.CodeTimeEventCombinationType_stagedOrder)
 
-	stage.CodeTimeEventTypeOrder = __gong__recomputeOrder(stage.CodeTimeEventType_stagedOrder)
+	stage.CodeTimeEventTypeOrder = __gong__recomputeOrder(stage, stage.CodeTimeEventType_stagedOrder)
 
-	stage.CodeTimeReferenceTypeOrder = __gong__recomputeOrder(stage.CodeTimeReferenceType_stagedOrder)
+	stage.CodeTimeReferenceTypeOrder = __gong__recomputeOrder(stage, stage.CodeTimeReferenceType_stagedOrder)
 
-	stage.CodeTransponderTypeOrder = __gong__recomputeOrder(stage.CodeTransponderType_stagedOrder)
+	stage.CodeTransponderTypeOrder = __gong__recomputeOrder(stage, stage.CodeTransponderType_stagedOrder)
 
-	stage.CodeUpperAlphaTypeOrder = __gong__recomputeOrder(stage.CodeUpperAlphaType_stagedOrder)
+	stage.CodeUpperAlphaTypeOrder = __gong__recomputeOrder(stage, stage.CodeUpperAlphaType_stagedOrder)
 
-	stage.CodeValueInterpretationTypeOrder = __gong__recomputeOrder(stage.CodeValueInterpretationType_stagedOrder)
+	stage.CodeValueInterpretationTypeOrder = __gong__recomputeOrder(stage, stage.CodeValueInterpretationType_stagedOrder)
 
-	stage.CodeVerticalDatumTypeOrder = __gong__recomputeOrder(stage.CodeVerticalDatumType_stagedOrder)
+	stage.CodeVerticalDatumTypeOrder = __gong__recomputeOrder(stage, stage.CodeVerticalDatumType_stagedOrder)
 
-	stage.CodeVerticalReferenceTypeOrder = __gong__recomputeOrder(stage.CodeVerticalReferenceType_stagedOrder)
+	stage.CodeVerticalReferenceTypeOrder = __gong__recomputeOrder(stage, stage.CodeVerticalReferenceType_stagedOrder)
 
-	stage.CodeWakeTurbulenceTypeOrder = __gong__recomputeOrder(stage.CodeWakeTurbulenceType_stagedOrder)
+	stage.CodeWakeTurbulenceTypeOrder = __gong__recomputeOrder(stage, stage.CodeWakeTurbulenceType_stagedOrder)
 
-	stage.CodeYesNoTypeOrder = __gong__recomputeOrder(stage.CodeYesNoType_stagedOrder)
+	stage.CodeYesNoTypeOrder = __gong__recomputeOrder(stage, stage.CodeYesNoType_stagedOrder)
 
-	stage.DateMonthDayTypeOrder = __gong__recomputeOrder(stage.DateMonthDayType_stagedOrder)
+	stage.DateMonthDayTypeOrder = __gong__recomputeOrder(stage, stage.DateMonthDayType_stagedOrder)
 
-	stage.NoNumberTypeOrder = __gong__recomputeOrder(stage.NoNumberType_stagedOrder)
+	stage.NoNumberTypeOrder = __gong__recomputeOrder(stage, stage.NoNumberType_stagedOrder)
 
-	stage.NoSequenceTypeOrder = __gong__recomputeOrder(stage.NoSequenceType_stagedOrder)
+	stage.NoSequenceTypeOrder = __gong__recomputeOrder(stage, stage.NoSequenceType_stagedOrder)
 
-	stage.TextAddressTypeOrder = __gong__recomputeOrder(stage.TextAddressType_stagedOrder)
+	stage.TextAddressTypeOrder = __gong__recomputeOrder(stage, stage.TextAddressType_stagedOrder)
 
-	stage.TextDesignatorTypeOrder = __gong__recomputeOrder(stage.TextDesignatorType_stagedOrder)
+	stage.TextDesignatorTypeOrder = __gong__recomputeOrder(stage, stage.TextDesignatorType_stagedOrder)
 
-	stage.TextInstructionTypeOrder = __gong__recomputeOrder(stage.TextInstructionType_stagedOrder)
+	stage.TextInstructionTypeOrder = __gong__recomputeOrder(stage, stage.TextInstructionType_stagedOrder)
 
-	stage.TextNameTypeOrder = __gong__recomputeOrder(stage.TextNameType_stagedOrder)
+	stage.TextNameTypeOrder = __gong__recomputeOrder(stage, stage.TextNameType_stagedOrder)
 
-	stage.TextNoteTypeOrder = __gong__recomputeOrder(stage.TextNoteType_stagedOrder)
+	stage.TextNoteTypeOrder = __gong__recomputeOrder(stage, stage.TextNoteType_stagedOrder)
 
-	stage.TextPhoneTypeOrder = __gong__recomputeOrder(stage.TextPhoneType_stagedOrder)
+	stage.TextPhoneTypeOrder = __gong__recomputeOrder(stage, stage.TextPhoneType_stagedOrder)
 
-	stage.TextPropertyNameTypeOrder = __gong__recomputeOrder(stage.TextPropertyNameType_stagedOrder)
+	stage.TextPropertyNameTypeOrder = __gong__recomputeOrder(stage, stage.TextPropertyNameType_stagedOrder)
 
-	stage.TimeTypeOrder = __gong__recomputeOrder(stage.TimeType_stagedOrder)
+	stage.TimeTypeOrder = __gong__recomputeOrder(stage, stage.TimeType_stagedOrder)
 
-	stage.ValAngleTypeOrder = __gong__recomputeOrder(stage.ValAngleType_stagedOrder)
+	stage.ValAngleTypeOrder = __gong__recomputeOrder(stage, stage.ValAngleType_stagedOrder)
 
-	stage.ValBearingTypeOrder = __gong__recomputeOrder(stage.ValBearingType_stagedOrder)
+	stage.ValBearingTypeOrder = __gong__recomputeOrder(stage, stage.ValBearingType_stagedOrder)
 
-	stage.ValDistanceSignedTypeOrder = __gong__recomputeOrder(stage.ValDistanceSignedType_stagedOrder)
+	stage.ValDistanceSignedTypeOrder = __gong__recomputeOrder(stage, stage.ValDistanceSignedType_stagedOrder)
 
-	stage.ValDistanceTypeOrder = __gong__recomputeOrder(stage.ValDistanceType_stagedOrder)
+	stage.ValDistanceTypeOrder = __gong__recomputeOrder(stage, stage.ValDistanceType_stagedOrder)
 
-	stage.ValDistanceVerticalTypeOrder = __gong__recomputeOrder(stage.ValDistanceVerticalType_stagedOrder)
+	stage.ValDistanceVerticalTypeOrder = __gong__recomputeOrder(stage, stage.ValDistanceVerticalType_stagedOrder)
 
-	stage.ValDurationTypeOrder = __gong__recomputeOrder(stage.ValDurationType_stagedOrder)
+	stage.ValDurationTypeOrder = __gong__recomputeOrder(stage, stage.ValDurationType_stagedOrder)
 
-	stage.ValSlopeTypeOrder = __gong__recomputeOrder(stage.ValSlopeType_stagedOrder)
+	stage.ValSlopeTypeOrder = __gong__recomputeOrder(stage, stage.ValSlopeType_stagedOrder)
 
-	stage.ValSpeedTypeOrder = __gong__recomputeOrder(stage.ValSpeedType_stagedOrder)
+	stage.ValSpeedTypeOrder = __gong__recomputeOrder(stage, stage.ValSpeedType_stagedOrder)
 
-	stage.ValWeightTypeOrder = __gong__recomputeOrder(stage.ValWeightType_stagedOrder)
+	stage.ValWeightTypeOrder = __gong__recomputeOrder(stage, stage.ValWeightType_stagedOrder)
 
-	stage.XHTMLTypeOrder = __gong__recomputeOrder(stage.XHTMLType_stagedOrder)
+	stage.XHTMLTypeOrder = __gong__recomputeOrder(stage, stage.XHTMLType_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -3747,10 +4156,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -3760,6 +4172,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -3776,6 +4193,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -4695,13 +5205,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -4713,6 +5233,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -4733,7 +5254,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -4833,6 +5360,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -4902,6 +5437,9 @@ func (codeatcreportingtype *CodeATCReportingType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeatcreportingtype *CodeATCReportingType) GetName() (res string) {
+	if codeatcreportingtype == nil {
+		return ""
+	}
 	return codeatcreportingtype.Name
 }
 
@@ -4942,6 +5480,9 @@ func (codeaerialrefuellingpointtype *CodeAerialRefuellingPointType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (codeaerialrefuellingpointtype *CodeAerialRefuellingPointType) GetName() (res string) {
+	if codeaerialrefuellingpointtype == nil {
+		return ""
+	}
 	return codeaerialrefuellingpointtype.Name
 }
 
@@ -4982,6 +5523,9 @@ func (codeaerialrefuellingprefixtype *CodeAerialRefuellingPrefixType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (codeaerialrefuellingprefixtype *CodeAerialRefuellingPrefixType) GetName() (res string) {
+	if codeaerialrefuellingprefixtype == nil {
+		return ""
+	}
 	return codeaerialrefuellingprefixtype.Name
 }
 
@@ -5022,6 +5566,9 @@ func (codeaerialrefuellingtype *CodeAerialRefuellingType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (codeaerialrefuellingtype *CodeAerialRefuellingType) GetName() (res string) {
+	if codeaerialrefuellingtype == nil {
+		return ""
+	}
 	return codeaerialrefuellingtype.Name
 }
 
@@ -5062,6 +5609,9 @@ func (codeaircraftcategorytype *CodeAircraftCategoryType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (codeaircraftcategorytype *CodeAircraftCategoryType) GetName() (res string) {
+	if codeaircraftcategorytype == nil {
+		return ""
+	}
 	return codeaircraftcategorytype.Name
 }
 
@@ -5102,6 +5652,9 @@ func (codeaircraftenginenumbertype *CodeAircraftEngineNumberType) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (codeaircraftenginenumbertype *CodeAircraftEngineNumberType) GetName() (res string) {
+	if codeaircraftenginenumbertype == nil {
+		return ""
+	}
 	return codeaircraftenginenumbertype.Name
 }
 
@@ -5142,6 +5695,9 @@ func (codeaircraftenginetype *CodeAircraftEngineType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeaircraftenginetype *CodeAircraftEngineType) GetName() (res string) {
+	if codeaircraftenginetype == nil {
+		return ""
+	}
 	return codeaircraftenginetype.Name
 }
 
@@ -5182,6 +5738,9 @@ func (codeaircrafticaotype *CodeAircraftICAOType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeaircrafticaotype *CodeAircraftICAOType) GetName() (res string) {
+	if codeaircrafticaotype == nil {
+		return ""
+	}
 	return codeaircrafticaotype.Name
 }
 
@@ -5222,6 +5781,9 @@ func (codeaircrafttype *CodeAircraftType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeaircrafttype *CodeAircraftType) GetName() (res string) {
+	if codeaircrafttype == nil {
+		return ""
+	}
 	return codeaircrafttype.Name
 }
 
@@ -5262,6 +5824,9 @@ func (codeaircraftwingspanclasstype *CodeAircraftWingspanClassType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (codeaircraftwingspanclasstype *CodeAircraftWingspanClassType) GetName() (res string) {
+	if codeaircraftwingspanclasstype == nil {
+		return ""
+	}
 	return codeaircraftwingspanclasstype.Name
 }
 
@@ -5302,6 +5867,9 @@ func (codealtitudeadjustmenttype *CodeAltitudeAdjustmentType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (codealtitudeadjustmenttype *CodeAltitudeAdjustmentType) GetName() (res string) {
+	if codealtitudeadjustmenttype == nil {
+		return ""
+	}
 	return codealtitudeadjustmenttype.Name
 }
 
@@ -5342,6 +5910,9 @@ func (codealtitudeusetype *CodeAltitudeUseType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codealtitudeusetype *CodeAltitudeUseType) GetName() (res string) {
+	if codealtitudeusetype == nil {
+		return ""
+	}
 	return codealtitudeusetype.Name
 }
 
@@ -5382,6 +5953,9 @@ func (codeauthoritytype *CodeAuthorityType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeauthoritytype *CodeAuthorityType) GetName() (res string) {
+	if codeauthoritytype == nil {
+		return ""
+	}
 	return codeauthoritytype.Name
 }
 
@@ -5422,6 +5996,9 @@ func (codecardinaldirectiontype *CodeCardinalDirectionType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (codecardinaldirectiontype *CodeCardinalDirectionType) GetName() (res string) {
+	if codecardinaldirectiontype == nil {
+		return ""
+	}
 	return codecardinaldirectiontype.Name
 }
 
@@ -5462,6 +6039,9 @@ func (codecommunicationmodetype *CodeCommunicationModeType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (codecommunicationmodetype *CodeCommunicationModeType) GetName() (res string) {
+	if codecommunicationmodetype == nil {
+		return ""
+	}
 	return codecommunicationmodetype.Name
 }
 
@@ -5502,6 +6082,9 @@ func (codecomparisontype *CodeComparisonType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codecomparisontype *CodeComparisonType) GetName() (res string) {
+	if codecomparisontype == nil {
+		return ""
+	}
 	return codecomparisontype.Name
 }
 
@@ -5542,6 +6125,9 @@ func (codecoursetype *CodeCourseType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codecoursetype *CodeCourseType) GetName() (res string) {
+	if codecoursetype == nil {
+		return ""
+	}
 	return codecoursetype.Name
 }
 
@@ -5582,6 +6168,9 @@ func (codedaytype *CodeDayType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codedaytype *CodeDayType) GetName() (res string) {
+	if codedaytype == nil {
+		return ""
+	}
 	return codedaytype.Name
 }
 
@@ -5622,6 +6211,9 @@ func (codedirectionturntype *CodeDirectionTurnType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codedirectionturntype *CodeDirectionTurnType) GetName() (res string) {
+	if codedirectionturntype == nil {
+		return ""
+	}
 	return codedirectionturntype.Name
 }
 
@@ -5662,6 +6254,9 @@ func (codedirectiontype *CodeDirectionType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codedirectiontype *CodeDirectionType) GetName() (res string) {
+	if codedirectiontype == nil {
+		return ""
+	}
 	return codedirectiontype.Name
 }
 
@@ -5702,6 +6297,9 @@ func (codeequipmentanticollisiontype *CodeEquipmentAntiCollisionType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (codeequipmentanticollisiontype *CodeEquipmentAntiCollisionType) GetName() (res string) {
+	if codeequipmentanticollisiontype == nil {
+		return ""
+	}
 	return codeequipmentanticollisiontype.Name
 }
 
@@ -5742,6 +6340,9 @@ func (codeflightorigintype *CodeFlightOriginType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeflightorigintype *CodeFlightOriginType) GetName() (res string) {
+	if codeflightorigintype == nil {
+		return ""
+	}
 	return codeflightorigintype.Name
 }
 
@@ -5782,6 +6383,9 @@ func (codeflightpurposetype *CodeFlightPurposeType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeflightpurposetype *CodeFlightPurposeType) GetName() (res string) {
+	if codeflightpurposetype == nil {
+		return ""
+	}
 	return codeflightpurposetype.Name
 }
 
@@ -5822,6 +6426,9 @@ func (codeflightrestrictiondesignatortype *CodeFlightRestrictionDesignatorType) 
 
 // for satisfaction of GongStruct interface
 func (codeflightrestrictiondesignatortype *CodeFlightRestrictionDesignatorType) GetName() (res string) {
+	if codeflightrestrictiondesignatortype == nil {
+		return ""
+	}
 	return codeflightrestrictiondesignatortype.Name
 }
 
@@ -5862,6 +6469,9 @@ func (codeflightrestrictiontype *CodeFlightRestrictionType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (codeflightrestrictiontype *CodeFlightRestrictionType) GetName() (res string) {
+	if codeflightrestrictiontype == nil {
+		return ""
+	}
 	return codeflightrestrictiontype.Name
 }
 
@@ -5902,6 +6512,9 @@ func (codeflightruletype *CodeFlightRuleType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeflightruletype *CodeFlightRuleType) GetName() (res string) {
+	if codeflightruletype == nil {
+		return ""
+	}
 	return codeflightruletype.Name
 }
 
@@ -5942,6 +6555,9 @@ func (codeflightstatustype *CodeFlightStatusType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeflightstatustype *CodeFlightStatusType) GetName() (res string) {
+	if codeflightstatustype == nil {
+		return ""
+	}
 	return codeflightstatustype.Name
 }
 
@@ -5982,6 +6598,9 @@ func (codeflighttype *CodeFlightType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeflighttype *CodeFlightType) GetName() (res string) {
+	if codeflighttype == nil {
+		return ""
+	}
 	return codeflighttype.Name
 }
 
@@ -6022,6 +6641,9 @@ func (codeflowconditionoperationtype *CodeFlowConditionOperationType) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (codeflowconditionoperationtype *CodeFlowConditionOperationType) GetName() (res string) {
+	if codeflowconditionoperationtype == nil {
+		return ""
+	}
 	return codeflowconditionoperationtype.Name
 }
 
@@ -6062,6 +6684,9 @@ func (codefreeflighttype *CodeFreeFlightType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codefreeflighttype *CodeFreeFlightType) GetName() (res string) {
+	if codefreeflighttype == nil {
+		return ""
+	}
 	return codefreeflighttype.Name
 }
 
@@ -6102,6 +6727,9 @@ func (codeleveltype *CodeLevelType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeleveltype *CodeLevelType) GetName() (res string) {
+	if codeleveltype == nil {
+		return ""
+	}
 	return codeleveltype.Name
 }
 
@@ -6142,6 +6770,9 @@ func (codelocationqualifiertype *CodeLocationQualifierType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (codelocationqualifiertype *CodeLocationQualifierType) GetName() (res string) {
+	if codelocationqualifiertype == nil {
+		return ""
+	}
 	return codelocationqualifiertype.Name
 }
 
@@ -6182,6 +6813,9 @@ func (codemeteoconditionstype *CodeMeteoConditionsType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (codemeteoconditionstype *CodeMeteoConditionsType) GetName() (res string) {
+	if codemeteoconditionstype == nil {
+		return ""
+	}
 	return codemeteoconditionstype.Name
 }
 
@@ -6222,6 +6856,9 @@ func (codemilitaryroutepointtype *CodeMilitaryRoutePointType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (codemilitaryroutepointtype *CodeMilitaryRoutePointType) GetName() (res string) {
+	if codemilitaryroutepointtype == nil {
+		return ""
+	}
 	return codemilitaryroutepointtype.Name
 }
 
@@ -6262,6 +6899,9 @@ func (codemilitarystatustype *CodeMilitaryStatusType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codemilitarystatustype *CodeMilitaryStatusType) GetName() (res string) {
+	if codemilitarystatustype == nil {
+		return ""
+	}
 	return codemilitarystatustype.Name
 }
 
@@ -6302,6 +6942,9 @@ func (codemilitarytrainingtype *CodeMilitaryTrainingType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (codemilitarytrainingtype *CodeMilitaryTrainingType) GetName() (res string) {
+	if codemilitarytrainingtype == nil {
+		return ""
+	}
 	return codemilitarytrainingtype.Name
 }
 
@@ -6342,6 +6985,9 @@ func (codenavigationequipmenttype *CodeNavigationEquipmentType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (codenavigationequipmenttype *CodeNavigationEquipmentType) GetName() (res string) {
+	if codenavigationequipmenttype == nil {
+		return ""
+	}
 	return codenavigationequipmenttype.Name
 }
 
@@ -6382,6 +7028,9 @@ func (codenavigationspecificationtype *CodeNavigationSpecificationType) StageVoi
 
 // for satisfaction of GongStruct interface
 func (codenavigationspecificationtype *CodeNavigationSpecificationType) GetName() (res string) {
+	if codenavigationspecificationtype == nil {
+		return ""
+	}
 	return codenavigationspecificationtype.Name
 }
 
@@ -6422,6 +7071,9 @@ func (codenotepurposetype *CodeNotePurposeType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codenotepurposetype *CodeNotePurposeType) GetName() (res string) {
+	if codenotepurposetype == nil {
+		return ""
+	}
 	return codenotepurposetype.Name
 }
 
@@ -6462,6 +7114,9 @@ func (codeobstacleassessmentsurfacetype *CodeObstacleAssessmentSurfaceType) Stag
 
 // for satisfaction of GongStruct interface
 func (codeobstacleassessmentsurfacetype *CodeObstacleAssessmentSurfaceType) GetName() (res string) {
+	if codeobstacleassessmentsurfacetype == nil {
+		return ""
+	}
 	return codeobstacleassessmentsurfacetype.Name
 }
 
@@ -6502,6 +7157,9 @@ func (codeobstructionidsurfacezonetype *CodeObstructionIdSurfaceZoneType) StageV
 
 // for satisfaction of GongStruct interface
 func (codeobstructionidsurfacezonetype *CodeObstructionIdSurfaceZoneType) GetName() (res string) {
+	if codeobstructionidsurfacezonetype == nil {
+		return ""
+	}
 	return codeobstructionidsurfacezonetype.Name
 }
 
@@ -6542,6 +7200,9 @@ func (codernptype *CodeRNPType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codernptype *CodeRNPType) GetName() (res string) {
+	if codernptype == nil {
+		return ""
+	}
 	return codernptype.Name
 }
 
@@ -6582,6 +7243,9 @@ func (codervsmpointroletype *CodeRVSMPointRoleType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codervsmpointroletype *CodeRVSMPointRoleType) GetName() (res string) {
+	if codervsmpointroletype == nil {
+		return ""
+	}
 	return codervsmpointroletype.Name
 }
 
@@ -6622,6 +7286,9 @@ func (codervsmtype *CodeRVSMType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codervsmtype *CodeRVSMType) GetName() (res string) {
+	if codervsmtype == nil {
+		return ""
+	}
 	return codervsmtype.Name
 }
 
@@ -6662,6 +7329,9 @@ func (codereferenceroletype *CodeReferenceRoleType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codereferenceroletype *CodeReferenceRoleType) GetName() (res string) {
+	if codereferenceroletype == nil {
+		return ""
+	}
 	return codereferenceroletype.Name
 }
 
@@ -6702,6 +7372,9 @@ func (coderouteavailabilitytype *CodeRouteAvailabilityType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (coderouteavailabilitytype *CodeRouteAvailabilityType) GetName() (res string) {
+	if coderouteavailabilitytype == nil {
+		return ""
+	}
 	return coderouteavailabilitytype.Name
 }
 
@@ -6742,6 +7415,9 @@ func (coderoutedesignatorlettertype *CodeRouteDesignatorLetterType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (coderoutedesignatorlettertype *CodeRouteDesignatorLetterType) GetName() (res string) {
+	if coderoutedesignatorlettertype == nil {
+		return ""
+	}
 	return coderoutedesignatorlettertype.Name
 }
 
@@ -6782,6 +7458,9 @@ func (coderoutedesignatorprefixtype *CodeRouteDesignatorPrefixType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (coderoutedesignatorprefixtype *CodeRouteDesignatorPrefixType) GetName() (res string) {
+	if coderoutedesignatorprefixtype == nil {
+		return ""
+	}
 	return coderoutedesignatorprefixtype.Name
 }
 
@@ -6822,6 +7501,9 @@ func (coderoutedesignatorsuffixtype *CodeRouteDesignatorSuffixType) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (coderoutedesignatorsuffixtype *CodeRouteDesignatorSuffixType) GetName() (res string) {
+	if coderoutedesignatorsuffixtype == nil {
+		return ""
+	}
 	return coderoutedesignatorsuffixtype.Name
 }
 
@@ -6862,6 +7544,9 @@ func (coderoutenavigationtype *CodeRouteNavigationType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (coderoutenavigationtype *CodeRouteNavigationType) GetName() (res string) {
+	if coderoutenavigationtype == nil {
+		return ""
+	}
 	return coderoutenavigationtype.Name
 }
 
@@ -6902,6 +7587,9 @@ func (coderouteorigintype *CodeRouteOriginType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (coderouteorigintype *CodeRouteOriginType) GetName() (res string) {
+	if coderouteorigintype == nil {
+		return ""
+	}
 	return coderouteorigintype.Name
 }
 
@@ -6942,6 +7630,9 @@ func (coderoutesegmentpathtype *CodeRouteSegmentPathType) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (coderoutesegmentpathtype *CodeRouteSegmentPathType) GetName() (res string) {
+	if coderoutesegmentpathtype == nil {
+		return ""
+	}
 	return coderoutesegmentpathtype.Name
 }
 
@@ -6982,6 +7673,9 @@ func (coderoutetype *CodeRouteType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (coderoutetype *CodeRouteType) GetName() (res string) {
+	if coderoutetype == nil {
+		return ""
+	}
 	return coderoutetype.Name
 }
 
@@ -7022,6 +7716,9 @@ func (coderuleproceduretitletype *CodeRuleProcedureTitleType) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (coderuleproceduretitletype *CodeRuleProcedureTitleType) GetName() (res string) {
+	if coderuleproceduretitletype == nil {
+		return ""
+	}
 	return coderuleproceduretitletype.Name
 }
 
@@ -7062,6 +7759,9 @@ func (coderuleproceduretype *CodeRuleProcedureType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (coderuleproceduretype *CodeRuleProcedureType) GetName() (res string) {
+	if coderuleproceduretype == nil {
+		return ""
+	}
 	return coderuleproceduretype.Name
 }
 
@@ -7102,6 +7802,9 @@ func (codesidetype *CodeSideType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codesidetype *CodeSideType) GetName() (res string) {
+	if codesidetype == nil {
+		return ""
+	}
 	return codesidetype.Name
 }
 
@@ -7142,6 +7845,9 @@ func (codespeedreferencetype *CodeSpeedReferenceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codespeedreferencetype *CodeSpeedReferenceType) GetName() (res string) {
+	if codespeedreferencetype == nil {
+		return ""
+	}
 	return codespeedreferencetype.Name
 }
 
@@ -7182,6 +7888,9 @@ func (codetacanchanneltype *CodeTACANChannelType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codetacanchanneltype *CodeTACANChannelType) GetName() (res string) {
+	if codetacanchanneltype == nil {
+		return ""
+	}
 	return codetacanchanneltype.Name
 }
 
@@ -7222,6 +7931,9 @@ func (codetelecomnetworktype *CodeTelecomNetworkType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codetelecomnetworktype *CodeTelecomNetworkType) GetName() (res string) {
+	if codetelecomnetworktype == nil {
+		return ""
+	}
 	return codetelecomnetworktype.Name
 }
 
@@ -7262,6 +7974,9 @@ func (codetimeeventcombinationtype *CodeTimeEventCombinationType) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (codetimeeventcombinationtype *CodeTimeEventCombinationType) GetName() (res string) {
+	if codetimeeventcombinationtype == nil {
+		return ""
+	}
 	return codetimeeventcombinationtype.Name
 }
 
@@ -7302,6 +8017,9 @@ func (codetimeeventtype *CodeTimeEventType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codetimeeventtype *CodeTimeEventType) GetName() (res string) {
+	if codetimeeventtype == nil {
+		return ""
+	}
 	return codetimeeventtype.Name
 }
 
@@ -7342,6 +8060,9 @@ func (codetimereferencetype *CodeTimeReferenceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codetimereferencetype *CodeTimeReferenceType) GetName() (res string) {
+	if codetimereferencetype == nil {
+		return ""
+	}
 	return codetimereferencetype.Name
 }
 
@@ -7382,6 +8103,9 @@ func (codetranspondertype *CodeTransponderType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codetranspondertype *CodeTransponderType) GetName() (res string) {
+	if codetranspondertype == nil {
+		return ""
+	}
 	return codetranspondertype.Name
 }
 
@@ -7422,6 +8146,9 @@ func (codeupperalphatype *CodeUpperAlphaType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeupperalphatype *CodeUpperAlphaType) GetName() (res string) {
+	if codeupperalphatype == nil {
+		return ""
+	}
 	return codeupperalphatype.Name
 }
 
@@ -7462,6 +8189,9 @@ func (codevalueinterpretationtype *CodeValueInterpretationType) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (codevalueinterpretationtype *CodeValueInterpretationType) GetName() (res string) {
+	if codevalueinterpretationtype == nil {
+		return ""
+	}
 	return codevalueinterpretationtype.Name
 }
 
@@ -7502,6 +8232,9 @@ func (codeverticaldatumtype *CodeVerticalDatumType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeverticaldatumtype *CodeVerticalDatumType) GetName() (res string) {
+	if codeverticaldatumtype == nil {
+		return ""
+	}
 	return codeverticaldatumtype.Name
 }
 
@@ -7542,6 +8275,9 @@ func (codeverticalreferencetype *CodeVerticalReferenceType) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (codeverticalreferencetype *CodeVerticalReferenceType) GetName() (res string) {
+	if codeverticalreferencetype == nil {
+		return ""
+	}
 	return codeverticalreferencetype.Name
 }
 
@@ -7582,6 +8318,9 @@ func (codewaketurbulencetype *CodeWakeTurbulenceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codewaketurbulencetype *CodeWakeTurbulenceType) GetName() (res string) {
+	if codewaketurbulencetype == nil {
+		return ""
+	}
 	return codewaketurbulencetype.Name
 }
 
@@ -7622,6 +8361,9 @@ func (codeyesnotype *CodeYesNoType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (codeyesnotype *CodeYesNoType) GetName() (res string) {
+	if codeyesnotype == nil {
+		return ""
+	}
 	return codeyesnotype.Name
 }
 
@@ -7662,6 +8404,9 @@ func (datemonthdaytype *DateMonthDayType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (datemonthdaytype *DateMonthDayType) GetName() (res string) {
+	if datemonthdaytype == nil {
+		return ""
+	}
 	return datemonthdaytype.Name
 }
 
@@ -7702,6 +8447,9 @@ func (nonumbertype *NoNumberType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (nonumbertype *NoNumberType) GetName() (res string) {
+	if nonumbertype == nil {
+		return ""
+	}
 	return nonumbertype.Name
 }
 
@@ -7742,6 +8490,9 @@ func (nosequencetype *NoSequenceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (nosequencetype *NoSequenceType) GetName() (res string) {
+	if nosequencetype == nil {
+		return ""
+	}
 	return nosequencetype.Name
 }
 
@@ -7782,6 +8533,9 @@ func (textaddresstype *TextAddressType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (textaddresstype *TextAddressType) GetName() (res string) {
+	if textaddresstype == nil {
+		return ""
+	}
 	return textaddresstype.Name
 }
 
@@ -7822,6 +8576,9 @@ func (textdesignatortype *TextDesignatorType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (textdesignatortype *TextDesignatorType) GetName() (res string) {
+	if textdesignatortype == nil {
+		return ""
+	}
 	return textdesignatortype.Name
 }
 
@@ -7862,6 +8619,9 @@ func (textinstructiontype *TextInstructionType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (textinstructiontype *TextInstructionType) GetName() (res string) {
+	if textinstructiontype == nil {
+		return ""
+	}
 	return textinstructiontype.Name
 }
 
@@ -7902,6 +8662,9 @@ func (textnametype *TextNameType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (textnametype *TextNameType) GetName() (res string) {
+	if textnametype == nil {
+		return ""
+	}
 	return textnametype.Name
 }
 
@@ -7942,6 +8705,9 @@ func (textnotetype *TextNoteType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (textnotetype *TextNoteType) GetName() (res string) {
+	if textnotetype == nil {
+		return ""
+	}
 	return textnotetype.Name
 }
 
@@ -7982,6 +8748,9 @@ func (textphonetype *TextPhoneType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (textphonetype *TextPhoneType) GetName() (res string) {
+	if textphonetype == nil {
+		return ""
+	}
 	return textphonetype.Name
 }
 
@@ -8022,6 +8791,9 @@ func (textpropertynametype *TextPropertyNameType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (textpropertynametype *TextPropertyNameType) GetName() (res string) {
+	if textpropertynametype == nil {
+		return ""
+	}
 	return textpropertynametype.Name
 }
 
@@ -8062,6 +8834,9 @@ func (timetype *TimeType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (timetype *TimeType) GetName() (res string) {
+	if timetype == nil {
+		return ""
+	}
 	return timetype.Name
 }
 
@@ -8102,6 +8877,9 @@ func (valangletype *ValAngleType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valangletype *ValAngleType) GetName() (res string) {
+	if valangletype == nil {
+		return ""
+	}
 	return valangletype.Name
 }
 
@@ -8142,6 +8920,9 @@ func (valbearingtype *ValBearingType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valbearingtype *ValBearingType) GetName() (res string) {
+	if valbearingtype == nil {
+		return ""
+	}
 	return valbearingtype.Name
 }
 
@@ -8182,6 +8963,9 @@ func (valdistancesignedtype *ValDistanceSignedType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valdistancesignedtype *ValDistanceSignedType) GetName() (res string) {
+	if valdistancesignedtype == nil {
+		return ""
+	}
 	return valdistancesignedtype.Name
 }
 
@@ -8222,6 +9006,9 @@ func (valdistancetype *ValDistanceType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valdistancetype *ValDistanceType) GetName() (res string) {
+	if valdistancetype == nil {
+		return ""
+	}
 	return valdistancetype.Name
 }
 
@@ -8262,6 +9049,9 @@ func (valdistanceverticaltype *ValDistanceVerticalType) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (valdistanceverticaltype *ValDistanceVerticalType) GetName() (res string) {
+	if valdistanceverticaltype == nil {
+		return ""
+	}
 	return valdistanceverticaltype.Name
 }
 
@@ -8302,6 +9092,9 @@ func (valdurationtype *ValDurationType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valdurationtype *ValDurationType) GetName() (res string) {
+	if valdurationtype == nil {
+		return ""
+	}
 	return valdurationtype.Name
 }
 
@@ -8342,6 +9135,9 @@ func (valslopetype *ValSlopeType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valslopetype *ValSlopeType) GetName() (res string) {
+	if valslopetype == nil {
+		return ""
+	}
 	return valslopetype.Name
 }
 
@@ -8382,6 +9178,9 @@ func (valspeedtype *ValSpeedType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valspeedtype *ValSpeedType) GetName() (res string) {
+	if valspeedtype == nil {
+		return ""
+	}
 	return valspeedtype.Name
 }
 
@@ -8422,6 +9221,9 @@ func (valweighttype *ValWeightType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (valweighttype *ValWeightType) GetName() (res string) {
+	if valweighttype == nil {
+		return ""
+	}
 	return valweighttype.Name
 }
 
@@ -8462,6 +9264,9 @@ func (xhtmltype *XHTMLType) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xhtmltype *XHTMLType) GetName() (res string) {
+	if xhtmltype == nil {
+		return ""
+	}
 	return xhtmltype.Name
 }
 
@@ -8470,7 +9275,11 @@ func (xhtmltype *XHTMLType) SetName(name string) {
 	xhtmltype.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.CodeATCReportingTypes, &stage.CodeATCReportingTypes_mapString, &stage.CodeATCReportingType_stagedOrder, &stage.CodeATCReportingTypeOrder)
 
 	__gong__resetStageType(&stage.CodeAerialRefuellingPointTypes, &stage.CodeAerialRefuellingPointTypes_mapString, &stage.CodeAerialRefuellingPointType_stagedOrder, &stage.CodeAerialRefuellingPointTypeOrder)
@@ -8651,6 +9460,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.XHTMLTypes, &stage.XHTMLTypes_mapString, &stage.XHTMLType_stagedOrder, &stage.XHTMLTypeOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -8711,6 +9525,483 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *CodeATCReportingType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAerialRefuellingPointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAerialRefuellingPrefixType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAerialRefuellingType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAircraftCategoryType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAircraftEngineNumberType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAircraftEngineType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAircraftICAOType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAircraftType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAircraftWingspanClassType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAltitudeAdjustmentType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAltitudeUseType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeAuthorityType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeCardinalDirectionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeCommunicationModeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeComparisonType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeCourseType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeDayType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeDirectionTurnType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeDirectionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeEquipmentAntiCollisionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlightOriginType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlightPurposeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlightRestrictionDesignatorType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlightRestrictionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlightRuleType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlightStatusType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlightType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFlowConditionOperationType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeFreeFlightType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeLevelType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeLocationQualifierType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeMeteoConditionsType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeMilitaryRoutePointType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeMilitaryStatusType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeMilitaryTrainingType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeNavigationEquipmentType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeNavigationSpecificationType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeNotePurposeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeObstacleAssessmentSurfaceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeObstructionIdSurfaceZoneType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRNPType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRVSMPointRoleType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRVSMType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeReferenceRoleType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteAvailabilityType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteDesignatorLetterType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteDesignatorPrefixType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteDesignatorSuffixType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteNavigationType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteOriginType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteSegmentPathType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRouteType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRuleProcedureTitleType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeRuleProcedureType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeSideType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeSpeedReferenceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeTACANChannelType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeTelecomNetworkType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeTimeEventCombinationType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeTimeEventType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeTimeReferenceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeTransponderType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeUpperAlphaType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeValueInterpretationType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeVerticalDatumType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeVerticalReferenceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeWakeTurbulenceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CodeYesNoType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DateMonthDayType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoNumberType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoSequenceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TextAddressType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TextDesignatorType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TextInstructionType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TextNameType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TextNoteType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TextPhoneType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TextPropertyNameType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TimeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValAngleType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValBearingType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValDistanceSignedType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValDistanceType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValDistanceVerticalType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValDurationType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValSlopeType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValSpeedType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ValWeightType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XHTMLType:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

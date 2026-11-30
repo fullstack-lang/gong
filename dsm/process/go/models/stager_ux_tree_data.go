@@ -48,7 +48,7 @@ func (stager *Stager) treeDataWithinLibraryVisited(
 	defer delete(visited, data)
 
 	dataNode := &tree.Node{
-		Name:            data.GetName(),
+		Name:            withReverseIFTreeBadge(data.GetName(), data.GetIsInRenameMode(), formatDataCorrespondenceHooks(data.IF_to_data_correspondences)),
 		IsExpanded:      slices.Contains(library.DatasWhoseNodeIsExpanded, data),
 		IsNodeClickable: true,
 		IsInEditMode:    data.GetIsInRenameMode(),
@@ -153,7 +153,7 @@ func (stager *Stager) treeDataVisited(
 	defer delete(visited, data)
 
 	dataNode := &tree.Node{
-		Name:            data.GetName(),
+		Name:            withReverseIFTreeBadge(data.GetName(), data.GetIsInRenameMode(), formatDataCorrespondenceHooks(data.IF_to_data_correspondences)),
 		IsExpanded:      slices.Contains(library.DatasWhoseNodeIsExpanded, data),
 		IsNodeClickable: true,
 		IsInEditMode:    data.GetIsInRenameMode(),

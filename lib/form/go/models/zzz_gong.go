@@ -399,6 +399,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -447,39 +449,142 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.CheckBoxs_reference, &stage.CheckBoxs_instance, &stage.CheckBoxs_referenceOrder)
+
+	__gong__clearReferences(&stage.FormDivs_reference, &stage.FormDivs_instance, &stage.FormDivs_referenceOrder)
+
+	__gong__clearReferences(&stage.FormEditAssocButtons_reference, &stage.FormEditAssocButtons_instance, &stage.FormEditAssocButtons_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFields_reference, &stage.FormFields_instance, &stage.FormFields_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFieldDates_reference, &stage.FormFieldDates_instance, &stage.FormFieldDates_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFieldDateTimes_reference, &stage.FormFieldDateTimes_instance, &stage.FormFieldDateTimes_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFieldFloat64s_reference, &stage.FormFieldFloat64s_instance, &stage.FormFieldFloat64s_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFieldInts_reference, &stage.FormFieldInts_instance, &stage.FormFieldInts_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFieldSelects_reference, &stage.FormFieldSelects_instance, &stage.FormFieldSelects_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFieldStrings_reference, &stage.FormFieldStrings_instance, &stage.FormFieldStrings_referenceOrder)
+
+	__gong__clearReferences(&stage.FormFieldTimes_reference, &stage.FormFieldTimes_instance, &stage.FormFieldTimes_referenceOrder)
+
+	__gong__clearReferences(&stage.FormGroups_reference, &stage.FormGroups_instance, &stage.FormGroups_referenceOrder)
+
+	__gong__clearReferences(&stage.FormSortAssocButtons_reference, &stage.FormSortAssocButtons_instance, &stage.FormSortAssocButtons_referenceOrder)
+
+	__gong__clearReferences(&stage.Options_reference, &stage.Options_instance, &stage.Options_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.CheckBoxs, stage.CheckBox_stagedOrder, stage.CheckBox_orderStaged, &stage.CheckBoxOrder, "form", "CheckBox", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormDivs, stage.FormDiv_stagedOrder, stage.FormDiv_orderStaged, &stage.FormDivOrder, "form", "FormDiv", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormEditAssocButtons, stage.FormEditAssocButton_stagedOrder, stage.FormEditAssocButton_orderStaged, &stage.FormEditAssocButtonOrder, "form", "FormEditAssocButton", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFields, stage.FormField_stagedOrder, stage.FormField_orderStaged, &stage.FormFieldOrder, "form", "FormField", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFieldDates, stage.FormFieldDate_stagedOrder, stage.FormFieldDate_orderStaged, &stage.FormFieldDateOrder, "form", "FormFieldDate", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFieldDateTimes, stage.FormFieldDateTime_stagedOrder, stage.FormFieldDateTime_orderStaged, &stage.FormFieldDateTimeOrder, "form", "FormFieldDateTime", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFieldFloat64s, stage.FormFieldFloat64_stagedOrder, stage.FormFieldFloat64_orderStaged, &stage.FormFieldFloat64Order, "form", "FormFieldFloat64", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFieldInts, stage.FormFieldInt_stagedOrder, stage.FormFieldInt_orderStaged, &stage.FormFieldIntOrder, "form", "FormFieldInt", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFieldSelects, stage.FormFieldSelect_stagedOrder, stage.FormFieldSelect_orderStaged, &stage.FormFieldSelectOrder, "form", "FormFieldSelect", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFieldStrings, stage.FormFieldString_stagedOrder, stage.FormFieldString_orderStaged, &stage.FormFieldStringOrder, "form", "FormFieldString", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormFieldTimes, stage.FormFieldTime_stagedOrder, stage.FormFieldTime_orderStaged, &stage.FormFieldTimeOrder, "form", "FormFieldTime", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormGroups, stage.FormGroup_stagedOrder, stage.FormGroup_orderStaged, &stage.FormGroupOrder, "form", "FormGroup", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.FormSortAssocButtons, stage.FormSortAssocButton_stagedOrder, stage.FormSortAssocButton_orderStaged, &stage.FormSortAssocButtonOrder, "form", "FormSortAssocButton", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Options, stage.Option_stagedOrder, stage.Option_orderStaged, &stage.OptionOrder, "form", "Option", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.CheckBoxOrder = __gong__recomputeOrder(stage.CheckBox_stagedOrder)
+	stage.CheckBoxOrder = __gong__recomputeOrder(stage, stage.CheckBox_stagedOrder)
 
-	stage.FormDivOrder = __gong__recomputeOrder(stage.FormDiv_stagedOrder)
+	stage.FormDivOrder = __gong__recomputeOrder(stage, stage.FormDiv_stagedOrder)
 
-	stage.FormEditAssocButtonOrder = __gong__recomputeOrder(stage.FormEditAssocButton_stagedOrder)
+	stage.FormEditAssocButtonOrder = __gong__recomputeOrder(stage, stage.FormEditAssocButton_stagedOrder)
 
-	stage.FormFieldOrder = __gong__recomputeOrder(stage.FormField_stagedOrder)
+	stage.FormFieldOrder = __gong__recomputeOrder(stage, stage.FormField_stagedOrder)
 
-	stage.FormFieldDateOrder = __gong__recomputeOrder(stage.FormFieldDate_stagedOrder)
+	stage.FormFieldDateOrder = __gong__recomputeOrder(stage, stage.FormFieldDate_stagedOrder)
 
-	stage.FormFieldDateTimeOrder = __gong__recomputeOrder(stage.FormFieldDateTime_stagedOrder)
+	stage.FormFieldDateTimeOrder = __gong__recomputeOrder(stage, stage.FormFieldDateTime_stagedOrder)
 
-	stage.FormFieldFloat64Order = __gong__recomputeOrder(stage.FormFieldFloat64_stagedOrder)
+	stage.FormFieldFloat64Order = __gong__recomputeOrder(stage, stage.FormFieldFloat64_stagedOrder)
 
-	stage.FormFieldIntOrder = __gong__recomputeOrder(stage.FormFieldInt_stagedOrder)
+	stage.FormFieldIntOrder = __gong__recomputeOrder(stage, stage.FormFieldInt_stagedOrder)
 
-	stage.FormFieldSelectOrder = __gong__recomputeOrder(stage.FormFieldSelect_stagedOrder)
+	stage.FormFieldSelectOrder = __gong__recomputeOrder(stage, stage.FormFieldSelect_stagedOrder)
 
-	stage.FormFieldStringOrder = __gong__recomputeOrder(stage.FormFieldString_stagedOrder)
+	stage.FormFieldStringOrder = __gong__recomputeOrder(stage, stage.FormFieldString_stagedOrder)
 
-	stage.FormFieldTimeOrder = __gong__recomputeOrder(stage.FormFieldTime_stagedOrder)
+	stage.FormFieldTimeOrder = __gong__recomputeOrder(stage, stage.FormFieldTime_stagedOrder)
 
-	stage.FormGroupOrder = __gong__recomputeOrder(stage.FormGroup_stagedOrder)
+	stage.FormGroupOrder = __gong__recomputeOrder(stage, stage.FormGroup_stagedOrder)
 
-	stage.FormSortAssocButtonOrder = __gong__recomputeOrder(stage.FormSortAssocButton_stagedOrder)
+	stage.FormSortAssocButtonOrder = __gong__recomputeOrder(stage, stage.FormSortAssocButton_stagedOrder)
 
-	stage.OptionOrder = __gong__recomputeOrder(stage.Option_stagedOrder)
+	stage.OptionOrder = __gong__recomputeOrder(stage, stage.Option_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -867,10 +972,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -880,6 +988,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -896,6 +1009,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -1131,13 +1337,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -1149,6 +1365,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -1169,7 +1386,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -1193,6 +1416,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -1262,6 +1493,9 @@ func (checkbox *CheckBox) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (checkbox *CheckBox) GetName() (res string) {
+	if checkbox == nil {
+		return ""
+	}
 	return checkbox.Name
 }
 
@@ -1302,6 +1536,9 @@ func (formdiv *FormDiv) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formdiv *FormDiv) GetName() (res string) {
+	if formdiv == nil {
+		return ""
+	}
 	return formdiv.Name
 }
 
@@ -1342,6 +1579,9 @@ func (formeditassocbutton *FormEditAssocButton) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formeditassocbutton *FormEditAssocButton) GetName() (res string) {
+	if formeditassocbutton == nil {
+		return ""
+	}
 	return formeditassocbutton.Name
 }
 
@@ -1382,6 +1622,9 @@ func (formfield *FormField) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfield *FormField) GetName() (res string) {
+	if formfield == nil {
+		return ""
+	}
 	return formfield.Name
 }
 
@@ -1422,6 +1665,9 @@ func (formfielddate *FormFieldDate) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfielddate *FormFieldDate) GetName() (res string) {
+	if formfielddate == nil {
+		return ""
+	}
 	return formfielddate.Name
 }
 
@@ -1462,6 +1708,9 @@ func (formfielddatetime *FormFieldDateTime) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfielddatetime *FormFieldDateTime) GetName() (res string) {
+	if formfielddatetime == nil {
+		return ""
+	}
 	return formfielddatetime.Name
 }
 
@@ -1502,6 +1751,9 @@ func (formfieldfloat64 *FormFieldFloat64) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfieldfloat64 *FormFieldFloat64) GetName() (res string) {
+	if formfieldfloat64 == nil {
+		return ""
+	}
 	return formfieldfloat64.Name
 }
 
@@ -1542,6 +1794,9 @@ func (formfieldint *FormFieldInt) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfieldint *FormFieldInt) GetName() (res string) {
+	if formfieldint == nil {
+		return ""
+	}
 	return formfieldint.Name
 }
 
@@ -1582,6 +1837,9 @@ func (formfieldselect *FormFieldSelect) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfieldselect *FormFieldSelect) GetName() (res string) {
+	if formfieldselect == nil {
+		return ""
+	}
 	return formfieldselect.Name
 }
 
@@ -1622,6 +1880,9 @@ func (formfieldstring *FormFieldString) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfieldstring *FormFieldString) GetName() (res string) {
+	if formfieldstring == nil {
+		return ""
+	}
 	return formfieldstring.Name
 }
 
@@ -1662,6 +1923,9 @@ func (formfieldtime *FormFieldTime) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formfieldtime *FormFieldTime) GetName() (res string) {
+	if formfieldtime == nil {
+		return ""
+	}
 	return formfieldtime.Name
 }
 
@@ -1702,6 +1966,9 @@ func (formgroup *FormGroup) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formgroup *FormGroup) GetName() (res string) {
+	if formgroup == nil {
+		return ""
+	}
 	return formgroup.Name
 }
 
@@ -1742,6 +2009,9 @@ func (formsortassocbutton *FormSortAssocButton) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formsortassocbutton *FormSortAssocButton) GetName() (res string) {
+	if formsortassocbutton == nil {
+		return ""
+	}
 	return formsortassocbutton.Name
 }
 
@@ -1782,6 +2052,9 @@ func (option *Option) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (option *Option) GetName() (res string) {
+	if option == nil {
+		return ""
+	}
 	return option.Name
 }
 
@@ -1790,7 +2063,11 @@ func (option *Option) SetName(name string) {
 	option.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.CheckBoxs, &stage.CheckBoxs_mapString, &stage.CheckBox_stagedOrder, &stage.CheckBoxOrder)
 
 	__gong__resetStageType(&stage.FormDivs, &stage.FormDivs_mapString, &stage.FormDiv_stagedOrder, &stage.FormDivOrder)
@@ -1819,6 +2096,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.Options, &stage.Options_mapString, &stage.Option_stagedOrder, &stage.OptionOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -1879,6 +2161,103 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *CheckBox:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormDiv:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormEditAssocButton:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormField:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormFieldDate:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormFieldDateTime:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormFieldFloat64:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormFieldInt:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormFieldSelect:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormFieldString:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormFieldTime:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormGroup:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *FormSortAssocButton:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Option:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

@@ -12,7 +12,7 @@ func (stager *Stager) treeResourceWithinLibrary(
 	parentNode *tree.Node,
 ) {
 	resourceNode := &tree.Node{
-		Name:            resource.GetName(),
+		Name:            withReverseIFTreeBadge(resource.GetName(), resource.GetIsInRenameMode(), formatAllocationHooks(resource.IF_to_allocations)),
 		IsExpanded:      slices.Contains(library.ResourcesWhoseNodeIsExpanded, resource),
 		IsNodeClickable: true,
 		IsInEditMode:    resource.GetIsInRenameMode(),

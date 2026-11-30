@@ -1235,6 +1235,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IF_to_data_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_data_correspondences, rhs, identifierMap)
 					}
 				case *DataFlow:
 					switch fieldName {
@@ -1832,6 +1834,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.TaskWhoseOutDataFlowsNodeIsExpanded, rhs, identifierMap)
 					case "TaskWhoseInDataFlowsNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.TaskWhoseInDataFlowsNodeIsExpanded, rhs, identifierMap)
+					case "IF_to_allocations":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_allocations, rhs, identifierMap)
 					}
 				case *ParticipantShape:
 					switch fieldName {
@@ -1964,6 +1968,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IF_to_allocations":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_allocations, rhs, identifierMap)
 					}
 				case *Task:
 					switch fieldName {
@@ -2354,6 +2360,8 @@ func (u *DataUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.IsExpanded = GongExtractBool(valueExpr)
 	case "SVG":
 		instance.SVG = GongExtractString(valueExpr)
+	case "IF_to_data_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_data_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3131,6 +3139,8 @@ func (u *ParticipantUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, 
 		GongUnmarshallSliceOfPointers(&instance.TaskWhoseOutDataFlowsNodeIsExpanded, valueExpr, identifierMap)
 	case "TaskWhoseInDataFlowsNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.TaskWhoseInDataFlowsNodeIsExpanded, valueExpr, identifierMap)
+	case "IF_to_allocations":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_allocations, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3311,6 +3321,8 @@ func (u *ResourceUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fie
 		instance.IsExpanded = GongExtractBool(valueExpr)
 	case "SVG":
 		instance.SVG = GongExtractString(valueExpr)
+	case "IF_to_allocations":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_allocations, valueExpr, identifierMap)
 	}
 	return nil
 }

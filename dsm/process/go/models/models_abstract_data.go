@@ -1,5 +1,13 @@
 package models
 
+// IF_to_data_correspondence is a reverse Multi-DSM hook allowing a composing DSM
+// to map Process Data items to Structure Data items without circular imports.
+type IF_to_data_correspondence interface {
+	GetName() string
+	GetStructureDataCounterpartLabel() string
+}
+
+// gong:export
 type Data struct {
 	Name string
 
@@ -22,6 +30,9 @@ type Data struct {
 	// SVG is a raw <svg>...</svg> string rendering an icon representing the data item.
 	//gong:text gong:width 600 gong:height 300
 	SVG string
+
+	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
+	IF_to_data_correspondences []IF_to_data_correspondence
 }
 
 var _ AbstractType = (*Data)(nil)

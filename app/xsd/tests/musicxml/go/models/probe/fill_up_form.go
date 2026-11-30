@@ -7054,26 +7054,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Actuate", inst.Actuate, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("From", inst.From, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("To", inst.To, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: Title_1
-			div := (&form.FormDiv{Name: "Title_1"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Title_1 {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Title_1",
-				Label: "Title_1",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Title_1", &inst.Title_1, func() []*xlink.TitleEltType { return probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.TitleEltType]() }, "xlink.TitleEltType", formGroup, probe)
 
 		{
 			var refNames []string
@@ -7101,26 +7082,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Role", inst.Role, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Title", inst.Title, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Label", inst.Label, probe.formStage, formGroup)
-
-		{
-			// Slice of pointers: Title_1
-			div := (&form.FormDiv{Name: "Title_1"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
-			var names []string
-			for _, elem := range inst.Title_1 {
-				if elem != nil {
-					names = append(names, elem.GetName())
-				}
-			}
-			fld := (&form.FormField{
-				Name:  "Title_1",
-				Label: "Title_1",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
-		}
+		StageSetAssociationSliceToForm("Title_1", &inst.Title_1, func() []*xlink.TitleEltType { return probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.TitleEltType]() }, "xlink.TitleEltType", formGroup, probe)
 
 		{
 			var refNames []string

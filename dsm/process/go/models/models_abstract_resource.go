@@ -1,5 +1,13 @@
 package models
 
+// IF_to_allocation is a reverse Multi-DSM hook allowing a composing DSM
+// to link Process Resources and Participants to Structure Systems/Parts without circular imports.
+type IF_to_allocation interface {
+	GetName() string
+	GetStructureCounterpartLabel() string
+}
+
+// gong:export
 type Resource struct {
 	Name string
 
@@ -17,6 +25,9 @@ type Resource struct {
 	// SVG is a raw <svg>...</svg> string rendering an icon representing the resource.
 	//gong:text gong:width 600 gong:height 300
 	SVG string
+
+	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
+	IF_to_allocations []IF_to_allocation
 }
 
 var _ AbstractType = (*Resource)(nil)

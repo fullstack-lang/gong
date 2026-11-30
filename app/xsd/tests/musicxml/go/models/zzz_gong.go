@@ -3799,6 +3799,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -4281,473 +4283,1474 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XmlxsdStage != nil {
+		if cs, ok := any(stage.XmlxsdStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.A_directives_reference, &stage.A_directives_instance, &stage.A_directives_referenceOrder)
+
+	__gong__clearReferences(&stage.A_measures_reference, &stage.A_measures_instance, &stage.A_measures_referenceOrder)
+
+	__gong__clearReferences(&stage.A_measure_1s_reference, &stage.A_measure_1s_instance, &stage.A_measure_1s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_parts_reference, &stage.A_parts_instance, &stage.A_parts_referenceOrder)
+
+	__gong__clearReferences(&stage.A_part_1s_reference, &stage.A_part_1s_instance, &stage.A_part_1s_referenceOrder)
+
+	__gong__clearReferences(&stage.Accidentals_reference, &stage.Accidentals_instance, &stage.Accidentals_referenceOrder)
+
+	__gong__clearReferences(&stage.Accidental_marks_reference, &stage.Accidental_marks_instance, &stage.Accidental_marks_referenceOrder)
+
+	__gong__clearReferences(&stage.Accidental_texts_reference, &stage.Accidental_texts_instance, &stage.Accidental_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Accords_reference, &stage.Accords_instance, &stage.Accords_referenceOrder)
+
+	__gong__clearReferences(&stage.Accordion_registrations_reference, &stage.Accordion_registrations_instance, &stage.Accordion_registrations_referenceOrder)
+
+	__gong__clearReferences(&stage.Appearances_reference, &stage.Appearances_instance, &stage.Appearances_referenceOrder)
+
+	__gong__clearReferences(&stage.Arpeggiates_reference, &stage.Arpeggiates_instance, &stage.Arpeggiates_referenceOrder)
+
+	__gong__clearReferences(&stage.Arrows_reference, &stage.Arrows_instance, &stage.Arrows_referenceOrder)
+
+	__gong__clearReferences(&stage.Articulationss_reference, &stage.Articulationss_instance, &stage.Articulationss_referenceOrder)
+
+	__gong__clearReferences(&stage.Assesss_reference, &stage.Assesss_instance, &stage.Assesss_referenceOrder)
+
+	__gong__clearReferences(&stage.Attributess_reference, &stage.Attributess_instance, &stage.Attributess_referenceOrder)
+
+	__gong__clearReferences(&stage.Backups_reference, &stage.Backups_instance, &stage.Backups_referenceOrder)
+
+	__gong__clearReferences(&stage.Bar_style_colors_reference, &stage.Bar_style_colors_instance, &stage.Bar_style_colors_referenceOrder)
+
+	__gong__clearReferences(&stage.Barlines_reference, &stage.Barlines_instance, &stage.Barlines_referenceOrder)
+
+	__gong__clearReferences(&stage.Barres_reference, &stage.Barres_instance, &stage.Barres_referenceOrder)
+
+	__gong__clearReferences(&stage.Basss_reference, &stage.Basss_instance, &stage.Basss_referenceOrder)
+
+	__gong__clearReferences(&stage.Bass_steps_reference, &stage.Bass_steps_instance, &stage.Bass_steps_referenceOrder)
+
+	__gong__clearReferences(&stage.Beams_reference, &stage.Beams_instance, &stage.Beams_referenceOrder)
+
+	__gong__clearReferences(&stage.Beat_repeats_reference, &stage.Beat_repeats_instance, &stage.Beat_repeats_referenceOrder)
+
+	__gong__clearReferences(&stage.Beat_unit_tieds_reference, &stage.Beat_unit_tieds_instance, &stage.Beat_unit_tieds_referenceOrder)
+
+	__gong__clearReferences(&stage.Beaters_reference, &stage.Beaters_instance, &stage.Beaters_referenceOrder)
+
+	__gong__clearReferences(&stage.Bends_reference, &stage.Bends_instance, &stage.Bends_referenceOrder)
+
+	__gong__clearReferences(&stage.Bookmarks_reference, &stage.Bookmarks_instance, &stage.Bookmarks_referenceOrder)
+
+	__gong__clearReferences(&stage.Brackets_reference, &stage.Brackets_instance, &stage.Brackets_referenceOrder)
+
+	__gong__clearReferences(&stage.Breath_marks_reference, &stage.Breath_marks_instance, &stage.Breath_marks_referenceOrder)
+
+	__gong__clearReferences(&stage.Caesuras_reference, &stage.Caesuras_instance, &stage.Caesuras_referenceOrder)
+
+	__gong__clearReferences(&stage.Cancels_reference, &stage.Cancels_instance, &stage.Cancels_referenceOrder)
+
+	__gong__clearReferences(&stage.Clefs_reference, &stage.Clefs_instance, &stage.Clefs_referenceOrder)
+
+	__gong__clearReferences(&stage.Codas_reference, &stage.Codas_instance, &stage.Codas_referenceOrder)
+
+	__gong__clearReferences(&stage.Credits_reference, &stage.Credits_instance, &stage.Credits_referenceOrder)
+
+	__gong__clearReferences(&stage.Dashess_reference, &stage.Dashess_instance, &stage.Dashess_referenceOrder)
+
+	__gong__clearReferences(&stage.Defaultss_reference, &stage.Defaultss_instance, &stage.Defaultss_referenceOrder)
+
+	__gong__clearReferences(&stage.Degrees_reference, &stage.Degrees_instance, &stage.Degrees_referenceOrder)
+
+	__gong__clearReferences(&stage.Degree_alters_reference, &stage.Degree_alters_instance, &stage.Degree_alters_referenceOrder)
+
+	__gong__clearReferences(&stage.Degree_types_reference, &stage.Degree_types_instance, &stage.Degree_types_referenceOrder)
+
+	__gong__clearReferences(&stage.Degree_values_reference, &stage.Degree_values_instance, &stage.Degree_values_referenceOrder)
+
+	__gong__clearReferences(&stage.Directions_reference, &stage.Directions_instance, &stage.Directions_referenceOrder)
+
+	__gong__clearReferences(&stage.Direction_types_reference, &stage.Direction_types_instance, &stage.Direction_types_referenceOrder)
+
+	__gong__clearReferences(&stage.Distances_reference, &stage.Distances_instance, &stage.Distances_referenceOrder)
+
+	__gong__clearReferences(&stage.Doubles_reference, &stage.Doubles_instance, &stage.Doubles_referenceOrder)
+
+	__gong__clearReferences(&stage.Dynamicss_reference, &stage.Dynamicss_instance, &stage.Dynamicss_referenceOrder)
+
+	__gong__clearReferences(&stage.Effects_reference, &stage.Effects_instance, &stage.Effects_referenceOrder)
+
+	__gong__clearReferences(&stage.Elisions_reference, &stage.Elisions_instance, &stage.Elisions_referenceOrder)
+
+	__gong__clearReferences(&stage.Emptys_reference, &stage.Emptys_instance, &stage.Emptys_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_fonts_reference, &stage.Empty_fonts_instance, &stage.Empty_fonts_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_lines_reference, &stage.Empty_lines_instance, &stage.Empty_lines_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_placements_reference, &stage.Empty_placements_instance, &stage.Empty_placements_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_placement_smufls_reference, &stage.Empty_placement_smufls_instance, &stage.Empty_placement_smufls_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_print_object_style_aligns_reference, &stage.Empty_print_object_style_aligns_instance, &stage.Empty_print_object_style_aligns_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_print_styles_reference, &stage.Empty_print_styles_instance, &stage.Empty_print_styles_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_print_style_aligns_reference, &stage.Empty_print_style_aligns_instance, &stage.Empty_print_style_aligns_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_print_style_align_ids_reference, &stage.Empty_print_style_align_ids_instance, &stage.Empty_print_style_align_ids_referenceOrder)
+
+	__gong__clearReferences(&stage.Empty_trill_sounds_reference, &stage.Empty_trill_sounds_instance, &stage.Empty_trill_sounds_referenceOrder)
+
+	__gong__clearReferences(&stage.Encodings_reference, &stage.Encodings_instance, &stage.Encodings_referenceOrder)
+
+	__gong__clearReferences(&stage.Endings_reference, &stage.Endings_instance, &stage.Endings_referenceOrder)
+
+	__gong__clearReferences(&stage.Extends_reference, &stage.Extends_instance, &stage.Extends_referenceOrder)
+
+	__gong__clearReferences(&stage.Features_reference, &stage.Features_instance, &stage.Features_referenceOrder)
+
+	__gong__clearReferences(&stage.Fermatas_reference, &stage.Fermatas_instance, &stage.Fermatas_referenceOrder)
+
+	__gong__clearReferences(&stage.Figures_reference, &stage.Figures_instance, &stage.Figures_referenceOrder)
+
+	__gong__clearReferences(&stage.Figured_basss_reference, &stage.Figured_basss_instance, &stage.Figured_basss_referenceOrder)
+
+	__gong__clearReferences(&stage.Fingerings_reference, &stage.Fingerings_instance, &stage.Fingerings_referenceOrder)
+
+	__gong__clearReferences(&stage.First_frets_reference, &stage.First_frets_instance, &stage.First_frets_referenceOrder)
+
+	__gong__clearReferences(&stage.For_parts_reference, &stage.For_parts_instance, &stage.For_parts_referenceOrder)
+
+	__gong__clearReferences(&stage.Formatted_symbols_reference, &stage.Formatted_symbols_instance, &stage.Formatted_symbols_referenceOrder)
+
+	__gong__clearReferences(&stage.Formatted_symbol_ids_reference, &stage.Formatted_symbol_ids_instance, &stage.Formatted_symbol_ids_referenceOrder)
+
+	__gong__clearReferences(&stage.Formatted_texts_reference, &stage.Formatted_texts_instance, &stage.Formatted_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Formatted_text_ids_reference, &stage.Formatted_text_ids_instance, &stage.Formatted_text_ids_referenceOrder)
+
+	__gong__clearReferences(&stage.Forwards_reference, &stage.Forwards_instance, &stage.Forwards_referenceOrder)
+
+	__gong__clearReferences(&stage.Frames_reference, &stage.Frames_instance, &stage.Frames_referenceOrder)
+
+	__gong__clearReferences(&stage.Frame_notes_reference, &stage.Frame_notes_instance, &stage.Frame_notes_referenceOrder)
+
+	__gong__clearReferences(&stage.Frets_reference, &stage.Frets_instance, &stage.Frets_referenceOrder)
+
+	__gong__clearReferences(&stage.Glasss_reference, &stage.Glasss_instance, &stage.Glasss_referenceOrder)
+
+	__gong__clearReferences(&stage.Glissandos_reference, &stage.Glissandos_instance, &stage.Glissandos_referenceOrder)
+
+	__gong__clearReferences(&stage.Glyphs_reference, &stage.Glyphs_instance, &stage.Glyphs_referenceOrder)
+
+	__gong__clearReferences(&stage.Graces_reference, &stage.Graces_instance, &stage.Graces_referenceOrder)
+
+	__gong__clearReferences(&stage.Group_barlines_reference, &stage.Group_barlines_instance, &stage.Group_barlines_referenceOrder)
+
+	__gong__clearReferences(&stage.Group_names_reference, &stage.Group_names_instance, &stage.Group_names_referenceOrder)
+
+	__gong__clearReferences(&stage.Group_symbols_reference, &stage.Group_symbols_instance, &stage.Group_symbols_referenceOrder)
+
+	__gong__clearReferences(&stage.Groupings_reference, &stage.Groupings_instance, &stage.Groupings_referenceOrder)
+
+	__gong__clearReferences(&stage.Hammer_on_pull_offs_reference, &stage.Hammer_on_pull_offs_instance, &stage.Hammer_on_pull_offs_referenceOrder)
+
+	__gong__clearReferences(&stage.Handbells_reference, &stage.Handbells_instance, &stage.Handbells_referenceOrder)
+
+	__gong__clearReferences(&stage.Harmon_closeds_reference, &stage.Harmon_closeds_instance, &stage.Harmon_closeds_referenceOrder)
+
+	__gong__clearReferences(&stage.Harmon_mutes_reference, &stage.Harmon_mutes_instance, &stage.Harmon_mutes_referenceOrder)
+
+	__gong__clearReferences(&stage.Harmonics_reference, &stage.Harmonics_instance, &stage.Harmonics_referenceOrder)
+
+	__gong__clearReferences(&stage.Harmonys_reference, &stage.Harmonys_instance, &stage.Harmonys_referenceOrder)
+
+	__gong__clearReferences(&stage.Harmony_alters_reference, &stage.Harmony_alters_instance, &stage.Harmony_alters_referenceOrder)
+
+	__gong__clearReferences(&stage.Harp_pedalss_reference, &stage.Harp_pedalss_instance, &stage.Harp_pedalss_referenceOrder)
+
+	__gong__clearReferences(&stage.Heel_toes_reference, &stage.Heel_toes_instance, &stage.Heel_toes_referenceOrder)
+
+	__gong__clearReferences(&stage.Holes_reference, &stage.Holes_instance, &stage.Holes_referenceOrder)
+
+	__gong__clearReferences(&stage.Hole_closeds_reference, &stage.Hole_closeds_instance, &stage.Hole_closeds_referenceOrder)
+
+	__gong__clearReferences(&stage.Horizontal_turns_reference, &stage.Horizontal_turns_instance, &stage.Horizontal_turns_referenceOrder)
+
+	__gong__clearReferences(&stage.Identifications_reference, &stage.Identifications_instance, &stage.Identifications_referenceOrder)
+
+	__gong__clearReferences(&stage.Images_reference, &stage.Images_instance, &stage.Images_referenceOrder)
+
+	__gong__clearReferences(&stage.Instruments_reference, &stage.Instruments_instance, &stage.Instruments_referenceOrder)
+
+	__gong__clearReferences(&stage.Instrument_changes_reference, &stage.Instrument_changes_instance, &stage.Instrument_changes_referenceOrder)
+
+	__gong__clearReferences(&stage.Instrument_links_reference, &stage.Instrument_links_instance, &stage.Instrument_links_referenceOrder)
+
+	__gong__clearReferences(&stage.Interchangeables_reference, &stage.Interchangeables_instance, &stage.Interchangeables_referenceOrder)
+
+	__gong__clearReferences(&stage.Inversions_reference, &stage.Inversions_instance, &stage.Inversions_referenceOrder)
+
+	__gong__clearReferences(&stage.Keys_reference, &stage.Keys_instance, &stage.Keys_referenceOrder)
+
+	__gong__clearReferences(&stage.Key_accidentals_reference, &stage.Key_accidentals_instance, &stage.Key_accidentals_referenceOrder)
+
+	__gong__clearReferences(&stage.Key_octaves_reference, &stage.Key_octaves_instance, &stage.Key_octaves_referenceOrder)
+
+	__gong__clearReferences(&stage.Kinds_reference, &stage.Kinds_instance, &stage.Kinds_referenceOrder)
+
+	__gong__clearReferences(&stage.Levels_reference, &stage.Levels_instance, &stage.Levels_referenceOrder)
+
+	__gong__clearReferences(&stage.Line_details_reference, &stage.Line_details_instance, &stage.Line_details_referenceOrder)
+
+	__gong__clearReferences(&stage.Line_widths_reference, &stage.Line_widths_instance, &stage.Line_widths_referenceOrder)
+
+	__gong__clearReferences(&stage.Links_reference, &stage.Links_instance, &stage.Links_referenceOrder)
+
+	__gong__clearReferences(&stage.Listens_reference, &stage.Listens_instance, &stage.Listens_referenceOrder)
+
+	__gong__clearReferences(&stage.Listenings_reference, &stage.Listenings_instance, &stage.Listenings_referenceOrder)
+
+	__gong__clearReferences(&stage.Lyrics_reference, &stage.Lyrics_instance, &stage.Lyrics_referenceOrder)
+
+	__gong__clearReferences(&stage.Lyric_fonts_reference, &stage.Lyric_fonts_instance, &stage.Lyric_fonts_referenceOrder)
+
+	__gong__clearReferences(&stage.Lyric_languages_reference, &stage.Lyric_languages_instance, &stage.Lyric_languages_referenceOrder)
+
+	__gong__clearReferences(&stage.Measure_layouts_reference, &stage.Measure_layouts_instance, &stage.Measure_layouts_referenceOrder)
+
+	__gong__clearReferences(&stage.Measure_numberings_reference, &stage.Measure_numberings_instance, &stage.Measure_numberings_referenceOrder)
+
+	__gong__clearReferences(&stage.Measure_repeats_reference, &stage.Measure_repeats_instance, &stage.Measure_repeats_referenceOrder)
+
+	__gong__clearReferences(&stage.Measure_styles_reference, &stage.Measure_styles_instance, &stage.Measure_styles_referenceOrder)
+
+	__gong__clearReferences(&stage.Membranes_reference, &stage.Membranes_instance, &stage.Membranes_referenceOrder)
+
+	__gong__clearReferences(&stage.Metals_reference, &stage.Metals_instance, &stage.Metals_referenceOrder)
+
+	__gong__clearReferences(&stage.Metronomes_reference, &stage.Metronomes_instance, &stage.Metronomes_referenceOrder)
+
+	__gong__clearReferences(&stage.Metronome_beams_reference, &stage.Metronome_beams_instance, &stage.Metronome_beams_referenceOrder)
+
+	__gong__clearReferences(&stage.Metronome_notes_reference, &stage.Metronome_notes_instance, &stage.Metronome_notes_referenceOrder)
+
+	__gong__clearReferences(&stage.Metronome_tieds_reference, &stage.Metronome_tieds_instance, &stage.Metronome_tieds_referenceOrder)
+
+	__gong__clearReferences(&stage.Metronome_tuplets_reference, &stage.Metronome_tuplets_instance, &stage.Metronome_tuplets_referenceOrder)
+
+	__gong__clearReferences(&stage.Midi_devices_reference, &stage.Midi_devices_instance, &stage.Midi_devices_referenceOrder)
+
+	__gong__clearReferences(&stage.Midi_instruments_reference, &stage.Midi_instruments_instance, &stage.Midi_instruments_referenceOrder)
+
+	__gong__clearReferences(&stage.Miscellaneouss_reference, &stage.Miscellaneouss_instance, &stage.Miscellaneouss_referenceOrder)
+
+	__gong__clearReferences(&stage.Miscellaneous_fields_reference, &stage.Miscellaneous_fields_instance, &stage.Miscellaneous_fields_referenceOrder)
+
+	__gong__clearReferences(&stage.Mordents_reference, &stage.Mordents_instance, &stage.Mordents_referenceOrder)
+
+	__gong__clearReferences(&stage.Multiple_rests_reference, &stage.Multiple_rests_instance, &stage.Multiple_rests_referenceOrder)
+
+	__gong__clearReferences(&stage.Name_displays_reference, &stage.Name_displays_instance, &stage.Name_displays_referenceOrder)
+
+	__gong__clearReferences(&stage.Non_arpeggiates_reference, &stage.Non_arpeggiates_instance, &stage.Non_arpeggiates_referenceOrder)
+
+	__gong__clearReferences(&stage.Notationss_reference, &stage.Notationss_instance, &stage.Notationss_referenceOrder)
+
+	__gong__clearReferences(&stage.Notes_reference, &stage.Notes_instance, &stage.Notes_referenceOrder)
+
+	__gong__clearReferences(&stage.Note_sizes_reference, &stage.Note_sizes_instance, &stage.Note_sizes_referenceOrder)
+
+	__gong__clearReferences(&stage.Note_types_reference, &stage.Note_types_instance, &stage.Note_types_referenceOrder)
+
+	__gong__clearReferences(&stage.Noteheads_reference, &stage.Noteheads_instance, &stage.Noteheads_referenceOrder)
+
+	__gong__clearReferences(&stage.Notehead_texts_reference, &stage.Notehead_texts_instance, &stage.Notehead_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Numerals_reference, &stage.Numerals_instance, &stage.Numerals_referenceOrder)
+
+	__gong__clearReferences(&stage.Numeral_keys_reference, &stage.Numeral_keys_instance, &stage.Numeral_keys_referenceOrder)
+
+	__gong__clearReferences(&stage.Numeral_roots_reference, &stage.Numeral_roots_instance, &stage.Numeral_roots_referenceOrder)
+
+	__gong__clearReferences(&stage.Octave_shifts_reference, &stage.Octave_shifts_instance, &stage.Octave_shifts_referenceOrder)
+
+	__gong__clearReferences(&stage.Offsets_reference, &stage.Offsets_instance, &stage.Offsets_referenceOrder)
+
+	__gong__clearReferences(&stage.Opuss_reference, &stage.Opuss_instance, &stage.Opuss_referenceOrder)
+
+	__gong__clearReferences(&stage.Ornamentss_reference, &stage.Ornamentss_instance, &stage.Ornamentss_referenceOrder)
+
+	__gong__clearReferences(&stage.Other_appearances_reference, &stage.Other_appearances_instance, &stage.Other_appearances_referenceOrder)
+
+	__gong__clearReferences(&stage.Other_directions_reference, &stage.Other_directions_instance, &stage.Other_directions_referenceOrder)
+
+	__gong__clearReferences(&stage.Other_listenings_reference, &stage.Other_listenings_instance, &stage.Other_listenings_referenceOrder)
+
+	__gong__clearReferences(&stage.Other_notations_reference, &stage.Other_notations_instance, &stage.Other_notations_referenceOrder)
+
+	__gong__clearReferences(&stage.Other_placement_texts_reference, &stage.Other_placement_texts_instance, &stage.Other_placement_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Other_plays_reference, &stage.Other_plays_instance, &stage.Other_plays_referenceOrder)
+
+	__gong__clearReferences(&stage.Other_texts_reference, &stage.Other_texts_instance, &stage.Other_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Page_layouts_reference, &stage.Page_layouts_instance, &stage.Page_layouts_referenceOrder)
+
+	__gong__clearReferences(&stage.Page_marginss_reference, &stage.Page_marginss_instance, &stage.Page_marginss_referenceOrder)
+
+	__gong__clearReferences(&stage.Part_clefs_reference, &stage.Part_clefs_instance, &stage.Part_clefs_referenceOrder)
+
+	__gong__clearReferences(&stage.Part_groups_reference, &stage.Part_groups_instance, &stage.Part_groups_referenceOrder)
+
+	__gong__clearReferences(&stage.Part_links_reference, &stage.Part_links_instance, &stage.Part_links_referenceOrder)
+
+	__gong__clearReferences(&stage.Part_lists_reference, &stage.Part_lists_instance, &stage.Part_lists_referenceOrder)
+
+	__gong__clearReferences(&stage.Part_names_reference, &stage.Part_names_instance, &stage.Part_names_referenceOrder)
+
+	__gong__clearReferences(&stage.Part_symbols_reference, &stage.Part_symbols_instance, &stage.Part_symbols_referenceOrder)
+
+	__gong__clearReferences(&stage.Part_transposes_reference, &stage.Part_transposes_instance, &stage.Part_transposes_referenceOrder)
+
+	__gong__clearReferences(&stage.Pedals_reference, &stage.Pedals_instance, &stage.Pedals_referenceOrder)
+
+	__gong__clearReferences(&stage.Pedal_tunings_reference, &stage.Pedal_tunings_instance, &stage.Pedal_tunings_referenceOrder)
+
+	__gong__clearReferences(&stage.Per_minutes_reference, &stage.Per_minutes_instance, &stage.Per_minutes_referenceOrder)
+
+	__gong__clearReferences(&stage.Percussions_reference, &stage.Percussions_instance, &stage.Percussions_referenceOrder)
+
+	__gong__clearReferences(&stage.Pitchs_reference, &stage.Pitchs_instance, &stage.Pitchs_referenceOrder)
+
+	__gong__clearReferences(&stage.Pitcheds_reference, &stage.Pitcheds_instance, &stage.Pitcheds_referenceOrder)
+
+	__gong__clearReferences(&stage.Placement_texts_reference, &stage.Placement_texts_instance, &stage.Placement_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Plays_reference, &stage.Plays_instance, &stage.Plays_referenceOrder)
+
+	__gong__clearReferences(&stage.Players_reference, &stage.Players_instance, &stage.Players_referenceOrder)
+
+	__gong__clearReferences(&stage.Principal_voices_reference, &stage.Principal_voices_instance, &stage.Principal_voices_referenceOrder)
+
+	__gong__clearReferences(&stage.Print_XSDs_reference, &stage.Print_XSDs_instance, &stage.Print_XSDs_referenceOrder)
+
+	__gong__clearReferences(&stage.Releases_reference, &stage.Releases_instance, &stage.Releases_referenceOrder)
+
+	__gong__clearReferences(&stage.Repeats_reference, &stage.Repeats_instance, &stage.Repeats_referenceOrder)
+
+	__gong__clearReferences(&stage.Rests_reference, &stage.Rests_instance, &stage.Rests_referenceOrder)
+
+	__gong__clearReferences(&stage.Roots_reference, &stage.Roots_instance, &stage.Roots_referenceOrder)
+
+	__gong__clearReferences(&stage.Root_steps_reference, &stage.Root_steps_instance, &stage.Root_steps_referenceOrder)
+
+	__gong__clearReferences(&stage.Scalings_reference, &stage.Scalings_instance, &stage.Scalings_referenceOrder)
+
+	__gong__clearReferences(&stage.Scordaturas_reference, &stage.Scordaturas_instance, &stage.Scordaturas_referenceOrder)
+
+	__gong__clearReferences(&stage.Score_instruments_reference, &stage.Score_instruments_instance, &stage.Score_instruments_referenceOrder)
+
+	__gong__clearReferences(&stage.Score_parts_reference, &stage.Score_parts_instance, &stage.Score_parts_referenceOrder)
+
+	__gong__clearReferences(&stage.Score_partwises_reference, &stage.Score_partwises_instance, &stage.Score_partwises_referenceOrder)
+
+	__gong__clearReferences(&stage.Score_timewises_reference, &stage.Score_timewises_instance, &stage.Score_timewises_referenceOrder)
+
+	__gong__clearReferences(&stage.Segnos_reference, &stage.Segnos_instance, &stage.Segnos_referenceOrder)
+
+	__gong__clearReferences(&stage.Slashs_reference, &stage.Slashs_instance, &stage.Slashs_referenceOrder)
+
+	__gong__clearReferences(&stage.Slides_reference, &stage.Slides_instance, &stage.Slides_referenceOrder)
+
+	__gong__clearReferences(&stage.Slurs_reference, &stage.Slurs_instance, &stage.Slurs_referenceOrder)
+
+	__gong__clearReferences(&stage.Sounds_reference, &stage.Sounds_instance, &stage.Sounds_referenceOrder)
+
+	__gong__clearReferences(&stage.Staff_detailss_reference, &stage.Staff_detailss_instance, &stage.Staff_detailss_referenceOrder)
+
+	__gong__clearReferences(&stage.Staff_divides_reference, &stage.Staff_divides_instance, &stage.Staff_divides_referenceOrder)
+
+	__gong__clearReferences(&stage.Staff_layouts_reference, &stage.Staff_layouts_instance, &stage.Staff_layouts_referenceOrder)
+
+	__gong__clearReferences(&stage.Staff_sizes_reference, &stage.Staff_sizes_instance, &stage.Staff_sizes_referenceOrder)
+
+	__gong__clearReferences(&stage.Staff_tunings_reference, &stage.Staff_tunings_instance, &stage.Staff_tunings_referenceOrder)
+
+	__gong__clearReferences(&stage.Stems_reference, &stage.Stems_instance, &stage.Stems_referenceOrder)
+
+	__gong__clearReferences(&stage.Sticks_reference, &stage.Sticks_instance, &stage.Sticks_referenceOrder)
+
+	__gong__clearReferences(&stage.String_mutes_reference, &stage.String_mutes_instance, &stage.String_mutes_referenceOrder)
+
+	__gong__clearReferences(&stage.String_types_reference, &stage.String_types_instance, &stage.String_types_referenceOrder)
+
+	__gong__clearReferences(&stage.Strong_accents_reference, &stage.Strong_accents_instance, &stage.Strong_accents_referenceOrder)
+
+	__gong__clearReferences(&stage.Style_texts_reference, &stage.Style_texts_instance, &stage.Style_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Supportss_reference, &stage.Supportss_instance, &stage.Supportss_referenceOrder)
+
+	__gong__clearReferences(&stage.Swings_reference, &stage.Swings_instance, &stage.Swings_referenceOrder)
+
+	__gong__clearReferences(&stage.Syncs_reference, &stage.Syncs_instance, &stage.Syncs_referenceOrder)
+
+	__gong__clearReferences(&stage.System_dividerss_reference, &stage.System_dividerss_instance, &stage.System_dividerss_referenceOrder)
+
+	__gong__clearReferences(&stage.System_layouts_reference, &stage.System_layouts_instance, &stage.System_layouts_referenceOrder)
+
+	__gong__clearReferences(&stage.System_marginss_reference, &stage.System_marginss_instance, &stage.System_marginss_referenceOrder)
+
+	__gong__clearReferences(&stage.Taps_reference, &stage.Taps_instance, &stage.Taps_referenceOrder)
+
+	__gong__clearReferences(&stage.Technicals_reference, &stage.Technicals_instance, &stage.Technicals_referenceOrder)
+
+	__gong__clearReferences(&stage.Text_element_datas_reference, &stage.Text_element_datas_instance, &stage.Text_element_datas_referenceOrder)
+
+	__gong__clearReferences(&stage.Ties_reference, &stage.Ties_instance, &stage.Ties_referenceOrder)
+
+	__gong__clearReferences(&stage.Tieds_reference, &stage.Tieds_instance, &stage.Tieds_referenceOrder)
+
+	__gong__clearReferences(&stage.Times_reference, &stage.Times_instance, &stage.Times_referenceOrder)
+
+	__gong__clearReferences(&stage.Time_modifications_reference, &stage.Time_modifications_instance, &stage.Time_modifications_referenceOrder)
+
+	__gong__clearReferences(&stage.Timpanis_reference, &stage.Timpanis_instance, &stage.Timpanis_referenceOrder)
+
+	__gong__clearReferences(&stage.Transposes_reference, &stage.Transposes_instance, &stage.Transposes_referenceOrder)
+
+	__gong__clearReferences(&stage.Tremolos_reference, &stage.Tremolos_instance, &stage.Tremolos_referenceOrder)
+
+	__gong__clearReferences(&stage.Tuplets_reference, &stage.Tuplets_instance, &stage.Tuplets_referenceOrder)
+
+	__gong__clearReferences(&stage.Tuplet_dots_reference, &stage.Tuplet_dots_instance, &stage.Tuplet_dots_referenceOrder)
+
+	__gong__clearReferences(&stage.Tuplet_numbers_reference, &stage.Tuplet_numbers_instance, &stage.Tuplet_numbers_referenceOrder)
+
+	__gong__clearReferences(&stage.Tuplet_portions_reference, &stage.Tuplet_portions_instance, &stage.Tuplet_portions_referenceOrder)
+
+	__gong__clearReferences(&stage.Tuplet_types_reference, &stage.Tuplet_types_instance, &stage.Tuplet_types_referenceOrder)
+
+	__gong__clearReferences(&stage.Typed_texts_reference, &stage.Typed_texts_instance, &stage.Typed_texts_referenceOrder)
+
+	__gong__clearReferences(&stage.Unpitcheds_reference, &stage.Unpitcheds_instance, &stage.Unpitcheds_referenceOrder)
+
+	__gong__clearReferences(&stage.Virtual_instruments_reference, &stage.Virtual_instruments_instance, &stage.Virtual_instruments_referenceOrder)
+
+	__gong__clearReferences(&stage.Waits_reference, &stage.Waits_instance, &stage.Waits_referenceOrder)
+
+	__gong__clearReferences(&stage.Wavy_lines_reference, &stage.Wavy_lines_instance, &stage.Wavy_lines_referenceOrder)
+
+	__gong__clearReferences(&stage.Wedges_reference, &stage.Wedges_instance, &stage.Wedges_referenceOrder)
+
+	__gong__clearReferences(&stage.Woods_reference, &stage.Woods_instance, &stage.Woods_referenceOrder)
+
+	__gong__clearReferences(&stage.Works_reference, &stage.Works_instance, &stage.Works_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XmlxsdStage != nil {
+		if cs, ok := any(stage.XmlxsdStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.A_directives, stage.A_directive_stagedOrder, stage.A_directive_orderStaged, &stage.A_directiveOrder, "musicxml", "A_directive", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_measures, stage.A_measure_stagedOrder, stage.A_measure_orderStaged, &stage.A_measureOrder, "musicxml", "A_measure", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_measure_1s, stage.A_measure_1_stagedOrder, stage.A_measure_1_orderStaged, &stage.A_measure_1Order, "musicxml", "A_measure_1", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_parts, stage.A_part_stagedOrder, stage.A_part_orderStaged, &stage.A_partOrder, "musicxml", "A_part", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_part_1s, stage.A_part_1_stagedOrder, stage.A_part_1_orderStaged, &stage.A_part_1Order, "musicxml", "A_part_1", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Accidentals, stage.Accidental_stagedOrder, stage.Accidental_orderStaged, &stage.AccidentalOrder, "musicxml", "Accidental", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Accidental_marks, stage.Accidental_mark_stagedOrder, stage.Accidental_mark_orderStaged, &stage.Accidental_markOrder, "musicxml", "Accidental_mark", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Accidental_texts, stage.Accidental_text_stagedOrder, stage.Accidental_text_orderStaged, &stage.Accidental_textOrder, "musicxml", "Accidental_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Accords, stage.Accord_stagedOrder, stage.Accord_orderStaged, &stage.AccordOrder, "musicxml", "Accord", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Accordion_registrations, stage.Accordion_registration_stagedOrder, stage.Accordion_registration_orderStaged, &stage.Accordion_registrationOrder, "musicxml", "Accordion_registration", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Appearances, stage.Appearance_stagedOrder, stage.Appearance_orderStaged, &stage.AppearanceOrder, "musicxml", "Appearance", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Arpeggiates, stage.Arpeggiate_stagedOrder, stage.Arpeggiate_orderStaged, &stage.ArpeggiateOrder, "musicxml", "Arpeggiate", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Arrows, stage.Arrow_stagedOrder, stage.Arrow_orderStaged, &stage.ArrowOrder, "musicxml", "Arrow", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Articulationss, stage.Articulations_stagedOrder, stage.Articulations_orderStaged, &stage.ArticulationsOrder, "musicxml", "Articulations", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Assesss, stage.Assess_stagedOrder, stage.Assess_orderStaged, &stage.AssessOrder, "musicxml", "Assess", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Attributess, stage.Attributes_stagedOrder, stage.Attributes_orderStaged, &stage.AttributesOrder, "musicxml", "Attributes", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Backups, stage.Backup_stagedOrder, stage.Backup_orderStaged, &stage.BackupOrder, "musicxml", "Backup", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Bar_style_colors, stage.Bar_style_color_stagedOrder, stage.Bar_style_color_orderStaged, &stage.Bar_style_colorOrder, "musicxml", "Bar_style_color", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Barlines, stage.Barline_stagedOrder, stage.Barline_orderStaged, &stage.BarlineOrder, "musicxml", "Barline", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Barres, stage.Barre_stagedOrder, stage.Barre_orderStaged, &stage.BarreOrder, "musicxml", "Barre", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Basss, stage.Bass_stagedOrder, stage.Bass_orderStaged, &stage.BassOrder, "musicxml", "Bass", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Bass_steps, stage.Bass_step_stagedOrder, stage.Bass_step_orderStaged, &stage.Bass_stepOrder, "musicxml", "Bass_step", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Beams, stage.Beam_stagedOrder, stage.Beam_orderStaged, &stage.BeamOrder, "musicxml", "Beam", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Beat_repeats, stage.Beat_repeat_stagedOrder, stage.Beat_repeat_orderStaged, &stage.Beat_repeatOrder, "musicxml", "Beat_repeat", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Beat_unit_tieds, stage.Beat_unit_tied_stagedOrder, stage.Beat_unit_tied_orderStaged, &stage.Beat_unit_tiedOrder, "musicxml", "Beat_unit_tied", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Beaters, stage.Beater_stagedOrder, stage.Beater_orderStaged, &stage.BeaterOrder, "musicxml", "Beater", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Bends, stage.Bend_stagedOrder, stage.Bend_orderStaged, &stage.BendOrder, "musicxml", "Bend", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Bookmarks, stage.Bookmark_stagedOrder, stage.Bookmark_orderStaged, &stage.BookmarkOrder, "musicxml", "Bookmark", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Brackets, stage.Bracket_stagedOrder, stage.Bracket_orderStaged, &stage.BracketOrder, "musicxml", "Bracket", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Breath_marks, stage.Breath_mark_stagedOrder, stage.Breath_mark_orderStaged, &stage.Breath_markOrder, "musicxml", "Breath_mark", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Caesuras, stage.Caesura_stagedOrder, stage.Caesura_orderStaged, &stage.CaesuraOrder, "musicxml", "Caesura", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Cancels, stage.Cancel_stagedOrder, stage.Cancel_orderStaged, &stage.CancelOrder, "musicxml", "Cancel", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Clefs, stage.Clef_stagedOrder, stage.Clef_orderStaged, &stage.ClefOrder, "musicxml", "Clef", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Codas, stage.Coda_stagedOrder, stage.Coda_orderStaged, &stage.CodaOrder, "musicxml", "Coda", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Credits, stage.Credit_stagedOrder, stage.Credit_orderStaged, &stage.CreditOrder, "musicxml", "Credit", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Dashess, stage.Dashes_stagedOrder, stage.Dashes_orderStaged, &stage.DashesOrder, "musicxml", "Dashes", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Defaultss, stage.Defaults_stagedOrder, stage.Defaults_orderStaged, &stage.DefaultsOrder, "musicxml", "Defaults", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Degrees, stage.Degree_stagedOrder, stage.Degree_orderStaged, &stage.DegreeOrder, "musicxml", "Degree", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Degree_alters, stage.Degree_alter_stagedOrder, stage.Degree_alter_orderStaged, &stage.Degree_alterOrder, "musicxml", "Degree_alter", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Degree_types, stage.Degree_type_stagedOrder, stage.Degree_type_orderStaged, &stage.Degree_typeOrder, "musicxml", "Degree_type", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Degree_values, stage.Degree_value_stagedOrder, stage.Degree_value_orderStaged, &stage.Degree_valueOrder, "musicxml", "Degree_value", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Directions, stage.Direction_stagedOrder, stage.Direction_orderStaged, &stage.DirectionOrder, "musicxml", "Direction", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Direction_types, stage.Direction_type_stagedOrder, stage.Direction_type_orderStaged, &stage.Direction_typeOrder, "musicxml", "Direction_type", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Distances, stage.Distance_stagedOrder, stage.Distance_orderStaged, &stage.DistanceOrder, "musicxml", "Distance", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Doubles, stage.Double_stagedOrder, stage.Double_orderStaged, &stage.DoubleOrder, "musicxml", "Double", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Dynamicss, stage.Dynamics_stagedOrder, stage.Dynamics_orderStaged, &stage.DynamicsOrder, "musicxml", "Dynamics", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Effects, stage.Effect_stagedOrder, stage.Effect_orderStaged, &stage.EffectOrder, "musicxml", "Effect", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Elisions, stage.Elision_stagedOrder, stage.Elision_orderStaged, &stage.ElisionOrder, "musicxml", "Elision", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Emptys, stage.Empty_stagedOrder, stage.Empty_orderStaged, &stage.EmptyOrder, "musicxml", "Empty", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_fonts, stage.Empty_font_stagedOrder, stage.Empty_font_orderStaged, &stage.Empty_fontOrder, "musicxml", "Empty_font", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_lines, stage.Empty_line_stagedOrder, stage.Empty_line_orderStaged, &stage.Empty_lineOrder, "musicxml", "Empty_line", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_placements, stage.Empty_placement_stagedOrder, stage.Empty_placement_orderStaged, &stage.Empty_placementOrder, "musicxml", "Empty_placement", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_placement_smufls, stage.Empty_placement_smufl_stagedOrder, stage.Empty_placement_smufl_orderStaged, &stage.Empty_placement_smuflOrder, "musicxml", "Empty_placement_smufl", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_print_object_style_aligns, stage.Empty_print_object_style_align_stagedOrder, stage.Empty_print_object_style_align_orderStaged, &stage.Empty_print_object_style_alignOrder, "musicxml", "Empty_print_object_style_align", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_print_styles, stage.Empty_print_style_stagedOrder, stage.Empty_print_style_orderStaged, &stage.Empty_print_styleOrder, "musicxml", "Empty_print_style", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_print_style_aligns, stage.Empty_print_style_align_stagedOrder, stage.Empty_print_style_align_orderStaged, &stage.Empty_print_style_alignOrder, "musicxml", "Empty_print_style_align", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_print_style_align_ids, stage.Empty_print_style_align_id_stagedOrder, stage.Empty_print_style_align_id_orderStaged, &stage.Empty_print_style_align_idOrder, "musicxml", "Empty_print_style_align_id", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Empty_trill_sounds, stage.Empty_trill_sound_stagedOrder, stage.Empty_trill_sound_orderStaged, &stage.Empty_trill_soundOrder, "musicxml", "Empty_trill_sound", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Encodings, stage.Encoding_stagedOrder, stage.Encoding_orderStaged, &stage.EncodingOrder, "musicxml", "Encoding", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Endings, stage.Ending_stagedOrder, stage.Ending_orderStaged, &stage.EndingOrder, "musicxml", "Ending", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Extends, stage.Extend_stagedOrder, stage.Extend_orderStaged, &stage.ExtendOrder, "musicxml", "Extend", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Features, stage.Feature_stagedOrder, stage.Feature_orderStaged, &stage.FeatureOrder, "musicxml", "Feature", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Fermatas, stage.Fermata_stagedOrder, stage.Fermata_orderStaged, &stage.FermataOrder, "musicxml", "Fermata", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Figures, stage.Figure_stagedOrder, stage.Figure_orderStaged, &stage.FigureOrder, "musicxml", "Figure", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Figured_basss, stage.Figured_bass_stagedOrder, stage.Figured_bass_orderStaged, &stage.Figured_bassOrder, "musicxml", "Figured_bass", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Fingerings, stage.Fingering_stagedOrder, stage.Fingering_orderStaged, &stage.FingeringOrder, "musicxml", "Fingering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.First_frets, stage.First_fret_stagedOrder, stage.First_fret_orderStaged, &stage.First_fretOrder, "musicxml", "First_fret", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.For_parts, stage.For_part_stagedOrder, stage.For_part_orderStaged, &stage.For_partOrder, "musicxml", "For_part", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Formatted_symbols, stage.Formatted_symbol_stagedOrder, stage.Formatted_symbol_orderStaged, &stage.Formatted_symbolOrder, "musicxml", "Formatted_symbol", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Formatted_symbol_ids, stage.Formatted_symbol_id_stagedOrder, stage.Formatted_symbol_id_orderStaged, &stage.Formatted_symbol_idOrder, "musicxml", "Formatted_symbol_id", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Formatted_texts, stage.Formatted_text_stagedOrder, stage.Formatted_text_orderStaged, &stage.Formatted_textOrder, "musicxml", "Formatted_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Formatted_text_ids, stage.Formatted_text_id_stagedOrder, stage.Formatted_text_id_orderStaged, &stage.Formatted_text_idOrder, "musicxml", "Formatted_text_id", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Forwards, stage.Forward_stagedOrder, stage.Forward_orderStaged, &stage.ForwardOrder, "musicxml", "Forward", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Frames, stage.Frame_stagedOrder, stage.Frame_orderStaged, &stage.FrameOrder, "musicxml", "Frame", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Frame_notes, stage.Frame_note_stagedOrder, stage.Frame_note_orderStaged, &stage.Frame_noteOrder, "musicxml", "Frame_note", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Frets, stage.Fret_stagedOrder, stage.Fret_orderStaged, &stage.FretOrder, "musicxml", "Fret", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Glasss, stage.Glass_stagedOrder, stage.Glass_orderStaged, &stage.GlassOrder, "musicxml", "Glass", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Glissandos, stage.Glissando_stagedOrder, stage.Glissando_orderStaged, &stage.GlissandoOrder, "musicxml", "Glissando", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Glyphs, stage.Glyph_stagedOrder, stage.Glyph_orderStaged, &stage.GlyphOrder, "musicxml", "Glyph", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Graces, stage.Grace_stagedOrder, stage.Grace_orderStaged, &stage.GraceOrder, "musicxml", "Grace", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Group_barlines, stage.Group_barline_stagedOrder, stage.Group_barline_orderStaged, &stage.Group_barlineOrder, "musicxml", "Group_barline", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Group_names, stage.Group_name_stagedOrder, stage.Group_name_orderStaged, &stage.Group_nameOrder, "musicxml", "Group_name", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Group_symbols, stage.Group_symbol_stagedOrder, stage.Group_symbol_orderStaged, &stage.Group_symbolOrder, "musicxml", "Group_symbol", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Groupings, stage.Grouping_stagedOrder, stage.Grouping_orderStaged, &stage.GroupingOrder, "musicxml", "Grouping", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Hammer_on_pull_offs, stage.Hammer_on_pull_off_stagedOrder, stage.Hammer_on_pull_off_orderStaged, &stage.Hammer_on_pull_offOrder, "musicxml", "Hammer_on_pull_off", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Handbells, stage.Handbell_stagedOrder, stage.Handbell_orderStaged, &stage.HandbellOrder, "musicxml", "Handbell", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Harmon_closeds, stage.Harmon_closed_stagedOrder, stage.Harmon_closed_orderStaged, &stage.Harmon_closedOrder, "musicxml", "Harmon_closed", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Harmon_mutes, stage.Harmon_mute_stagedOrder, stage.Harmon_mute_orderStaged, &stage.Harmon_muteOrder, "musicxml", "Harmon_mute", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Harmonics, stage.Harmonic_stagedOrder, stage.Harmonic_orderStaged, &stage.HarmonicOrder, "musicxml", "Harmonic", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Harmonys, stage.Harmony_stagedOrder, stage.Harmony_orderStaged, &stage.HarmonyOrder, "musicxml", "Harmony", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Harmony_alters, stage.Harmony_alter_stagedOrder, stage.Harmony_alter_orderStaged, &stage.Harmony_alterOrder, "musicxml", "Harmony_alter", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Harp_pedalss, stage.Harp_pedals_stagedOrder, stage.Harp_pedals_orderStaged, &stage.Harp_pedalsOrder, "musicxml", "Harp_pedals", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Heel_toes, stage.Heel_toe_stagedOrder, stage.Heel_toe_orderStaged, &stage.Heel_toeOrder, "musicxml", "Heel_toe", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Holes, stage.Hole_stagedOrder, stage.Hole_orderStaged, &stage.HoleOrder, "musicxml", "Hole", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Hole_closeds, stage.Hole_closed_stagedOrder, stage.Hole_closed_orderStaged, &stage.Hole_closedOrder, "musicxml", "Hole_closed", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Horizontal_turns, stage.Horizontal_turn_stagedOrder, stage.Horizontal_turn_orderStaged, &stage.Horizontal_turnOrder, "musicxml", "Horizontal_turn", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Identifications, stage.Identification_stagedOrder, stage.Identification_orderStaged, &stage.IdentificationOrder, "musicxml", "Identification", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Images, stage.Image_stagedOrder, stage.Image_orderStaged, &stage.ImageOrder, "musicxml", "Image", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Instruments, stage.Instrument_stagedOrder, stage.Instrument_orderStaged, &stage.InstrumentOrder, "musicxml", "Instrument", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Instrument_changes, stage.Instrument_change_stagedOrder, stage.Instrument_change_orderStaged, &stage.Instrument_changeOrder, "musicxml", "Instrument_change", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Instrument_links, stage.Instrument_link_stagedOrder, stage.Instrument_link_orderStaged, &stage.Instrument_linkOrder, "musicxml", "Instrument_link", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Interchangeables, stage.Interchangeable_stagedOrder, stage.Interchangeable_orderStaged, &stage.InterchangeableOrder, "musicxml", "Interchangeable", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Inversions, stage.Inversion_stagedOrder, stage.Inversion_orderStaged, &stage.InversionOrder, "musicxml", "Inversion", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Keys, stage.Key_stagedOrder, stage.Key_orderStaged, &stage.KeyOrder, "musicxml", "Key", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Key_accidentals, stage.Key_accidental_stagedOrder, stage.Key_accidental_orderStaged, &stage.Key_accidentalOrder, "musicxml", "Key_accidental", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Key_octaves, stage.Key_octave_stagedOrder, stage.Key_octave_orderStaged, &stage.Key_octaveOrder, "musicxml", "Key_octave", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Kinds, stage.Kind_stagedOrder, stage.Kind_orderStaged, &stage.KindOrder, "musicxml", "Kind", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Levels, stage.Level_stagedOrder, stage.Level_orderStaged, &stage.LevelOrder, "musicxml", "Level", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Line_details, stage.Line_detail_stagedOrder, stage.Line_detail_orderStaged, &stage.Line_detailOrder, "musicxml", "Line_detail", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Line_widths, stage.Line_width_stagedOrder, stage.Line_width_orderStaged, &stage.Line_widthOrder, "musicxml", "Line_width", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Links, stage.Link_stagedOrder, stage.Link_orderStaged, &stage.LinkOrder, "musicxml", "Link", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Listens, stage.Listen_stagedOrder, stage.Listen_orderStaged, &stage.ListenOrder, "musicxml", "Listen", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Listenings, stage.Listening_stagedOrder, stage.Listening_orderStaged, &stage.ListeningOrder, "musicxml", "Listening", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Lyrics, stage.Lyric_stagedOrder, stage.Lyric_orderStaged, &stage.LyricOrder, "musicxml", "Lyric", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Lyric_fonts, stage.Lyric_font_stagedOrder, stage.Lyric_font_orderStaged, &stage.Lyric_fontOrder, "musicxml", "Lyric_font", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Lyric_languages, stage.Lyric_language_stagedOrder, stage.Lyric_language_orderStaged, &stage.Lyric_languageOrder, "musicxml", "Lyric_language", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Measure_layouts, stage.Measure_layout_stagedOrder, stage.Measure_layout_orderStaged, &stage.Measure_layoutOrder, "musicxml", "Measure_layout", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Measure_numberings, stage.Measure_numbering_stagedOrder, stage.Measure_numbering_orderStaged, &stage.Measure_numberingOrder, "musicxml", "Measure_numbering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Measure_repeats, stage.Measure_repeat_stagedOrder, stage.Measure_repeat_orderStaged, &stage.Measure_repeatOrder, "musicxml", "Measure_repeat", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Measure_styles, stage.Measure_style_stagedOrder, stage.Measure_style_orderStaged, &stage.Measure_styleOrder, "musicxml", "Measure_style", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Membranes, stage.Membrane_stagedOrder, stage.Membrane_orderStaged, &stage.MembraneOrder, "musicxml", "Membrane", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Metals, stage.Metal_stagedOrder, stage.Metal_orderStaged, &stage.MetalOrder, "musicxml", "Metal", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Metronomes, stage.Metronome_stagedOrder, stage.Metronome_orderStaged, &stage.MetronomeOrder, "musicxml", "Metronome", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Metronome_beams, stage.Metronome_beam_stagedOrder, stage.Metronome_beam_orderStaged, &stage.Metronome_beamOrder, "musicxml", "Metronome_beam", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Metronome_notes, stage.Metronome_note_stagedOrder, stage.Metronome_note_orderStaged, &stage.Metronome_noteOrder, "musicxml", "Metronome_note", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Metronome_tieds, stage.Metronome_tied_stagedOrder, stage.Metronome_tied_orderStaged, &stage.Metronome_tiedOrder, "musicxml", "Metronome_tied", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Metronome_tuplets, stage.Metronome_tuplet_stagedOrder, stage.Metronome_tuplet_orderStaged, &stage.Metronome_tupletOrder, "musicxml", "Metronome_tuplet", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Midi_devices, stage.Midi_device_stagedOrder, stage.Midi_device_orderStaged, &stage.Midi_deviceOrder, "musicxml", "Midi_device", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Midi_instruments, stage.Midi_instrument_stagedOrder, stage.Midi_instrument_orderStaged, &stage.Midi_instrumentOrder, "musicxml", "Midi_instrument", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Miscellaneouss, stage.Miscellaneous_stagedOrder, stage.Miscellaneous_orderStaged, &stage.MiscellaneousOrder, "musicxml", "Miscellaneous", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Miscellaneous_fields, stage.Miscellaneous_field_stagedOrder, stage.Miscellaneous_field_orderStaged, &stage.Miscellaneous_fieldOrder, "musicxml", "Miscellaneous_field", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Mordents, stage.Mordent_stagedOrder, stage.Mordent_orderStaged, &stage.MordentOrder, "musicxml", "Mordent", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Multiple_rests, stage.Multiple_rest_stagedOrder, stage.Multiple_rest_orderStaged, &stage.Multiple_restOrder, "musicxml", "Multiple_rest", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Name_displays, stage.Name_display_stagedOrder, stage.Name_display_orderStaged, &stage.Name_displayOrder, "musicxml", "Name_display", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Non_arpeggiates, stage.Non_arpeggiate_stagedOrder, stage.Non_arpeggiate_orderStaged, &stage.Non_arpeggiateOrder, "musicxml", "Non_arpeggiate", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Notationss, stage.Notations_stagedOrder, stage.Notations_orderStaged, &stage.NotationsOrder, "musicxml", "Notations", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Notes, stage.Note_stagedOrder, stage.Note_orderStaged, &stage.NoteOrder, "musicxml", "Note", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Note_sizes, stage.Note_size_stagedOrder, stage.Note_size_orderStaged, &stage.Note_sizeOrder, "musicxml", "Note_size", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Note_types, stage.Note_type_stagedOrder, stage.Note_type_orderStaged, &stage.Note_typeOrder, "musicxml", "Note_type", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Noteheads, stage.Notehead_stagedOrder, stage.Notehead_orderStaged, &stage.NoteheadOrder, "musicxml", "Notehead", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Notehead_texts, stage.Notehead_text_stagedOrder, stage.Notehead_text_orderStaged, &stage.Notehead_textOrder, "musicxml", "Notehead_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Numerals, stage.Numeral_stagedOrder, stage.Numeral_orderStaged, &stage.NumeralOrder, "musicxml", "Numeral", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Numeral_keys, stage.Numeral_key_stagedOrder, stage.Numeral_key_orderStaged, &stage.Numeral_keyOrder, "musicxml", "Numeral_key", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Numeral_roots, stage.Numeral_root_stagedOrder, stage.Numeral_root_orderStaged, &stage.Numeral_rootOrder, "musicxml", "Numeral_root", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Octave_shifts, stage.Octave_shift_stagedOrder, stage.Octave_shift_orderStaged, &stage.Octave_shiftOrder, "musicxml", "Octave_shift", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Offsets, stage.Offset_stagedOrder, stage.Offset_orderStaged, &stage.OffsetOrder, "musicxml", "Offset", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Opuss, stage.Opus_stagedOrder, stage.Opus_orderStaged, &stage.OpusOrder, "musicxml", "Opus", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Ornamentss, stage.Ornaments_stagedOrder, stage.Ornaments_orderStaged, &stage.OrnamentsOrder, "musicxml", "Ornaments", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Other_appearances, stage.Other_appearance_stagedOrder, stage.Other_appearance_orderStaged, &stage.Other_appearanceOrder, "musicxml", "Other_appearance", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Other_directions, stage.Other_direction_stagedOrder, stage.Other_direction_orderStaged, &stage.Other_directionOrder, "musicxml", "Other_direction", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Other_listenings, stage.Other_listening_stagedOrder, stage.Other_listening_orderStaged, &stage.Other_listeningOrder, "musicxml", "Other_listening", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Other_notations, stage.Other_notation_stagedOrder, stage.Other_notation_orderStaged, &stage.Other_notationOrder, "musicxml", "Other_notation", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Other_placement_texts, stage.Other_placement_text_stagedOrder, stage.Other_placement_text_orderStaged, &stage.Other_placement_textOrder, "musicxml", "Other_placement_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Other_plays, stage.Other_play_stagedOrder, stage.Other_play_orderStaged, &stage.Other_playOrder, "musicxml", "Other_play", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Other_texts, stage.Other_text_stagedOrder, stage.Other_text_orderStaged, &stage.Other_textOrder, "musicxml", "Other_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Page_layouts, stage.Page_layout_stagedOrder, stage.Page_layout_orderStaged, &stage.Page_layoutOrder, "musicxml", "Page_layout", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Page_marginss, stage.Page_margins_stagedOrder, stage.Page_margins_orderStaged, &stage.Page_marginsOrder, "musicxml", "Page_margins", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Part_clefs, stage.Part_clef_stagedOrder, stage.Part_clef_orderStaged, &stage.Part_clefOrder, "musicxml", "Part_clef", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Part_groups, stage.Part_group_stagedOrder, stage.Part_group_orderStaged, &stage.Part_groupOrder, "musicxml", "Part_group", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Part_links, stage.Part_link_stagedOrder, stage.Part_link_orderStaged, &stage.Part_linkOrder, "musicxml", "Part_link", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Part_lists, stage.Part_list_stagedOrder, stage.Part_list_orderStaged, &stage.Part_listOrder, "musicxml", "Part_list", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Part_names, stage.Part_name_stagedOrder, stage.Part_name_orderStaged, &stage.Part_nameOrder, "musicxml", "Part_name", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Part_symbols, stage.Part_symbol_stagedOrder, stage.Part_symbol_orderStaged, &stage.Part_symbolOrder, "musicxml", "Part_symbol", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Part_transposes, stage.Part_transpose_stagedOrder, stage.Part_transpose_orderStaged, &stage.Part_transposeOrder, "musicxml", "Part_transpose", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Pedals, stage.Pedal_stagedOrder, stage.Pedal_orderStaged, &stage.PedalOrder, "musicxml", "Pedal", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Pedal_tunings, stage.Pedal_tuning_stagedOrder, stage.Pedal_tuning_orderStaged, &stage.Pedal_tuningOrder, "musicxml", "Pedal_tuning", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Per_minutes, stage.Per_minute_stagedOrder, stage.Per_minute_orderStaged, &stage.Per_minuteOrder, "musicxml", "Per_minute", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Percussions, stage.Percussion_stagedOrder, stage.Percussion_orderStaged, &stage.PercussionOrder, "musicxml", "Percussion", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Pitchs, stage.Pitch_stagedOrder, stage.Pitch_orderStaged, &stage.PitchOrder, "musicxml", "Pitch", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Pitcheds, stage.Pitched_stagedOrder, stage.Pitched_orderStaged, &stage.PitchedOrder, "musicxml", "Pitched", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Placement_texts, stage.Placement_text_stagedOrder, stage.Placement_text_orderStaged, &stage.Placement_textOrder, "musicxml", "Placement_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Plays, stage.Play_stagedOrder, stage.Play_orderStaged, &stage.PlayOrder, "musicxml", "Play", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Players, stage.Player_stagedOrder, stage.Player_orderStaged, &stage.PlayerOrder, "musicxml", "Player", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Principal_voices, stage.Principal_voice_stagedOrder, stage.Principal_voice_orderStaged, &stage.Principal_voiceOrder, "musicxml", "Principal_voice", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Print_XSDs, stage.Print_XSD_stagedOrder, stage.Print_XSD_orderStaged, &stage.Print_XSDOrder, "musicxml", "Print_XSD", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Releases, stage.Release_stagedOrder, stage.Release_orderStaged, &stage.ReleaseOrder, "musicxml", "Release", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Repeats, stage.Repeat_stagedOrder, stage.Repeat_orderStaged, &stage.RepeatOrder, "musicxml", "Repeat", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Rests, stage.Rest_stagedOrder, stage.Rest_orderStaged, &stage.RestOrder, "musicxml", "Rest", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Roots, stage.Root_stagedOrder, stage.Root_orderStaged, &stage.RootOrder, "musicxml", "Root", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Root_steps, stage.Root_step_stagedOrder, stage.Root_step_orderStaged, &stage.Root_stepOrder, "musicxml", "Root_step", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Scalings, stage.Scaling_stagedOrder, stage.Scaling_orderStaged, &stage.ScalingOrder, "musicxml", "Scaling", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Scordaturas, stage.Scordatura_stagedOrder, stage.Scordatura_orderStaged, &stage.ScordaturaOrder, "musicxml", "Scordatura", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Score_instruments, stage.Score_instrument_stagedOrder, stage.Score_instrument_orderStaged, &stage.Score_instrumentOrder, "musicxml", "Score_instrument", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Score_parts, stage.Score_part_stagedOrder, stage.Score_part_orderStaged, &stage.Score_partOrder, "musicxml", "Score_part", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Score_partwises, stage.Score_partwise_stagedOrder, stage.Score_partwise_orderStaged, &stage.Score_partwiseOrder, "musicxml", "Score_partwise", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Score_timewises, stage.Score_timewise_stagedOrder, stage.Score_timewise_orderStaged, &stage.Score_timewiseOrder, "musicxml", "Score_timewise", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Segnos, stage.Segno_stagedOrder, stage.Segno_orderStaged, &stage.SegnoOrder, "musicxml", "Segno", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Slashs, stage.Slash_stagedOrder, stage.Slash_orderStaged, &stage.SlashOrder, "musicxml", "Slash", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Slides, stage.Slide_stagedOrder, stage.Slide_orderStaged, &stage.SlideOrder, "musicxml", "Slide", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Slurs, stage.Slur_stagedOrder, stage.Slur_orderStaged, &stage.SlurOrder, "musicxml", "Slur", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Sounds, stage.Sound_stagedOrder, stage.Sound_orderStaged, &stage.SoundOrder, "musicxml", "Sound", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Staff_detailss, stage.Staff_details_stagedOrder, stage.Staff_details_orderStaged, &stage.Staff_detailsOrder, "musicxml", "Staff_details", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Staff_divides, stage.Staff_divide_stagedOrder, stage.Staff_divide_orderStaged, &stage.Staff_divideOrder, "musicxml", "Staff_divide", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Staff_layouts, stage.Staff_layout_stagedOrder, stage.Staff_layout_orderStaged, &stage.Staff_layoutOrder, "musicxml", "Staff_layout", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Staff_sizes, stage.Staff_size_stagedOrder, stage.Staff_size_orderStaged, &stage.Staff_sizeOrder, "musicxml", "Staff_size", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Staff_tunings, stage.Staff_tuning_stagedOrder, stage.Staff_tuning_orderStaged, &stage.Staff_tuningOrder, "musicxml", "Staff_tuning", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Stems, stage.Stem_stagedOrder, stage.Stem_orderStaged, &stage.StemOrder, "musicxml", "Stem", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Sticks, stage.Stick_stagedOrder, stage.Stick_orderStaged, &stage.StickOrder, "musicxml", "Stick", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.String_mutes, stage.String_mute_stagedOrder, stage.String_mute_orderStaged, &stage.String_muteOrder, "musicxml", "String_mute", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.String_types, stage.String_type_stagedOrder, stage.String_type_orderStaged, &stage.String_typeOrder, "musicxml", "String_type", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Strong_accents, stage.Strong_accent_stagedOrder, stage.Strong_accent_orderStaged, &stage.Strong_accentOrder, "musicxml", "Strong_accent", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Style_texts, stage.Style_text_stagedOrder, stage.Style_text_orderStaged, &stage.Style_textOrder, "musicxml", "Style_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Supportss, stage.Supports_stagedOrder, stage.Supports_orderStaged, &stage.SupportsOrder, "musicxml", "Supports", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Swings, stage.Swing_stagedOrder, stage.Swing_orderStaged, &stage.SwingOrder, "musicxml", "Swing", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Syncs, stage.Sync_stagedOrder, stage.Sync_orderStaged, &stage.SyncOrder, "musicxml", "Sync", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.System_dividerss, stage.System_dividers_stagedOrder, stage.System_dividers_orderStaged, &stage.System_dividersOrder, "musicxml", "System_dividers", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.System_layouts, stage.System_layout_stagedOrder, stage.System_layout_orderStaged, &stage.System_layoutOrder, "musicxml", "System_layout", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.System_marginss, stage.System_margins_stagedOrder, stage.System_margins_orderStaged, &stage.System_marginsOrder, "musicxml", "System_margins", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Taps, stage.Tap_stagedOrder, stage.Tap_orderStaged, &stage.TapOrder, "musicxml", "Tap", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Technicals, stage.Technical_stagedOrder, stage.Technical_orderStaged, &stage.TechnicalOrder, "musicxml", "Technical", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Text_element_datas, stage.Text_element_data_stagedOrder, stage.Text_element_data_orderStaged, &stage.Text_element_dataOrder, "musicxml", "Text_element_data", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Ties, stage.Tie_stagedOrder, stage.Tie_orderStaged, &stage.TieOrder, "musicxml", "Tie", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tieds, stage.Tied_stagedOrder, stage.Tied_orderStaged, &stage.TiedOrder, "musicxml", "Tied", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Times, stage.Time_stagedOrder, stage.Time_orderStaged, &stage.TimeOrder, "musicxml", "Time", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Time_modifications, stage.Time_modification_stagedOrder, stage.Time_modification_orderStaged, &stage.Time_modificationOrder, "musicxml", "Time_modification", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Timpanis, stage.Timpani_stagedOrder, stage.Timpani_orderStaged, &stage.TimpaniOrder, "musicxml", "Timpani", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Transposes, stage.Transpose_stagedOrder, stage.Transpose_orderStaged, &stage.TransposeOrder, "musicxml", "Transpose", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tremolos, stage.Tremolo_stagedOrder, stage.Tremolo_orderStaged, &stage.TremoloOrder, "musicxml", "Tremolo", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tuplets, stage.Tuplet_stagedOrder, stage.Tuplet_orderStaged, &stage.TupletOrder, "musicxml", "Tuplet", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tuplet_dots, stage.Tuplet_dot_stagedOrder, stage.Tuplet_dot_orderStaged, &stage.Tuplet_dotOrder, "musicxml", "Tuplet_dot", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tuplet_numbers, stage.Tuplet_number_stagedOrder, stage.Tuplet_number_orderStaged, &stage.Tuplet_numberOrder, "musicxml", "Tuplet_number", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tuplet_portions, stage.Tuplet_portion_stagedOrder, stage.Tuplet_portion_orderStaged, &stage.Tuplet_portionOrder, "musicxml", "Tuplet_portion", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tuplet_types, stage.Tuplet_type_stagedOrder, stage.Tuplet_type_orderStaged, &stage.Tuplet_typeOrder, "musicxml", "Tuplet_type", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Typed_texts, stage.Typed_text_stagedOrder, stage.Typed_text_orderStaged, &stage.Typed_textOrder, "musicxml", "Typed_text", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Unpitcheds, stage.Unpitched_stagedOrder, stage.Unpitched_orderStaged, &stage.UnpitchedOrder, "musicxml", "Unpitched", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Virtual_instruments, stage.Virtual_instrument_stagedOrder, stage.Virtual_instrument_orderStaged, &stage.Virtual_instrumentOrder, "musicxml", "Virtual_instrument", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Waits, stage.Wait_stagedOrder, stage.Wait_orderStaged, &stage.WaitOrder, "musicxml", "Wait", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Wavy_lines, stage.Wavy_line_stagedOrder, stage.Wavy_line_orderStaged, &stage.Wavy_lineOrder, "musicxml", "Wavy_line", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Wedges, stage.Wedge_stagedOrder, stage.Wedge_orderStaged, &stage.WedgeOrder, "musicxml", "Wedge", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Woods, stage.Wood_stagedOrder, stage.Wood_orderStaged, &stage.WoodOrder, "musicxml", "Wood", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Works, stage.Work_stagedOrder, stage.Work_orderStaged, &stage.WorkOrder, "musicxml", "Work", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XmlxsdStage != nil {
+		if cs, ok := any(stage.XmlxsdStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.A_directiveOrder = __gong__recomputeOrder(stage.A_directive_stagedOrder)
+	stage.A_directiveOrder = __gong__recomputeOrder(stage, stage.A_directive_stagedOrder)
 
-	stage.A_measureOrder = __gong__recomputeOrder(stage.A_measure_stagedOrder)
+	stage.A_measureOrder = __gong__recomputeOrder(stage, stage.A_measure_stagedOrder)
 
-	stage.A_measure_1Order = __gong__recomputeOrder(stage.A_measure_1_stagedOrder)
+	stage.A_measure_1Order = __gong__recomputeOrder(stage, stage.A_measure_1_stagedOrder)
 
-	stage.A_partOrder = __gong__recomputeOrder(stage.A_part_stagedOrder)
+	stage.A_partOrder = __gong__recomputeOrder(stage, stage.A_part_stagedOrder)
 
-	stage.A_part_1Order = __gong__recomputeOrder(stage.A_part_1_stagedOrder)
+	stage.A_part_1Order = __gong__recomputeOrder(stage, stage.A_part_1_stagedOrder)
 
-	stage.AccidentalOrder = __gong__recomputeOrder(stage.Accidental_stagedOrder)
+	stage.AccidentalOrder = __gong__recomputeOrder(stage, stage.Accidental_stagedOrder)
 
-	stage.Accidental_markOrder = __gong__recomputeOrder(stage.Accidental_mark_stagedOrder)
+	stage.Accidental_markOrder = __gong__recomputeOrder(stage, stage.Accidental_mark_stagedOrder)
 
-	stage.Accidental_textOrder = __gong__recomputeOrder(stage.Accidental_text_stagedOrder)
+	stage.Accidental_textOrder = __gong__recomputeOrder(stage, stage.Accidental_text_stagedOrder)
 
-	stage.AccordOrder = __gong__recomputeOrder(stage.Accord_stagedOrder)
+	stage.AccordOrder = __gong__recomputeOrder(stage, stage.Accord_stagedOrder)
 
-	stage.Accordion_registrationOrder = __gong__recomputeOrder(stage.Accordion_registration_stagedOrder)
+	stage.Accordion_registrationOrder = __gong__recomputeOrder(stage, stage.Accordion_registration_stagedOrder)
 
-	stage.AppearanceOrder = __gong__recomputeOrder(stage.Appearance_stagedOrder)
+	stage.AppearanceOrder = __gong__recomputeOrder(stage, stage.Appearance_stagedOrder)
 
-	stage.ArpeggiateOrder = __gong__recomputeOrder(stage.Arpeggiate_stagedOrder)
+	stage.ArpeggiateOrder = __gong__recomputeOrder(stage, stage.Arpeggiate_stagedOrder)
 
-	stage.ArrowOrder = __gong__recomputeOrder(stage.Arrow_stagedOrder)
+	stage.ArrowOrder = __gong__recomputeOrder(stage, stage.Arrow_stagedOrder)
 
-	stage.ArticulationsOrder = __gong__recomputeOrder(stage.Articulations_stagedOrder)
+	stage.ArticulationsOrder = __gong__recomputeOrder(stage, stage.Articulations_stagedOrder)
 
-	stage.AssessOrder = __gong__recomputeOrder(stage.Assess_stagedOrder)
+	stage.AssessOrder = __gong__recomputeOrder(stage, stage.Assess_stagedOrder)
 
-	stage.AttributesOrder = __gong__recomputeOrder(stage.Attributes_stagedOrder)
+	stage.AttributesOrder = __gong__recomputeOrder(stage, stage.Attributes_stagedOrder)
 
-	stage.BackupOrder = __gong__recomputeOrder(stage.Backup_stagedOrder)
+	stage.BackupOrder = __gong__recomputeOrder(stage, stage.Backup_stagedOrder)
 
-	stage.Bar_style_colorOrder = __gong__recomputeOrder(stage.Bar_style_color_stagedOrder)
+	stage.Bar_style_colorOrder = __gong__recomputeOrder(stage, stage.Bar_style_color_stagedOrder)
 
-	stage.BarlineOrder = __gong__recomputeOrder(stage.Barline_stagedOrder)
+	stage.BarlineOrder = __gong__recomputeOrder(stage, stage.Barline_stagedOrder)
 
-	stage.BarreOrder = __gong__recomputeOrder(stage.Barre_stagedOrder)
+	stage.BarreOrder = __gong__recomputeOrder(stage, stage.Barre_stagedOrder)
 
-	stage.BassOrder = __gong__recomputeOrder(stage.Bass_stagedOrder)
+	stage.BassOrder = __gong__recomputeOrder(stage, stage.Bass_stagedOrder)
 
-	stage.Bass_stepOrder = __gong__recomputeOrder(stage.Bass_step_stagedOrder)
+	stage.Bass_stepOrder = __gong__recomputeOrder(stage, stage.Bass_step_stagedOrder)
 
-	stage.BeamOrder = __gong__recomputeOrder(stage.Beam_stagedOrder)
+	stage.BeamOrder = __gong__recomputeOrder(stage, stage.Beam_stagedOrder)
 
-	stage.Beat_repeatOrder = __gong__recomputeOrder(stage.Beat_repeat_stagedOrder)
+	stage.Beat_repeatOrder = __gong__recomputeOrder(stage, stage.Beat_repeat_stagedOrder)
 
-	stage.Beat_unit_tiedOrder = __gong__recomputeOrder(stage.Beat_unit_tied_stagedOrder)
+	stage.Beat_unit_tiedOrder = __gong__recomputeOrder(stage, stage.Beat_unit_tied_stagedOrder)
 
-	stage.BeaterOrder = __gong__recomputeOrder(stage.Beater_stagedOrder)
+	stage.BeaterOrder = __gong__recomputeOrder(stage, stage.Beater_stagedOrder)
 
-	stage.BendOrder = __gong__recomputeOrder(stage.Bend_stagedOrder)
+	stage.BendOrder = __gong__recomputeOrder(stage, stage.Bend_stagedOrder)
 
-	stage.BookmarkOrder = __gong__recomputeOrder(stage.Bookmark_stagedOrder)
+	stage.BookmarkOrder = __gong__recomputeOrder(stage, stage.Bookmark_stagedOrder)
 
-	stage.BracketOrder = __gong__recomputeOrder(stage.Bracket_stagedOrder)
+	stage.BracketOrder = __gong__recomputeOrder(stage, stage.Bracket_stagedOrder)
 
-	stage.Breath_markOrder = __gong__recomputeOrder(stage.Breath_mark_stagedOrder)
+	stage.Breath_markOrder = __gong__recomputeOrder(stage, stage.Breath_mark_stagedOrder)
 
-	stage.CaesuraOrder = __gong__recomputeOrder(stage.Caesura_stagedOrder)
+	stage.CaesuraOrder = __gong__recomputeOrder(stage, stage.Caesura_stagedOrder)
 
-	stage.CancelOrder = __gong__recomputeOrder(stage.Cancel_stagedOrder)
+	stage.CancelOrder = __gong__recomputeOrder(stage, stage.Cancel_stagedOrder)
 
-	stage.ClefOrder = __gong__recomputeOrder(stage.Clef_stagedOrder)
+	stage.ClefOrder = __gong__recomputeOrder(stage, stage.Clef_stagedOrder)
 
-	stage.CodaOrder = __gong__recomputeOrder(stage.Coda_stagedOrder)
+	stage.CodaOrder = __gong__recomputeOrder(stage, stage.Coda_stagedOrder)
 
-	stage.CreditOrder = __gong__recomputeOrder(stage.Credit_stagedOrder)
+	stage.CreditOrder = __gong__recomputeOrder(stage, stage.Credit_stagedOrder)
 
-	stage.DashesOrder = __gong__recomputeOrder(stage.Dashes_stagedOrder)
+	stage.DashesOrder = __gong__recomputeOrder(stage, stage.Dashes_stagedOrder)
 
-	stage.DefaultsOrder = __gong__recomputeOrder(stage.Defaults_stagedOrder)
+	stage.DefaultsOrder = __gong__recomputeOrder(stage, stage.Defaults_stagedOrder)
 
-	stage.DegreeOrder = __gong__recomputeOrder(stage.Degree_stagedOrder)
+	stage.DegreeOrder = __gong__recomputeOrder(stage, stage.Degree_stagedOrder)
 
-	stage.Degree_alterOrder = __gong__recomputeOrder(stage.Degree_alter_stagedOrder)
+	stage.Degree_alterOrder = __gong__recomputeOrder(stage, stage.Degree_alter_stagedOrder)
 
-	stage.Degree_typeOrder = __gong__recomputeOrder(stage.Degree_type_stagedOrder)
+	stage.Degree_typeOrder = __gong__recomputeOrder(stage, stage.Degree_type_stagedOrder)
 
-	stage.Degree_valueOrder = __gong__recomputeOrder(stage.Degree_value_stagedOrder)
+	stage.Degree_valueOrder = __gong__recomputeOrder(stage, stage.Degree_value_stagedOrder)
 
-	stage.DirectionOrder = __gong__recomputeOrder(stage.Direction_stagedOrder)
+	stage.DirectionOrder = __gong__recomputeOrder(stage, stage.Direction_stagedOrder)
 
-	stage.Direction_typeOrder = __gong__recomputeOrder(stage.Direction_type_stagedOrder)
+	stage.Direction_typeOrder = __gong__recomputeOrder(stage, stage.Direction_type_stagedOrder)
 
-	stage.DistanceOrder = __gong__recomputeOrder(stage.Distance_stagedOrder)
+	stage.DistanceOrder = __gong__recomputeOrder(stage, stage.Distance_stagedOrder)
 
-	stage.DoubleOrder = __gong__recomputeOrder(stage.Double_stagedOrder)
+	stage.DoubleOrder = __gong__recomputeOrder(stage, stage.Double_stagedOrder)
 
-	stage.DynamicsOrder = __gong__recomputeOrder(stage.Dynamics_stagedOrder)
+	stage.DynamicsOrder = __gong__recomputeOrder(stage, stage.Dynamics_stagedOrder)
 
-	stage.EffectOrder = __gong__recomputeOrder(stage.Effect_stagedOrder)
+	stage.EffectOrder = __gong__recomputeOrder(stage, stage.Effect_stagedOrder)
 
-	stage.ElisionOrder = __gong__recomputeOrder(stage.Elision_stagedOrder)
+	stage.ElisionOrder = __gong__recomputeOrder(stage, stage.Elision_stagedOrder)
 
-	stage.EmptyOrder = __gong__recomputeOrder(stage.Empty_stagedOrder)
+	stage.EmptyOrder = __gong__recomputeOrder(stage, stage.Empty_stagedOrder)
 
-	stage.Empty_fontOrder = __gong__recomputeOrder(stage.Empty_font_stagedOrder)
+	stage.Empty_fontOrder = __gong__recomputeOrder(stage, stage.Empty_font_stagedOrder)
 
-	stage.Empty_lineOrder = __gong__recomputeOrder(stage.Empty_line_stagedOrder)
+	stage.Empty_lineOrder = __gong__recomputeOrder(stage, stage.Empty_line_stagedOrder)
 
-	stage.Empty_placementOrder = __gong__recomputeOrder(stage.Empty_placement_stagedOrder)
+	stage.Empty_placementOrder = __gong__recomputeOrder(stage, stage.Empty_placement_stagedOrder)
 
-	stage.Empty_placement_smuflOrder = __gong__recomputeOrder(stage.Empty_placement_smufl_stagedOrder)
+	stage.Empty_placement_smuflOrder = __gong__recomputeOrder(stage, stage.Empty_placement_smufl_stagedOrder)
 
-	stage.Empty_print_object_style_alignOrder = __gong__recomputeOrder(stage.Empty_print_object_style_align_stagedOrder)
+	stage.Empty_print_object_style_alignOrder = __gong__recomputeOrder(stage, stage.Empty_print_object_style_align_stagedOrder)
 
-	stage.Empty_print_styleOrder = __gong__recomputeOrder(stage.Empty_print_style_stagedOrder)
+	stage.Empty_print_styleOrder = __gong__recomputeOrder(stage, stage.Empty_print_style_stagedOrder)
 
-	stage.Empty_print_style_alignOrder = __gong__recomputeOrder(stage.Empty_print_style_align_stagedOrder)
+	stage.Empty_print_style_alignOrder = __gong__recomputeOrder(stage, stage.Empty_print_style_align_stagedOrder)
 
-	stage.Empty_print_style_align_idOrder = __gong__recomputeOrder(stage.Empty_print_style_align_id_stagedOrder)
+	stage.Empty_print_style_align_idOrder = __gong__recomputeOrder(stage, stage.Empty_print_style_align_id_stagedOrder)
 
-	stage.Empty_trill_soundOrder = __gong__recomputeOrder(stage.Empty_trill_sound_stagedOrder)
+	stage.Empty_trill_soundOrder = __gong__recomputeOrder(stage, stage.Empty_trill_sound_stagedOrder)
 
-	stage.EncodingOrder = __gong__recomputeOrder(stage.Encoding_stagedOrder)
+	stage.EncodingOrder = __gong__recomputeOrder(stage, stage.Encoding_stagedOrder)
 
-	stage.EndingOrder = __gong__recomputeOrder(stage.Ending_stagedOrder)
+	stage.EndingOrder = __gong__recomputeOrder(stage, stage.Ending_stagedOrder)
 
-	stage.ExtendOrder = __gong__recomputeOrder(stage.Extend_stagedOrder)
+	stage.ExtendOrder = __gong__recomputeOrder(stage, stage.Extend_stagedOrder)
 
-	stage.FeatureOrder = __gong__recomputeOrder(stage.Feature_stagedOrder)
+	stage.FeatureOrder = __gong__recomputeOrder(stage, stage.Feature_stagedOrder)
 
-	stage.FermataOrder = __gong__recomputeOrder(stage.Fermata_stagedOrder)
+	stage.FermataOrder = __gong__recomputeOrder(stage, stage.Fermata_stagedOrder)
 
-	stage.FigureOrder = __gong__recomputeOrder(stage.Figure_stagedOrder)
+	stage.FigureOrder = __gong__recomputeOrder(stage, stage.Figure_stagedOrder)
 
-	stage.Figured_bassOrder = __gong__recomputeOrder(stage.Figured_bass_stagedOrder)
+	stage.Figured_bassOrder = __gong__recomputeOrder(stage, stage.Figured_bass_stagedOrder)
 
-	stage.FingeringOrder = __gong__recomputeOrder(stage.Fingering_stagedOrder)
+	stage.FingeringOrder = __gong__recomputeOrder(stage, stage.Fingering_stagedOrder)
 
-	stage.First_fretOrder = __gong__recomputeOrder(stage.First_fret_stagedOrder)
+	stage.First_fretOrder = __gong__recomputeOrder(stage, stage.First_fret_stagedOrder)
 
-	stage.For_partOrder = __gong__recomputeOrder(stage.For_part_stagedOrder)
+	stage.For_partOrder = __gong__recomputeOrder(stage, stage.For_part_stagedOrder)
 
-	stage.Formatted_symbolOrder = __gong__recomputeOrder(stage.Formatted_symbol_stagedOrder)
+	stage.Formatted_symbolOrder = __gong__recomputeOrder(stage, stage.Formatted_symbol_stagedOrder)
 
-	stage.Formatted_symbol_idOrder = __gong__recomputeOrder(stage.Formatted_symbol_id_stagedOrder)
+	stage.Formatted_symbol_idOrder = __gong__recomputeOrder(stage, stage.Formatted_symbol_id_stagedOrder)
 
-	stage.Formatted_textOrder = __gong__recomputeOrder(stage.Formatted_text_stagedOrder)
+	stage.Formatted_textOrder = __gong__recomputeOrder(stage, stage.Formatted_text_stagedOrder)
 
-	stage.Formatted_text_idOrder = __gong__recomputeOrder(stage.Formatted_text_id_stagedOrder)
+	stage.Formatted_text_idOrder = __gong__recomputeOrder(stage, stage.Formatted_text_id_stagedOrder)
 
-	stage.ForwardOrder = __gong__recomputeOrder(stage.Forward_stagedOrder)
+	stage.ForwardOrder = __gong__recomputeOrder(stage, stage.Forward_stagedOrder)
 
-	stage.FrameOrder = __gong__recomputeOrder(stage.Frame_stagedOrder)
+	stage.FrameOrder = __gong__recomputeOrder(stage, stage.Frame_stagedOrder)
 
-	stage.Frame_noteOrder = __gong__recomputeOrder(stage.Frame_note_stagedOrder)
+	stage.Frame_noteOrder = __gong__recomputeOrder(stage, stage.Frame_note_stagedOrder)
 
-	stage.FretOrder = __gong__recomputeOrder(stage.Fret_stagedOrder)
+	stage.FretOrder = __gong__recomputeOrder(stage, stage.Fret_stagedOrder)
 
-	stage.GlassOrder = __gong__recomputeOrder(stage.Glass_stagedOrder)
+	stage.GlassOrder = __gong__recomputeOrder(stage, stage.Glass_stagedOrder)
 
-	stage.GlissandoOrder = __gong__recomputeOrder(stage.Glissando_stagedOrder)
+	stage.GlissandoOrder = __gong__recomputeOrder(stage, stage.Glissando_stagedOrder)
 
-	stage.GlyphOrder = __gong__recomputeOrder(stage.Glyph_stagedOrder)
+	stage.GlyphOrder = __gong__recomputeOrder(stage, stage.Glyph_stagedOrder)
 
-	stage.GraceOrder = __gong__recomputeOrder(stage.Grace_stagedOrder)
+	stage.GraceOrder = __gong__recomputeOrder(stage, stage.Grace_stagedOrder)
 
-	stage.Group_barlineOrder = __gong__recomputeOrder(stage.Group_barline_stagedOrder)
+	stage.Group_barlineOrder = __gong__recomputeOrder(stage, stage.Group_barline_stagedOrder)
 
-	stage.Group_nameOrder = __gong__recomputeOrder(stage.Group_name_stagedOrder)
+	stage.Group_nameOrder = __gong__recomputeOrder(stage, stage.Group_name_stagedOrder)
 
-	stage.Group_symbolOrder = __gong__recomputeOrder(stage.Group_symbol_stagedOrder)
+	stage.Group_symbolOrder = __gong__recomputeOrder(stage, stage.Group_symbol_stagedOrder)
 
-	stage.GroupingOrder = __gong__recomputeOrder(stage.Grouping_stagedOrder)
+	stage.GroupingOrder = __gong__recomputeOrder(stage, stage.Grouping_stagedOrder)
 
-	stage.Hammer_on_pull_offOrder = __gong__recomputeOrder(stage.Hammer_on_pull_off_stagedOrder)
+	stage.Hammer_on_pull_offOrder = __gong__recomputeOrder(stage, stage.Hammer_on_pull_off_stagedOrder)
 
-	stage.HandbellOrder = __gong__recomputeOrder(stage.Handbell_stagedOrder)
+	stage.HandbellOrder = __gong__recomputeOrder(stage, stage.Handbell_stagedOrder)
 
-	stage.Harmon_closedOrder = __gong__recomputeOrder(stage.Harmon_closed_stagedOrder)
+	stage.Harmon_closedOrder = __gong__recomputeOrder(stage, stage.Harmon_closed_stagedOrder)
 
-	stage.Harmon_muteOrder = __gong__recomputeOrder(stage.Harmon_mute_stagedOrder)
+	stage.Harmon_muteOrder = __gong__recomputeOrder(stage, stage.Harmon_mute_stagedOrder)
 
-	stage.HarmonicOrder = __gong__recomputeOrder(stage.Harmonic_stagedOrder)
+	stage.HarmonicOrder = __gong__recomputeOrder(stage, stage.Harmonic_stagedOrder)
 
-	stage.HarmonyOrder = __gong__recomputeOrder(stage.Harmony_stagedOrder)
+	stage.HarmonyOrder = __gong__recomputeOrder(stage, stage.Harmony_stagedOrder)
 
-	stage.Harmony_alterOrder = __gong__recomputeOrder(stage.Harmony_alter_stagedOrder)
+	stage.Harmony_alterOrder = __gong__recomputeOrder(stage, stage.Harmony_alter_stagedOrder)
 
-	stage.Harp_pedalsOrder = __gong__recomputeOrder(stage.Harp_pedals_stagedOrder)
+	stage.Harp_pedalsOrder = __gong__recomputeOrder(stage, stage.Harp_pedals_stagedOrder)
 
-	stage.Heel_toeOrder = __gong__recomputeOrder(stage.Heel_toe_stagedOrder)
+	stage.Heel_toeOrder = __gong__recomputeOrder(stage, stage.Heel_toe_stagedOrder)
 
-	stage.HoleOrder = __gong__recomputeOrder(stage.Hole_stagedOrder)
+	stage.HoleOrder = __gong__recomputeOrder(stage, stage.Hole_stagedOrder)
 
-	stage.Hole_closedOrder = __gong__recomputeOrder(stage.Hole_closed_stagedOrder)
+	stage.Hole_closedOrder = __gong__recomputeOrder(stage, stage.Hole_closed_stagedOrder)
 
-	stage.Horizontal_turnOrder = __gong__recomputeOrder(stage.Horizontal_turn_stagedOrder)
+	stage.Horizontal_turnOrder = __gong__recomputeOrder(stage, stage.Horizontal_turn_stagedOrder)
 
-	stage.IdentificationOrder = __gong__recomputeOrder(stage.Identification_stagedOrder)
+	stage.IdentificationOrder = __gong__recomputeOrder(stage, stage.Identification_stagedOrder)
 
-	stage.ImageOrder = __gong__recomputeOrder(stage.Image_stagedOrder)
+	stage.ImageOrder = __gong__recomputeOrder(stage, stage.Image_stagedOrder)
 
-	stage.InstrumentOrder = __gong__recomputeOrder(stage.Instrument_stagedOrder)
+	stage.InstrumentOrder = __gong__recomputeOrder(stage, stage.Instrument_stagedOrder)
 
-	stage.Instrument_changeOrder = __gong__recomputeOrder(stage.Instrument_change_stagedOrder)
+	stage.Instrument_changeOrder = __gong__recomputeOrder(stage, stage.Instrument_change_stagedOrder)
 
-	stage.Instrument_linkOrder = __gong__recomputeOrder(stage.Instrument_link_stagedOrder)
+	stage.Instrument_linkOrder = __gong__recomputeOrder(stage, stage.Instrument_link_stagedOrder)
 
-	stage.InterchangeableOrder = __gong__recomputeOrder(stage.Interchangeable_stagedOrder)
+	stage.InterchangeableOrder = __gong__recomputeOrder(stage, stage.Interchangeable_stagedOrder)
 
-	stage.InversionOrder = __gong__recomputeOrder(stage.Inversion_stagedOrder)
+	stage.InversionOrder = __gong__recomputeOrder(stage, stage.Inversion_stagedOrder)
 
-	stage.KeyOrder = __gong__recomputeOrder(stage.Key_stagedOrder)
+	stage.KeyOrder = __gong__recomputeOrder(stage, stage.Key_stagedOrder)
 
-	stage.Key_accidentalOrder = __gong__recomputeOrder(stage.Key_accidental_stagedOrder)
+	stage.Key_accidentalOrder = __gong__recomputeOrder(stage, stage.Key_accidental_stagedOrder)
 
-	stage.Key_octaveOrder = __gong__recomputeOrder(stage.Key_octave_stagedOrder)
+	stage.Key_octaveOrder = __gong__recomputeOrder(stage, stage.Key_octave_stagedOrder)
 
-	stage.KindOrder = __gong__recomputeOrder(stage.Kind_stagedOrder)
+	stage.KindOrder = __gong__recomputeOrder(stage, stage.Kind_stagedOrder)
 
-	stage.LevelOrder = __gong__recomputeOrder(stage.Level_stagedOrder)
+	stage.LevelOrder = __gong__recomputeOrder(stage, stage.Level_stagedOrder)
 
-	stage.Line_detailOrder = __gong__recomputeOrder(stage.Line_detail_stagedOrder)
+	stage.Line_detailOrder = __gong__recomputeOrder(stage, stage.Line_detail_stagedOrder)
 
-	stage.Line_widthOrder = __gong__recomputeOrder(stage.Line_width_stagedOrder)
+	stage.Line_widthOrder = __gong__recomputeOrder(stage, stage.Line_width_stagedOrder)
 
-	stage.LinkOrder = __gong__recomputeOrder(stage.Link_stagedOrder)
+	stage.LinkOrder = __gong__recomputeOrder(stage, stage.Link_stagedOrder)
 
-	stage.ListenOrder = __gong__recomputeOrder(stage.Listen_stagedOrder)
+	stage.ListenOrder = __gong__recomputeOrder(stage, stage.Listen_stagedOrder)
 
-	stage.ListeningOrder = __gong__recomputeOrder(stage.Listening_stagedOrder)
+	stage.ListeningOrder = __gong__recomputeOrder(stage, stage.Listening_stagedOrder)
 
-	stage.LyricOrder = __gong__recomputeOrder(stage.Lyric_stagedOrder)
+	stage.LyricOrder = __gong__recomputeOrder(stage, stage.Lyric_stagedOrder)
 
-	stage.Lyric_fontOrder = __gong__recomputeOrder(stage.Lyric_font_stagedOrder)
+	stage.Lyric_fontOrder = __gong__recomputeOrder(stage, stage.Lyric_font_stagedOrder)
 
-	stage.Lyric_languageOrder = __gong__recomputeOrder(stage.Lyric_language_stagedOrder)
+	stage.Lyric_languageOrder = __gong__recomputeOrder(stage, stage.Lyric_language_stagedOrder)
 
-	stage.Measure_layoutOrder = __gong__recomputeOrder(stage.Measure_layout_stagedOrder)
+	stage.Measure_layoutOrder = __gong__recomputeOrder(stage, stage.Measure_layout_stagedOrder)
 
-	stage.Measure_numberingOrder = __gong__recomputeOrder(stage.Measure_numbering_stagedOrder)
+	stage.Measure_numberingOrder = __gong__recomputeOrder(stage, stage.Measure_numbering_stagedOrder)
 
-	stage.Measure_repeatOrder = __gong__recomputeOrder(stage.Measure_repeat_stagedOrder)
+	stage.Measure_repeatOrder = __gong__recomputeOrder(stage, stage.Measure_repeat_stagedOrder)
 
-	stage.Measure_styleOrder = __gong__recomputeOrder(stage.Measure_style_stagedOrder)
+	stage.Measure_styleOrder = __gong__recomputeOrder(stage, stage.Measure_style_stagedOrder)
 
-	stage.MembraneOrder = __gong__recomputeOrder(stage.Membrane_stagedOrder)
+	stage.MembraneOrder = __gong__recomputeOrder(stage, stage.Membrane_stagedOrder)
 
-	stage.MetalOrder = __gong__recomputeOrder(stage.Metal_stagedOrder)
+	stage.MetalOrder = __gong__recomputeOrder(stage, stage.Metal_stagedOrder)
 
-	stage.MetronomeOrder = __gong__recomputeOrder(stage.Metronome_stagedOrder)
+	stage.MetronomeOrder = __gong__recomputeOrder(stage, stage.Metronome_stagedOrder)
 
-	stage.Metronome_beamOrder = __gong__recomputeOrder(stage.Metronome_beam_stagedOrder)
+	stage.Metronome_beamOrder = __gong__recomputeOrder(stage, stage.Metronome_beam_stagedOrder)
 
-	stage.Metronome_noteOrder = __gong__recomputeOrder(stage.Metronome_note_stagedOrder)
+	stage.Metronome_noteOrder = __gong__recomputeOrder(stage, stage.Metronome_note_stagedOrder)
 
-	stage.Metronome_tiedOrder = __gong__recomputeOrder(stage.Metronome_tied_stagedOrder)
+	stage.Metronome_tiedOrder = __gong__recomputeOrder(stage, stage.Metronome_tied_stagedOrder)
 
-	stage.Metronome_tupletOrder = __gong__recomputeOrder(stage.Metronome_tuplet_stagedOrder)
+	stage.Metronome_tupletOrder = __gong__recomputeOrder(stage, stage.Metronome_tuplet_stagedOrder)
 
-	stage.Midi_deviceOrder = __gong__recomputeOrder(stage.Midi_device_stagedOrder)
+	stage.Midi_deviceOrder = __gong__recomputeOrder(stage, stage.Midi_device_stagedOrder)
 
-	stage.Midi_instrumentOrder = __gong__recomputeOrder(stage.Midi_instrument_stagedOrder)
+	stage.Midi_instrumentOrder = __gong__recomputeOrder(stage, stage.Midi_instrument_stagedOrder)
 
-	stage.MiscellaneousOrder = __gong__recomputeOrder(stage.Miscellaneous_stagedOrder)
+	stage.MiscellaneousOrder = __gong__recomputeOrder(stage, stage.Miscellaneous_stagedOrder)
 
-	stage.Miscellaneous_fieldOrder = __gong__recomputeOrder(stage.Miscellaneous_field_stagedOrder)
+	stage.Miscellaneous_fieldOrder = __gong__recomputeOrder(stage, stage.Miscellaneous_field_stagedOrder)
 
-	stage.MordentOrder = __gong__recomputeOrder(stage.Mordent_stagedOrder)
+	stage.MordentOrder = __gong__recomputeOrder(stage, stage.Mordent_stagedOrder)
 
-	stage.Multiple_restOrder = __gong__recomputeOrder(stage.Multiple_rest_stagedOrder)
+	stage.Multiple_restOrder = __gong__recomputeOrder(stage, stage.Multiple_rest_stagedOrder)
 
-	stage.Name_displayOrder = __gong__recomputeOrder(stage.Name_display_stagedOrder)
+	stage.Name_displayOrder = __gong__recomputeOrder(stage, stage.Name_display_stagedOrder)
 
-	stage.Non_arpeggiateOrder = __gong__recomputeOrder(stage.Non_arpeggiate_stagedOrder)
+	stage.Non_arpeggiateOrder = __gong__recomputeOrder(stage, stage.Non_arpeggiate_stagedOrder)
 
-	stage.NotationsOrder = __gong__recomputeOrder(stage.Notations_stagedOrder)
+	stage.NotationsOrder = __gong__recomputeOrder(stage, stage.Notations_stagedOrder)
 
-	stage.NoteOrder = __gong__recomputeOrder(stage.Note_stagedOrder)
+	stage.NoteOrder = __gong__recomputeOrder(stage, stage.Note_stagedOrder)
 
-	stage.Note_sizeOrder = __gong__recomputeOrder(stage.Note_size_stagedOrder)
+	stage.Note_sizeOrder = __gong__recomputeOrder(stage, stage.Note_size_stagedOrder)
 
-	stage.Note_typeOrder = __gong__recomputeOrder(stage.Note_type_stagedOrder)
+	stage.Note_typeOrder = __gong__recomputeOrder(stage, stage.Note_type_stagedOrder)
 
-	stage.NoteheadOrder = __gong__recomputeOrder(stage.Notehead_stagedOrder)
+	stage.NoteheadOrder = __gong__recomputeOrder(stage, stage.Notehead_stagedOrder)
 
-	stage.Notehead_textOrder = __gong__recomputeOrder(stage.Notehead_text_stagedOrder)
+	stage.Notehead_textOrder = __gong__recomputeOrder(stage, stage.Notehead_text_stagedOrder)
 
-	stage.NumeralOrder = __gong__recomputeOrder(stage.Numeral_stagedOrder)
+	stage.NumeralOrder = __gong__recomputeOrder(stage, stage.Numeral_stagedOrder)
 
-	stage.Numeral_keyOrder = __gong__recomputeOrder(stage.Numeral_key_stagedOrder)
+	stage.Numeral_keyOrder = __gong__recomputeOrder(stage, stage.Numeral_key_stagedOrder)
 
-	stage.Numeral_rootOrder = __gong__recomputeOrder(stage.Numeral_root_stagedOrder)
+	stage.Numeral_rootOrder = __gong__recomputeOrder(stage, stage.Numeral_root_stagedOrder)
 
-	stage.Octave_shiftOrder = __gong__recomputeOrder(stage.Octave_shift_stagedOrder)
+	stage.Octave_shiftOrder = __gong__recomputeOrder(stage, stage.Octave_shift_stagedOrder)
 
-	stage.OffsetOrder = __gong__recomputeOrder(stage.Offset_stagedOrder)
+	stage.OffsetOrder = __gong__recomputeOrder(stage, stage.Offset_stagedOrder)
 
-	stage.OpusOrder = __gong__recomputeOrder(stage.Opus_stagedOrder)
+	stage.OpusOrder = __gong__recomputeOrder(stage, stage.Opus_stagedOrder)
 
-	stage.OrnamentsOrder = __gong__recomputeOrder(stage.Ornaments_stagedOrder)
+	stage.OrnamentsOrder = __gong__recomputeOrder(stage, stage.Ornaments_stagedOrder)
 
-	stage.Other_appearanceOrder = __gong__recomputeOrder(stage.Other_appearance_stagedOrder)
+	stage.Other_appearanceOrder = __gong__recomputeOrder(stage, stage.Other_appearance_stagedOrder)
 
-	stage.Other_directionOrder = __gong__recomputeOrder(stage.Other_direction_stagedOrder)
+	stage.Other_directionOrder = __gong__recomputeOrder(stage, stage.Other_direction_stagedOrder)
 
-	stage.Other_listeningOrder = __gong__recomputeOrder(stage.Other_listening_stagedOrder)
+	stage.Other_listeningOrder = __gong__recomputeOrder(stage, stage.Other_listening_stagedOrder)
 
-	stage.Other_notationOrder = __gong__recomputeOrder(stage.Other_notation_stagedOrder)
+	stage.Other_notationOrder = __gong__recomputeOrder(stage, stage.Other_notation_stagedOrder)
 
-	stage.Other_placement_textOrder = __gong__recomputeOrder(stage.Other_placement_text_stagedOrder)
+	stage.Other_placement_textOrder = __gong__recomputeOrder(stage, stage.Other_placement_text_stagedOrder)
 
-	stage.Other_playOrder = __gong__recomputeOrder(stage.Other_play_stagedOrder)
+	stage.Other_playOrder = __gong__recomputeOrder(stage, stage.Other_play_stagedOrder)
 
-	stage.Other_textOrder = __gong__recomputeOrder(stage.Other_text_stagedOrder)
+	stage.Other_textOrder = __gong__recomputeOrder(stage, stage.Other_text_stagedOrder)
 
-	stage.Page_layoutOrder = __gong__recomputeOrder(stage.Page_layout_stagedOrder)
+	stage.Page_layoutOrder = __gong__recomputeOrder(stage, stage.Page_layout_stagedOrder)
 
-	stage.Page_marginsOrder = __gong__recomputeOrder(stage.Page_margins_stagedOrder)
+	stage.Page_marginsOrder = __gong__recomputeOrder(stage, stage.Page_margins_stagedOrder)
 
-	stage.Part_clefOrder = __gong__recomputeOrder(stage.Part_clef_stagedOrder)
+	stage.Part_clefOrder = __gong__recomputeOrder(stage, stage.Part_clef_stagedOrder)
 
-	stage.Part_groupOrder = __gong__recomputeOrder(stage.Part_group_stagedOrder)
+	stage.Part_groupOrder = __gong__recomputeOrder(stage, stage.Part_group_stagedOrder)
 
-	stage.Part_linkOrder = __gong__recomputeOrder(stage.Part_link_stagedOrder)
+	stage.Part_linkOrder = __gong__recomputeOrder(stage, stage.Part_link_stagedOrder)
 
-	stage.Part_listOrder = __gong__recomputeOrder(stage.Part_list_stagedOrder)
+	stage.Part_listOrder = __gong__recomputeOrder(stage, stage.Part_list_stagedOrder)
 
-	stage.Part_nameOrder = __gong__recomputeOrder(stage.Part_name_stagedOrder)
+	stage.Part_nameOrder = __gong__recomputeOrder(stage, stage.Part_name_stagedOrder)
 
-	stage.Part_symbolOrder = __gong__recomputeOrder(stage.Part_symbol_stagedOrder)
+	stage.Part_symbolOrder = __gong__recomputeOrder(stage, stage.Part_symbol_stagedOrder)
 
-	stage.Part_transposeOrder = __gong__recomputeOrder(stage.Part_transpose_stagedOrder)
+	stage.Part_transposeOrder = __gong__recomputeOrder(stage, stage.Part_transpose_stagedOrder)
 
-	stage.PedalOrder = __gong__recomputeOrder(stage.Pedal_stagedOrder)
+	stage.PedalOrder = __gong__recomputeOrder(stage, stage.Pedal_stagedOrder)
 
-	stage.Pedal_tuningOrder = __gong__recomputeOrder(stage.Pedal_tuning_stagedOrder)
+	stage.Pedal_tuningOrder = __gong__recomputeOrder(stage, stage.Pedal_tuning_stagedOrder)
 
-	stage.Per_minuteOrder = __gong__recomputeOrder(stage.Per_minute_stagedOrder)
+	stage.Per_minuteOrder = __gong__recomputeOrder(stage, stage.Per_minute_stagedOrder)
 
-	stage.PercussionOrder = __gong__recomputeOrder(stage.Percussion_stagedOrder)
+	stage.PercussionOrder = __gong__recomputeOrder(stage, stage.Percussion_stagedOrder)
 
-	stage.PitchOrder = __gong__recomputeOrder(stage.Pitch_stagedOrder)
+	stage.PitchOrder = __gong__recomputeOrder(stage, stage.Pitch_stagedOrder)
 
-	stage.PitchedOrder = __gong__recomputeOrder(stage.Pitched_stagedOrder)
+	stage.PitchedOrder = __gong__recomputeOrder(stage, stage.Pitched_stagedOrder)
 
-	stage.Placement_textOrder = __gong__recomputeOrder(stage.Placement_text_stagedOrder)
+	stage.Placement_textOrder = __gong__recomputeOrder(stage, stage.Placement_text_stagedOrder)
 
-	stage.PlayOrder = __gong__recomputeOrder(stage.Play_stagedOrder)
+	stage.PlayOrder = __gong__recomputeOrder(stage, stage.Play_stagedOrder)
 
-	stage.PlayerOrder = __gong__recomputeOrder(stage.Player_stagedOrder)
+	stage.PlayerOrder = __gong__recomputeOrder(stage, stage.Player_stagedOrder)
 
-	stage.Principal_voiceOrder = __gong__recomputeOrder(stage.Principal_voice_stagedOrder)
+	stage.Principal_voiceOrder = __gong__recomputeOrder(stage, stage.Principal_voice_stagedOrder)
 
-	stage.Print_XSDOrder = __gong__recomputeOrder(stage.Print_XSD_stagedOrder)
+	stage.Print_XSDOrder = __gong__recomputeOrder(stage, stage.Print_XSD_stagedOrder)
 
-	stage.ReleaseOrder = __gong__recomputeOrder(stage.Release_stagedOrder)
+	stage.ReleaseOrder = __gong__recomputeOrder(stage, stage.Release_stagedOrder)
 
-	stage.RepeatOrder = __gong__recomputeOrder(stage.Repeat_stagedOrder)
+	stage.RepeatOrder = __gong__recomputeOrder(stage, stage.Repeat_stagedOrder)
 
-	stage.RestOrder = __gong__recomputeOrder(stage.Rest_stagedOrder)
+	stage.RestOrder = __gong__recomputeOrder(stage, stage.Rest_stagedOrder)
 
-	stage.RootOrder = __gong__recomputeOrder(stage.Root_stagedOrder)
+	stage.RootOrder = __gong__recomputeOrder(stage, stage.Root_stagedOrder)
 
-	stage.Root_stepOrder = __gong__recomputeOrder(stage.Root_step_stagedOrder)
+	stage.Root_stepOrder = __gong__recomputeOrder(stage, stage.Root_step_stagedOrder)
 
-	stage.ScalingOrder = __gong__recomputeOrder(stage.Scaling_stagedOrder)
+	stage.ScalingOrder = __gong__recomputeOrder(stage, stage.Scaling_stagedOrder)
 
-	stage.ScordaturaOrder = __gong__recomputeOrder(stage.Scordatura_stagedOrder)
+	stage.ScordaturaOrder = __gong__recomputeOrder(stage, stage.Scordatura_stagedOrder)
 
-	stage.Score_instrumentOrder = __gong__recomputeOrder(stage.Score_instrument_stagedOrder)
+	stage.Score_instrumentOrder = __gong__recomputeOrder(stage, stage.Score_instrument_stagedOrder)
 
-	stage.Score_partOrder = __gong__recomputeOrder(stage.Score_part_stagedOrder)
+	stage.Score_partOrder = __gong__recomputeOrder(stage, stage.Score_part_stagedOrder)
 
-	stage.Score_partwiseOrder = __gong__recomputeOrder(stage.Score_partwise_stagedOrder)
+	stage.Score_partwiseOrder = __gong__recomputeOrder(stage, stage.Score_partwise_stagedOrder)
 
-	stage.Score_timewiseOrder = __gong__recomputeOrder(stage.Score_timewise_stagedOrder)
+	stage.Score_timewiseOrder = __gong__recomputeOrder(stage, stage.Score_timewise_stagedOrder)
 
-	stage.SegnoOrder = __gong__recomputeOrder(stage.Segno_stagedOrder)
+	stage.SegnoOrder = __gong__recomputeOrder(stage, stage.Segno_stagedOrder)
 
-	stage.SlashOrder = __gong__recomputeOrder(stage.Slash_stagedOrder)
+	stage.SlashOrder = __gong__recomputeOrder(stage, stage.Slash_stagedOrder)
 
-	stage.SlideOrder = __gong__recomputeOrder(stage.Slide_stagedOrder)
+	stage.SlideOrder = __gong__recomputeOrder(stage, stage.Slide_stagedOrder)
 
-	stage.SlurOrder = __gong__recomputeOrder(stage.Slur_stagedOrder)
+	stage.SlurOrder = __gong__recomputeOrder(stage, stage.Slur_stagedOrder)
 
-	stage.SoundOrder = __gong__recomputeOrder(stage.Sound_stagedOrder)
+	stage.SoundOrder = __gong__recomputeOrder(stage, stage.Sound_stagedOrder)
 
-	stage.Staff_detailsOrder = __gong__recomputeOrder(stage.Staff_details_stagedOrder)
+	stage.Staff_detailsOrder = __gong__recomputeOrder(stage, stage.Staff_details_stagedOrder)
 
-	stage.Staff_divideOrder = __gong__recomputeOrder(stage.Staff_divide_stagedOrder)
+	stage.Staff_divideOrder = __gong__recomputeOrder(stage, stage.Staff_divide_stagedOrder)
 
-	stage.Staff_layoutOrder = __gong__recomputeOrder(stage.Staff_layout_stagedOrder)
+	stage.Staff_layoutOrder = __gong__recomputeOrder(stage, stage.Staff_layout_stagedOrder)
 
-	stage.Staff_sizeOrder = __gong__recomputeOrder(stage.Staff_size_stagedOrder)
+	stage.Staff_sizeOrder = __gong__recomputeOrder(stage, stage.Staff_size_stagedOrder)
 
-	stage.Staff_tuningOrder = __gong__recomputeOrder(stage.Staff_tuning_stagedOrder)
+	stage.Staff_tuningOrder = __gong__recomputeOrder(stage, stage.Staff_tuning_stagedOrder)
 
-	stage.StemOrder = __gong__recomputeOrder(stage.Stem_stagedOrder)
+	stage.StemOrder = __gong__recomputeOrder(stage, stage.Stem_stagedOrder)
 
-	stage.StickOrder = __gong__recomputeOrder(stage.Stick_stagedOrder)
+	stage.StickOrder = __gong__recomputeOrder(stage, stage.Stick_stagedOrder)
 
-	stage.String_muteOrder = __gong__recomputeOrder(stage.String_mute_stagedOrder)
+	stage.String_muteOrder = __gong__recomputeOrder(stage, stage.String_mute_stagedOrder)
 
-	stage.String_typeOrder = __gong__recomputeOrder(stage.String_type_stagedOrder)
+	stage.String_typeOrder = __gong__recomputeOrder(stage, stage.String_type_stagedOrder)
 
-	stage.Strong_accentOrder = __gong__recomputeOrder(stage.Strong_accent_stagedOrder)
+	stage.Strong_accentOrder = __gong__recomputeOrder(stage, stage.Strong_accent_stagedOrder)
 
-	stage.Style_textOrder = __gong__recomputeOrder(stage.Style_text_stagedOrder)
+	stage.Style_textOrder = __gong__recomputeOrder(stage, stage.Style_text_stagedOrder)
 
-	stage.SupportsOrder = __gong__recomputeOrder(stage.Supports_stagedOrder)
+	stage.SupportsOrder = __gong__recomputeOrder(stage, stage.Supports_stagedOrder)
 
-	stage.SwingOrder = __gong__recomputeOrder(stage.Swing_stagedOrder)
+	stage.SwingOrder = __gong__recomputeOrder(stage, stage.Swing_stagedOrder)
 
-	stage.SyncOrder = __gong__recomputeOrder(stage.Sync_stagedOrder)
+	stage.SyncOrder = __gong__recomputeOrder(stage, stage.Sync_stagedOrder)
 
-	stage.System_dividersOrder = __gong__recomputeOrder(stage.System_dividers_stagedOrder)
+	stage.System_dividersOrder = __gong__recomputeOrder(stage, stage.System_dividers_stagedOrder)
 
-	stage.System_layoutOrder = __gong__recomputeOrder(stage.System_layout_stagedOrder)
+	stage.System_layoutOrder = __gong__recomputeOrder(stage, stage.System_layout_stagedOrder)
 
-	stage.System_marginsOrder = __gong__recomputeOrder(stage.System_margins_stagedOrder)
+	stage.System_marginsOrder = __gong__recomputeOrder(stage, stage.System_margins_stagedOrder)
 
-	stage.TapOrder = __gong__recomputeOrder(stage.Tap_stagedOrder)
+	stage.TapOrder = __gong__recomputeOrder(stage, stage.Tap_stagedOrder)
 
-	stage.TechnicalOrder = __gong__recomputeOrder(stage.Technical_stagedOrder)
+	stage.TechnicalOrder = __gong__recomputeOrder(stage, stage.Technical_stagedOrder)
 
-	stage.Text_element_dataOrder = __gong__recomputeOrder(stage.Text_element_data_stagedOrder)
+	stage.Text_element_dataOrder = __gong__recomputeOrder(stage, stage.Text_element_data_stagedOrder)
 
-	stage.TieOrder = __gong__recomputeOrder(stage.Tie_stagedOrder)
+	stage.TieOrder = __gong__recomputeOrder(stage, stage.Tie_stagedOrder)
 
-	stage.TiedOrder = __gong__recomputeOrder(stage.Tied_stagedOrder)
+	stage.TiedOrder = __gong__recomputeOrder(stage, stage.Tied_stagedOrder)
 
-	stage.TimeOrder = __gong__recomputeOrder(stage.Time_stagedOrder)
+	stage.TimeOrder = __gong__recomputeOrder(stage, stage.Time_stagedOrder)
 
-	stage.Time_modificationOrder = __gong__recomputeOrder(stage.Time_modification_stagedOrder)
+	stage.Time_modificationOrder = __gong__recomputeOrder(stage, stage.Time_modification_stagedOrder)
 
-	stage.TimpaniOrder = __gong__recomputeOrder(stage.Timpani_stagedOrder)
+	stage.TimpaniOrder = __gong__recomputeOrder(stage, stage.Timpani_stagedOrder)
 
-	stage.TransposeOrder = __gong__recomputeOrder(stage.Transpose_stagedOrder)
+	stage.TransposeOrder = __gong__recomputeOrder(stage, stage.Transpose_stagedOrder)
 
-	stage.TremoloOrder = __gong__recomputeOrder(stage.Tremolo_stagedOrder)
+	stage.TremoloOrder = __gong__recomputeOrder(stage, stage.Tremolo_stagedOrder)
 
-	stage.TupletOrder = __gong__recomputeOrder(stage.Tuplet_stagedOrder)
+	stage.TupletOrder = __gong__recomputeOrder(stage, stage.Tuplet_stagedOrder)
 
-	stage.Tuplet_dotOrder = __gong__recomputeOrder(stage.Tuplet_dot_stagedOrder)
+	stage.Tuplet_dotOrder = __gong__recomputeOrder(stage, stage.Tuplet_dot_stagedOrder)
 
-	stage.Tuplet_numberOrder = __gong__recomputeOrder(stage.Tuplet_number_stagedOrder)
+	stage.Tuplet_numberOrder = __gong__recomputeOrder(stage, stage.Tuplet_number_stagedOrder)
 
-	stage.Tuplet_portionOrder = __gong__recomputeOrder(stage.Tuplet_portion_stagedOrder)
+	stage.Tuplet_portionOrder = __gong__recomputeOrder(stage, stage.Tuplet_portion_stagedOrder)
 
-	stage.Tuplet_typeOrder = __gong__recomputeOrder(stage.Tuplet_type_stagedOrder)
+	stage.Tuplet_typeOrder = __gong__recomputeOrder(stage, stage.Tuplet_type_stagedOrder)
 
-	stage.Typed_textOrder = __gong__recomputeOrder(stage.Typed_text_stagedOrder)
+	stage.Typed_textOrder = __gong__recomputeOrder(stage, stage.Typed_text_stagedOrder)
 
-	stage.UnpitchedOrder = __gong__recomputeOrder(stage.Unpitched_stagedOrder)
+	stage.UnpitchedOrder = __gong__recomputeOrder(stage, stage.Unpitched_stagedOrder)
 
-	stage.Virtual_instrumentOrder = __gong__recomputeOrder(stage.Virtual_instrument_stagedOrder)
+	stage.Virtual_instrumentOrder = __gong__recomputeOrder(stage, stage.Virtual_instrument_stagedOrder)
 
-	stage.WaitOrder = __gong__recomputeOrder(stage.Wait_stagedOrder)
+	stage.WaitOrder = __gong__recomputeOrder(stage, stage.Wait_stagedOrder)
 
-	stage.Wavy_lineOrder = __gong__recomputeOrder(stage.Wavy_line_stagedOrder)
+	stage.Wavy_lineOrder = __gong__recomputeOrder(stage, stage.Wavy_line_stagedOrder)
 
-	stage.WedgeOrder = __gong__recomputeOrder(stage.Wedge_stagedOrder)
+	stage.WedgeOrder = __gong__recomputeOrder(stage, stage.Wedge_stagedOrder)
 
-	stage.WoodOrder = __gong__recomputeOrder(stage.Wood_stagedOrder)
+	stage.WoodOrder = __gong__recomputeOrder(stage, stage.Wood_stagedOrder)
 
-	stage.WorkOrder = __gong__recomputeOrder(stage.Work_stagedOrder)
+	stage.WorkOrder = __gong__recomputeOrder(stage, stage.Work_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -9475,10 +10478,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -9488,6 +10494,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -9504,6 +10515,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -11660,16 +12764,17 @@ func NewStage(name string) (stage *Stage) {
 	}
 	stage.StageCore.SetName(name)
 	stage.StageCore.SetNavigationMode(GongNavigationModeNormal)
-	subPath_XlinkStage := "xlink"
-	if name != "" {
-		subPath_XlinkStage = name + "_xlink"
-	}
-	stage.XlinkStage = xlink.NewStage(subPath_XlinkStage)
 	subPath_XmlxsdStage := "xmlxsd"
 	if name != "" {
 		subPath_XmlxsdStage = name + "_xmlxsd"
 	}
 	stage.XmlxsdStage = xmlxsd.NewStage(subPath_XmlxsdStage)
+	subPath_XlinkStage := "xlink"
+	if name != "" {
+		subPath_XlinkStage = name + "_xlink"
+	}
+	stage.XlinkStage = xlink.NewStage(subPath_XlinkStage)
+	stage.XlinkStage.XmlxsdStage = stage.XmlxsdStage
 
 	return
 }
@@ -11702,19 +12807,37 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.XmlxsdStage != nil {
-		stage.XmlxsdStage.Commit()
+		if cs, ok := any(stage.XmlxsdStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.XmlxsdStage.Commit()
+		}
 	}
 	if stage.XlinkStage != nil {
-		stage.XlinkStage.Commit()
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.XlinkStage.Commit()
+		}
 	}
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -11726,6 +12849,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -11746,7 +12870,23 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.XmlxsdStage != nil {
+		if cs, ok := any(stage.XmlxsdStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.XlinkStage != nil {
+		if cs, ok := any(stage.XlinkStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -11993,11 +13133,27 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.XmlxsdStage != nil {
-		stage.XmlxsdStage.Checkout()
+		if cs, ok := any(stage.XmlxsdStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.XmlxsdStage.Checkout()
+		}
 	}
 	if stage.XlinkStage != nil {
-		stage.XlinkStage.Checkout()
+		if cs, ok := any(stage.XlinkStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.XlinkStage.Checkout()
+		}
 	}
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
@@ -12068,6 +13224,9 @@ func (a_directive *A_directive) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_directive *A_directive) GetName() (res string) {
+	if a_directive == nil {
+		return ""
+	}
 	return a_directive.Name
 }
 
@@ -12108,6 +13267,9 @@ func (a_measure *A_measure) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_measure *A_measure) GetName() (res string) {
+	if a_measure == nil {
+		return ""
+	}
 	return a_measure.Name
 }
 
@@ -12148,6 +13310,9 @@ func (a_measure_1 *A_measure_1) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_measure_1 *A_measure_1) GetName() (res string) {
+	if a_measure_1 == nil {
+		return ""
+	}
 	return a_measure_1.Name
 }
 
@@ -12188,6 +13353,9 @@ func (a_part *A_part) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_part *A_part) GetName() (res string) {
+	if a_part == nil {
+		return ""
+	}
 	return a_part.Name
 }
 
@@ -12228,6 +13396,9 @@ func (a_part_1 *A_part_1) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_part_1 *A_part_1) GetName() (res string) {
+	if a_part_1 == nil {
+		return ""
+	}
 	return a_part_1.Name
 }
 
@@ -12268,6 +13439,9 @@ func (accidental *Accidental) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (accidental *Accidental) GetName() (res string) {
+	if accidental == nil {
+		return ""
+	}
 	return accidental.Name
 }
 
@@ -12308,6 +13482,9 @@ func (accidental_mark *Accidental_mark) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (accidental_mark *Accidental_mark) GetName() (res string) {
+	if accidental_mark == nil {
+		return ""
+	}
 	return accidental_mark.Name
 }
 
@@ -12348,6 +13525,9 @@ func (accidental_text *Accidental_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (accidental_text *Accidental_text) GetName() (res string) {
+	if accidental_text == nil {
+		return ""
+	}
 	return accidental_text.Name
 }
 
@@ -12388,6 +13568,9 @@ func (accord *Accord) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (accord *Accord) GetName() (res string) {
+	if accord == nil {
+		return ""
+	}
 	return accord.Name
 }
 
@@ -12428,6 +13611,9 @@ func (accordion_registration *Accordion_registration) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (accordion_registration *Accordion_registration) GetName() (res string) {
+	if accordion_registration == nil {
+		return ""
+	}
 	return accordion_registration.Name
 }
 
@@ -12468,6 +13654,9 @@ func (appearance *Appearance) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (appearance *Appearance) GetName() (res string) {
+	if appearance == nil {
+		return ""
+	}
 	return appearance.Name
 }
 
@@ -12508,6 +13697,9 @@ func (arpeggiate *Arpeggiate) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (arpeggiate *Arpeggiate) GetName() (res string) {
+	if arpeggiate == nil {
+		return ""
+	}
 	return arpeggiate.Name
 }
 
@@ -12548,6 +13740,9 @@ func (arrow *Arrow) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (arrow *Arrow) GetName() (res string) {
+	if arrow == nil {
+		return ""
+	}
 	return arrow.Name
 }
 
@@ -12588,6 +13783,9 @@ func (articulations *Articulations) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (articulations *Articulations) GetName() (res string) {
+	if articulations == nil {
+		return ""
+	}
 	return articulations.Name
 }
 
@@ -12628,6 +13826,9 @@ func (assess *Assess) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (assess *Assess) GetName() (res string) {
+	if assess == nil {
+		return ""
+	}
 	return assess.Name
 }
 
@@ -12668,6 +13869,9 @@ func (attributes *Attributes) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (attributes *Attributes) GetName() (res string) {
+	if attributes == nil {
+		return ""
+	}
 	return attributes.Name
 }
 
@@ -12708,6 +13912,9 @@ func (backup *Backup) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (backup *Backup) GetName() (res string) {
+	if backup == nil {
+		return ""
+	}
 	return backup.Name
 }
 
@@ -12748,6 +13955,9 @@ func (bar_style_color *Bar_style_color) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bar_style_color *Bar_style_color) GetName() (res string) {
+	if bar_style_color == nil {
+		return ""
+	}
 	return bar_style_color.Name
 }
 
@@ -12788,6 +13998,9 @@ func (barline *Barline) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (barline *Barline) GetName() (res string) {
+	if barline == nil {
+		return ""
+	}
 	return barline.Name
 }
 
@@ -12828,6 +14041,9 @@ func (barre *Barre) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (barre *Barre) GetName() (res string) {
+	if barre == nil {
+		return ""
+	}
 	return barre.Name
 }
 
@@ -12868,6 +14084,9 @@ func (bass *Bass) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bass *Bass) GetName() (res string) {
+	if bass == nil {
+		return ""
+	}
 	return bass.Name
 }
 
@@ -12908,6 +14127,9 @@ func (bass_step *Bass_step) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bass_step *Bass_step) GetName() (res string) {
+	if bass_step == nil {
+		return ""
+	}
 	return bass_step.Name
 }
 
@@ -12948,6 +14170,9 @@ func (beam *Beam) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (beam *Beam) GetName() (res string) {
+	if beam == nil {
+		return ""
+	}
 	return beam.Name
 }
 
@@ -12988,6 +14213,9 @@ func (beat_repeat *Beat_repeat) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (beat_repeat *Beat_repeat) GetName() (res string) {
+	if beat_repeat == nil {
+		return ""
+	}
 	return beat_repeat.Name
 }
 
@@ -13028,6 +14256,9 @@ func (beat_unit_tied *Beat_unit_tied) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (beat_unit_tied *Beat_unit_tied) GetName() (res string) {
+	if beat_unit_tied == nil {
+		return ""
+	}
 	return beat_unit_tied.Name
 }
 
@@ -13068,6 +14299,9 @@ func (beater *Beater) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (beater *Beater) GetName() (res string) {
+	if beater == nil {
+		return ""
+	}
 	return beater.Name
 }
 
@@ -13108,6 +14342,9 @@ func (bend *Bend) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bend *Bend) GetName() (res string) {
+	if bend == nil {
+		return ""
+	}
 	return bend.Name
 }
 
@@ -13148,6 +14385,9 @@ func (bookmark *Bookmark) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bookmark *Bookmark) GetName() (res string) {
+	if bookmark == nil {
+		return ""
+	}
 	return bookmark.Name
 }
 
@@ -13188,6 +14428,9 @@ func (bracket *Bracket) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bracket *Bracket) GetName() (res string) {
+	if bracket == nil {
+		return ""
+	}
 	return bracket.Name
 }
 
@@ -13228,6 +14471,9 @@ func (breath_mark *Breath_mark) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (breath_mark *Breath_mark) GetName() (res string) {
+	if breath_mark == nil {
+		return ""
+	}
 	return breath_mark.Name
 }
 
@@ -13268,6 +14514,9 @@ func (caesura *Caesura) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (caesura *Caesura) GetName() (res string) {
+	if caesura == nil {
+		return ""
+	}
 	return caesura.Name
 }
 
@@ -13308,6 +14557,9 @@ func (cancel *Cancel) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cancel *Cancel) GetName() (res string) {
+	if cancel == nil {
+		return ""
+	}
 	return cancel.Name
 }
 
@@ -13348,6 +14600,9 @@ func (clef *Clef) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clef *Clef) GetName() (res string) {
+	if clef == nil {
+		return ""
+	}
 	return clef.Name
 }
 
@@ -13388,6 +14643,9 @@ func (coda *Coda) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (coda *Coda) GetName() (res string) {
+	if coda == nil {
+		return ""
+	}
 	return coda.Name
 }
 
@@ -13428,6 +14686,9 @@ func (credit *Credit) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (credit *Credit) GetName() (res string) {
+	if credit == nil {
+		return ""
+	}
 	return credit.Name
 }
 
@@ -13468,6 +14729,9 @@ func (dashes *Dashes) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (dashes *Dashes) GetName() (res string) {
+	if dashes == nil {
+		return ""
+	}
 	return dashes.Name
 }
 
@@ -13508,6 +14772,9 @@ func (defaults *Defaults) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (defaults *Defaults) GetName() (res string) {
+	if defaults == nil {
+		return ""
+	}
 	return defaults.Name
 }
 
@@ -13548,6 +14815,9 @@ func (degree *Degree) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (degree *Degree) GetName() (res string) {
+	if degree == nil {
+		return ""
+	}
 	return degree.Name
 }
 
@@ -13588,6 +14858,9 @@ func (degree_alter *Degree_alter) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (degree_alter *Degree_alter) GetName() (res string) {
+	if degree_alter == nil {
+		return ""
+	}
 	return degree_alter.Name
 }
 
@@ -13628,6 +14901,9 @@ func (degree_type *Degree_type) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (degree_type *Degree_type) GetName() (res string) {
+	if degree_type == nil {
+		return ""
+	}
 	return degree_type.Name
 }
 
@@ -13668,6 +14944,9 @@ func (degree_value *Degree_value) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (degree_value *Degree_value) GetName() (res string) {
+	if degree_value == nil {
+		return ""
+	}
 	return degree_value.Name
 }
 
@@ -13708,6 +14987,9 @@ func (direction *Direction) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (direction *Direction) GetName() (res string) {
+	if direction == nil {
+		return ""
+	}
 	return direction.Name
 }
 
@@ -13748,6 +15030,9 @@ func (direction_type *Direction_type) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (direction_type *Direction_type) GetName() (res string) {
+	if direction_type == nil {
+		return ""
+	}
 	return direction_type.Name
 }
 
@@ -13788,6 +15073,9 @@ func (distance *Distance) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (distance *Distance) GetName() (res string) {
+	if distance == nil {
+		return ""
+	}
 	return distance.Name
 }
 
@@ -13828,6 +15116,9 @@ func (double *Double) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (double *Double) GetName() (res string) {
+	if double == nil {
+		return ""
+	}
 	return double.Name
 }
 
@@ -13868,6 +15159,9 @@ func (dynamics *Dynamics) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (dynamics *Dynamics) GetName() (res string) {
+	if dynamics == nil {
+		return ""
+	}
 	return dynamics.Name
 }
 
@@ -13908,6 +15202,9 @@ func (effect *Effect) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (effect *Effect) GetName() (res string) {
+	if effect == nil {
+		return ""
+	}
 	return effect.Name
 }
 
@@ -13948,6 +15245,9 @@ func (elision *Elision) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (elision *Elision) GetName() (res string) {
+	if elision == nil {
+		return ""
+	}
 	return elision.Name
 }
 
@@ -13988,6 +15288,9 @@ func (empty *Empty) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (empty *Empty) GetName() (res string) {
+	if empty == nil {
+		return ""
+	}
 	return empty.Name
 }
 
@@ -14028,6 +15331,9 @@ func (empty_font *Empty_font) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (empty_font *Empty_font) GetName() (res string) {
+	if empty_font == nil {
+		return ""
+	}
 	return empty_font.Name
 }
 
@@ -14068,6 +15374,9 @@ func (empty_line *Empty_line) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (empty_line *Empty_line) GetName() (res string) {
+	if empty_line == nil {
+		return ""
+	}
 	return empty_line.Name
 }
 
@@ -14108,6 +15417,9 @@ func (empty_placement *Empty_placement) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (empty_placement *Empty_placement) GetName() (res string) {
+	if empty_placement == nil {
+		return ""
+	}
 	return empty_placement.Name
 }
 
@@ -14148,6 +15460,9 @@ func (empty_placement_smufl *Empty_placement_smufl) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (empty_placement_smufl *Empty_placement_smufl) GetName() (res string) {
+	if empty_placement_smufl == nil {
+		return ""
+	}
 	return empty_placement_smufl.Name
 }
 
@@ -14188,6 +15503,9 @@ func (empty_print_object_style_align *Empty_print_object_style_align) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (empty_print_object_style_align *Empty_print_object_style_align) GetName() (res string) {
+	if empty_print_object_style_align == nil {
+		return ""
+	}
 	return empty_print_object_style_align.Name
 }
 
@@ -14228,6 +15546,9 @@ func (empty_print_style *Empty_print_style) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (empty_print_style *Empty_print_style) GetName() (res string) {
+	if empty_print_style == nil {
+		return ""
+	}
 	return empty_print_style.Name
 }
 
@@ -14268,6 +15589,9 @@ func (empty_print_style_align *Empty_print_style_align) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (empty_print_style_align *Empty_print_style_align) GetName() (res string) {
+	if empty_print_style_align == nil {
+		return ""
+	}
 	return empty_print_style_align.Name
 }
 
@@ -14308,6 +15632,9 @@ func (empty_print_style_align_id *Empty_print_style_align_id) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (empty_print_style_align_id *Empty_print_style_align_id) GetName() (res string) {
+	if empty_print_style_align_id == nil {
+		return ""
+	}
 	return empty_print_style_align_id.Name
 }
 
@@ -14348,6 +15675,9 @@ func (empty_trill_sound *Empty_trill_sound) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (empty_trill_sound *Empty_trill_sound) GetName() (res string) {
+	if empty_trill_sound == nil {
+		return ""
+	}
 	return empty_trill_sound.Name
 }
 
@@ -14388,6 +15718,9 @@ func (encoding *Encoding) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (encoding *Encoding) GetName() (res string) {
+	if encoding == nil {
+		return ""
+	}
 	return encoding.Name
 }
 
@@ -14428,6 +15761,9 @@ func (ending *Ending) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (ending *Ending) GetName() (res string) {
+	if ending == nil {
+		return ""
+	}
 	return ending.Name
 }
 
@@ -14468,6 +15804,9 @@ func (extend *Extend) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (extend *Extend) GetName() (res string) {
+	if extend == nil {
+		return ""
+	}
 	return extend.Name
 }
 
@@ -14508,6 +15847,9 @@ func (feature *Feature) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (feature *Feature) GetName() (res string) {
+	if feature == nil {
+		return ""
+	}
 	return feature.Name
 }
 
@@ -14548,6 +15890,9 @@ func (fermata *Fermata) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (fermata *Fermata) GetName() (res string) {
+	if fermata == nil {
+		return ""
+	}
 	return fermata.Name
 }
 
@@ -14588,6 +15933,9 @@ func (figure *Figure) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (figure *Figure) GetName() (res string) {
+	if figure == nil {
+		return ""
+	}
 	return figure.Name
 }
 
@@ -14628,6 +15976,9 @@ func (figured_bass *Figured_bass) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (figured_bass *Figured_bass) GetName() (res string) {
+	if figured_bass == nil {
+		return ""
+	}
 	return figured_bass.Name
 }
 
@@ -14668,6 +16019,9 @@ func (fingering *Fingering) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (fingering *Fingering) GetName() (res string) {
+	if fingering == nil {
+		return ""
+	}
 	return fingering.Name
 }
 
@@ -14708,6 +16062,9 @@ func (first_fret *First_fret) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (first_fret *First_fret) GetName() (res string) {
+	if first_fret == nil {
+		return ""
+	}
 	return first_fret.Name
 }
 
@@ -14748,6 +16105,9 @@ func (for_part *For_part) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (for_part *For_part) GetName() (res string) {
+	if for_part == nil {
+		return ""
+	}
 	return for_part.Name
 }
 
@@ -14788,6 +16148,9 @@ func (formatted_symbol *Formatted_symbol) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formatted_symbol *Formatted_symbol) GetName() (res string) {
+	if formatted_symbol == nil {
+		return ""
+	}
 	return formatted_symbol.Name
 }
 
@@ -14828,6 +16191,9 @@ func (formatted_symbol_id *Formatted_symbol_id) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formatted_symbol_id *Formatted_symbol_id) GetName() (res string) {
+	if formatted_symbol_id == nil {
+		return ""
+	}
 	return formatted_symbol_id.Name
 }
 
@@ -14868,6 +16234,9 @@ func (formatted_text *Formatted_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formatted_text *Formatted_text) GetName() (res string) {
+	if formatted_text == nil {
+		return ""
+	}
 	return formatted_text.Name
 }
 
@@ -14908,6 +16277,9 @@ func (formatted_text_id *Formatted_text_id) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (formatted_text_id *Formatted_text_id) GetName() (res string) {
+	if formatted_text_id == nil {
+		return ""
+	}
 	return formatted_text_id.Name
 }
 
@@ -14948,6 +16320,9 @@ func (forward *Forward) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (forward *Forward) GetName() (res string) {
+	if forward == nil {
+		return ""
+	}
 	return forward.Name
 }
 
@@ -14988,6 +16363,9 @@ func (frame *Frame) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (frame *Frame) GetName() (res string) {
+	if frame == nil {
+		return ""
+	}
 	return frame.Name
 }
 
@@ -15028,6 +16406,9 @@ func (frame_note *Frame_note) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (frame_note *Frame_note) GetName() (res string) {
+	if frame_note == nil {
+		return ""
+	}
 	return frame_note.Name
 }
 
@@ -15068,6 +16449,9 @@ func (fret *Fret) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (fret *Fret) GetName() (res string) {
+	if fret == nil {
+		return ""
+	}
 	return fret.Name
 }
 
@@ -15108,6 +16492,9 @@ func (glass *Glass) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (glass *Glass) GetName() (res string) {
+	if glass == nil {
+		return ""
+	}
 	return glass.Name
 }
 
@@ -15148,6 +16535,9 @@ func (glissando *Glissando) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (glissando *Glissando) GetName() (res string) {
+	if glissando == nil {
+		return ""
+	}
 	return glissando.Name
 }
 
@@ -15188,6 +16578,9 @@ func (glyph *Glyph) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (glyph *Glyph) GetName() (res string) {
+	if glyph == nil {
+		return ""
+	}
 	return glyph.Name
 }
 
@@ -15228,6 +16621,9 @@ func (grace *Grace) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (grace *Grace) GetName() (res string) {
+	if grace == nil {
+		return ""
+	}
 	return grace.Name
 }
 
@@ -15268,6 +16664,9 @@ func (group_barline *Group_barline) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (group_barline *Group_barline) GetName() (res string) {
+	if group_barline == nil {
+		return ""
+	}
 	return group_barline.Name
 }
 
@@ -15308,6 +16707,9 @@ func (group_name *Group_name) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (group_name *Group_name) GetName() (res string) {
+	if group_name == nil {
+		return ""
+	}
 	return group_name.Name
 }
 
@@ -15348,6 +16750,9 @@ func (group_symbol *Group_symbol) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (group_symbol *Group_symbol) GetName() (res string) {
+	if group_symbol == nil {
+		return ""
+	}
 	return group_symbol.Name
 }
 
@@ -15388,6 +16793,9 @@ func (grouping *Grouping) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (grouping *Grouping) GetName() (res string) {
+	if grouping == nil {
+		return ""
+	}
 	return grouping.Name
 }
 
@@ -15428,6 +16836,9 @@ func (hammer_on_pull_off *Hammer_on_pull_off) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (hammer_on_pull_off *Hammer_on_pull_off) GetName() (res string) {
+	if hammer_on_pull_off == nil {
+		return ""
+	}
 	return hammer_on_pull_off.Name
 }
 
@@ -15468,6 +16879,9 @@ func (handbell *Handbell) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (handbell *Handbell) GetName() (res string) {
+	if handbell == nil {
+		return ""
+	}
 	return handbell.Name
 }
 
@@ -15508,6 +16922,9 @@ func (harmon_closed *Harmon_closed) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (harmon_closed *Harmon_closed) GetName() (res string) {
+	if harmon_closed == nil {
+		return ""
+	}
 	return harmon_closed.Name
 }
 
@@ -15548,6 +16965,9 @@ func (harmon_mute *Harmon_mute) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (harmon_mute *Harmon_mute) GetName() (res string) {
+	if harmon_mute == nil {
+		return ""
+	}
 	return harmon_mute.Name
 }
 
@@ -15588,6 +17008,9 @@ func (harmonic *Harmonic) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (harmonic *Harmonic) GetName() (res string) {
+	if harmonic == nil {
+		return ""
+	}
 	return harmonic.Name
 }
 
@@ -15628,6 +17051,9 @@ func (harmony *Harmony) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (harmony *Harmony) GetName() (res string) {
+	if harmony == nil {
+		return ""
+	}
 	return harmony.Name
 }
 
@@ -15668,6 +17094,9 @@ func (harmony_alter *Harmony_alter) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (harmony_alter *Harmony_alter) GetName() (res string) {
+	if harmony_alter == nil {
+		return ""
+	}
 	return harmony_alter.Name
 }
 
@@ -15708,6 +17137,9 @@ func (harp_pedals *Harp_pedals) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (harp_pedals *Harp_pedals) GetName() (res string) {
+	if harp_pedals == nil {
+		return ""
+	}
 	return harp_pedals.Name
 }
 
@@ -15748,6 +17180,9 @@ func (heel_toe *Heel_toe) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (heel_toe *Heel_toe) GetName() (res string) {
+	if heel_toe == nil {
+		return ""
+	}
 	return heel_toe.Name
 }
 
@@ -15788,6 +17223,9 @@ func (hole *Hole) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (hole *Hole) GetName() (res string) {
+	if hole == nil {
+		return ""
+	}
 	return hole.Name
 }
 
@@ -15828,6 +17266,9 @@ func (hole_closed *Hole_closed) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (hole_closed *Hole_closed) GetName() (res string) {
+	if hole_closed == nil {
+		return ""
+	}
 	return hole_closed.Name
 }
 
@@ -15868,6 +17309,9 @@ func (horizontal_turn *Horizontal_turn) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (horizontal_turn *Horizontal_turn) GetName() (res string) {
+	if horizontal_turn == nil {
+		return ""
+	}
 	return horizontal_turn.Name
 }
 
@@ -15908,6 +17352,9 @@ func (identification *Identification) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (identification *Identification) GetName() (res string) {
+	if identification == nil {
+		return ""
+	}
 	return identification.Name
 }
 
@@ -15948,6 +17395,9 @@ func (image *Image) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (image *Image) GetName() (res string) {
+	if image == nil {
+		return ""
+	}
 	return image.Name
 }
 
@@ -15988,6 +17438,9 @@ func (instrument *Instrument) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (instrument *Instrument) GetName() (res string) {
+	if instrument == nil {
+		return ""
+	}
 	return instrument.Name
 }
 
@@ -16028,6 +17481,9 @@ func (instrument_change *Instrument_change) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (instrument_change *Instrument_change) GetName() (res string) {
+	if instrument_change == nil {
+		return ""
+	}
 	return instrument_change.Name
 }
 
@@ -16068,6 +17524,9 @@ func (instrument_link *Instrument_link) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (instrument_link *Instrument_link) GetName() (res string) {
+	if instrument_link == nil {
+		return ""
+	}
 	return instrument_link.Name
 }
 
@@ -16108,6 +17567,9 @@ func (interchangeable *Interchangeable) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (interchangeable *Interchangeable) GetName() (res string) {
+	if interchangeable == nil {
+		return ""
+	}
 	return interchangeable.Name
 }
 
@@ -16148,6 +17610,9 @@ func (inversion *Inversion) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (inversion *Inversion) GetName() (res string) {
+	if inversion == nil {
+		return ""
+	}
 	return inversion.Name
 }
 
@@ -16188,6 +17653,9 @@ func (key *Key) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (key *Key) GetName() (res string) {
+	if key == nil {
+		return ""
+	}
 	return key.Name
 }
 
@@ -16228,6 +17696,9 @@ func (key_accidental *Key_accidental) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (key_accidental *Key_accidental) GetName() (res string) {
+	if key_accidental == nil {
+		return ""
+	}
 	return key_accidental.Name
 }
 
@@ -16268,6 +17739,9 @@ func (key_octave *Key_octave) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (key_octave *Key_octave) GetName() (res string) {
+	if key_octave == nil {
+		return ""
+	}
 	return key_octave.Name
 }
 
@@ -16308,6 +17782,9 @@ func (kind *Kind) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (kind *Kind) GetName() (res string) {
+	if kind == nil {
+		return ""
+	}
 	return kind.Name
 }
 
@@ -16348,6 +17825,9 @@ func (level *Level) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (level *Level) GetName() (res string) {
+	if level == nil {
+		return ""
+	}
 	return level.Name
 }
 
@@ -16388,6 +17868,9 @@ func (line_detail *Line_detail) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (line_detail *Line_detail) GetName() (res string) {
+	if line_detail == nil {
+		return ""
+	}
 	return line_detail.Name
 }
 
@@ -16428,6 +17911,9 @@ func (line_width *Line_width) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (line_width *Line_width) GetName() (res string) {
+	if line_width == nil {
+		return ""
+	}
 	return line_width.Name
 }
 
@@ -16468,6 +17954,9 @@ func (link *Link) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (link *Link) GetName() (res string) {
+	if link == nil {
+		return ""
+	}
 	return link.Name
 }
 
@@ -16508,6 +17997,9 @@ func (listen *Listen) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (listen *Listen) GetName() (res string) {
+	if listen == nil {
+		return ""
+	}
 	return listen.Name
 }
 
@@ -16548,6 +18040,9 @@ func (listening *Listening) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (listening *Listening) GetName() (res string) {
+	if listening == nil {
+		return ""
+	}
 	return listening.Name
 }
 
@@ -16588,6 +18083,9 @@ func (lyric *Lyric) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (lyric *Lyric) GetName() (res string) {
+	if lyric == nil {
+		return ""
+	}
 	return lyric.Name
 }
 
@@ -16628,6 +18126,9 @@ func (lyric_font *Lyric_font) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (lyric_font *Lyric_font) GetName() (res string) {
+	if lyric_font == nil {
+		return ""
+	}
 	return lyric_font.Name
 }
 
@@ -16668,6 +18169,9 @@ func (lyric_language *Lyric_language) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (lyric_language *Lyric_language) GetName() (res string) {
+	if lyric_language == nil {
+		return ""
+	}
 	return lyric_language.Name
 }
 
@@ -16708,6 +18212,9 @@ func (measure_layout *Measure_layout) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (measure_layout *Measure_layout) GetName() (res string) {
+	if measure_layout == nil {
+		return ""
+	}
 	return measure_layout.Name
 }
 
@@ -16748,6 +18255,9 @@ func (measure_numbering *Measure_numbering) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (measure_numbering *Measure_numbering) GetName() (res string) {
+	if measure_numbering == nil {
+		return ""
+	}
 	return measure_numbering.Name
 }
 
@@ -16788,6 +18298,9 @@ func (measure_repeat *Measure_repeat) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (measure_repeat *Measure_repeat) GetName() (res string) {
+	if measure_repeat == nil {
+		return ""
+	}
 	return measure_repeat.Name
 }
 
@@ -16828,6 +18341,9 @@ func (measure_style *Measure_style) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (measure_style *Measure_style) GetName() (res string) {
+	if measure_style == nil {
+		return ""
+	}
 	return measure_style.Name
 }
 
@@ -16868,6 +18384,9 @@ func (membrane *Membrane) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (membrane *Membrane) GetName() (res string) {
+	if membrane == nil {
+		return ""
+	}
 	return membrane.Name
 }
 
@@ -16908,6 +18427,9 @@ func (metal *Metal) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (metal *Metal) GetName() (res string) {
+	if metal == nil {
+		return ""
+	}
 	return metal.Name
 }
 
@@ -16948,6 +18470,9 @@ func (metronome *Metronome) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (metronome *Metronome) GetName() (res string) {
+	if metronome == nil {
+		return ""
+	}
 	return metronome.Name
 }
 
@@ -16988,6 +18513,9 @@ func (metronome_beam *Metronome_beam) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (metronome_beam *Metronome_beam) GetName() (res string) {
+	if metronome_beam == nil {
+		return ""
+	}
 	return metronome_beam.Name
 }
 
@@ -17028,6 +18556,9 @@ func (metronome_note *Metronome_note) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (metronome_note *Metronome_note) GetName() (res string) {
+	if metronome_note == nil {
+		return ""
+	}
 	return metronome_note.Name
 }
 
@@ -17068,6 +18599,9 @@ func (metronome_tied *Metronome_tied) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (metronome_tied *Metronome_tied) GetName() (res string) {
+	if metronome_tied == nil {
+		return ""
+	}
 	return metronome_tied.Name
 }
 
@@ -17108,6 +18642,9 @@ func (metronome_tuplet *Metronome_tuplet) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (metronome_tuplet *Metronome_tuplet) GetName() (res string) {
+	if metronome_tuplet == nil {
+		return ""
+	}
 	return metronome_tuplet.Name
 }
 
@@ -17148,6 +18685,9 @@ func (midi_device *Midi_device) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (midi_device *Midi_device) GetName() (res string) {
+	if midi_device == nil {
+		return ""
+	}
 	return midi_device.Name
 }
 
@@ -17188,6 +18728,9 @@ func (midi_instrument *Midi_instrument) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (midi_instrument *Midi_instrument) GetName() (res string) {
+	if midi_instrument == nil {
+		return ""
+	}
 	return midi_instrument.Name
 }
 
@@ -17228,6 +18771,9 @@ func (miscellaneous *Miscellaneous) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (miscellaneous *Miscellaneous) GetName() (res string) {
+	if miscellaneous == nil {
+		return ""
+	}
 	return miscellaneous.Name
 }
 
@@ -17268,6 +18814,9 @@ func (miscellaneous_field *Miscellaneous_field) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (miscellaneous_field *Miscellaneous_field) GetName() (res string) {
+	if miscellaneous_field == nil {
+		return ""
+	}
 	return miscellaneous_field.Name
 }
 
@@ -17308,6 +18857,9 @@ func (mordent *Mordent) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (mordent *Mordent) GetName() (res string) {
+	if mordent == nil {
+		return ""
+	}
 	return mordent.Name
 }
 
@@ -17348,6 +18900,9 @@ func (multiple_rest *Multiple_rest) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (multiple_rest *Multiple_rest) GetName() (res string) {
+	if multiple_rest == nil {
+		return ""
+	}
 	return multiple_rest.Name
 }
 
@@ -17388,6 +18943,9 @@ func (name_display *Name_display) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (name_display *Name_display) GetName() (res string) {
+	if name_display == nil {
+		return ""
+	}
 	return name_display.Name
 }
 
@@ -17428,6 +18986,9 @@ func (non_arpeggiate *Non_arpeggiate) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (non_arpeggiate *Non_arpeggiate) GetName() (res string) {
+	if non_arpeggiate == nil {
+		return ""
+	}
 	return non_arpeggiate.Name
 }
 
@@ -17468,6 +19029,9 @@ func (notations *Notations) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (notations *Notations) GetName() (res string) {
+	if notations == nil {
+		return ""
+	}
 	return notations.Name
 }
 
@@ -17508,6 +19072,9 @@ func (note *Note) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (note *Note) GetName() (res string) {
+	if note == nil {
+		return ""
+	}
 	return note.Name
 }
 
@@ -17548,6 +19115,9 @@ func (note_size *Note_size) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (note_size *Note_size) GetName() (res string) {
+	if note_size == nil {
+		return ""
+	}
 	return note_size.Name
 }
 
@@ -17588,6 +19158,9 @@ func (note_type *Note_type) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (note_type *Note_type) GetName() (res string) {
+	if note_type == nil {
+		return ""
+	}
 	return note_type.Name
 }
 
@@ -17628,6 +19201,9 @@ func (notehead *Notehead) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (notehead *Notehead) GetName() (res string) {
+	if notehead == nil {
+		return ""
+	}
 	return notehead.Name
 }
 
@@ -17668,6 +19244,9 @@ func (notehead_text *Notehead_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (notehead_text *Notehead_text) GetName() (res string) {
+	if notehead_text == nil {
+		return ""
+	}
 	return notehead_text.Name
 }
 
@@ -17708,6 +19287,9 @@ func (numeral *Numeral) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (numeral *Numeral) GetName() (res string) {
+	if numeral == nil {
+		return ""
+	}
 	return numeral.Name
 }
 
@@ -17748,6 +19330,9 @@ func (numeral_key *Numeral_key) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (numeral_key *Numeral_key) GetName() (res string) {
+	if numeral_key == nil {
+		return ""
+	}
 	return numeral_key.Name
 }
 
@@ -17788,6 +19373,9 @@ func (numeral_root *Numeral_root) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (numeral_root *Numeral_root) GetName() (res string) {
+	if numeral_root == nil {
+		return ""
+	}
 	return numeral_root.Name
 }
 
@@ -17828,6 +19416,9 @@ func (octave_shift *Octave_shift) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (octave_shift *Octave_shift) GetName() (res string) {
+	if octave_shift == nil {
+		return ""
+	}
 	return octave_shift.Name
 }
 
@@ -17868,6 +19459,9 @@ func (offset *Offset) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (offset *Offset) GetName() (res string) {
+	if offset == nil {
+		return ""
+	}
 	return offset.Name
 }
 
@@ -17908,6 +19502,9 @@ func (opus *Opus) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (opus *Opus) GetName() (res string) {
+	if opus == nil {
+		return ""
+	}
 	return opus.Name
 }
 
@@ -17948,6 +19545,9 @@ func (ornaments *Ornaments) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (ornaments *Ornaments) GetName() (res string) {
+	if ornaments == nil {
+		return ""
+	}
 	return ornaments.Name
 }
 
@@ -17988,6 +19588,9 @@ func (other_appearance *Other_appearance) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (other_appearance *Other_appearance) GetName() (res string) {
+	if other_appearance == nil {
+		return ""
+	}
 	return other_appearance.Name
 }
 
@@ -18028,6 +19631,9 @@ func (other_direction *Other_direction) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (other_direction *Other_direction) GetName() (res string) {
+	if other_direction == nil {
+		return ""
+	}
 	return other_direction.Name
 }
 
@@ -18068,6 +19674,9 @@ func (other_listening *Other_listening) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (other_listening *Other_listening) GetName() (res string) {
+	if other_listening == nil {
+		return ""
+	}
 	return other_listening.Name
 }
 
@@ -18108,6 +19717,9 @@ func (other_notation *Other_notation) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (other_notation *Other_notation) GetName() (res string) {
+	if other_notation == nil {
+		return ""
+	}
 	return other_notation.Name
 }
 
@@ -18148,6 +19760,9 @@ func (other_placement_text *Other_placement_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (other_placement_text *Other_placement_text) GetName() (res string) {
+	if other_placement_text == nil {
+		return ""
+	}
 	return other_placement_text.Name
 }
 
@@ -18188,6 +19803,9 @@ func (other_play *Other_play) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (other_play *Other_play) GetName() (res string) {
+	if other_play == nil {
+		return ""
+	}
 	return other_play.Name
 }
 
@@ -18228,6 +19846,9 @@ func (other_text *Other_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (other_text *Other_text) GetName() (res string) {
+	if other_text == nil {
+		return ""
+	}
 	return other_text.Name
 }
 
@@ -18268,6 +19889,9 @@ func (page_layout *Page_layout) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (page_layout *Page_layout) GetName() (res string) {
+	if page_layout == nil {
+		return ""
+	}
 	return page_layout.Name
 }
 
@@ -18308,6 +19932,9 @@ func (page_margins *Page_margins) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (page_margins *Page_margins) GetName() (res string) {
+	if page_margins == nil {
+		return ""
+	}
 	return page_margins.Name
 }
 
@@ -18348,6 +19975,9 @@ func (part_clef *Part_clef) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (part_clef *Part_clef) GetName() (res string) {
+	if part_clef == nil {
+		return ""
+	}
 	return part_clef.Name
 }
 
@@ -18388,6 +20018,9 @@ func (part_group *Part_group) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (part_group *Part_group) GetName() (res string) {
+	if part_group == nil {
+		return ""
+	}
 	return part_group.Name
 }
 
@@ -18428,6 +20061,9 @@ func (part_link *Part_link) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (part_link *Part_link) GetName() (res string) {
+	if part_link == nil {
+		return ""
+	}
 	return part_link.Name
 }
 
@@ -18468,6 +20104,9 @@ func (part_list *Part_list) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (part_list *Part_list) GetName() (res string) {
+	if part_list == nil {
+		return ""
+	}
 	return part_list.Name
 }
 
@@ -18508,6 +20147,9 @@ func (part_name *Part_name) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (part_name *Part_name) GetName() (res string) {
+	if part_name == nil {
+		return ""
+	}
 	return part_name.Name
 }
 
@@ -18548,6 +20190,9 @@ func (part_symbol *Part_symbol) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (part_symbol *Part_symbol) GetName() (res string) {
+	if part_symbol == nil {
+		return ""
+	}
 	return part_symbol.Name
 }
 
@@ -18588,6 +20233,9 @@ func (part_transpose *Part_transpose) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (part_transpose *Part_transpose) GetName() (res string) {
+	if part_transpose == nil {
+		return ""
+	}
 	return part_transpose.Name
 }
 
@@ -18628,6 +20276,9 @@ func (pedal *Pedal) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pedal *Pedal) GetName() (res string) {
+	if pedal == nil {
+		return ""
+	}
 	return pedal.Name
 }
 
@@ -18668,6 +20319,9 @@ func (pedal_tuning *Pedal_tuning) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pedal_tuning *Pedal_tuning) GetName() (res string) {
+	if pedal_tuning == nil {
+		return ""
+	}
 	return pedal_tuning.Name
 }
 
@@ -18708,6 +20362,9 @@ func (per_minute *Per_minute) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (per_minute *Per_minute) GetName() (res string) {
+	if per_minute == nil {
+		return ""
+	}
 	return per_minute.Name
 }
 
@@ -18748,6 +20405,9 @@ func (percussion *Percussion) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (percussion *Percussion) GetName() (res string) {
+	if percussion == nil {
+		return ""
+	}
 	return percussion.Name
 }
 
@@ -18788,6 +20448,9 @@ func (pitch *Pitch) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pitch *Pitch) GetName() (res string) {
+	if pitch == nil {
+		return ""
+	}
 	return pitch.Name
 }
 
@@ -18828,6 +20491,9 @@ func (pitched *Pitched) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pitched *Pitched) GetName() (res string) {
+	if pitched == nil {
+		return ""
+	}
 	return pitched.Name
 }
 
@@ -18868,6 +20534,9 @@ func (placement_text *Placement_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (placement_text *Placement_text) GetName() (res string) {
+	if placement_text == nil {
+		return ""
+	}
 	return placement_text.Name
 }
 
@@ -18908,6 +20577,9 @@ func (play *Play) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (play *Play) GetName() (res string) {
+	if play == nil {
+		return ""
+	}
 	return play.Name
 }
 
@@ -18948,6 +20620,9 @@ func (player *Player) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (player *Player) GetName() (res string) {
+	if player == nil {
+		return ""
+	}
 	return player.Name
 }
 
@@ -18988,6 +20663,9 @@ func (principal_voice *Principal_voice) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (principal_voice *Principal_voice) GetName() (res string) {
+	if principal_voice == nil {
+		return ""
+	}
 	return principal_voice.Name
 }
 
@@ -19028,6 +20706,9 @@ func (print_xsd *Print_XSD) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (print_xsd *Print_XSD) GetName() (res string) {
+	if print_xsd == nil {
+		return ""
+	}
 	return print_xsd.Name
 }
 
@@ -19068,6 +20749,9 @@ func (release *Release) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (release *Release) GetName() (res string) {
+	if release == nil {
+		return ""
+	}
 	return release.Name
 }
 
@@ -19108,6 +20792,9 @@ func (repeat *Repeat) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (repeat *Repeat) GetName() (res string) {
+	if repeat == nil {
+		return ""
+	}
 	return repeat.Name
 }
 
@@ -19148,6 +20835,9 @@ func (rest *Rest) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rest *Rest) GetName() (res string) {
+	if rest == nil {
+		return ""
+	}
 	return rest.Name
 }
 
@@ -19188,6 +20878,9 @@ func (root *Root) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (root *Root) GetName() (res string) {
+	if root == nil {
+		return ""
+	}
 	return root.Name
 }
 
@@ -19228,6 +20921,9 @@ func (root_step *Root_step) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (root_step *Root_step) GetName() (res string) {
+	if root_step == nil {
+		return ""
+	}
 	return root_step.Name
 }
 
@@ -19268,6 +20964,9 @@ func (scaling *Scaling) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (scaling *Scaling) GetName() (res string) {
+	if scaling == nil {
+		return ""
+	}
 	return scaling.Name
 }
 
@@ -19308,6 +21007,9 @@ func (scordatura *Scordatura) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (scordatura *Scordatura) GetName() (res string) {
+	if scordatura == nil {
+		return ""
+	}
 	return scordatura.Name
 }
 
@@ -19348,6 +21050,9 @@ func (score_instrument *Score_instrument) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (score_instrument *Score_instrument) GetName() (res string) {
+	if score_instrument == nil {
+		return ""
+	}
 	return score_instrument.Name
 }
 
@@ -19388,6 +21093,9 @@ func (score_part *Score_part) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (score_part *Score_part) GetName() (res string) {
+	if score_part == nil {
+		return ""
+	}
 	return score_part.Name
 }
 
@@ -19428,6 +21136,9 @@ func (score_partwise *Score_partwise) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (score_partwise *Score_partwise) GetName() (res string) {
+	if score_partwise == nil {
+		return ""
+	}
 	return score_partwise.Name
 }
 
@@ -19468,6 +21179,9 @@ func (score_timewise *Score_timewise) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (score_timewise *Score_timewise) GetName() (res string) {
+	if score_timewise == nil {
+		return ""
+	}
 	return score_timewise.Name
 }
 
@@ -19508,6 +21222,9 @@ func (segno *Segno) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (segno *Segno) GetName() (res string) {
+	if segno == nil {
+		return ""
+	}
 	return segno.Name
 }
 
@@ -19548,6 +21265,9 @@ func (slash *Slash) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (slash *Slash) GetName() (res string) {
+	if slash == nil {
+		return ""
+	}
 	return slash.Name
 }
 
@@ -19588,6 +21308,9 @@ func (slide *Slide) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (slide *Slide) GetName() (res string) {
+	if slide == nil {
+		return ""
+	}
 	return slide.Name
 }
 
@@ -19628,6 +21351,9 @@ func (slur *Slur) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (slur *Slur) GetName() (res string) {
+	if slur == nil {
+		return ""
+	}
 	return slur.Name
 }
 
@@ -19668,6 +21394,9 @@ func (sound *Sound) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (sound *Sound) GetName() (res string) {
+	if sound == nil {
+		return ""
+	}
 	return sound.Name
 }
 
@@ -19708,6 +21437,9 @@ func (staff_details *Staff_details) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staff_details *Staff_details) GetName() (res string) {
+	if staff_details == nil {
+		return ""
+	}
 	return staff_details.Name
 }
 
@@ -19748,6 +21480,9 @@ func (staff_divide *Staff_divide) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staff_divide *Staff_divide) GetName() (res string) {
+	if staff_divide == nil {
+		return ""
+	}
 	return staff_divide.Name
 }
 
@@ -19788,6 +21523,9 @@ func (staff_layout *Staff_layout) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staff_layout *Staff_layout) GetName() (res string) {
+	if staff_layout == nil {
+		return ""
+	}
 	return staff_layout.Name
 }
 
@@ -19828,6 +21566,9 @@ func (staff_size *Staff_size) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staff_size *Staff_size) GetName() (res string) {
+	if staff_size == nil {
+		return ""
+	}
 	return staff_size.Name
 }
 
@@ -19868,6 +21609,9 @@ func (staff_tuning *Staff_tuning) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staff_tuning *Staff_tuning) GetName() (res string) {
+	if staff_tuning == nil {
+		return ""
+	}
 	return staff_tuning.Name
 }
 
@@ -19908,6 +21652,9 @@ func (stem *Stem) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (stem *Stem) GetName() (res string) {
+	if stem == nil {
+		return ""
+	}
 	return stem.Name
 }
 
@@ -19948,6 +21695,9 @@ func (stick *Stick) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (stick *Stick) GetName() (res string) {
+	if stick == nil {
+		return ""
+	}
 	return stick.Name
 }
 
@@ -19988,6 +21738,9 @@ func (string_mute *String_mute) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (string_mute *String_mute) GetName() (res string) {
+	if string_mute == nil {
+		return ""
+	}
 	return string_mute.Name
 }
 
@@ -20028,6 +21781,9 @@ func (string_type *String_type) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (string_type *String_type) GetName() (res string) {
+	if string_type == nil {
+		return ""
+	}
 	return string_type.Name
 }
 
@@ -20068,6 +21824,9 @@ func (strong_accent *Strong_accent) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (strong_accent *Strong_accent) GetName() (res string) {
+	if strong_accent == nil {
+		return ""
+	}
 	return strong_accent.Name
 }
 
@@ -20108,6 +21867,9 @@ func (style_text *Style_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (style_text *Style_text) GetName() (res string) {
+	if style_text == nil {
+		return ""
+	}
 	return style_text.Name
 }
 
@@ -20148,6 +21910,9 @@ func (supports *Supports) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (supports *Supports) GetName() (res string) {
+	if supports == nil {
+		return ""
+	}
 	return supports.Name
 }
 
@@ -20188,6 +21953,9 @@ func (swing *Swing) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (swing *Swing) GetName() (res string) {
+	if swing == nil {
+		return ""
+	}
 	return swing.Name
 }
 
@@ -20228,6 +21996,9 @@ func (sync *Sync) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (sync *Sync) GetName() (res string) {
+	if sync == nil {
+		return ""
+	}
 	return sync.Name
 }
 
@@ -20268,6 +22039,9 @@ func (system_dividers *System_dividers) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (system_dividers *System_dividers) GetName() (res string) {
+	if system_dividers == nil {
+		return ""
+	}
 	return system_dividers.Name
 }
 
@@ -20308,6 +22082,9 @@ func (system_layout *System_layout) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (system_layout *System_layout) GetName() (res string) {
+	if system_layout == nil {
+		return ""
+	}
 	return system_layout.Name
 }
 
@@ -20348,6 +22125,9 @@ func (system_margins *System_margins) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (system_margins *System_margins) GetName() (res string) {
+	if system_margins == nil {
+		return ""
+	}
 	return system_margins.Name
 }
 
@@ -20388,6 +22168,9 @@ func (tap *Tap) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tap *Tap) GetName() (res string) {
+	if tap == nil {
+		return ""
+	}
 	return tap.Name
 }
 
@@ -20428,6 +22211,9 @@ func (technical *Technical) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (technical *Technical) GetName() (res string) {
+	if technical == nil {
+		return ""
+	}
 	return technical.Name
 }
 
@@ -20468,6 +22254,9 @@ func (text_element_data *Text_element_data) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (text_element_data *Text_element_data) GetName() (res string) {
+	if text_element_data == nil {
+		return ""
+	}
 	return text_element_data.Name
 }
 
@@ -20508,6 +22297,9 @@ func (tie *Tie) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tie *Tie) GetName() (res string) {
+	if tie == nil {
+		return ""
+	}
 	return tie.Name
 }
 
@@ -20548,6 +22340,9 @@ func (tied *Tied) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tied *Tied) GetName() (res string) {
+	if tied == nil {
+		return ""
+	}
 	return tied.Name
 }
 
@@ -20588,6 +22383,9 @@ func (time *Time) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (time *Time) GetName() (res string) {
+	if time == nil {
+		return ""
+	}
 	return time.Name
 }
 
@@ -20628,6 +22426,9 @@ func (time_modification *Time_modification) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (time_modification *Time_modification) GetName() (res string) {
+	if time_modification == nil {
+		return ""
+	}
 	return time_modification.Name
 }
 
@@ -20668,6 +22469,9 @@ func (timpani *Timpani) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (timpani *Timpani) GetName() (res string) {
+	if timpani == nil {
+		return ""
+	}
 	return timpani.Name
 }
 
@@ -20708,6 +22512,9 @@ func (transpose *Transpose) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (transpose *Transpose) GetName() (res string) {
+	if transpose == nil {
+		return ""
+	}
 	return transpose.Name
 }
 
@@ -20748,6 +22555,9 @@ func (tremolo *Tremolo) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tremolo *Tremolo) GetName() (res string) {
+	if tremolo == nil {
+		return ""
+	}
 	return tremolo.Name
 }
 
@@ -20788,6 +22598,9 @@ func (tuplet *Tuplet) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tuplet *Tuplet) GetName() (res string) {
+	if tuplet == nil {
+		return ""
+	}
 	return tuplet.Name
 }
 
@@ -20828,6 +22641,9 @@ func (tuplet_dot *Tuplet_dot) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tuplet_dot *Tuplet_dot) GetName() (res string) {
+	if tuplet_dot == nil {
+		return ""
+	}
 	return tuplet_dot.Name
 }
 
@@ -20868,6 +22684,9 @@ func (tuplet_number *Tuplet_number) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tuplet_number *Tuplet_number) GetName() (res string) {
+	if tuplet_number == nil {
+		return ""
+	}
 	return tuplet_number.Name
 }
 
@@ -20908,6 +22727,9 @@ func (tuplet_portion *Tuplet_portion) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tuplet_portion *Tuplet_portion) GetName() (res string) {
+	if tuplet_portion == nil {
+		return ""
+	}
 	return tuplet_portion.Name
 }
 
@@ -20948,6 +22770,9 @@ func (tuplet_type *Tuplet_type) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tuplet_type *Tuplet_type) GetName() (res string) {
+	if tuplet_type == nil {
+		return ""
+	}
 	return tuplet_type.Name
 }
 
@@ -20988,6 +22813,9 @@ func (typed_text *Typed_text) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (typed_text *Typed_text) GetName() (res string) {
+	if typed_text == nil {
+		return ""
+	}
 	return typed_text.Name
 }
 
@@ -21028,6 +22856,9 @@ func (unpitched *Unpitched) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (unpitched *Unpitched) GetName() (res string) {
+	if unpitched == nil {
+		return ""
+	}
 	return unpitched.Name
 }
 
@@ -21068,6 +22899,9 @@ func (virtual_instrument *Virtual_instrument) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (virtual_instrument *Virtual_instrument) GetName() (res string) {
+	if virtual_instrument == nil {
+		return ""
+	}
 	return virtual_instrument.Name
 }
 
@@ -21108,6 +22942,9 @@ func (wait *Wait) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (wait *Wait) GetName() (res string) {
+	if wait == nil {
+		return ""
+	}
 	return wait.Name
 }
 
@@ -21148,6 +22985,9 @@ func (wavy_line *Wavy_line) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (wavy_line *Wavy_line) GetName() (res string) {
+	if wavy_line == nil {
+		return ""
+	}
 	return wavy_line.Name
 }
 
@@ -21188,6 +23028,9 @@ func (wedge *Wedge) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (wedge *Wedge) GetName() (res string) {
+	if wedge == nil {
+		return ""
+	}
 	return wedge.Name
 }
 
@@ -21228,6 +23071,9 @@ func (wood *Wood) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (wood *Wood) GetName() (res string) {
+	if wood == nil {
+		return ""
+	}
 	return wood.Name
 }
 
@@ -21268,6 +23114,9 @@ func (work *Work) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (work *Work) GetName() (res string) {
+	if work == nil {
+		return ""
+	}
 	return work.Name
 }
 
@@ -21276,7 +23125,11 @@ func (work *Work) SetName(name string) {
 	work.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.A_directives, &stage.A_directives_mapString, &stage.A_directive_stagedOrder, &stage.A_directiveOrder)
 
 	__gong__resetStageType(&stage.A_measures, &stage.A_measures_mapString, &stage.A_measure_stagedOrder, &stage.A_measureOrder)
@@ -21739,11 +23592,24 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.Works, &stage.Works_mapString, &stage.Work_stagedOrder, &stage.WorkOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.XmlxsdStage != nil {
-		stage.XmlxsdStage.Reset()
+		if cs, ok := any(stage.XmlxsdStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.XmlxsdStage.Reset()
+		}
 	}
 	if stage.XlinkStage != nil {
-		stage.XlinkStage.Reset()
+		if cs, ok := any(stage.XlinkStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.XlinkStage.Reset()
+		}
 	}
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
@@ -21805,6 +23671,1188 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *A_directive:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_measure:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_measure_1:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_part:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_part_1:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Accidental:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Accidental_mark:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Accidental_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Accord:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Accordion_registration:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Appearance:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Arpeggiate:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Arrow:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Articulations:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Assess:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Attributes:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Backup:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Bar_style_color:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Barline:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Barre:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Bass:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Bass_step:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Beam:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Beat_repeat:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Beat_unit_tied:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Beater:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Bend:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Bookmark:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Bracket:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Breath_mark:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Caesura:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Cancel:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Clef:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Coda:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Credit:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Dashes:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Defaults:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Degree:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Degree_alter:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Degree_type:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Degree_value:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Direction:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Direction_type:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Distance:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Double:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Dynamics:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Effect:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Elision:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_font:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_line:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_placement:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_placement_smufl:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_print_object_style_align:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_print_style:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_print_style_align:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_print_style_align_id:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Empty_trill_sound:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Encoding:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Ending:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Extend:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Feature:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Fermata:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Figure:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Figured_bass:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Fingering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *First_fret:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *For_part:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Formatted_symbol:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Formatted_symbol_id:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Formatted_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Formatted_text_id:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Forward:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Frame:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Frame_note:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Fret:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Glass:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Glissando:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Glyph:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Grace:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Group_barline:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Group_name:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Group_symbol:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Grouping:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Hammer_on_pull_off:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Handbell:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Harmon_closed:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Harmon_mute:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Harmonic:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Harmony:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Harmony_alter:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Harp_pedals:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Heel_toe:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Hole:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Hole_closed:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Horizontal_turn:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Identification:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Image:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Instrument:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Instrument_change:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Instrument_link:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Interchangeable:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Inversion:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Key:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Key_accidental:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Key_octave:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Kind:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Level:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Line_detail:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Line_width:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Link:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Listen:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Listening:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Lyric:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Lyric_font:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Lyric_language:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Measure_layout:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Measure_numbering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Measure_repeat:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Measure_style:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Membrane:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Metal:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Metronome:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Metronome_beam:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Metronome_note:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Metronome_tied:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Metronome_tuplet:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Midi_device:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Midi_instrument:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Miscellaneous:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Miscellaneous_field:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Mordent:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Multiple_rest:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Name_display:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Non_arpeggiate:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Notations:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Note:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Note_size:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Note_type:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Notehead:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Notehead_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Numeral:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Numeral_key:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Numeral_root:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Octave_shift:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Offset:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Opus:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Ornaments:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Other_appearance:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Other_direction:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Other_listening:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Other_notation:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Other_placement_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Other_play:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Other_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Page_layout:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Page_margins:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Part_clef:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Part_group:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Part_link:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Part_list:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Part_name:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Part_symbol:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Part_transpose:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Pedal:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Pedal_tuning:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Per_minute:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Percussion:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Pitch:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Pitched:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Placement_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Play:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Player:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Principal_voice:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Print_XSD:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Release:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Repeat:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Rest:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Root:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Root_step:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Scaling:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Scordatura:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Score_instrument:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Score_part:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Score_partwise:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Score_timewise:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Segno:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Slash:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Slide:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Slur:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Sound:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Staff_details:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Staff_divide:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Staff_layout:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Staff_size:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Staff_tuning:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Stem:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Stick:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *String_mute:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *String_type:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Strong_accent:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Style_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Supports:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Swing:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Sync:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *System_dividers:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *System_layout:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *System_margins:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tap:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Technical:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Text_element_data:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tie:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tied:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Time:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Time_modification:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Timpani:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Transpose:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tremolo:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tuplet:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tuplet_dot:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tuplet_number:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tuplet_portion:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Tuplet_type:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Typed_text:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Unpitched:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Virtual_instrument:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Wait:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Wavy_line:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Wedge:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Wood:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Work:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

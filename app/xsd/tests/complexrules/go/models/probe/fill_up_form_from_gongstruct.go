@@ -33,6 +33,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_Catalog_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Catalog_Stage(probe)
@@ -60,6 +61,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_DerivedItemType_Stage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_DerivedItemType_Stage(probe)
@@ -87,6 +89,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_RefTargetType_RefsStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.RefsStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.RefsStage.Commit()
 				updateStageSetTable_RefTargetType_RefsStage(probe)
@@ -114,6 +117,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				saveStageSet_BaseItemType_CommonStage(inst, probe, formGroup)
 				if formGroup.HasSuppressButtonBeenPressed {
 					inst.UnstageVoid(probe.stageOfInterest.CommonStage)
+					probe.stageOfInterest.Clean()
 				}
 				probe.stageOfInterest.CommonStage.Commit()
 				updateStageSetTable_BaseItemType_CommonStage(probe)

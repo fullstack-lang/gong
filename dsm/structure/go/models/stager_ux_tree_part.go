@@ -15,7 +15,7 @@ func (stager *Stager) treePartWithinLibrary(
 	part *Part,
 	parentNode *tree.Node,
 ) {
-	nodeName := partDisplayLabel(part)
+	nodeName := withReverseIFTreeBadge(partDisplayLabel(part), part.GetIsInRenameMode(), formatAllocationHooks(part.IF_to_allocations))
 	if part.GetIsInRenameMode() {
 		nodeName = part.GetName()
 	}
@@ -97,7 +97,7 @@ func (stager *Stager) treePartsWithEnclosing(
 		}]
 	}
 
-	nodeName := partDisplayLabel(part)
+	nodeName := withReverseIFTreeBadge(partDisplayLabel(part), part.isInRenameMode, formatAllocationHooks(part.IF_to_allocations))
 	if part.isInRenameMode {
 		nodeName = part.Name
 	}

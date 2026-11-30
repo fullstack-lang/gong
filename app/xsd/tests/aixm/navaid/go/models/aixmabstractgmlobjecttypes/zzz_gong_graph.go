@@ -1231,3 +1231,227 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *AbstractAIXMFeatureBaseType:
+		if inst != nil {
+			return stage.AbstractAIXMFeatureBaseTypes_reference[inst]
+		}
+	case *AbstractAIXMFeatureType:
+		if inst != nil {
+			return stage.AbstractAIXMFeatureTypes_reference[inst]
+		}
+	case *AbstractAIXMMessageBaseType:
+		if inst != nil {
+			return stage.AbstractAIXMMessageBaseTypes_reference[inst]
+		}
+	case *AbstractAIXMMessageType:
+		if inst != nil {
+			return stage.AbstractAIXMMessageTypes_reference[inst]
+		}
+	case *AbstractAIXMObjectType:
+		if inst != nil {
+			return stage.AbstractAIXMObjectTypes_reference[inst]
+		}
+	case *AbstractAIXMPropertyType:
+		if inst != nil {
+			return stage.AbstractAIXMPropertyTypes_reference[inst]
+		}
+	case *AbstractAIXMTimeSliceBaseType:
+		if inst != nil {
+			return stage.AbstractAIXMTimeSliceBaseTypes_reference[inst]
+		}
+	case *AbstractAIXMTimeSliceType:
+		if inst != nil {
+			return stage.AbstractAIXMTimeSliceTypes_reference[inst]
+		}
+	case *AbstractExtensionType:
+		if inst != nil {
+			return stage.AbstractExtensionTypes_reference[inst]
+		}
+	case *FeatureMetadataPropertyType:
+		if inst != nil {
+			return stage.FeatureMetadataPropertyTypes_reference[inst]
+		}
+	case *FeatureTimeSliceMetadataPropertyType:
+		if inst != nil {
+			return stage.FeatureTimeSliceMetadataPropertyTypes_reference[inst]
+		}
+	case *MessageMetadataPropertyType:
+		if inst != nil {
+			return stage.MessageMetadataPropertyTypes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *AbstractAIXMFeatureBaseType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMFeatureBaseTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractAIXMFeatureType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMFeatureTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractAIXMMessageBaseType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMMessageBaseTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractAIXMMessageType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMMessageTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractAIXMObjectType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMObjectTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractAIXMPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractAIXMTimeSliceBaseType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMTimeSliceBaseTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractAIXMTimeSliceType:
+		if ref != nil {
+			if inst, ok := stage.AbstractAIXMTimeSliceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractExtensionType:
+		if ref != nil {
+			if inst, ok := stage.AbstractExtensionTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FeatureMetadataPropertyType:
+		if ref != nil {
+			if inst, ok := stage.FeatureMetadataPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FeatureTimeSliceMetadataPropertyType:
+		if ref != nil {
+			if inst, ok := stage.FeatureTimeSliceMetadataPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MessageMetadataPropertyType:
+		if ref != nil {
+			if inst, ok := stage.MessageMetadataPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

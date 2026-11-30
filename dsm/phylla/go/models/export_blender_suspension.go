@@ -30,10 +30,17 @@ func sanitizeBlenderSlug(name string) string {
 }
 
 // GenerateTubeVaseSuspensionBlenderPy generates a self-contained Blender Python (.py) script
-// that builds an architectural room with the TubeVase hanging as a central ceiling suspension
-// and sets up (and renders) two scenes:
-//  1. 01_Pure_Suspension: pure sculptural suspension without lights in it (natural daylight room)
-//  2. 02_Suspension_Inside_LEDs: suspension with warm architectural LEDs integrated along the inside border
+// that builds an architectural room with the TubeVase hanging as a central ceiling suspension,
+// with NO light strips on the rings themselves, and instead places an outward-facing radial
+// curved-glass lamp inside each phyllotactic void of the tube:
+//   - Facing the outside of the tube, with its optical & mechanical axis crossing the center of the tube
+//   - External-facing glass collinear (flush) with the tube exterior (r = R_out)
+//   - Horizontal curvature identical to the tube exterior curvature (1 / R_out)
+//   - Luminous & beam intensity controlled by VOID_LAMP_INTENSITY (seeded from vase.VoidLampIntensity)
+//
+// Two Blender scenes are created and rendered:
+//  1. 01_Pure_Suspension: sculptural suspension with unlit void glass lenses in natural daylight
+//  2. 02_Suspension_Void_Lamps: evening scene illuminated by the phyllotactic void lamps (revealing parastichies)
 func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 	if plant == nil || plant.TubeVaseAbstract == nil {
 		return ""
@@ -45,132 +52,10 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 	if sideLength <= 0 {
 		sideLength = 200.0
 	}
-	relativeVerticalThickness := vase.RelativeVerticalThickness
-	relativeRotatedTorusSeparation := vase.RelativeRotatedTorusSeparation
-	relativeCuttedStackFloorHeight := vase.RelativeCuttedStackFloorHeight
-	rotationRatio := vase.RotationRatio
 	relativeHorizontalRingsHeight := vase.RelativeHorizontalRingsHeight
 
-	thickness := 5.0
-	if vase.RelativeRadialThickness*sideLength > 0 {
-		thickness = vase.RelativeRadialThickness * sideLength
-	}
-
-	circumference := 10.0
-	if plant.RhombusStuff != nil && plant.RhombusStuff.PlantCircumferenceShape != nil && plant.RhombusStuff.PlantCircumferenceShape.Length > 0 {
-		circumference = plant.RhombusStuff.PlantCircumferenceShape.Length
-	} else if plant.PerpendicularVectorGrid != nil && len(plant.PerpendicularVectorGrid.PerpendicularVectors) > 0 {
-		pGrid := plant.PerpendicularVectorGrid
-		first := pGrid.PerpendicularVectors[0]
-		last := pGrid.PerpendicularVectors[len(pGrid.PerpendicularVectors)-1]
-		circumference = last.StartX - first.StartX
-	}
-	if circumference <= 0 {
-		circumference = 10.0
-	}
-	globalR := circumference * float64(radialRepetitions) / (2 * math.Pi)
-
-	var resampledBaseBottom, resampledBaseTop []vector3
-	if plant.GrowthCurve2D != nil && vase.TopGrowthCurve2D != nil &&
-		plant.GrowthCurve2D.StartHalfwayArcShapeGrid != nil &&
-		vase.TopGrowthCurve2D.TopStartHalfwayArcShapeGrid != nil &&
-		len(plant.GrowthCurve2D.StartHalfwayArcShapeGrid.StartHalfwayArcShapes) > 0 &&
-		len(vase.TopGrowthCurve2D.TopStartHalfwayArcShapeGrid.TopStartHalfwayArcShapes) > 0 {
-
-		gc := plant.GrowthCurve2D
-		tgc := vase.TopGrowthCurve2D
-
-		startArcs := gc.StartHalfwayArcShapeGrid.StartHalfwayArcShapes
-		var endArcs []*EndHalfwayArcShape
-		if gc.EndHalfwayArcShapeGrid != nil {
-			endArcs = gc.EndHalfwayArcShapeGrid.EndHalfwayArcShapes
-		}
-
-		topStartArcs := tgc.TopStartHalfwayArcShapeGrid.TopStartHalfwayArcShapes
-		var topEndArcs []*TopEndHalfwayArcShape
-		if tgc.TopEndHalfwayArcShapeGrid != nil {
-			topEndArcs = tgc.TopEndHalfwayArcShapeGrid.TopEndHalfwayArcShapes
-		}
-
-		var curvePoints, topCurvePoints []vector3
-		appendArcPts := func(targetCurve *[]vector3, x1, y1, x2, y2, r float64, sweepFlag bool, largeArcFlag bool) {
-			dx := (x1 - x2) / 2.0
-			dy := (y1 - y2) / 2.0
-			d2 := dx*dx + dy*dy
-			var cx, cy float64
-			if d2 == 0 || r*r < d2 {
-				cx = (x1 + x2) / 2.0
-				cy = (y1 + y2) / 2.0
-				r = math.Sqrt(d2)
-			} else {
-				root := math.Sqrt(r*r/d2 - 1.0)
-				if largeArcFlag == sweepFlag {
-					root = -root
-				}
-				cx = (x1+x2)/2.0 + root*dy
-				cy = (y1+y2)/2.0 - root*dx
-			}
-
-			startAngle := math.Atan2(y1-cy, x1-cx)
-			endAngle := math.Atan2(y2-cy, x2-cx)
-			if sweepFlag {
-				for endAngle < startAngle {
-					endAngle += 2 * math.Pi
-				}
-			} else {
-				for endAngle > startAngle {
-					endAngle -= 2 * math.Pi
-				}
-			}
-
-			const steps = 50
-			for i := 0; i <= steps; i++ {
-				if i == 0 && len(*targetCurve) > 0 {
-					continue
-				}
-				t := float64(i) / float64(steps)
-				angle := startAngle + t*(endAngle-startAngle)
-				x2d := cx + r*math.Cos(angle)
-				y2d := cy + r*math.Sin(angle)
-
-				theta := x2d / globalR
-				*targetCurve = append(*targetCurve, vector3{
-					X: globalR * math.Cos(theta),
-					Y: y2d,
-					Z: globalR * math.Sin(theta),
-				})
-			}
-		}
-
-		for i := range startArcs {
-			sa := startArcs[i]
-			appendArcPts(&curvePoints, sa.StartX, sa.StartY, sa.EndX, sa.EndY, sa.RadiusX, !sa.SweepFlag, sa.LargeArcFlag)
-			if i < len(endArcs) {
-				ea := endArcs[i]
-				appendArcPts(&curvePoints, ea.StartX, ea.StartY, ea.EndX, ea.EndY, ea.RadiusX, !ea.SweepFlag, ea.LargeArcFlag)
-			}
-		}
-		for i := range topStartArcs {
-			tsa := topStartArcs[i]
-			appendArcPts(&topCurvePoints, tsa.StartX, tsa.StartY, tsa.EndX, tsa.EndY, tsa.RadiusX, !tsa.SweepFlag, tsa.LargeArcFlag)
-			if i < len(topEndArcs) {
-				ea := topEndArcs[i]
-				appendArcPts(&topCurvePoints, ea.StartX, ea.StartY, ea.EndX, ea.EndY, ea.RadiusX, !ea.SweepFlag, ea.LargeArcFlag)
-			}
-		}
-
-		if len(curvePoints) > 1 && len(topCurvePoints) > 1 {
-			targetAngles, anglesBottom, bottomPoints, anglesTop, topPoints := getTargetAnglesSTL(curvePoints, topCurvePoints, 0.5, radialRepetitions)
-			expectedDegrees := 360.0
-			if radialRepetitions > 1 {
-				expectedDegrees = 360.0 / float64(radialRepetitions)
-			}
-			resampledBaseBottom = resampleCurveAtAnglesSTL(anglesBottom, bottomPoints, targetAngles, expectedDegrees)
-			resampledBaseTop = resampleCurveAtAnglesSTL(anglesTop, topPoints, targetAngles, expectedDegrees)
-		}
-	}
-
-	if len(resampledBaseBottom) < 3 || len(resampledBaseTop) < 3 {
+	globalR, thickness, resampledBaseBottom, resampledBaseTop, ok := ComputeTubeVaseResampledBaseCurves(plant)
+	if !ok {
 		return ""
 	}
 
@@ -185,7 +70,7 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 		checkedDiagram = plant.TubeVase3DDiagrams[0]
 	}
 
-	// Extract reference viewing azimuth from ThreeJS camera so the iconic profile faces the Blender room camera
+	// Extract reference viewing azimuth from ThreeJS camera so the chosen profile faces the Blender room camera
 	hasRefCamera := false
 	refCamDX := -1.0
 	refCamDZ := 0.0
@@ -201,115 +86,43 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 	}
 
 	stackHeight := max(plant.StackHeight, 1)
-	var layerConfigs []stlLayerConfig
-
-	computePartiallyRotatedStack := func() []stlLayerConfig {
-		numSteps := stackHeight - 1
-		dxs := make([]float64, stackHeight)
-		dys := make([]float64, stackHeight)
-		if numSteps > 0 {
-			totalProgress := rotationRatio * float64(numSteps)
-			var cumDX, cumDY float64
-			for k := 1; k <= numSteps; k++ {
-				var rK float64
-				kFloat := float64(numSteps - k + 1)
-				if totalProgress >= kFloat {
-					rK = 1.0
-				} else if totalProgress <= kFloat-1.0 {
-					rK = 0.0
-				} else {
-					rK = totalProgress - (kFloat - 1.0)
-				}
-				stepDX, stepDY, _ := ComputePartiallyGrowthCurveDYForRatio(plant, rK)
-				cumDX += stepDX
-				cumDY += stepDY
-				dxs[k] = cumDX
-				dys[k] = cumDY
-			}
-		}
-		out := make([]stlLayerConfig, 0, stackHeight)
-		for h := range stackHeight {
-			dx := dxs[h]
-			dy := dys[h]
-			out = append(out, stlLayerConfig{dx: dx, dy: dy, thetaOffset: dx / globalR})
-		}
-		return out
-	}
-
-	computeTorusStack := func() []stlLayerConfig {
-		var growthVectorX, growthVectorY float64
-		if plant.GrowthVectorShape != nil {
-			growthVectorX = plant.GrowthVectorShape.X
-			growthVectorY = plant.GrowthVectorShape.Y
-		}
-		var vx, vy float64
-		if plant.PerpendicularVectorGrid != nil && len(plant.PerpendicularVectorGrid.PerpendicularVectors) > 0 {
-			vFirst := plant.PerpendicularVectorGrid.PerpendicularVectors[0]
-			vx = vFirst.EndX - vFirst.StartX
-			vy = vFirst.EndY - vFirst.StartY
-			vLen := math.Hypot(vx, vy)
-			if vLen == 0 {
-				vLen = 1
-			}
-			vx, vy = vx/vLen, vy/vLen
-		}
-		verticalThickness := relativeVerticalThickness * sideLength
-		rotatedSeparation := relativeRotatedTorusSeparation * sideLength
-
-		out := make([]stlLayerConfig, 0, stackHeight)
-		for h := range stackHeight {
-			dx := float64(h)*growthVectorX + float64(h)*verticalThickness*vx
-			dy := float64(h)*growthVectorY + float64(h)*verticalThickness*vy + float64(h)*rotatedSeparation
-			out = append(out, stlLayerConfig{dx: dx, dy: dy, thetaOffset: dx / globalR})
-		}
-		return out
-	}
-
-	if checkedDiagram != nil {
-		if !checkedDiagram.IsHiddenStackOfPartiallyRotatedTorusShape {
-			layerConfigs = computePartiallyRotatedStack()
-		} else if !checkedDiagram.IsHiddenTorusStackShape {
-			layerConfigs = computeTorusStack()
-		} else if !checkedDiagram.IsHiddenVerticalTorusStackShape {
-			for h := range stackHeight {
-				dy := float64(h) * relativeCuttedStackFloorHeight * sideLength
-				layerConfigs = append(layerConfigs, stlLayerConfig{dx: 0, dy: dy, thetaOffset: 0})
-			}
-		} else if !checkedDiagram.IsHiddenPartiallyRotatedTorusShape {
-			dx, dy, _ := ComputePartiallyGrowthCurveDY(plant)
-			layerConfigs = []stlLayerConfig{
-				{dx: 0, dy: 0, thetaOffset: 0},
-				{dx: dx, dy: dy, thetaOffset: dx / globalR},
-			}
-		}
-	}
+	layerConfigs := ComputeTubeVaseActiveLayerConfigs(plant, checkedDiagram, globalR)
 	if len(layerConfigs) == 0 {
-		layerConfigs = computePartiallyRotatedStack()
+		return ""
 	}
+
+	voidLamps := ComputeTubeVaseVoidLampsFromCurves(
+		radialRepetitions,
+		globalR,
+		thickness,
+		resampledBaseBottom,
+		resampledBaseTop,
+		layerConfigs,
+	)
 
 	var layers []blenderSuspensionLayer
 	for h, cfg := range layerConfigs {
 		layers = append(layers, blenderSuspensionLayer{
 			index:    h,
-			dyMM:     cfg.dy,
-			thetaRad: cfg.thetaOffset,
+			dyMM:     cfg.DY,
+			thetaRad: cfg.ThetaOffset,
 			colorHex: GetVaseRingColor(vase.ColorCombination, h),
 		})
 	}
 
 	hHoriz := relativeHorizontalRingsHeight * sideLength
 	if hHoriz > 0 && len(layerConfigs) > 0 {
-		massiveBot0, _ := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[0].thetaOffset)
+		massiveBot0, _ := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[0].ThetaOffset)
 		minYBottom := math.MaxFloat64
 		for _, p := range massiveBot0 {
-			if p.Y+layerConfigs[0].dy < minYBottom {
-				minYBottom = p.Y + layerConfigs[0].dy
+			if p.Y+layerConfigs[0].DY < minYBottom {
+				minYBottom = p.Y + layerConfigs[0].DY
 			}
 		}
 		layers = append(layers, blenderSuspensionLayer{
 			index:      0,
 			dyMM:       0,
-			thetaRad:   layerConfigs[0].thetaOffset,
+			thetaRad:   layerConfigs[0].ThetaOffset,
 			colorHex:   GetVaseRingColor(vase.ColorCombination, 0),
 			isHorizCap: true,
 			horizMinY:  minYBottom,
@@ -317,17 +130,17 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 		})
 
 		lastIdx := len(layerConfigs) - 1
-		_, massiveTopLast := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[lastIdx].thetaOffset)
+		_, massiveTopLast := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[lastIdx].ThetaOffset)
 		maxYTop := -math.MaxFloat64
 		for _, p := range massiveTopLast {
-			if p.Y+layerConfigs[lastIdx].dy > maxYTop {
-				maxYTop = p.Y + layerConfigs[lastIdx].dy
+			if p.Y+layerConfigs[lastIdx].DY > maxYTop {
+				maxYTop = p.Y + layerConfigs[lastIdx].DY
 			}
 		}
 		layers = append(layers, blenderSuspensionLayer{
 			index:      lastIdx,
 			dyMM:       0,
-			thetaRad:   layerConfigs[lastIdx].thetaOffset,
+			thetaRad:   layerConfigs[lastIdx].ThetaOffset,
 			colorHex:   GetVaseRingColor(vase.ColorCombination, lastIdx),
 			isHorizCap: true,
 			horizMinY:  maxYTop - hHoriz,
@@ -338,25 +151,36 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 	nBase := min(len(resampledBaseBottom), len(resampledBaseTop))
 	slug := sanitizeBlenderSlug(plant.Name)
 	transparency := math.Max(0.0, math.Min(0.95, vase.Transparency))
+	voidLampIntensity := vase.VoidLampIntensity
+	if voidLampIntensity <= 0 {
+		voidLampIntensity = DefaultTubeVaseVoidLampIntensity
+	}
 
 	var sb strings.Builder
 	sb.Grow(64 * 1024)
 
 	sb.WriteString(fmt.Sprintf(`# -*- coding: utf-8 -*-
 """
-Blender Architectural Room Suspension Script — Generated by Phylla (Gong DSM)
-Plant: %s (N=%d, M=%d, StackHeight=%d, Angle=%.1f°, Side=%.1f mm)
+Blender Architectural Room Suspension Script (Phyllotactic Void Lamps) — Generated by Phylla (Gong DSM)
+Plant: %s (N=%d, M=%d, StackHeight=%d, Angle=%.1f°, Side=%.1f mm, Voids=%d)
+
+Design Concept:
+  • No light strips on the rings themselves.
+  • Within each phyllotactic void of the tube (where leaves/branches/flowers emerge in nature),
+    a custom radial lamp is mounted so that:
+      1. It faces the outside of the tube, with its optical & mechanical axis crossing the center of the tube.
+      2. Its external-facing glass is collinear (flush) with the tube exterior (r = R_out).
+      3. Its horizontal curvature matches the exact horizontal curvature of the tube (1 / R_out).
+      4. Its luminous & beam intensity is controlled by VOID_LAMP_INTENSITY so you can test different renderings
+         and observe the N & M parastichy alignments formed by the void lamps.
 
 How to use in Blender (4.x / 5.x LTS):
   1. Open Blender -> switch to the 'Scripting' workspace tab.
   2. Click 'Open', select this .py file, and click 'Run Script' (▶).
-  3. The script builds the full room + central hanging suspension and creates TWO scenes
-     (selectable in the Scene dropdown at the top-right of Blender):
-       • 01_Pure_Suspension       — Pure sculptural suspension without lights in it (natural daylight)
-       • 02_Suspension_Inside_LEDs — Warm architectural LEDs integrated along the inside border of each ring
-  4. When AUTO_RENDER_BOTH_IMAGES = True (default), running the script automatically renders
-     both scenes to PNG files right next to this .py script (or ~/Downloads) and loads them
-     into Blender's Image Editor ('Render_01_Pure_Suspension' and 'Render_02_Inside_LEDs').
+  3. The script builds the room + central hanging suspension and creates TWO scenes:
+       • 01_Pure_Suspension       — Daylight architectural view with unlit frosted glass void lenses
+       • 02_Suspension_Void_Lamps — Evening architectural view lit by the phyllotactic void lamps
+  4. Adjust VOID_LAMP_INTENSITY below (e.g. 0.25, 1.0, 2.5, 4.0) and re-run to test different renderings.
 """
 
 import math
@@ -387,16 +211,22 @@ SHOW_SUSPENSION_HARDWARE = True
 CABLE_COUNT = 3
 CABLE_RADIUS_M = 0.00075
 
-# Inside-border warm-white COB LED diffuser parameters (for Scene 2)
-LED_COLOR_LINEAR = (1.00, 0.74, 0.44)   # ~2800K warm architectural white
-LED_EMISSION_STRENGTH = 26.0
+# Phyllotactic void lamp parameters (for Scene 2: 02_Suspension_Void_Lamps)
+# Increase or decrease VOID_LAMP_INTENSITY (e.g. 0.25, 1.0, 2.5, 5.0) to test different renderings!
+VOID_LAMP_INTENSITY = %.4f
+VOID_LAMP_COLOR_LINEAR = (1.00, 0.72, 0.38)     # ~2800K warm architectural incandescent-LED white
+VOID_LAMP_CAMERA_EMISSION = 2.6                 # Unclipped camera-visible glass luminance at intensity = 1.0
+VOID_LAMP_BOUNCE_EMISSION = 22.0                # Indirect GI glass emission at intensity = 1.0
+VOID_LAMP_TOTAL_BEAM_WATTS = 210.0              # Total outward radial spotlight flux (W) at intensity = 1.0
+VOID_LAMP_SPOT_SPREAD_DEG = 42.0                # Focused radial outward beam cone angle (degrees)
+VOID_LAMP_SEGMENTS = 28                         # Smooth perimeter subdivisions per curved void lamp
 
 # Render output settings
 AUTO_RENDER_BOTH_IMAGES = True
 RENDER_RESOLUTION_X = 1600
 RENDER_RESOLUTION_Y = 1600
 CYCLES_SAMPLES_PURE = 160
-CYCLES_SAMPLES_LEDS = 224
+CYCLES_SAMPLES_LAMPS = 224
 
 # ==============================================================================
 # PHYLLA GEOMETRY DATA (millimeters & radians)
@@ -404,15 +234,17 @@ CYCLES_SAMPLES_LEDS = 224
 RADIAL_REPETITIONS = %d
 RADIAL_THICKNESS_MM = %.6f
 GLOBAL_RADIUS_MM = %.6f
+OUTER_RADIUS_MM = %.6f
 TRANSPARENCY = %.4f
 HAS_REF_CAMERA = %s
 REF_CAM_DX = %.6f
 REF_CAM_DZ = %.6f
 
 `,
-		plant.Name, plant.N, plant.M, stackHeight, plant.RhombusInsideAngle, sideLength,
+		plant.Name, plant.N, plant.M, stackHeight, plant.RhombusInsideAngle, sideLength, len(voidLamps),
 		plant.Name, slug,
-		radialRepetitions, thickness, globalR, transparency,
+		voidLampIntensity,
+		radialRepetitions, thickness, globalR, globalR+thickness, transparency,
 		pyBool(hasRefCamera), refCamDX, refCamDZ,
 	))
 
@@ -446,6 +278,18 @@ REF_CAM_DZ = %.6f
 	}
 	sb.WriteString("]\n\n")
 
+	// Emit VOID_LAMPS: radial curved-glass lamps centered in every phyllotactic void of the tube
+	sb.WriteString("VOID_LAMPS = [\n")
+	for _, vl := range voidLamps {
+		sb.WriteString(fmt.Sprintf(
+			"    {\"layer\": %d, \"void_idx\": %d, \"theta_rad\": %.6f, \"y_mm\": %.5f, \"r_in_mm\": %.5f, \"r_out_mm\": %.5f, \"r_glass_back_mm\": %.5f, \"r_housing_back_mm\": %.5f, \"glass_half_h_mm\": %.5f, \"glass_half_dth\": %.6f, \"bezel_half_h_mm\": %.5f, \"bezel_half_dth\": %.6f},\n",
+			vl.LayerIndex, vl.VoidIndex, vl.ThetaCenter, vl.YCenter,
+			vl.InnerRadius, vl.OuterRadius, vl.GlassBackR, vl.HousingBackR,
+			vl.GlassHalfH, vl.GlassHalfDTh, vl.BezelHalfH, vl.BezelHalfDTh,
+		))
+	}
+	sb.WriteString("]\n\n")
+
 	sb.WriteString(blenderSuspensionPythonEngine)
 
 	return sb.String()
@@ -459,7 +303,7 @@ func pyBool(v bool) string {
 }
 
 const blenderSuspensionPythonEngine = `# ==============================================================================
-# BLENDER SCENE BUILDER & DUAL RENDER ENGINE
+# BLENDER SCENE BUILDER & DUAL RENDER ENGINE (PURE & VOID LAMPS)
 # ==============================================================================
 
 def ensure_node_tree(id_block):
@@ -569,7 +413,7 @@ def create_ring_material(name, hex_color, transparency=0.0):
     set_socket(bsdf, "Base Color", rgba)
     set_socket(bsdf, "Metallic", 0.04)
 
-    # Subtle micro-grain roughness variation for tactile ceramic / powder-coated finish
+    # Subtle micro-grain roughness variation for tactile ceramic / bisque porcelain finish
     tex_coord = nodes.new("ShaderNodeTexCoord")
     tex_coord.location = (-560, -140)
     noise = nodes.new("ShaderNodeTexNoise")
@@ -591,8 +435,7 @@ def create_ring_material(name, hex_color, transparency=0.0):
         ramp.color_ramp.elements[1].color = (0.39, 0.39, 0.39, 1.0)
         set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.16)
         set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.28)
-        # Subtle subsurface warmth so strong internal LED grazing feels rich & organic
-        set_socket(bsdf, ("Subsurface Weight", "Subsurface"), 0.04)
+        set_socket(bsdf, ("Subsurface Weight", "Subsurface"), 0.05)
 
     links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     links.new(ramp.outputs["Color"], bsdf.inputs["Roughness"])
@@ -600,23 +443,70 @@ def create_ring_material(name, hex_color, transparency=0.0):
     return mat
 
 
-def create_led_diffuser_material():
-    mat = bpy.data.materials.new("LED_Inside_Border_Diffuser")
+def create_void_lamp_glass_material(name, is_lit, intensity):
+    mat = bpy.data.materials.new(name)
     nt = ensure_node_tree(mat)
     nodes = nt.nodes
     links = nt.links
     nodes.clear()
 
     out = nodes.new("ShaderNodeOutputMaterial")
-    out.location = (300, 0)
+    out.location = (520, 0)
 
-    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (0, 0)
-    set_socket(bsdf, "Base Color", (1.0, 0.96, 0.90, 1.0))
-    set_socket(bsdf, "Roughness", 0.22)
-    set_socket(bsdf, ("Emission Color", "Emission"), (*LED_COLOR_LINEAR, 1.0))
-    set_socket(bsdf, "Emission Strength", LED_EMISSION_STRENGTH)
-    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    if is_lit and intensity > 0.0:
+        # Separate camera-ray glass shader (preserving warm color nuance, Fresnel specular curvature,
+        # and visible brightness steps across intensities) from indirect GI bounce shader.
+        lp = nodes.new("ShaderNodeLightPath")
+        lp.location = (60, 240)
+
+        bsdf_cam = nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf_cam.location = (-20, 40)
+        set_socket(bsdf_cam, "Base Color", (1.0, 0.90, 0.74, 1.0))
+        set_socket(bsdf_cam, "Roughness", 0.14)
+        set_socket(bsdf_cam, "IOR", 1.52)
+        set_socket(bsdf_cam, ("Coat Weight", "Clearcoat"), 0.65)
+        set_socket(bsdf_cam, ("Coat Roughness", "Clearcoat Roughness"), 0.05)
+
+        # Fresnel rim modulation so the horizontal curvature of the flush external glass reads sculpturally
+        layer_wt = nodes.new("ShaderNodeLayerWeight")
+        layer_wt.location = (-460, -80)
+        set_socket(layer_wt, "Blend", 0.32)
+
+        em_ramp = nodes.new("ShaderNodeValToRGB")
+        em_ramp.location = (-260, -80)
+        c_core = tuple(v for v in VOID_LAMP_COLOR_LINEAR) + (1.0,)
+        c_rim = tuple(v * 0.52 for v in VOID_LAMP_COLOR_LINEAR) + (1.0,)
+        em_ramp.color_ramp.elements[0].position = 0.0
+        em_ramp.color_ramp.elements[0].color = c_core
+        em_ramp.color_ramp.elements[1].position = 0.92
+        em_ramp.color_ramp.elements[1].color = c_rim
+        links.new(layer_wt.outputs["Facing"], em_ramp.inputs["Fac"])
+        links.new(em_ramp.outputs["Color"], bsdf_cam.inputs["Emission Color" if "Emission Color" in bsdf_cam.inputs else "Emission"])
+        set_socket(bsdf_cam, "Emission Strength", max(0.0, VOID_LAMP_CAMERA_EMISSION * intensity))
+
+        emit_gi = nodes.new("ShaderNodeEmission")
+        emit_gi.location = (-20, -220)
+        set_socket(emit_gi, "Color", (*VOID_LAMP_COLOR_LINEAR, 1.0))
+        set_socket(emit_gi, "Strength", max(0.0, VOID_LAMP_BOUNCE_EMISSION * intensity))
+
+        mix_shader = nodes.new("ShaderNodeMixShader")
+        mix_shader.location = (300, 0)
+        links.new(lp.outputs["Is Camera Ray"], mix_shader.inputs["Fac"])
+        links.new(emit_gi.outputs["Emission"], mix_shader.inputs[1])
+        links.new(bsdf_cam.outputs["BSDF"], mix_shader.inputs[2])
+        links.new(mix_shader.outputs["Shader"], out.inputs["Surface"])
+    else:
+        bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.location = (20, 0)
+        links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+        set_socket(bsdf, "Base Color", (0.96, 0.97, 0.99, 1.0))
+        set_socket(bsdf, "Roughness", 0.16)
+        set_socket(bsdf, "IOR", 1.52)
+        set_socket(bsdf, ("Transmission Weight", "Transmission"), 0.82)
+        set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.55)
+        set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.05)
+        set_socket(bsdf, "Emission Strength", 0.0)
+
     return mat
 
 
@@ -781,7 +671,7 @@ def create_boucle_rug_material():
 
 
 # ------------------------------------------------------------------------------
-# SUSPENSION MESH GENERATION (RINGS + INSIDE-BORDER LED DIFFUSERS + CABLES)
+# SUSPENSION MESH GENERATION (PURE RINGS + PHYLLOTACTIC VOID LAMPS + CABLES)
 # ------------------------------------------------------------------------------
 
 def build_repetition_loops(theta_offset):
@@ -810,7 +700,6 @@ def build_repetition_loops(theta_offset):
     def dist3(a, b):
         return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
 
-    # Check if all repetitions stitch into a single closed 360-degree manifold ring
     all_stitch = True
     for k in range(reps):
         nxt = (k + 1) % reps
@@ -826,7 +715,6 @@ def build_repetition_loops(theta_offset):
         merged_b = []
         merged_t = []
         for k in range(reps):
-            # Drop the last point of each repetition since it coincides with the start of the next
             merged_b.extend(raw_bot[k][:-1])
             merged_t.extend(raw_top[k][:-1])
         return [(merged_b, merged_t, True)]
@@ -834,8 +722,104 @@ def build_repetition_loops(theta_offset):
     return [(raw_bot[k], raw_top[k], False) for k in range(reps)]
 
 
-def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
-    # Compute raw bounding box in mm to determine uniform architectural scale & vertical centering
+def build_single_void_lamp_meshes(lamp, scale, z_offset_m, delta_alpha, n_seg):
+    """
+    Builds curved external glass + radial housing vertices & faces for one void lamp:
+      • Axis passes strictly through (0, 0, z_c) (center of tube) and points outward along +u_r.
+      • Every external glass vertex lies strictly on r = r_out_m (collinear with tube exterior
+        in vertical section, and identical horizontal curvature 1 / r_out_m in horizontal planes).
+    """
+    th_c = lamp["theta_rad"]
+    y_c_mm = lamp["y_mm"]
+    r_out = lamp["r_out_mm"] * scale
+    r_glass_back = lamp["r_glass_back_mm"] * scale
+    r_housing_back = lamp["r_housing_back_mm"] * scale
+
+    glass_hh = lamp["glass_half_h_mm"] * scale
+    glass_hdth = lamp["glass_half_dth"]
+    bezel_hh = lamp["bezel_half_h_mm"] * scale
+    bezel_hdth = lamp["bezel_half_dth"]
+
+    z_c = y_c_mm * scale + z_offset_m
+    phi_c = -th_c + delta_alpha
+
+    def cyl_pt(r_m, th_rad, z_m):
+        phi = -th_rad + delta_alpha
+        return (r_m * math.cos(phi), r_m * math.sin(phi), z_m)
+
+    radial_rings = 4
+    g_verts = [cyl_pt(r_out, th_c, z_c)]
+    for ring in range(1, radial_rings + 1):
+        rho = ring / float(radial_rings)
+        for s in range(n_seg):
+            ang = 2.0 * math.pi * s / n_seg
+            th = th_c + rho * glass_hdth * math.cos(ang)
+            z = z_c + rho * glass_hh * math.sin(ang)
+            g_verts.append(cyl_pt(r_out, th, z))
+
+    g_faces = []
+    for s in range(n_seg):
+        sn = (s + 1) % n_seg
+        g_faces.append((0, 1 + sn, 1 + s))
+
+    for ring in range(1, radial_rings):
+        b0 = 1 + (ring - 1) * n_seg
+        b1 = 1 + ring * n_seg
+        for s in range(n_seg):
+            sn = (s + 1) % n_seg
+            g_faces.append((b0 + s, b0 + sn, b1 + sn, b1 + s))
+
+    back_center = len(g_verts)
+    g_verts.append(cyl_pt(r_glass_back, th_c, z_c))
+    back_ring = len(g_verts)
+    for s in range(n_seg):
+        ang = 2.0 * math.pi * s / n_seg
+        th = th_c + glass_hdth * math.cos(ang)
+        z = z_c + glass_hh * math.sin(ang)
+        g_verts.append(cyl_pt(r_glass_back, th, z))
+
+    front_outer = 1 + (radial_rings - 1) * n_seg
+    for s in range(n_seg):
+        sn = (s + 1) % n_seg
+        g_faces.append((back_center, back_ring + s, back_ring + sn))
+        g_faces.append((front_outer + s, front_outer + sn, back_ring + sn, back_ring + s))
+
+    # Radial housing & flush bezel collar
+    h_verts = []
+    h_faces = []
+    for s in range(n_seg):
+        ang = 2.0 * math.pi * s / n_seg
+        h_verts.append(cyl_pt(r_out, th_c + glass_hdth * math.cos(ang), z_c + glass_hh * math.sin(ang)))
+    for s in range(n_seg):
+        ang = 2.0 * math.pi * s / n_seg
+        h_verts.append(cyl_pt(r_out, th_c + bezel_hdth * math.cos(ang), z_c + bezel_hh * math.sin(ang)))
+    for s in range(n_seg):
+        ang = 2.0 * math.pi * s / n_seg
+        h_verts.append(cyl_pt(r_housing_back, th_c + bezel_hdth * math.cos(ang), z_c + bezel_hh * math.sin(ang)))
+    rear_center = len(h_verts)
+    h_verts.append(cyl_pt(r_housing_back, th_c, z_c))
+    sock_base = len(h_verts)
+    for s in range(n_seg):
+        ang = 2.0 * math.pi * s / n_seg
+        h_verts.append(cyl_pt(r_glass_back, th_c + glass_hdth * math.cos(ang), z_c + glass_hh * math.sin(ang)))
+
+    for s in range(n_seg):
+        sn = (s + 1) % n_seg
+        in0, in1 = s, sn
+        out0, out1 = n_seg + s, n_seg + sn
+        bk0, bk1 = 2 * n_seg + s, 2 * n_seg + sn
+        sk0, sk1 = sock_base + s, sock_base + sn
+        h_faces.append((in0, in1, out1, out0))
+        h_faces.append((out0, out1, bk1, bk0))
+        h_faces.append((rear_center, bk0, bk1))
+        h_faces.append((in0, sk0, sk1, in1))
+
+    axis_vec = Vector((math.cos(phi_c), math.sin(phi_c), 0.0))
+    front_pt = Vector((r_out * math.cos(phi_c), r_out * math.sin(phi_c), z_c))
+    return g_verts, g_faces, h_verts, h_faces, front_pt, axis_vec, glass_hh
+
+
+def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardware, cam_xy):
     min_y_mm = float("inf")
     max_y_mm = float("-inf")
     max_r_out_mm = GLOBAL_RADIUS_MM + RADIAL_THICKNESS_MM
@@ -872,7 +856,6 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
     mid_y_mm = 0.5 * (min_y_mm + max_y_mm)
     z_offset_m = SUSPENSION_CENTER_Z_M - mid_y_mm * scale
 
-    # Align the ThreeJS reference viewing angle directly toward our Blender room camera
     cam_azimuth = math.atan2(cam_xy[1], cam_xy[0])
     if HAS_REF_CAMERA:
         src_azimuth = math.atan2(-REF_CAM_DZ, REF_CAM_DX)
@@ -881,11 +864,10 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
         delta_alpha = 0.0
 
     material_cache = {}
-    led_mat = create_led_diffuser_material()
-
     top_most_z = float("-inf")
     bottom_most_z = float("inf")
 
+    # 1. Pure sculptural rings (NO LED strips on rings)
     for layer_idx, layer in enumerate(LAYERS):
         h = layer["index"]
         hex_col = layer["color_hex"]
@@ -901,8 +883,6 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
 
         ring_verts = []
         ring_faces = []
-        led_verts = []
-        led_faces = []
 
         for seg_b, seg_t, is_closed in loops:
             m_pts = len(seg_b)
@@ -910,9 +890,7 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
                 continue
 
             ring_base_v = len(ring_verts)
-            led_base_v = len(led_verts)
 
-            # 8-point micro-beveled ring profile + 4-point recessed inside-border LED diffuser profile
             for i in range(m_pts):
                 th_b, r_b, yb_raw = seg_b[i]
                 th_t, r_t, yt_raw = seg_t[i]
@@ -932,7 +910,6 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
 
                 phi_b = -th_b + delta_alpha
                 phi_t = -th_t + delta_alpha
-                # Handle seam wrap cleanly when interpolating phi_b and phi_t
                 dphi = phi_t - phi_b
                 while dphi > math.pi:
                     dphi -= 2.0 * math.pi
@@ -952,9 +929,6 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
                     r_tot = r_in + r_off
                     return (r_tot * math.cos(phi), r_tot * math.sin(phi), z_val)
 
-                # Cross-section ordered around perimeter so outward normals face away from ring interior:
-                # 0: bottom-inner, 1: bottom-outer, 2: outer-bottom, 3: outer-top,
-                # 4: top-outer, 5: top-inner, 6: inner-top, 7: inner-bottom
                 ring_verts.extend([
                     ring_pt(chamfer, z_bot),
                     ring_pt(w_rad - chamfer, z_bot),
@@ -966,41 +940,16 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
                     ring_pt(0.0, z_bot + chamfer),
                 ])
 
-                # Inside-border LED opal diffuser profile along r_in (facing inward toward axis):
-                z_l0 = z_bot + 0.20 * h_vert
-                z_l1 = z_top - 0.20 * h_vert
-                h_led = max(1e-5, z_l1 - z_l0)
-                led_protrude = max(0.0012, min(0.0035, 0.16 * w_rad))
-                led_tuck = 0.03 * w_rad
-
-                led_verts.extend([
-                    ring_pt(led_tuck, z_l0),
-                    ring_pt(-led_protrude, z_l0 + 0.18 * h_led),
-                    ring_pt(-led_protrude, z_l1 - 0.18 * h_led),
-                    ring_pt(led_tuck, z_l1),
-                ])
-
             n_steps = m_pts if is_closed else (m_pts - 1)
             for i in range(n_steps):
                 nxt = (i + 1) % m_pts
                 b0 = ring_base_v + 8 * i
                 b1 = ring_base_v + 8 * nxt
-                # As i increases, phi = -theta decreases (-Y tangent at +X), so (b0+p, b0+p_next, b1+p_next, b1+p)
-                # points strictly OUTWARD for all 8 perimeter facets!
                 for p in range(8):
                     pn = (p + 1) % 8
                     ring_faces.append((b0 + p, b0 + pn, b1 + pn, b1 + p))
 
-                if not layer["is_horiz"]:
-                    lb0 = led_base_v + 4 * i
-                    lb1 = led_base_v + 4 * nxt
-                    # For inward-facing LED bead (0: bot-tuck -> 1: bot-in -> 2: top-in -> 3: top-tuck):
-                    # Perimeter outward toward center axis (-R) uses (lb0+p+1, lb0+p, lb1+p, lb1+p+1)
-                    for p in range(3):
-                        led_faces.append((lb0 + p + 1, lb0 + p, lb1 + p, lb1 + p + 1))
-
             if not is_closed:
-                # End caps for open segments
                 b_start = ring_base_v
                 ring_faces.append(tuple(b_start + p for p in range(7, -1, -1)))
                 b_end = ring_base_v + 8 * (m_pts - 1)
@@ -1009,21 +958,49 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
         suffix = f"HorizCap_{layer_idx}" if layer["is_horiz"] else f"Ring_{h:02d}"
         add_mesh_object(f"Suspension_{suffix}", ring_verts, ring_faces, col_rings, ring_mat, smooth=True)
 
-        if led_faces:
-            led_obj = add_mesh_object(
-                f"LED_InsideBorder_{suffix}", led_verts, led_faces, col_leds, led_mat, smooth=True
-            )
-            # Invisible to shadow rays so the diffuser never blocks its own bounce light
-            if hasattr(led_obj, "visible_shadow"):
-                led_obj.visible_shadow = False
+    # 2. Phyllotactic Void Lamps: flush curved external glass + warm satin brass radial housing + outward radial spot beams
+    housing_mat = create_metal_material("VoidLamp_Satin_Champagne_Brass", (0.42, 0.33, 0.22, 1.0), metallic=0.78, roughness=0.34)
+    glass_day_mat = create_void_lamp_glass_material("VoidLamp_Glass_Daylight", is_lit=False, intensity=0.0)
+    glass_lit_mat = create_void_lamp_glass_material("VoidLamp_Glass_Lit", is_lit=True, intensity=VOID_LAMP_INTENSITY)
 
-    # Build ceiling canopy (rose) & ultra-fine stainless steel suspension wires
+    n_lamps = len(VOID_LAMPS)
+    per_lamp_watts = (max(0.0, VOID_LAMP_TOTAL_BEAM_WATTS * VOID_LAMP_INTENSITY) / max(1, n_lamps)) if n_lamps > 0 else 0.0
+    n_seg = max(16, int(VOID_LAMP_SEGMENTS))
+
+    for lamp_i, lamp in enumerate(VOID_LAMPS):
+        g_verts, g_faces, h_verts, h_faces, front_pt, axis_vec, glass_hh = build_single_void_lamp_meshes(
+            lamp, scale, z_offset_m, delta_alpha, n_seg
+        )
+        tag = f"L{lamp['layer']:02d}_V{lamp['void_idx']:02d}_{lamp_i:03d}"
+
+        add_mesh_object(f"VoidLamp_Housing_{tag}", h_verts, h_faces, col_hardware, housing_mat, smooth=True)
+        add_mesh_object(f"VoidLamp_Glass_Day_{tag}", g_verts, g_faces, col_lamps_day, glass_day_mat, smooth=True)
+
+        lit_obj = add_mesh_object(f"VoidLamp_Glass_Lit_{tag}", g_verts, g_faces, col_lamps_lit, glass_lit_mat, smooth=True)
+        if hasattr(lit_obj, "visible_shadow"):
+            lit_obj.visible_shadow = False
+
+        if per_lamp_watts > 1e-4:
+            ldata = bpy.data.lights.new(f"VoidLamp_Beam_{tag}", type="SPOT")
+            ldata.energy = per_lamp_watts
+            ldata.color = VOID_LAMP_COLOR_LINEAR
+            ldata.spot_size = math.radians(VOID_LAMP_SPOT_SPREAD_DEG)
+            ldata.spot_blend = 0.42
+            ldata.shadow_soft_size = max(0.0025, glass_hh * 0.75)
+
+            lobj = bpy.data.objects.new(f"VoidLamp_Beam_{tag}", ldata)
+            # Placed right outside the flush curved glass along the radial axis crossing (0, 0, z_c)
+            lobj.location = front_pt + axis_vec * 0.0012
+            lobj.rotation_euler = axis_vec.to_track_quat("-Z", "Y").to_euler()
+            col_lamps_lit.objects.link(lobj)
+
+    # 3. Ceiling canopy (rose) & ultra-fine stainless steel suspension wires (anchored inside inner rim so wires never cross void lamps)
     if SHOW_SUSPENSION_HARDWARE:
         bronze_mat = create_metal_material("Canopy_Brushed_Bronze", (0.055, 0.050, 0.046, 1.0), metallic=0.85, roughness=0.32)
         wire_mat = create_metal_material("Suspension_Steel_Wire", (0.38, 0.39, 0.41, 1.0), metallic=0.92, roughness=0.22)
 
-        r_mid_m = (GLOBAL_RADIUS_MM + 0.5 * RADIAL_THICKNESS_MM) * scale
-        canopy_r = max(0.075, min(0.14, r_mid_m * 0.30))
+        r_wire_m = max(0.02, GLOBAL_RADIUS_MM * scale - 0.002)
+        canopy_r = max(0.075, min(0.14, r_wire_m * 0.30))
         canopy_h = 0.026
         add_cylinder_mesh(
             "Ceiling_Canopy",
@@ -1035,30 +1012,29 @@ def build_suspension_geometry(col_rings, col_leds, col_hardware, cam_xy):
             material=bronze_mat,
         )
 
-        # Find exact bottom-most ring height at each cable angle so each wire terminates cleanly at Ring 0
+        non_horiz_layers = [ly for ly in LAYERS if not ly["is_horiz"]]
+        anchor_layer = non_horiz_layers[-1] if non_horiz_layers else (LAYERS[-1] if LAYERS else None)
+
         for c_idx in range(CABLE_COUNT):
             wire_phi = delta_alpha + (2.0 * math.pi * c_idx / max(1, CABLE_COUNT)) + 0.35
-            # Attach wire from ceiling down to bottom ring at radius r_mid_m
-            wx = r_mid_m * math.cos(wire_phi)
-            wy = r_mid_m * math.sin(wire_phi)
+            wx = r_wire_m * math.cos(wire_phi)
+            wy = r_wire_m * math.sin(wire_phi)
 
-            # Sample Ring 0 height at this angle so cable stops right inside the lowest ring
-            z_wire_bottom = bottom_most_z + 0.04
-            if LAYERS:
+            z_wire_bottom = top_most_z - 0.004
+            if anchor_layer is not None and BASE_TOP:
                 th_target = -(wire_phi - delta_alpha)
                 best_diff = float("inf")
-                best_y = BASE_BOTTOM[0][2]
-                for th_b, _, yb in BASE_BOTTOM:
-                    diff = (th_b + LAYERS[0]["theta_rad"] - th_target + math.pi) % (2.0 * math.pi) - math.pi
+                best_y = BASE_TOP[0][2]
+                for th_t, _, yt in BASE_TOP:
+                    diff = (th_t + anchor_layer["theta_rad"] - th_target + math.pi) % (2.0 * math.pi) - math.pi
                     if abs(diff) < best_diff:
                         best_diff = abs(diff)
-                        best_y = yb
-                z_wire_bottom = (best_y + LAYERS[0]["dy_mm"]) * scale + z_offset_m + 0.002
+                        best_y = yt
+                z_wire_bottom = (best_y + anchor_layer["dy_mm"]) * scale + z_offset_m - 0.002
 
             wire_len = max(0.05, ROOM_HEIGHT_M - z_wire_bottom)
             wire_cz = z_wire_bottom + 0.5 * wire_len
 
-            # Subtle top diverter pin on ceiling for architectural realism (vertical drop at r_mid_m)
             add_cylinder_mesh(
                 f"Ceiling_Anchor_Pin_{c_idx + 1}",
                 center=(wx, wy, ROOM_HEIGHT_M - 0.008),
@@ -1100,7 +1076,6 @@ def add_cylinder_mesh(name, center, radius, height, segments, collection, materi
         b1 = 2 * nxt
         t1 = 2 * nxt + 1
         faces.append((b0, b1, t1, t0))
-    # Top and bottom ngon caps
     faces.append(tuple(2 * i + 1 for i in range(segments)))
     faces.append(tuple(2 * i for i in range(segments - 1, -1, -1)))
     return add_mesh_object(name, verts, faces, collection, material, smooth=smooth)
@@ -1122,7 +1097,6 @@ def build_architectural_room(col_room):
     mullion_mat = create_metal_material("Window_Bronze_Mullion", (0.045, 0.042, 0.040, 1.0), metallic=0.80, roughness=0.35)
     rug_mat = create_boucle_rug_material()
 
-    # 1. Floor (Z = 0, normal +Z)
     add_mesh_object(
         "Room_Floor",
         [(-hw, -hd, 0.0), (hw, -hd, 0.0), (hw, hd, 0.0), (-hw, hd, 0.0)],
@@ -1131,8 +1105,6 @@ def build_architectural_room(col_room):
         floor_mat,
         smooth=False,
     )
-
-    # 2. Ceiling (Z = h, normal -Z)
     add_mesh_object(
         "Room_Ceiling",
         [(-hw, -hd, h), (-hw, hd, h), (hw, hd, h), (hw, -hd, h)],
@@ -1141,8 +1113,6 @@ def build_architectural_room(col_room):
         ceil_mat,
         smooth=False,
     )
-
-    # 3. Back Wall (Y = +hd, normal -Y) & Left Wall (X = -hw, normal +X) & Front Wall behind camera (Y = -hd, normal +Y)
     add_mesh_object(
         "Room_Back_Wall",
         [(-hw, hd, 0.0), (hw, hd, 0.0), (hw, hd, h), (-hw, hd, h)],
@@ -1168,21 +1138,15 @@ def build_architectural_room(col_room):
         smooth=False,
     )
 
-    # 4. Right Wall (X = +hw, normal -X) with recessed tall architectural window aperture
     wy0, wy1 = -0.85, 1.45
     wz0, wz1 = 0.48, 2.68
     reveal_x = hw + 0.24
 
     rw_verts = [
-        # Sill band below window
         (hw, -hd, 0.0), (hw, -hd, wz0), (hw, hd, wz0), (hw, hd, 0.0),
-        # Header band above window
         (hw, -hd, wz1), (hw, -hd, h), (hw, hd, h), (hw, hd, wz1),
-        # Front pier
         (hw, -hd, wz0), (hw, -hd, wz1), (hw, wy0, wz1), (hw, wy0, wz0),
-        # Back pier
         (hw, wy1, wz0), (hw, wy1, wz1), (hw, hd, wz1), (hw, hd, wz0),
-        # Deep window reveal jambs (sill, head, front jamb, back jamb)
         (hw, wy0, wz0), (reveal_x, wy0, wz0), (reveal_x, wy1, wz0), (hw, wy1, wz0),
         (hw, wy1, wz1), (reveal_x, wy1, wz1), (reveal_x, wy0, wz1), (hw, wy0, wz1),
         (hw, wy0, wz0), (hw, wy0, wz1), (reveal_x, wy0, wz1), (reveal_x, wy0, wz0),
@@ -1191,7 +1155,6 @@ def build_architectural_room(col_room):
     rw_faces = [(4 * k, 4 * k + 1, 4 * k + 2, 4 * k + 3) for k in range(8)]
     add_mesh_object("Room_Right_Window_Wall", rw_verts, rw_faces, col_room, wall_mat, smooth=False)
 
-    # Slim bronze window frame + architectural mullions
     def add_box(name, x0, x1, y0, y1, z0, z1, mat):
         v = [
             (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
@@ -1215,14 +1178,12 @@ def build_architectural_room(col_room):
     z_transom = wz0 + 0.68 * (wz1 - wz0)
     add_box("Window_Mullion_Transom", fx - 0.015, fx + 0.015, wy0 + ft, wy1 - ft, z_transom - 0.012, z_transom + 0.012, mullion_mat)
 
-    # 5. Subtle architectural skirting baseboards (8 cm high)
     bh = 0.085
     bt = 0.014
     add_box("Baseboard_Back", -hw, hw, hd - bt, hd, 0.0, bh, trim_mat)
     add_box("Baseboard_Left", -hw, -hw + bt, -hd, hd, 0.0, bh, trim_mat)
     add_box("Baseboard_Right", hw - bt, hw, -hd, hd, 0.0, bh, trim_mat)
 
-    # 6. Center circular woven rug anchoring (0, 0) directly beneath the suspension
     add_cylinder_mesh(
         "Center_Floor_Rug",
         center=(0.0, 0.0, 0.003),
@@ -1242,11 +1203,11 @@ def build_architectural_room(col_room):
 # ------------------------------------------------------------------------------
 
 def create_shared_camera(col_cam):
-    cam_loc = Vector((-0.52, -2.52, 1.66))
-    cam_target = Vector((0.0, 0.0, SUSPENSION_CENTER_Z_M - 0.02))
+    cam_loc = Vector((-0.44, -2.05, 1.62))
+    cam_target = Vector((0.0, 0.0, SUSPENSION_CENTER_Z_M - 0.01))
 
     cam_data = bpy.data.cameras.new("Room_Suspension_Camera")
-    cam_data.lens = 33.0
+    cam_data.lens = 38.0
     cam_data.sensor_width = 36.0
     cam_data.clip_start = 0.05
     cam_data.clip_end = 50.0
@@ -1296,7 +1257,6 @@ def add_area_light(name, location, target, energy, color, size_x, size_y, collec
 
 def populate_daylight_lights(col_day, win_info):
     wx, wy, wz, w_len, w_height = win_info
-    # 1. Natural architectural daylight streaming through the right-wall window
     add_area_light(
         "Daylight_Window_Key",
         location=(wx + 0.18, wy, wz + 0.15),
@@ -1308,7 +1268,6 @@ def populate_daylight_lights(col_day, win_info):
         collection=col_day,
         spread_deg=105.0,
     )
-    # 2. Soft cool sky fill from left-front of room so shadow troughs keep rich color nuance
     add_area_light(
         "Daylight_Room_Bounce_Fill",
         location=(-2.10, -1.80, 2.15),
@@ -1320,7 +1279,6 @@ def populate_daylight_lights(col_day, win_info):
         collection=col_day,
         spread_deg=140.0,
     )
-    # 3. Gentle upward floor-bounce / ambient fill so ceiling canopy & upper room read airily
     add_area_light(
         "Daylight_Ambient_Ceiling_Fill",
         location=(-0.3, -1.4, 0.65),
@@ -1336,13 +1294,13 @@ def populate_daylight_lights(col_day, win_info):
 
 def populate_evening_lights(col_eve, win_info):
     wx, wy, wz, w_len, w_height = win_info
-    # Quiet blue-hour twilight outside the window so the room architecture remains readable
-    # while the warm 2800K inside-border LEDs act as the unmistakable hero luminaire!
+    # Quiet blue-hour twilight so the tube exterior and parastichy alignments read crisply
+    # while the warm ~2850K radial void lamps act as the hero luminaire!
     add_area_light(
         "Evening_Twilight_Window",
         location=(wx + 0.18, wy, wz),
         target=(-0.2, 0.0, 1.65),
-        energy=24.0,
+        energy=22.0,
         color=(0.42, 0.56, 0.88),
         size_x=w_len * 0.92,
         size_y=w_height * 0.92,
@@ -1353,7 +1311,7 @@ def populate_evening_lights(col_eve, win_info):
         "Evening_Subtle_Room_Fill",
         location=(-1.95, -2.05, 1.95),
         target=(0.0, 0.4, 1.75),
-        energy=12.0,
+        energy=11.0,
         color=(0.62, 0.68, 0.84),
         size_x=2.2,
         size_y=1.8,
@@ -1417,7 +1375,6 @@ def configure_scene_render(scene, camera_obj, world, samples, exposure=0.0):
     rd.image_settings.color_mode = "RGBA"
     rd.image_settings.color_depth = "8"
 
-    # AgX tone-mapping preserves rich pigment saturation and smooth LED highlight roll-off
     vs = scene.view_settings
     for vt in ("AgX", "Filmic", "Standard"):
         try:
@@ -1450,7 +1407,6 @@ def configure_scene_render(scene, camera_obj, world, samples, exposure=0.0):
 
 
 def resolve_output_directory():
-    # 1. If opened from a saved .py file in Blender's Text Editor, save right next to it
     try:
         space = getattr(bpy.context, "space_data", None)
         if space is not None and getattr(space, "text", None) is not None and space.text.filepath:
@@ -1460,7 +1416,6 @@ def resolve_output_directory():
     except Exception:
         pass
 
-    # 2. If executed via --python <path/to/script.py>
     try:
         if "__file__" in globals() and __file__:
             d = os.path.dirname(os.path.abspath(__file__))
@@ -1469,7 +1424,6 @@ def resolve_output_directory():
     except Exception:
         pass
 
-    # 3. Fallback to ~/Downloads or /tmp
     dl = os.path.expanduser("~/Downloads")
     if os.path.isdir(dl) and os.access(dl, os.W_OK):
         return dl
@@ -1487,47 +1441,55 @@ def build_and_render():
     col_cam = make_collection("Cameras")
 
     # Mode-specific collections
-    col_leds = make_collection("Suspension_Inside_LEDs")
+    col_lamps_day = make_collection("Suspension_Void_Lamps_Daylight")
+    col_lamps_lit = make_collection("Suspension_Void_Lamps_Lit")
     col_lights_day = make_collection("Lights_01_Pure_Daylight")
-    col_lights_eve = make_collection("Lights_02_LED_Evening")
+    col_lights_eve = make_collection("Lights_02_Void_Lamps_Evening")
 
     cam_obj = create_shared_camera(col_cam)
     win_info = build_architectural_room(col_room)
-    build_suspension_geometry(col_rings, col_leds, col_hardware, (cam_obj.location.x, cam_obj.location.y))
+    build_suspension_geometry(
+        col_rings,
+        col_lamps_day,
+        col_lamps_lit,
+        col_hardware,
+        (cam_obj.location.x, cam_obj.location.y),
+    )
 
     populate_daylight_lights(col_lights_day, win_info)
     populate_evening_lights(col_lights_eve, win_info)
 
     world_day = create_world("World_01_Daylight", (0.85, 0.91, 1.0, 1.0), strength=1.8)
-    world_eve = create_world("World_02_Evening", (0.10, 0.16, 0.32, 1.0), strength=0.35)
+    world_eve = create_world("World_02_Evening", (0.09, 0.14, 0.28, 1.0), strength=0.30)
 
-    # Scene 1: Pure sculptural suspension without lights in it
+    # Scene 1: Pure sculptural suspension (unlit frosted glass lenses in daylight)
     scene_pure = init_scene
     scene_pure.name = "01_Pure_Suspension"
-    for c in (col_room, col_rings, col_hardware, col_cam, col_lights_day):
+    for c in (col_room, col_rings, col_lamps_day, col_hardware, col_cam, col_lights_day):
         scene_pure.collection.children.link(c)
     configure_scene_render(scene_pure, cam_obj, world_day, CYCLES_SAMPLES_PURE, exposure=0.10)
     if gpu_backend != "CPU":
         scene_pure.cycles.device = "GPU"
 
-    # Scene 2: Suspension with warm LEDs integrated in the inside border
-    scene_leds = bpy.data.scenes.new("02_Suspension_Inside_LEDs")
-    for c in (col_room, col_rings, col_hardware, col_leds, col_cam, col_lights_eve):
-        scene_leds.collection.children.link(c)
-    configure_scene_render(scene_leds, cam_obj, world_eve, CYCLES_SAMPLES_LEDS, exposure=0.25)
+    # Scene 2: Suspension illuminated by radial curved-glass lamps in each void
+    scene_lamps = bpy.data.scenes.new("02_Suspension_Void_Lamps")
+    for c in (col_room, col_rings, col_lamps_lit, col_hardware, col_cam, col_lights_eve):
+        scene_lamps.collection.children.link(c)
+    configure_scene_render(scene_lamps, cam_obj, world_eve, CYCLES_SAMPLES_LAMPS, exposure=0.20)
     if gpu_backend != "CPU":
-        scene_leds.cycles.device = "GPU"
+        scene_lamps.cycles.device = "GPU"
 
     out_dir = resolve_output_directory()
+    img_tag = f"intensity_{VOID_LAMP_INTENSITY:.2f}".replace(".", "p")
     path_pure = os.path.join(out_dir, f"{PLANT_SLUG}_01_pure_suspension.png")
-    path_leds = os.path.join(out_dir, f"{PLANT_SLUG}_02_inside_leds.png")
+    path_lamps = os.path.join(out_dir, f"{PLANT_SLUG}_02_void_lamps_{img_tag}.png")
 
     scene_pure.render.filepath = path_pure
-    scene_leds.render.filepath = path_leds
+    scene_lamps.render.filepath = path_lamps
 
-    print(f"[Phylla Suspension] Built scenes using Cycles ({gpu_backend}).")
+    print(f"[Phylla Suspension] Built {len(VOID_LAMPS)} phyllotactic void lamps using Cycles ({gpu_backend}).")
     print(f"  Scene 1 (Pure):       {path_pure}")
-    print(f"  Scene 2 (Inside LED): {path_leds}")
+    print(f"  Scene 2 (Void Lamps): {path_lamps} (VOID_LAMP_INTENSITY={VOID_LAMP_INTENSITY})")
 
     if AUTO_RENDER_BOTH_IMAGES:
         bpy.ops.render.render(write_still=True, scene=scene_pure.name)
@@ -1535,16 +1497,15 @@ def build_and_render():
             img1 = bpy.data.images.load(path_pure, check_existing=True)
             img1.name = "Render_01_Pure_Suspension"
 
-        bpy.ops.render.render(write_still=True, scene=scene_leds.name)
-        if os.path.isfile(path_leds):
-            img2 = bpy.data.images.load(path_leds, check_existing=True)
-            img2.name = "Render_02_Inside_LEDs"
+        bpy.ops.render.render(write_still=True, scene=scene_lamps.name)
+        if os.path.isfile(path_lamps):
+            img2 = bpy.data.images.load(path_lamps, check_existing=True)
+            img2.name = "Render_02_Void_Lamps"
 
         print("[Phylla Suspension] Finished rendering both images!")
 
-    # Set active window scene to Scene 2 (LEDs) or Scene 1 and align 3D viewports to Camera view
     if bpy.context.window is not None:
-        bpy.context.window.scene = scene_leds
+        bpy.context.window.scene = scene_lamps
         for screen in bpy.data.screens:
             for area in screen.areas:
                 if area.type == "VIEW_3D":

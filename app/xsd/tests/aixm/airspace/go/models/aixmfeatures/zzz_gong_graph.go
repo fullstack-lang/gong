@@ -5699,3 +5699,657 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *A_extension:
+		if inst != nil {
+			return stage.A_extensions_reference[inst]
+		}
+	case *A_extension_1:
+		if inst != nil {
+			return stage.A_extension_1s_reference[inst]
+		}
+	case *A_extension_10:
+		if inst != nil {
+			return stage.A_extension_10s_reference[inst]
+		}
+	case *A_extension_11:
+		if inst != nil {
+			return stage.A_extension_11s_reference[inst]
+		}
+	case *A_extension_12:
+		if inst != nil {
+			return stage.A_extension_12s_reference[inst]
+		}
+	case *A_extension_13:
+		if inst != nil {
+			return stage.A_extension_13s_reference[inst]
+		}
+	case *A_extension_14:
+		if inst != nil {
+			return stage.A_extension_14s_reference[inst]
+		}
+	case *A_extension_2:
+		if inst != nil {
+			return stage.A_extension_2s_reference[inst]
+		}
+	case *A_extension_3:
+		if inst != nil {
+			return stage.A_extension_3s_reference[inst]
+		}
+	case *A_extension_4:
+		if inst != nil {
+			return stage.A_extension_4s_reference[inst]
+		}
+	case *A_extension_5:
+		if inst != nil {
+			return stage.A_extension_5s_reference[inst]
+		}
+	case *A_extension_6:
+		if inst != nil {
+			return stage.A_extension_6s_reference[inst]
+		}
+	case *A_extension_7:
+		if inst != nil {
+			return stage.A_extension_7s_reference[inst]
+		}
+	case *A_extension_8:
+		if inst != nil {
+			return stage.A_extension_8s_reference[inst]
+		}
+	case *A_extension_9:
+		if inst != nil {
+			return stage.A_extension_9s_reference[inst]
+		}
+	case *AbstractPropertiesWithScheduleType:
+		if inst != nil {
+			return stage.AbstractPropertiesWithScheduleTypes_reference[inst]
+		}
+	case *AircraftCharacteristicPropertyType:
+		if inst != nil {
+			return stage.AircraftCharacteristicPropertyTypes_reference[inst]
+		}
+	case *AircraftCharacteristicType:
+		if inst != nil {
+			return stage.AircraftCharacteristicTypes_reference[inst]
+		}
+	case *AirspaceActivationPropertyType:
+		if inst != nil {
+			return stage.AirspaceActivationPropertyTypes_reference[inst]
+		}
+	case *AirspaceActivationType:
+		if inst != nil {
+			return stage.AirspaceActivationTypes_reference[inst]
+		}
+	case *AirspaceGeometryComponentPropertyType:
+		if inst != nil {
+			return stage.AirspaceGeometryComponentPropertyTypes_reference[inst]
+		}
+	case *AirspaceGeometryComponentType:
+		if inst != nil {
+			return stage.AirspaceGeometryComponentTypes_reference[inst]
+		}
+	case *AirspaceLayerClassPropertyType:
+		if inst != nil {
+			return stage.AirspaceLayerClassPropertyTypes_reference[inst]
+		}
+	case *AirspaceLayerClassType:
+		if inst != nil {
+			return stage.AirspaceLayerClassTypes_reference[inst]
+		}
+	case *AirspaceLayerPropertyType:
+		if inst != nil {
+			return stage.AirspaceLayerPropertyTypes_reference[inst]
+		}
+	case *AirspaceLayerType:
+		if inst != nil {
+			return stage.AirspaceLayerTypes_reference[inst]
+		}
+	case *AirspacePropertyType:
+		if inst != nil {
+			return stage.AirspacePropertyTypes_reference[inst]
+		}
+	case *AirspaceTimeSlicePropertyType:
+		if inst != nil {
+			return stage.AirspaceTimeSlicePropertyTypes_reference[inst]
+		}
+	case *AirspaceTimeSliceType:
+		if inst != nil {
+			return stage.AirspaceTimeSliceTypes_reference[inst]
+		}
+	case *AirspaceType:
+		if inst != nil {
+			return stage.AirspaceTypes_reference[inst]
+		}
+	case *AirspaceVolumeDependencyPropertyType:
+		if inst != nil {
+			return stage.AirspaceVolumeDependencyPropertyTypes_reference[inst]
+		}
+	case *AirspaceVolumeDependencyType:
+		if inst != nil {
+			return stage.AirspaceVolumeDependencyTypes_reference[inst]
+		}
+	case *AirspaceVolumePropertyType:
+		if inst != nil {
+			return stage.AirspaceVolumePropertyTypes_reference[inst]
+		}
+	case *AirspaceVolumeType:
+		if inst != nil {
+			return stage.AirspaceVolumeTypes_reference[inst]
+		}
+	case *AuthorityForAirspaceTimeSlicePropertyType:
+		if inst != nil {
+			return stage.AuthorityForAirspaceTimeSlicePropertyTypes_reference[inst]
+		}
+	case *AuthorityForAirspaceTimeSliceType:
+		if inst != nil {
+			return stage.AuthorityForAirspaceTimeSliceTypes_reference[inst]
+		}
+	case *AuthorityForAirspaceType:
+		if inst != nil {
+			return stage.AuthorityForAirspaceTypes_reference[inst]
+		}
+	case *CurvePropertyType:
+		if inst != nil {
+			return stage.CurvePropertyTypes_reference[inst]
+		}
+	case *CurveType:
+		if inst != nil {
+			return stage.CurveTypes_reference[inst]
+		}
+	case *ElevatedCurveType:
+		if inst != nil {
+			return stage.ElevatedCurveTypes_reference[inst]
+		}
+	case *ElevatedSurfaceType:
+		if inst != nil {
+			return stage.ElevatedSurfaceTypes_reference[inst]
+		}
+	case *GeoBorderTimeSlicePropertyType:
+		if inst != nil {
+			return stage.GeoBorderTimeSlicePropertyTypes_reference[inst]
+		}
+	case *GeoBorderTimeSliceType:
+		if inst != nil {
+			return stage.GeoBorderTimeSliceTypes_reference[inst]
+		}
+	case *GeoBorderType:
+		if inst != nil {
+			return stage.GeoBorderTypes_reference[inst]
+		}
+	case *LinguisticNotePropertyType:
+		if inst != nil {
+			return stage.LinguisticNotePropertyTypes_reference[inst]
+		}
+	case *LinguisticNoteType:
+		if inst != nil {
+			return stage.LinguisticNoteTypes_reference[inst]
+		}
+	case *NotePropertyType:
+		if inst != nil {
+			return stage.NotePropertyTypes_reference[inst]
+		}
+	case *NoteType:
+		if inst != nil {
+			return stage.NoteTypes_reference[inst]
+		}
+	case *OrganisationAuthorityPropertyType:
+		if inst != nil {
+			return stage.OrganisationAuthorityPropertyTypes_reference[inst]
+		}
+	case *RoutePropertyType:
+		if inst != nil {
+			return stage.RoutePropertyTypes_reference[inst]
+		}
+	case *StandardLevelColumnPropertyType:
+		if inst != nil {
+			return stage.StandardLevelColumnPropertyTypes_reference[inst]
+		}
+	case *SurfacePropertyType:
+		if inst != nil {
+			return stage.SurfacePropertyTypes_reference[inst]
+		}
+	case *SurfaceType:
+		if inst != nil {
+			return stage.SurfaceTypes_reference[inst]
+		}
+	case *TimesheetPropertyType:
+		if inst != nil {
+			return stage.TimesheetPropertyTypes_reference[inst]
+		}
+	case *TimesheetType:
+		if inst != nil {
+			return stage.TimesheetTypes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *A_extension:
+		if ref != nil {
+			if inst, ok := stage.A_extensions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_1:
+		if ref != nil {
+			if inst, ok := stage.A_extension_1s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_10:
+		if ref != nil {
+			if inst, ok := stage.A_extension_10s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_11:
+		if ref != nil {
+			if inst, ok := stage.A_extension_11s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_12:
+		if ref != nil {
+			if inst, ok := stage.A_extension_12s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_13:
+		if ref != nil {
+			if inst, ok := stage.A_extension_13s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_14:
+		if ref != nil {
+			if inst, ok := stage.A_extension_14s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_2:
+		if ref != nil {
+			if inst, ok := stage.A_extension_2s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_3:
+		if ref != nil {
+			if inst, ok := stage.A_extension_3s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_4:
+		if ref != nil {
+			if inst, ok := stage.A_extension_4s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_5:
+		if ref != nil {
+			if inst, ok := stage.A_extension_5s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_6:
+		if ref != nil {
+			if inst, ok := stage.A_extension_6s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_7:
+		if ref != nil {
+			if inst, ok := stage.A_extension_7s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_8:
+		if ref != nil {
+			if inst, ok := stage.A_extension_8s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *A_extension_9:
+		if ref != nil {
+			if inst, ok := stage.A_extension_9s_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AbstractPropertiesWithScheduleType:
+		if ref != nil {
+			if inst, ok := stage.AbstractPropertiesWithScheduleTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AircraftCharacteristicPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AircraftCharacteristicPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AircraftCharacteristicType:
+		if ref != nil {
+			if inst, ok := stage.AircraftCharacteristicTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceActivationPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceActivationPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceActivationType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceActivationTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceGeometryComponentPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceGeometryComponentPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceGeometryComponentType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceGeometryComponentTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceLayerClassPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceLayerClassPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceLayerClassType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceLayerClassTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceLayerPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceLayerPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceLayerType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceLayerTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspacePropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspacePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceTimeSlicePropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceTimeSlicePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceTimeSliceType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceTimeSliceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceVolumeDependencyPropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceVolumeDependencyPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceVolumeDependencyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceVolumeDependencyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceVolumePropertyType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceVolumePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AirspaceVolumeType:
+		if ref != nil {
+			if inst, ok := stage.AirspaceVolumeTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AuthorityForAirspaceTimeSlicePropertyType:
+		if ref != nil {
+			if inst, ok := stage.AuthorityForAirspaceTimeSlicePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AuthorityForAirspaceTimeSliceType:
+		if ref != nil {
+			if inst, ok := stage.AuthorityForAirspaceTimeSliceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AuthorityForAirspaceType:
+		if ref != nil {
+			if inst, ok := stage.AuthorityForAirspaceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CurvePropertyType:
+		if ref != nil {
+			if inst, ok := stage.CurvePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CurveType:
+		if ref != nil {
+			if inst, ok := stage.CurveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ElevatedCurveType:
+		if ref != nil {
+			if inst, ok := stage.ElevatedCurveTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ElevatedSurfaceType:
+		if ref != nil {
+			if inst, ok := stage.ElevatedSurfaceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GeoBorderTimeSlicePropertyType:
+		if ref != nil {
+			if inst, ok := stage.GeoBorderTimeSlicePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GeoBorderTimeSliceType:
+		if ref != nil {
+			if inst, ok := stage.GeoBorderTimeSliceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *GeoBorderType:
+		if ref != nil {
+			if inst, ok := stage.GeoBorderTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LinguisticNotePropertyType:
+		if ref != nil {
+			if inst, ok := stage.LinguisticNotePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LinguisticNoteType:
+		if ref != nil {
+			if inst, ok := stage.LinguisticNoteTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NotePropertyType:
+		if ref != nil {
+			if inst, ok := stage.NotePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteType:
+		if ref != nil {
+			if inst, ok := stage.NoteTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *OrganisationAuthorityPropertyType:
+		if ref != nil {
+			if inst, ok := stage.OrganisationAuthorityPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RoutePropertyType:
+		if ref != nil {
+			if inst, ok := stage.RoutePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StandardLevelColumnPropertyType:
+		if ref != nil {
+			if inst, ok := stage.StandardLevelColumnPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SurfacePropertyType:
+		if ref != nil {
+			if inst, ok := stage.SurfacePropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SurfaceType:
+		if ref != nil {
+			if inst, ok := stage.SurfaceTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TimesheetPropertyType:
+		if ref != nil {
+			if inst, ok := stage.TimesheetPropertyTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *TimesheetType:
+		if ref != nil {
+			if inst, ok := stage.TimesheetTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

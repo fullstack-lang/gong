@@ -12,7 +12,7 @@ func (stager *Stager) treeSystemes(
 	systemsWhoseNodeIsExpanded *[]*System,
 ) {
 	systemNode := &tree.Node{
-		Name:            system.GetName(),
+		Name:            withReverseIFTreeBadge(system.GetName(), system.GetIsInRenameMode(), formatAllocationHooks(system.IF_to_allocations)),
 		IsExpanded:      slices.Contains(*systemsWhoseNodeIsExpanded, system),
 		IsNodeClickable: true,
 		IsInEditMode:    system.GetIsInRenameMode(),

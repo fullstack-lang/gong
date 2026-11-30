@@ -55,13 +55,13 @@ func (probe *Probe) ux_table() {
 func (probe *Probe) UpdateAndCommitNotificationTable() {
 	probe.notificationTableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = TableName
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
-	table.HasCheckableRows = false
-	table.HasSaveButton = false
+	tbl := new(table_models.Table)
+	tbl.Name = TableName
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+	tbl.HasCheckableRows = false
+	tbl.HasSaveButton = false
 
 	notificationsResetButton := &table_models.Button{
 		Name:            "NotificationsResetButton",
@@ -73,7 +73,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.ResetNotifications()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsResetButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsResetButton)
 
 	notificationsDownloadCSVButton := &table_models.Button{
 		Name:            "NotificationsDownloadCSVButton",
@@ -85,15 +85,15 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.DownloadNotificationsCSV()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsDownloadCSVButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsDownloadCSVButton)
 
 	column := new(table_models.DisplayedColumn)
 	column.Name = "Date"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	column = new(table_models.DisplayedColumn)
 	column.Name = "Message"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	sort.Slice(probe.notification, func(i, j int) bool {
 		return probe.notification[i].Date.After(probe.notification[j].Date)
@@ -101,7 +101,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 
 	for _, notification := range probe.notification {
 		row := new(table_models.Row)
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 
 		{
 			cell := new(table_models.Cell)
@@ -120,41 +120,41 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 		}
 	}
 
-	probe.notificationTableStage.StageBranch(table)
+	probe.notificationTableStage.StageBranch(tbl)
 	probe.notificationTableStage.Commit()
 }
 
 func updateStageSetTable_Catalog_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Catalog"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Catalog"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Target"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Item"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Catalog]()
@@ -229,64 +229,64 @@ func updateStageSetTable_Catalog_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_DerivedItemType_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.DerivedItemType"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.DerivedItemType"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Code"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Score"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TargetRef"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OptionA"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OptionB"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Catalog) -> Item"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.DerivedItemType]()
@@ -383,59 +383,59 @@ func updateStageSetTable_DerivedItemType_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_RefTargetType_RefsStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "refs.RefTargetType"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "refs.RefTargetType"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Id"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Status"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CreatedBy"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Label"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Catalog) -> Target"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.RefsStage.GetInstancesByOrder[*refs.RefTargetType]()
@@ -526,44 +526,44 @@ func updateStageSetTable_RefTargetType_RefsStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_BaseItemType_CommonStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "common.BaseItemType"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "common.BaseItemType"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Code"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Score"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.CommonStage.GetInstancesByOrder[*common.BaseItemType]()
@@ -626,10 +626,10 @@ func updateStageSetTable_BaseItemType_CommonStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 

@@ -359,6 +359,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -401,33 +403,124 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.Buttons_reference, &stage.Buttons_instance, &stage.Buttons_referenceOrder)
+
+	__gong__clearReferences(&stage.Cells_reference, &stage.Cells_instance, &stage.Cells_referenceOrder)
+
+	__gong__clearReferences(&stage.CellBooleans_reference, &stage.CellBooleans_instance, &stage.CellBooleans_referenceOrder)
+
+	__gong__clearReferences(&stage.CellFloat64s_reference, &stage.CellFloat64s_instance, &stage.CellFloat64s_referenceOrder)
+
+	__gong__clearReferences(&stage.CellIcons_reference, &stage.CellIcons_instance, &stage.CellIcons_referenceOrder)
+
+	__gong__clearReferences(&stage.CellInts_reference, &stage.CellInts_instance, &stage.CellInts_referenceOrder)
+
+	__gong__clearReferences(&stage.CellStrings_reference, &stage.CellStrings_instance, &stage.CellStrings_referenceOrder)
+
+	__gong__clearReferences(&stage.DisplayedColumns_reference, &stage.DisplayedColumns_instance, &stage.DisplayedColumns_referenceOrder)
+
+	__gong__clearReferences(&stage.Rows_reference, &stage.Rows_instance, &stage.Rows_referenceOrder)
+
+	__gong__clearReferences(&stage.SVGIcons_reference, &stage.SVGIcons_instance, &stage.SVGIcons_referenceOrder)
+
+	__gong__clearReferences(&stage.Tables_reference, &stage.Tables_instance, &stage.Tables_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.Buttons, stage.Button_stagedOrder, stage.Button_orderStaged, &stage.ButtonOrder, "table", "Button", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Cells, stage.Cell_stagedOrder, stage.Cell_orderStaged, &stage.CellOrder, "table", "Cell", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CellBooleans, stage.CellBoolean_stagedOrder, stage.CellBoolean_orderStaged, &stage.CellBooleanOrder, "table", "CellBoolean", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CellFloat64s, stage.CellFloat64_stagedOrder, stage.CellFloat64_orderStaged, &stage.CellFloat64Order, "table", "CellFloat64", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CellIcons, stage.CellIcon_stagedOrder, stage.CellIcon_orderStaged, &stage.CellIconOrder, "table", "CellIcon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CellInts, stage.CellInt_stagedOrder, stage.CellInt_orderStaged, &stage.CellIntOrder, "table", "CellInt", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CellStrings, stage.CellString_stagedOrder, stage.CellString_orderStaged, &stage.CellStringOrder, "table", "CellString", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DisplayedColumns, stage.DisplayedColumn_stagedOrder, stage.DisplayedColumn_orderStaged, &stage.DisplayedColumnOrder, "table", "DisplayedColumn", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Rows, stage.Row_stagedOrder, stage.Row_orderStaged, &stage.RowOrder, "table", "Row", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SVGIcons, stage.SVGIcon_stagedOrder, stage.SVGIcon_orderStaged, &stage.SVGIconOrder, "table", "SVGIcon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tables, stage.Table_stagedOrder, stage.Table_orderStaged, &stage.TableOrder, "table", "Table", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.ButtonOrder = __gong__recomputeOrder(stage.Button_stagedOrder)
+	stage.ButtonOrder = __gong__recomputeOrder(stage, stage.Button_stagedOrder)
 
-	stage.CellOrder = __gong__recomputeOrder(stage.Cell_stagedOrder)
+	stage.CellOrder = __gong__recomputeOrder(stage, stage.Cell_stagedOrder)
 
-	stage.CellBooleanOrder = __gong__recomputeOrder(stage.CellBoolean_stagedOrder)
+	stage.CellBooleanOrder = __gong__recomputeOrder(stage, stage.CellBoolean_stagedOrder)
 
-	stage.CellFloat64Order = __gong__recomputeOrder(stage.CellFloat64_stagedOrder)
+	stage.CellFloat64Order = __gong__recomputeOrder(stage, stage.CellFloat64_stagedOrder)
 
-	stage.CellIconOrder = __gong__recomputeOrder(stage.CellIcon_stagedOrder)
+	stage.CellIconOrder = __gong__recomputeOrder(stage, stage.CellIcon_stagedOrder)
 
-	stage.CellIntOrder = __gong__recomputeOrder(stage.CellInt_stagedOrder)
+	stage.CellIntOrder = __gong__recomputeOrder(stage, stage.CellInt_stagedOrder)
 
-	stage.CellStringOrder = __gong__recomputeOrder(stage.CellString_stagedOrder)
+	stage.CellStringOrder = __gong__recomputeOrder(stage, stage.CellString_stagedOrder)
 
-	stage.DisplayedColumnOrder = __gong__recomputeOrder(stage.DisplayedColumn_stagedOrder)
+	stage.DisplayedColumnOrder = __gong__recomputeOrder(stage, stage.DisplayedColumn_stagedOrder)
 
-	stage.RowOrder = __gong__recomputeOrder(stage.Row_stagedOrder)
+	stage.RowOrder = __gong__recomputeOrder(stage, stage.Row_stagedOrder)
 
-	stage.SVGIconOrder = __gong__recomputeOrder(stage.SVGIcon_stagedOrder)
+	stage.SVGIconOrder = __gong__recomputeOrder(stage, stage.SVGIcon_stagedOrder)
 
-	stage.TableOrder = __gong__recomputeOrder(stage.Table_stagedOrder)
+	stage.TableOrder = __gong__recomputeOrder(stage, stage.Table_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -755,10 +848,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -768,6 +864,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -784,6 +885,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -992,13 +1186,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -1010,6 +1214,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -1030,7 +1235,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -1051,6 +1262,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -1120,6 +1339,9 @@ func (button *Button) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (button *Button) GetName() (res string) {
+	if button == nil {
+		return ""
+	}
 	return button.Name
 }
 
@@ -1160,6 +1382,9 @@ func (cell *Cell) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cell *Cell) GetName() (res string) {
+	if cell == nil {
+		return ""
+	}
 	return cell.Name
 }
 
@@ -1200,6 +1425,9 @@ func (cellboolean *CellBoolean) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cellboolean *CellBoolean) GetName() (res string) {
+	if cellboolean == nil {
+		return ""
+	}
 	return cellboolean.Name
 }
 
@@ -1240,6 +1468,9 @@ func (cellfloat64 *CellFloat64) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cellfloat64 *CellFloat64) GetName() (res string) {
+	if cellfloat64 == nil {
+		return ""
+	}
 	return cellfloat64.Name
 }
 
@@ -1280,6 +1511,9 @@ func (cellicon *CellIcon) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cellicon *CellIcon) GetName() (res string) {
+	if cellicon == nil {
+		return ""
+	}
 	return cellicon.Name
 }
 
@@ -1320,6 +1554,9 @@ func (cellint *CellInt) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cellint *CellInt) GetName() (res string) {
+	if cellint == nil {
+		return ""
+	}
 	return cellint.Name
 }
 
@@ -1360,6 +1597,9 @@ func (cellstring *CellString) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cellstring *CellString) GetName() (res string) {
+	if cellstring == nil {
+		return ""
+	}
 	return cellstring.Name
 }
 
@@ -1400,6 +1640,9 @@ func (displayedcolumn *DisplayedColumn) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (displayedcolumn *DisplayedColumn) GetName() (res string) {
+	if displayedcolumn == nil {
+		return ""
+	}
 	return displayedcolumn.Name
 }
 
@@ -1440,6 +1683,9 @@ func (row *Row) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (row *Row) GetName() (res string) {
+	if row == nil {
+		return ""
+	}
 	return row.Name
 }
 
@@ -1480,6 +1726,9 @@ func (svgicon *SVGIcon) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (svgicon *SVGIcon) GetName() (res string) {
+	if svgicon == nil {
+		return ""
+	}
 	return svgicon.Name
 }
 
@@ -1520,6 +1769,9 @@ func (table *Table) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (table *Table) GetName() (res string) {
+	if table == nil {
+		return ""
+	}
 	return table.Name
 }
 
@@ -1528,7 +1780,11 @@ func (table *Table) SetName(name string) {
 	table.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.Buttons, &stage.Buttons_mapString, &stage.Button_stagedOrder, &stage.ButtonOrder)
 
 	__gong__resetStageType(&stage.Cells, &stage.Cells_mapString, &stage.Cell_stagedOrder, &stage.CellOrder)
@@ -1551,6 +1807,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.Tables, &stage.Tables_mapString, &stage.Table_stagedOrder, &stage.TableOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -1611,6 +1872,88 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *Button:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Cell:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CellBoolean:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CellFloat64:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CellIcon:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CellInt:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CellString:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DisplayedColumn:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Row:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SVGIcon:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Table:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

@@ -1733,6 +1733,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -1961,219 +1963,682 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.ALTERNATIVE_IDs_reference, &stage.ALTERNATIVE_IDs_instance, &stage.ALTERNATIVE_IDs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_BOOLEANs_reference, &stage.ATTRIBUTE_DEFINITION_BOOLEANs_instance, &stage.ATTRIBUTE_DEFINITION_BOOLEANs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_BOOLEAN_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_BOOLEAN_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_BOOLEAN_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_DATEs_reference, &stage.ATTRIBUTE_DEFINITION_DATEs_instance, &stage.ATTRIBUTE_DEFINITION_DATEs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_DATE_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_DATE_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_DATE_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_ENUMERATIONs_reference, &stage.ATTRIBUTE_DEFINITION_ENUMERATIONs_instance, &stage.ATTRIBUTE_DEFINITION_ENUMERATIONs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_ENUMERATION_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_ENUMERATION_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_ENUMERATION_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_INTEGERs_reference, &stage.ATTRIBUTE_DEFINITION_INTEGERs_instance, &stage.ATTRIBUTE_DEFINITION_INTEGERs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_INTEGER_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_INTEGER_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_INTEGER_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_REALs_reference, &stage.ATTRIBUTE_DEFINITION_REALs_instance, &stage.ATTRIBUTE_DEFINITION_REALs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_REAL_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_REAL_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_REAL_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_STRINGs_reference, &stage.ATTRIBUTE_DEFINITION_STRINGs_instance, &stage.ATTRIBUTE_DEFINITION_STRINGs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_STRING_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_STRING_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_STRING_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_XHTMLs_reference, &stage.ATTRIBUTE_DEFINITION_XHTMLs_instance, &stage.ATTRIBUTE_DEFINITION_XHTMLs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_DEFINITION_XHTML_Renderings_reference, &stage.ATTRIBUTE_DEFINITION_XHTML_Renderings_instance, &stage.ATTRIBUTE_DEFINITION_XHTML_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_VALUE_BOOLEANs_reference, &stage.ATTRIBUTE_VALUE_BOOLEANs_instance, &stage.ATTRIBUTE_VALUE_BOOLEANs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_VALUE_DATEs_reference, &stage.ATTRIBUTE_VALUE_DATEs_instance, &stage.ATTRIBUTE_VALUE_DATEs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_VALUE_ENUMERATIONs_reference, &stage.ATTRIBUTE_VALUE_ENUMERATIONs_instance, &stage.ATTRIBUTE_VALUE_ENUMERATIONs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_VALUE_INTEGERs_reference, &stage.ATTRIBUTE_VALUE_INTEGERs_instance, &stage.ATTRIBUTE_VALUE_INTEGERs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_VALUE_REALs_reference, &stage.ATTRIBUTE_VALUE_REALs_instance, &stage.ATTRIBUTE_VALUE_REALs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_VALUE_STRINGs_reference, &stage.ATTRIBUTE_VALUE_STRINGs_instance, &stage.ATTRIBUTE_VALUE_STRINGs_referenceOrder)
+
+	__gong__clearReferences(&stage.ATTRIBUTE_VALUE_XHTMLs_reference, &stage.ATTRIBUTE_VALUE_XHTMLs_instance, &stage.ATTRIBUTE_VALUE_XHTMLs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ALTERNATIVE_IDs_reference, &stage.A_ALTERNATIVE_IDs_instance, &stage.A_ALTERNATIVE_IDs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFs_reference, &stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFs_instance, &stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_DEFINITION_DATE_REFs_reference, &stage.A_ATTRIBUTE_DEFINITION_DATE_REFs_instance, &stage.A_ATTRIBUTE_DEFINITION_DATE_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFs_reference, &stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFs_instance, &stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFs_reference, &stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFs_instance, &stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_DEFINITION_REAL_REFs_reference, &stage.A_ATTRIBUTE_DEFINITION_REAL_REFs_instance, &stage.A_ATTRIBUTE_DEFINITION_REAL_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_DEFINITION_STRING_REFs_reference, &stage.A_ATTRIBUTE_DEFINITION_STRING_REFs_instance, &stage.A_ATTRIBUTE_DEFINITION_STRING_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_DEFINITION_XHTML_REFs_reference, &stage.A_ATTRIBUTE_DEFINITION_XHTML_REFs_instance, &stage.A_ATTRIBUTE_DEFINITION_XHTML_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_BOOLEANs_reference, &stage.A_ATTRIBUTE_VALUE_BOOLEANs_instance, &stage.A_ATTRIBUTE_VALUE_BOOLEANs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_DATEs_reference, &stage.A_ATTRIBUTE_VALUE_DATEs_instance, &stage.A_ATTRIBUTE_VALUE_DATEs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_ENUMERATIONs_reference, &stage.A_ATTRIBUTE_VALUE_ENUMERATIONs_instance, &stage.A_ATTRIBUTE_VALUE_ENUMERATIONs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_INTEGERs_reference, &stage.A_ATTRIBUTE_VALUE_INTEGERs_instance, &stage.A_ATTRIBUTE_VALUE_INTEGERs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_REALs_reference, &stage.A_ATTRIBUTE_VALUE_REALs_instance, &stage.A_ATTRIBUTE_VALUE_REALs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_STRINGs_reference, &stage.A_ATTRIBUTE_VALUE_STRINGs_instance, &stage.A_ATTRIBUTE_VALUE_STRINGs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_XHTMLs_reference, &stage.A_ATTRIBUTE_VALUE_XHTMLs_instance, &stage.A_ATTRIBUTE_VALUE_XHTMLs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ATTRIBUTE_VALUE_XHTML_1s_reference, &stage.A_ATTRIBUTE_VALUE_XHTML_1s_instance, &stage.A_ATTRIBUTE_VALUE_XHTML_1s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_CHILDRENs_reference, &stage.A_CHILDRENs_instance, &stage.A_CHILDRENs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_CORE_CONTENTs_reference, &stage.A_CORE_CONTENTs_instance, &stage.A_CORE_CONTENTs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPESs_reference, &stage.A_DATATYPESs_instance, &stage.A_DATATYPESs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPE_DEFINITION_BOOLEAN_REFs_reference, &stage.A_DATATYPE_DEFINITION_BOOLEAN_REFs_instance, &stage.A_DATATYPE_DEFINITION_BOOLEAN_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPE_DEFINITION_DATE_REFs_reference, &stage.A_DATATYPE_DEFINITION_DATE_REFs_instance, &stage.A_DATATYPE_DEFINITION_DATE_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPE_DEFINITION_ENUMERATION_REFs_reference, &stage.A_DATATYPE_DEFINITION_ENUMERATION_REFs_instance, &stage.A_DATATYPE_DEFINITION_ENUMERATION_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPE_DEFINITION_INTEGER_REFs_reference, &stage.A_DATATYPE_DEFINITION_INTEGER_REFs_instance, &stage.A_DATATYPE_DEFINITION_INTEGER_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPE_DEFINITION_REAL_REFs_reference, &stage.A_DATATYPE_DEFINITION_REAL_REFs_instance, &stage.A_DATATYPE_DEFINITION_REAL_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPE_DEFINITION_STRING_REFs_reference, &stage.A_DATATYPE_DEFINITION_STRING_REFs_instance, &stage.A_DATATYPE_DEFINITION_STRING_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_DATATYPE_DEFINITION_XHTML_REFs_reference, &stage.A_DATATYPE_DEFINITION_XHTML_REFs_instance, &stage.A_DATATYPE_DEFINITION_XHTML_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_EDITABLE_ATTSs_reference, &stage.A_EDITABLE_ATTSs_instance, &stage.A_EDITABLE_ATTSs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_ENUM_VALUE_REFs_reference, &stage.A_ENUM_VALUE_REFs_instance, &stage.A_ENUM_VALUE_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_OBJECTs_reference, &stage.A_OBJECTs_instance, &stage.A_OBJECTs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_PROPERTIESs_reference, &stage.A_PROPERTIESs_instance, &stage.A_PROPERTIESs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_RELATION_GROUP_TYPE_REFs_reference, &stage.A_RELATION_GROUP_TYPE_REFs_instance, &stage.A_RELATION_GROUP_TYPE_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SOURCE_1s_reference, &stage.A_SOURCE_1s_instance, &stage.A_SOURCE_1s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SOURCE_SPECIFICATION_1s_reference, &stage.A_SOURCE_SPECIFICATION_1s_instance, &stage.A_SOURCE_SPECIFICATION_1s_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPECIFICATIONSs_reference, &stage.A_SPECIFICATIONSs_instance, &stage.A_SPECIFICATIONSs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPECIFICATION_TYPE_REFs_reference, &stage.A_SPECIFICATION_TYPE_REFs_instance, &stage.A_SPECIFICATION_TYPE_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPECIFIED_VALUESs_reference, &stage.A_SPECIFIED_VALUESs_instance, &stage.A_SPECIFIED_VALUESs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_ATTRIBUTESs_reference, &stage.A_SPEC_ATTRIBUTESs_instance, &stage.A_SPEC_ATTRIBUTESs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_OBJECTSs_reference, &stage.A_SPEC_OBJECTSs_instance, &stage.A_SPEC_OBJECTSs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_OBJECT_TYPE_REFs_reference, &stage.A_SPEC_OBJECT_TYPE_REFs_instance, &stage.A_SPEC_OBJECT_TYPE_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_RELATIONSs_reference, &stage.A_SPEC_RELATIONSs_instance, &stage.A_SPEC_RELATIONSs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_RELATION_GROUPSs_reference, &stage.A_SPEC_RELATION_GROUPSs_instance, &stage.A_SPEC_RELATION_GROUPSs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_RELATION_REFs_reference, &stage.A_SPEC_RELATION_REFs_instance, &stage.A_SPEC_RELATION_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_RELATION_TYPE_REFs_reference, &stage.A_SPEC_RELATION_TYPE_REFs_instance, &stage.A_SPEC_RELATION_TYPE_REFs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_SPEC_TYPESs_reference, &stage.A_SPEC_TYPESs_instance, &stage.A_SPEC_TYPESs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_THE_HEADERs_reference, &stage.A_THE_HEADERs_instance, &stage.A_THE_HEADERs_referenceOrder)
+
+	__gong__clearReferences(&stage.A_TOOL_EXTENSIONSs_reference, &stage.A_TOOL_EXTENSIONSs_instance, &stage.A_TOOL_EXTENSIONSs_referenceOrder)
+
+	__gong__clearReferences(&stage.DATATYPE_DEFINITION_BOOLEANs_reference, &stage.DATATYPE_DEFINITION_BOOLEANs_instance, &stage.DATATYPE_DEFINITION_BOOLEANs_referenceOrder)
+
+	__gong__clearReferences(&stage.DATATYPE_DEFINITION_DATEs_reference, &stage.DATATYPE_DEFINITION_DATEs_instance, &stage.DATATYPE_DEFINITION_DATEs_referenceOrder)
+
+	__gong__clearReferences(&stage.DATATYPE_DEFINITION_ENUMERATIONs_reference, &stage.DATATYPE_DEFINITION_ENUMERATIONs_instance, &stage.DATATYPE_DEFINITION_ENUMERATIONs_referenceOrder)
+
+	__gong__clearReferences(&stage.DATATYPE_DEFINITION_INTEGERs_reference, &stage.DATATYPE_DEFINITION_INTEGERs_instance, &stage.DATATYPE_DEFINITION_INTEGERs_referenceOrder)
+
+	__gong__clearReferences(&stage.DATATYPE_DEFINITION_REALs_reference, &stage.DATATYPE_DEFINITION_REALs_instance, &stage.DATATYPE_DEFINITION_REALs_referenceOrder)
+
+	__gong__clearReferences(&stage.DATATYPE_DEFINITION_STRINGs_reference, &stage.DATATYPE_DEFINITION_STRINGs_instance, &stage.DATATYPE_DEFINITION_STRINGs_referenceOrder)
+
+	__gong__clearReferences(&stage.DATATYPE_DEFINITION_XHTMLs_reference, &stage.DATATYPE_DEFINITION_XHTMLs_instance, &stage.DATATYPE_DEFINITION_XHTMLs_referenceOrder)
+
+	__gong__clearReferences(&stage.EMBEDDED_VALUEs_reference, &stage.EMBEDDED_VALUEs_instance, &stage.EMBEDDED_VALUEs_referenceOrder)
+
+	__gong__clearReferences(&stage.ENUM_VALUEs_reference, &stage.ENUM_VALUEs_instance, &stage.ENUM_VALUEs_referenceOrder)
+
+	__gong__clearReferences(&stage.EmbeddedJpgImages_reference, &stage.EmbeddedJpgImages_instance, &stage.EmbeddedJpgImages_referenceOrder)
+
+	__gong__clearReferences(&stage.EmbeddedPngImages_reference, &stage.EmbeddedPngImages_instance, &stage.EmbeddedPngImages_referenceOrder)
+
+	__gong__clearReferences(&stage.EmbeddedSvgImages_reference, &stage.EmbeddedSvgImages_instance, &stage.EmbeddedSvgImages_referenceOrder)
+
+	__gong__clearReferences(&stage.Kills_reference, &stage.Kills_instance, &stage.Kills_referenceOrder)
+
+	__gong__clearReferences(&stage.Map_identifier_bools_reference, &stage.Map_identifier_bools_instance, &stage.Map_identifier_bools_referenceOrder)
+
+	__gong__clearReferences(&stage.RELATION_GROUPs_reference, &stage.RELATION_GROUPs_instance, &stage.RELATION_GROUPs_referenceOrder)
+
+	__gong__clearReferences(&stage.RELATION_GROUP_TYPEs_reference, &stage.RELATION_GROUP_TYPEs_instance, &stage.RELATION_GROUP_TYPEs_referenceOrder)
+
+	__gong__clearReferences(&stage.REQ_IFs_reference, &stage.REQ_IFs_instance, &stage.REQ_IFs_referenceOrder)
+
+	__gong__clearReferences(&stage.REQ_IF_CONTENTs_reference, &stage.REQ_IF_CONTENTs_instance, &stage.REQ_IF_CONTENTs_referenceOrder)
+
+	__gong__clearReferences(&stage.REQ_IF_HEADERs_reference, &stage.REQ_IF_HEADERs_instance, &stage.REQ_IF_HEADERs_referenceOrder)
+
+	__gong__clearReferences(&stage.REQ_IF_TOOL_EXTENSIONs_reference, &stage.REQ_IF_TOOL_EXTENSIONs_instance, &stage.REQ_IF_TOOL_EXTENSIONs_referenceOrder)
+
+	__gong__clearReferences(&stage.SPECIFICATIONs_reference, &stage.SPECIFICATIONs_instance, &stage.SPECIFICATIONs_referenceOrder)
+
+	__gong__clearReferences(&stage.SPECIFICATION_Renderings_reference, &stage.SPECIFICATION_Renderings_instance, &stage.SPECIFICATION_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.SPECIFICATION_TYPEs_reference, &stage.SPECIFICATION_TYPEs_instance, &stage.SPECIFICATION_TYPEs_referenceOrder)
+
+	__gong__clearReferences(&stage.SPEC_HIERARCHYs_reference, &stage.SPEC_HIERARCHYs_instance, &stage.SPEC_HIERARCHYs_referenceOrder)
+
+	__gong__clearReferences(&stage.SPEC_OBJECTs_reference, &stage.SPEC_OBJECTs_instance, &stage.SPEC_OBJECTs_referenceOrder)
+
+	__gong__clearReferences(&stage.SPEC_OBJECT_TYPEs_reference, &stage.SPEC_OBJECT_TYPEs_instance, &stage.SPEC_OBJECT_TYPEs_referenceOrder)
+
+	__gong__clearReferences(&stage.SPEC_OBJECT_TYPE_Renderings_reference, &stage.SPEC_OBJECT_TYPE_Renderings_instance, &stage.SPEC_OBJECT_TYPE_Renderings_referenceOrder)
+
+	__gong__clearReferences(&stage.SPEC_RELATIONs_reference, &stage.SPEC_RELATIONs_instance, &stage.SPEC_RELATIONs_referenceOrder)
+
+	__gong__clearReferences(&stage.SPEC_RELATION_TYPEs_reference, &stage.SPEC_RELATION_TYPEs_instance, &stage.SPEC_RELATION_TYPEs_referenceOrder)
+
+	__gong__clearReferences(&stage.StaticWebSites_reference, &stage.StaticWebSites_instance, &stage.StaticWebSites_referenceOrder)
+
+	__gong__clearReferences(&stage.StaticWebSiteChapters_reference, &stage.StaticWebSiteChapters_instance, &stage.StaticWebSiteChapters_referenceOrder)
+
+	__gong__clearReferences(&stage.StaticWebSiteGeneratedImages_reference, &stage.StaticWebSiteGeneratedImages_instance, &stage.StaticWebSiteGeneratedImages_referenceOrder)
+
+	__gong__clearReferences(&stage.StaticWebSiteImages_reference, &stage.StaticWebSiteImages_instance, &stage.StaticWebSiteImages_referenceOrder)
+
+	__gong__clearReferences(&stage.StaticWebSiteParagraphs_reference, &stage.StaticWebSiteParagraphs_instance, &stage.StaticWebSiteParagraphs_referenceOrder)
+
+	__gong__clearReferences(&stage.XHTML_CONTENTs_reference, &stage.XHTML_CONTENTs_instance, &stage.XHTML_CONTENTs_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.ALTERNATIVE_IDs, stage.ALTERNATIVE_ID_stagedOrder, stage.ALTERNATIVE_ID_orderStaged, &stage.ALTERNATIVE_IDOrder, "reqif", "ALTERNATIVE_ID", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_BOOLEANs, stage.ATTRIBUTE_DEFINITION_BOOLEAN_stagedOrder, stage.ATTRIBUTE_DEFINITION_BOOLEAN_orderStaged, &stage.ATTRIBUTE_DEFINITION_BOOLEANOrder, "reqif", "ATTRIBUTE_DEFINITION_BOOLEAN", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_BOOLEAN_Renderings, stage.ATTRIBUTE_DEFINITION_BOOLEAN_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_BOOLEAN_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_BOOLEAN_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_BOOLEAN_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_DATEs, stage.ATTRIBUTE_DEFINITION_DATE_stagedOrder, stage.ATTRIBUTE_DEFINITION_DATE_orderStaged, &stage.ATTRIBUTE_DEFINITION_DATEOrder, "reqif", "ATTRIBUTE_DEFINITION_DATE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_DATE_Renderings, stage.ATTRIBUTE_DEFINITION_DATE_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_DATE_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_DATE_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_DATE_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_ENUMERATIONs, stage.ATTRIBUTE_DEFINITION_ENUMERATION_stagedOrder, stage.ATTRIBUTE_DEFINITION_ENUMERATION_orderStaged, &stage.ATTRIBUTE_DEFINITION_ENUMERATIONOrder, "reqif", "ATTRIBUTE_DEFINITION_ENUMERATION", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_ENUMERATION_Renderings, stage.ATTRIBUTE_DEFINITION_ENUMERATION_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_ENUMERATION_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_ENUMERATION_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_ENUMERATION_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_INTEGERs, stage.ATTRIBUTE_DEFINITION_INTEGER_stagedOrder, stage.ATTRIBUTE_DEFINITION_INTEGER_orderStaged, &stage.ATTRIBUTE_DEFINITION_INTEGEROrder, "reqif", "ATTRIBUTE_DEFINITION_INTEGER", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_INTEGER_Renderings, stage.ATTRIBUTE_DEFINITION_INTEGER_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_INTEGER_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_INTEGER_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_INTEGER_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_REALs, stage.ATTRIBUTE_DEFINITION_REAL_stagedOrder, stage.ATTRIBUTE_DEFINITION_REAL_orderStaged, &stage.ATTRIBUTE_DEFINITION_REALOrder, "reqif", "ATTRIBUTE_DEFINITION_REAL", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_REAL_Renderings, stage.ATTRIBUTE_DEFINITION_REAL_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_REAL_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_REAL_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_REAL_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_Renderings, stage.ATTRIBUTE_DEFINITION_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_STRINGs, stage.ATTRIBUTE_DEFINITION_STRING_stagedOrder, stage.ATTRIBUTE_DEFINITION_STRING_orderStaged, &stage.ATTRIBUTE_DEFINITION_STRINGOrder, "reqif", "ATTRIBUTE_DEFINITION_STRING", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_STRING_Renderings, stage.ATTRIBUTE_DEFINITION_STRING_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_STRING_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_STRING_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_STRING_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_XHTMLs, stage.ATTRIBUTE_DEFINITION_XHTML_stagedOrder, stage.ATTRIBUTE_DEFINITION_XHTML_orderStaged, &stage.ATTRIBUTE_DEFINITION_XHTMLOrder, "reqif", "ATTRIBUTE_DEFINITION_XHTML", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_DEFINITION_XHTML_Renderings, stage.ATTRIBUTE_DEFINITION_XHTML_Rendering_stagedOrder, stage.ATTRIBUTE_DEFINITION_XHTML_Rendering_orderStaged, &stage.ATTRIBUTE_DEFINITION_XHTML_RenderingOrder, "reqif", "ATTRIBUTE_DEFINITION_XHTML_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_VALUE_BOOLEANs, stage.ATTRIBUTE_VALUE_BOOLEAN_stagedOrder, stage.ATTRIBUTE_VALUE_BOOLEAN_orderStaged, &stage.ATTRIBUTE_VALUE_BOOLEANOrder, "reqif", "ATTRIBUTE_VALUE_BOOLEAN", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_VALUE_DATEs, stage.ATTRIBUTE_VALUE_DATE_stagedOrder, stage.ATTRIBUTE_VALUE_DATE_orderStaged, &stage.ATTRIBUTE_VALUE_DATEOrder, "reqif", "ATTRIBUTE_VALUE_DATE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_VALUE_ENUMERATIONs, stage.ATTRIBUTE_VALUE_ENUMERATION_stagedOrder, stage.ATTRIBUTE_VALUE_ENUMERATION_orderStaged, &stage.ATTRIBUTE_VALUE_ENUMERATIONOrder, "reqif", "ATTRIBUTE_VALUE_ENUMERATION", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_VALUE_INTEGERs, stage.ATTRIBUTE_VALUE_INTEGER_stagedOrder, stage.ATTRIBUTE_VALUE_INTEGER_orderStaged, &stage.ATTRIBUTE_VALUE_INTEGEROrder, "reqif", "ATTRIBUTE_VALUE_INTEGER", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_VALUE_REALs, stage.ATTRIBUTE_VALUE_REAL_stagedOrder, stage.ATTRIBUTE_VALUE_REAL_orderStaged, &stage.ATTRIBUTE_VALUE_REALOrder, "reqif", "ATTRIBUTE_VALUE_REAL", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_VALUE_STRINGs, stage.ATTRIBUTE_VALUE_STRING_stagedOrder, stage.ATTRIBUTE_VALUE_STRING_orderStaged, &stage.ATTRIBUTE_VALUE_STRINGOrder, "reqif", "ATTRIBUTE_VALUE_STRING", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ATTRIBUTE_VALUE_XHTMLs, stage.ATTRIBUTE_VALUE_XHTML_stagedOrder, stage.ATTRIBUTE_VALUE_XHTML_orderStaged, &stage.ATTRIBUTE_VALUE_XHTMLOrder, "reqif", "ATTRIBUTE_VALUE_XHTML", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ALTERNATIVE_IDs, stage.A_ALTERNATIVE_ID_stagedOrder, stage.A_ALTERNATIVE_ID_orderStaged, &stage.A_ALTERNATIVE_IDOrder, "reqif", "A_ALTERNATIVE_ID", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFs, stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_stagedOrder, stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_orderStaged, &stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFOrder, "reqif", "A_ATTRIBUTE_DEFINITION_BOOLEAN_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_DEFINITION_DATE_REFs, stage.A_ATTRIBUTE_DEFINITION_DATE_REF_stagedOrder, stage.A_ATTRIBUTE_DEFINITION_DATE_REF_orderStaged, &stage.A_ATTRIBUTE_DEFINITION_DATE_REFOrder, "reqif", "A_ATTRIBUTE_DEFINITION_DATE_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFs, stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_stagedOrder, stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_orderStaged, &stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFOrder, "reqif", "A_ATTRIBUTE_DEFINITION_ENUMERATION_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFs, stage.A_ATTRIBUTE_DEFINITION_INTEGER_REF_stagedOrder, stage.A_ATTRIBUTE_DEFINITION_INTEGER_REF_orderStaged, &stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFOrder, "reqif", "A_ATTRIBUTE_DEFINITION_INTEGER_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_DEFINITION_REAL_REFs, stage.A_ATTRIBUTE_DEFINITION_REAL_REF_stagedOrder, stage.A_ATTRIBUTE_DEFINITION_REAL_REF_orderStaged, &stage.A_ATTRIBUTE_DEFINITION_REAL_REFOrder, "reqif", "A_ATTRIBUTE_DEFINITION_REAL_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_DEFINITION_STRING_REFs, stage.A_ATTRIBUTE_DEFINITION_STRING_REF_stagedOrder, stage.A_ATTRIBUTE_DEFINITION_STRING_REF_orderStaged, &stage.A_ATTRIBUTE_DEFINITION_STRING_REFOrder, "reqif", "A_ATTRIBUTE_DEFINITION_STRING_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_DEFINITION_XHTML_REFs, stage.A_ATTRIBUTE_DEFINITION_XHTML_REF_stagedOrder, stage.A_ATTRIBUTE_DEFINITION_XHTML_REF_orderStaged, &stage.A_ATTRIBUTE_DEFINITION_XHTML_REFOrder, "reqif", "A_ATTRIBUTE_DEFINITION_XHTML_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_BOOLEANs, stage.A_ATTRIBUTE_VALUE_BOOLEAN_stagedOrder, stage.A_ATTRIBUTE_VALUE_BOOLEAN_orderStaged, &stage.A_ATTRIBUTE_VALUE_BOOLEANOrder, "reqif", "A_ATTRIBUTE_VALUE_BOOLEAN", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_DATEs, stage.A_ATTRIBUTE_VALUE_DATE_stagedOrder, stage.A_ATTRIBUTE_VALUE_DATE_orderStaged, &stage.A_ATTRIBUTE_VALUE_DATEOrder, "reqif", "A_ATTRIBUTE_VALUE_DATE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_ENUMERATIONs, stage.A_ATTRIBUTE_VALUE_ENUMERATION_stagedOrder, stage.A_ATTRIBUTE_VALUE_ENUMERATION_orderStaged, &stage.A_ATTRIBUTE_VALUE_ENUMERATIONOrder, "reqif", "A_ATTRIBUTE_VALUE_ENUMERATION", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_INTEGERs, stage.A_ATTRIBUTE_VALUE_INTEGER_stagedOrder, stage.A_ATTRIBUTE_VALUE_INTEGER_orderStaged, &stage.A_ATTRIBUTE_VALUE_INTEGEROrder, "reqif", "A_ATTRIBUTE_VALUE_INTEGER", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_REALs, stage.A_ATTRIBUTE_VALUE_REAL_stagedOrder, stage.A_ATTRIBUTE_VALUE_REAL_orderStaged, &stage.A_ATTRIBUTE_VALUE_REALOrder, "reqif", "A_ATTRIBUTE_VALUE_REAL", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_STRINGs, stage.A_ATTRIBUTE_VALUE_STRING_stagedOrder, stage.A_ATTRIBUTE_VALUE_STRING_orderStaged, &stage.A_ATTRIBUTE_VALUE_STRINGOrder, "reqif", "A_ATTRIBUTE_VALUE_STRING", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_XHTMLs, stage.A_ATTRIBUTE_VALUE_XHTML_stagedOrder, stage.A_ATTRIBUTE_VALUE_XHTML_orderStaged, &stage.A_ATTRIBUTE_VALUE_XHTMLOrder, "reqif", "A_ATTRIBUTE_VALUE_XHTML", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ATTRIBUTE_VALUE_XHTML_1s, stage.A_ATTRIBUTE_VALUE_XHTML_1_stagedOrder, stage.A_ATTRIBUTE_VALUE_XHTML_1_orderStaged, &stage.A_ATTRIBUTE_VALUE_XHTML_1Order, "reqif", "A_ATTRIBUTE_VALUE_XHTML_1", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_CHILDRENs, stage.A_CHILDREN_stagedOrder, stage.A_CHILDREN_orderStaged, &stage.A_CHILDRENOrder, "reqif", "A_CHILDREN", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_CORE_CONTENTs, stage.A_CORE_CONTENT_stagedOrder, stage.A_CORE_CONTENT_orderStaged, &stage.A_CORE_CONTENTOrder, "reqif", "A_CORE_CONTENT", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPESs, stage.A_DATATYPES_stagedOrder, stage.A_DATATYPES_orderStaged, &stage.A_DATATYPESOrder, "reqif", "A_DATATYPES", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPE_DEFINITION_BOOLEAN_REFs, stage.A_DATATYPE_DEFINITION_BOOLEAN_REF_stagedOrder, stage.A_DATATYPE_DEFINITION_BOOLEAN_REF_orderStaged, &stage.A_DATATYPE_DEFINITION_BOOLEAN_REFOrder, "reqif", "A_DATATYPE_DEFINITION_BOOLEAN_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPE_DEFINITION_DATE_REFs, stage.A_DATATYPE_DEFINITION_DATE_REF_stagedOrder, stage.A_DATATYPE_DEFINITION_DATE_REF_orderStaged, &stage.A_DATATYPE_DEFINITION_DATE_REFOrder, "reqif", "A_DATATYPE_DEFINITION_DATE_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPE_DEFINITION_ENUMERATION_REFs, stage.A_DATATYPE_DEFINITION_ENUMERATION_REF_stagedOrder, stage.A_DATATYPE_DEFINITION_ENUMERATION_REF_orderStaged, &stage.A_DATATYPE_DEFINITION_ENUMERATION_REFOrder, "reqif", "A_DATATYPE_DEFINITION_ENUMERATION_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPE_DEFINITION_INTEGER_REFs, stage.A_DATATYPE_DEFINITION_INTEGER_REF_stagedOrder, stage.A_DATATYPE_DEFINITION_INTEGER_REF_orderStaged, &stage.A_DATATYPE_DEFINITION_INTEGER_REFOrder, "reqif", "A_DATATYPE_DEFINITION_INTEGER_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPE_DEFINITION_REAL_REFs, stage.A_DATATYPE_DEFINITION_REAL_REF_stagedOrder, stage.A_DATATYPE_DEFINITION_REAL_REF_orderStaged, &stage.A_DATATYPE_DEFINITION_REAL_REFOrder, "reqif", "A_DATATYPE_DEFINITION_REAL_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPE_DEFINITION_STRING_REFs, stage.A_DATATYPE_DEFINITION_STRING_REF_stagedOrder, stage.A_DATATYPE_DEFINITION_STRING_REF_orderStaged, &stage.A_DATATYPE_DEFINITION_STRING_REFOrder, "reqif", "A_DATATYPE_DEFINITION_STRING_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_DATATYPE_DEFINITION_XHTML_REFs, stage.A_DATATYPE_DEFINITION_XHTML_REF_stagedOrder, stage.A_DATATYPE_DEFINITION_XHTML_REF_orderStaged, &stage.A_DATATYPE_DEFINITION_XHTML_REFOrder, "reqif", "A_DATATYPE_DEFINITION_XHTML_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_EDITABLE_ATTSs, stage.A_EDITABLE_ATTS_stagedOrder, stage.A_EDITABLE_ATTS_orderStaged, &stage.A_EDITABLE_ATTSOrder, "reqif", "A_EDITABLE_ATTS", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_ENUM_VALUE_REFs, stage.A_ENUM_VALUE_REF_stagedOrder, stage.A_ENUM_VALUE_REF_orderStaged, &stage.A_ENUM_VALUE_REFOrder, "reqif", "A_ENUM_VALUE_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_OBJECTs, stage.A_OBJECT_stagedOrder, stage.A_OBJECT_orderStaged, &stage.A_OBJECTOrder, "reqif", "A_OBJECT", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_PROPERTIESs, stage.A_PROPERTIES_stagedOrder, stage.A_PROPERTIES_orderStaged, &stage.A_PROPERTIESOrder, "reqif", "A_PROPERTIES", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_RELATION_GROUP_TYPE_REFs, stage.A_RELATION_GROUP_TYPE_REF_stagedOrder, stage.A_RELATION_GROUP_TYPE_REF_orderStaged, &stage.A_RELATION_GROUP_TYPE_REFOrder, "reqif", "A_RELATION_GROUP_TYPE_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SOURCE_1s, stage.A_SOURCE_1_stagedOrder, stage.A_SOURCE_1_orderStaged, &stage.A_SOURCE_1Order, "reqif", "A_SOURCE_1", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SOURCE_SPECIFICATION_1s, stage.A_SOURCE_SPECIFICATION_1_stagedOrder, stage.A_SOURCE_SPECIFICATION_1_orderStaged, &stage.A_SOURCE_SPECIFICATION_1Order, "reqif", "A_SOURCE_SPECIFICATION_1", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPECIFICATIONSs, stage.A_SPECIFICATIONS_stagedOrder, stage.A_SPECIFICATIONS_orderStaged, &stage.A_SPECIFICATIONSOrder, "reqif", "A_SPECIFICATIONS", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPECIFICATION_TYPE_REFs, stage.A_SPECIFICATION_TYPE_REF_stagedOrder, stage.A_SPECIFICATION_TYPE_REF_orderStaged, &stage.A_SPECIFICATION_TYPE_REFOrder, "reqif", "A_SPECIFICATION_TYPE_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPECIFIED_VALUESs, stage.A_SPECIFIED_VALUES_stagedOrder, stage.A_SPECIFIED_VALUES_orderStaged, &stage.A_SPECIFIED_VALUESOrder, "reqif", "A_SPECIFIED_VALUES", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_ATTRIBUTESs, stage.A_SPEC_ATTRIBUTES_stagedOrder, stage.A_SPEC_ATTRIBUTES_orderStaged, &stage.A_SPEC_ATTRIBUTESOrder, "reqif", "A_SPEC_ATTRIBUTES", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_OBJECTSs, stage.A_SPEC_OBJECTS_stagedOrder, stage.A_SPEC_OBJECTS_orderStaged, &stage.A_SPEC_OBJECTSOrder, "reqif", "A_SPEC_OBJECTS", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_OBJECT_TYPE_REFs, stage.A_SPEC_OBJECT_TYPE_REF_stagedOrder, stage.A_SPEC_OBJECT_TYPE_REF_orderStaged, &stage.A_SPEC_OBJECT_TYPE_REFOrder, "reqif", "A_SPEC_OBJECT_TYPE_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_RELATIONSs, stage.A_SPEC_RELATIONS_stagedOrder, stage.A_SPEC_RELATIONS_orderStaged, &stage.A_SPEC_RELATIONSOrder, "reqif", "A_SPEC_RELATIONS", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_RELATION_GROUPSs, stage.A_SPEC_RELATION_GROUPS_stagedOrder, stage.A_SPEC_RELATION_GROUPS_orderStaged, &stage.A_SPEC_RELATION_GROUPSOrder, "reqif", "A_SPEC_RELATION_GROUPS", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_RELATION_REFs, stage.A_SPEC_RELATION_REF_stagedOrder, stage.A_SPEC_RELATION_REF_orderStaged, &stage.A_SPEC_RELATION_REFOrder, "reqif", "A_SPEC_RELATION_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_RELATION_TYPE_REFs, stage.A_SPEC_RELATION_TYPE_REF_stagedOrder, stage.A_SPEC_RELATION_TYPE_REF_orderStaged, &stage.A_SPEC_RELATION_TYPE_REFOrder, "reqif", "A_SPEC_RELATION_TYPE_REF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_SPEC_TYPESs, stage.A_SPEC_TYPES_stagedOrder, stage.A_SPEC_TYPES_orderStaged, &stage.A_SPEC_TYPESOrder, "reqif", "A_SPEC_TYPES", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_THE_HEADERs, stage.A_THE_HEADER_stagedOrder, stage.A_THE_HEADER_orderStaged, &stage.A_THE_HEADEROrder, "reqif", "A_THE_HEADER", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.A_TOOL_EXTENSIONSs, stage.A_TOOL_EXTENSIONS_stagedOrder, stage.A_TOOL_EXTENSIONS_orderStaged, &stage.A_TOOL_EXTENSIONSOrder, "reqif", "A_TOOL_EXTENSIONS", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DATATYPE_DEFINITION_BOOLEANs, stage.DATATYPE_DEFINITION_BOOLEAN_stagedOrder, stage.DATATYPE_DEFINITION_BOOLEAN_orderStaged, &stage.DATATYPE_DEFINITION_BOOLEANOrder, "reqif", "DATATYPE_DEFINITION_BOOLEAN", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DATATYPE_DEFINITION_DATEs, stage.DATATYPE_DEFINITION_DATE_stagedOrder, stage.DATATYPE_DEFINITION_DATE_orderStaged, &stage.DATATYPE_DEFINITION_DATEOrder, "reqif", "DATATYPE_DEFINITION_DATE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DATATYPE_DEFINITION_ENUMERATIONs, stage.DATATYPE_DEFINITION_ENUMERATION_stagedOrder, stage.DATATYPE_DEFINITION_ENUMERATION_orderStaged, &stage.DATATYPE_DEFINITION_ENUMERATIONOrder, "reqif", "DATATYPE_DEFINITION_ENUMERATION", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DATATYPE_DEFINITION_INTEGERs, stage.DATATYPE_DEFINITION_INTEGER_stagedOrder, stage.DATATYPE_DEFINITION_INTEGER_orderStaged, &stage.DATATYPE_DEFINITION_INTEGEROrder, "reqif", "DATATYPE_DEFINITION_INTEGER", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DATATYPE_DEFINITION_REALs, stage.DATATYPE_DEFINITION_REAL_stagedOrder, stage.DATATYPE_DEFINITION_REAL_orderStaged, &stage.DATATYPE_DEFINITION_REALOrder, "reqif", "DATATYPE_DEFINITION_REAL", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DATATYPE_DEFINITION_STRINGs, stage.DATATYPE_DEFINITION_STRING_stagedOrder, stage.DATATYPE_DEFINITION_STRING_orderStaged, &stage.DATATYPE_DEFINITION_STRINGOrder, "reqif", "DATATYPE_DEFINITION_STRING", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.DATATYPE_DEFINITION_XHTMLs, stage.DATATYPE_DEFINITION_XHTML_stagedOrder, stage.DATATYPE_DEFINITION_XHTML_orderStaged, &stage.DATATYPE_DEFINITION_XHTMLOrder, "reqif", "DATATYPE_DEFINITION_XHTML", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EMBEDDED_VALUEs, stage.EMBEDDED_VALUE_stagedOrder, stage.EMBEDDED_VALUE_orderStaged, &stage.EMBEDDED_VALUEOrder, "reqif", "EMBEDDED_VALUE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ENUM_VALUEs, stage.ENUM_VALUE_stagedOrder, stage.ENUM_VALUE_orderStaged, &stage.ENUM_VALUEOrder, "reqif", "ENUM_VALUE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EmbeddedJpgImages, stage.EmbeddedJpgImage_stagedOrder, stage.EmbeddedJpgImage_orderStaged, &stage.EmbeddedJpgImageOrder, "reqif", "EmbeddedJpgImage", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EmbeddedPngImages, stage.EmbeddedPngImage_stagedOrder, stage.EmbeddedPngImage_orderStaged, &stage.EmbeddedPngImageOrder, "reqif", "EmbeddedPngImage", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EmbeddedSvgImages, stage.EmbeddedSvgImage_stagedOrder, stage.EmbeddedSvgImage_orderStaged, &stage.EmbeddedSvgImageOrder, "reqif", "EmbeddedSvgImage", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Kills, stage.Kill_stagedOrder, stage.Kill_orderStaged, &stage.KillOrder, "reqif", "Kill", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Map_identifier_bools, stage.Map_identifier_bool_stagedOrder, stage.Map_identifier_bool_orderStaged, &stage.Map_identifier_boolOrder, "reqif", "Map_identifier_bool", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RELATION_GROUPs, stage.RELATION_GROUP_stagedOrder, stage.RELATION_GROUP_orderStaged, &stage.RELATION_GROUPOrder, "reqif", "RELATION_GROUP", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RELATION_GROUP_TYPEs, stage.RELATION_GROUP_TYPE_stagedOrder, stage.RELATION_GROUP_TYPE_orderStaged, &stage.RELATION_GROUP_TYPEOrder, "reqif", "RELATION_GROUP_TYPE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.REQ_IFs, stage.REQ_IF_stagedOrder, stage.REQ_IF_orderStaged, &stage.REQ_IFOrder, "reqif", "REQ_IF", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.REQ_IF_CONTENTs, stage.REQ_IF_CONTENT_stagedOrder, stage.REQ_IF_CONTENT_orderStaged, &stage.REQ_IF_CONTENTOrder, "reqif", "REQ_IF_CONTENT", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.REQ_IF_HEADERs, stage.REQ_IF_HEADER_stagedOrder, stage.REQ_IF_HEADER_orderStaged, &stage.REQ_IF_HEADEROrder, "reqif", "REQ_IF_HEADER", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.REQ_IF_TOOL_EXTENSIONs, stage.REQ_IF_TOOL_EXTENSION_stagedOrder, stage.REQ_IF_TOOL_EXTENSION_orderStaged, &stage.REQ_IF_TOOL_EXTENSIONOrder, "reqif", "REQ_IF_TOOL_EXTENSION", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPECIFICATIONs, stage.SPECIFICATION_stagedOrder, stage.SPECIFICATION_orderStaged, &stage.SPECIFICATIONOrder, "reqif", "SPECIFICATION", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPECIFICATION_Renderings, stage.SPECIFICATION_Rendering_stagedOrder, stage.SPECIFICATION_Rendering_orderStaged, &stage.SPECIFICATION_RenderingOrder, "reqif", "SPECIFICATION_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPECIFICATION_TYPEs, stage.SPECIFICATION_TYPE_stagedOrder, stage.SPECIFICATION_TYPE_orderStaged, &stage.SPECIFICATION_TYPEOrder, "reqif", "SPECIFICATION_TYPE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPEC_HIERARCHYs, stage.SPEC_HIERARCHY_stagedOrder, stage.SPEC_HIERARCHY_orderStaged, &stage.SPEC_HIERARCHYOrder, "reqif", "SPEC_HIERARCHY", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPEC_OBJECTs, stage.SPEC_OBJECT_stagedOrder, stage.SPEC_OBJECT_orderStaged, &stage.SPEC_OBJECTOrder, "reqif", "SPEC_OBJECT", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPEC_OBJECT_TYPEs, stage.SPEC_OBJECT_TYPE_stagedOrder, stage.SPEC_OBJECT_TYPE_orderStaged, &stage.SPEC_OBJECT_TYPEOrder, "reqif", "SPEC_OBJECT_TYPE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPEC_OBJECT_TYPE_Renderings, stage.SPEC_OBJECT_TYPE_Rendering_stagedOrder, stage.SPEC_OBJECT_TYPE_Rendering_orderStaged, &stage.SPEC_OBJECT_TYPE_RenderingOrder, "reqif", "SPEC_OBJECT_TYPE_Rendering", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPEC_RELATIONs, stage.SPEC_RELATION_stagedOrder, stage.SPEC_RELATION_orderStaged, &stage.SPEC_RELATIONOrder, "reqif", "SPEC_RELATION", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SPEC_RELATION_TYPEs, stage.SPEC_RELATION_TYPE_stagedOrder, stage.SPEC_RELATION_TYPE_orderStaged, &stage.SPEC_RELATION_TYPEOrder, "reqif", "SPEC_RELATION_TYPE", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StaticWebSites, stage.StaticWebSite_stagedOrder, stage.StaticWebSite_orderStaged, &stage.StaticWebSiteOrder, "reqif", "StaticWebSite", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StaticWebSiteChapters, stage.StaticWebSiteChapter_stagedOrder, stage.StaticWebSiteChapter_orderStaged, &stage.StaticWebSiteChapterOrder, "reqif", "StaticWebSiteChapter", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StaticWebSiteGeneratedImages, stage.StaticWebSiteGeneratedImage_stagedOrder, stage.StaticWebSiteGeneratedImage_orderStaged, &stage.StaticWebSiteGeneratedImageOrder, "reqif", "StaticWebSiteGeneratedImage", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StaticWebSiteImages, stage.StaticWebSiteImage_stagedOrder, stage.StaticWebSiteImage_orderStaged, &stage.StaticWebSiteImageOrder, "reqif", "StaticWebSiteImage", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StaticWebSiteParagraphs, stage.StaticWebSiteParagraph_stagedOrder, stage.StaticWebSiteParagraph_orderStaged, &stage.StaticWebSiteParagraphOrder, "reqif", "StaticWebSiteParagraph", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.XHTML_CONTENTs, stage.XHTML_CONTENT_stagedOrder, stage.XHTML_CONTENT_orderStaged, &stage.XHTML_CONTENTOrder, "reqif", "XHTML_CONTENT", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.ALTERNATIVE_IDOrder = __gong__recomputeOrder(stage.ALTERNATIVE_ID_stagedOrder)
+	stage.ALTERNATIVE_IDOrder = __gong__recomputeOrder(stage, stage.ALTERNATIVE_ID_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_BOOLEANOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_BOOLEAN_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_BOOLEANOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_BOOLEAN_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_BOOLEAN_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_BOOLEAN_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_BOOLEAN_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_BOOLEAN_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_DATEOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_DATE_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_DATEOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_DATE_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_DATE_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_DATE_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_DATE_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_DATE_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_ENUMERATIONOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_ENUMERATION_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_ENUMERATIONOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_ENUMERATION_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_ENUMERATION_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_ENUMERATION_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_ENUMERATION_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_ENUMERATION_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_INTEGEROrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_INTEGER_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_INTEGEROrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_INTEGER_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_INTEGER_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_INTEGER_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_INTEGER_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_INTEGER_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_REALOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_REAL_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_REALOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_REAL_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_REAL_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_REAL_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_REAL_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_REAL_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_STRINGOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_STRING_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_STRINGOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_STRING_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_STRING_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_STRING_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_STRING_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_STRING_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_XHTMLOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_XHTML_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_XHTMLOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_XHTML_stagedOrder)
 
-	stage.ATTRIBUTE_DEFINITION_XHTML_RenderingOrder = __gong__recomputeOrder(stage.ATTRIBUTE_DEFINITION_XHTML_Rendering_stagedOrder)
+	stage.ATTRIBUTE_DEFINITION_XHTML_RenderingOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_DEFINITION_XHTML_Rendering_stagedOrder)
 
-	stage.ATTRIBUTE_VALUE_BOOLEANOrder = __gong__recomputeOrder(stage.ATTRIBUTE_VALUE_BOOLEAN_stagedOrder)
+	stage.ATTRIBUTE_VALUE_BOOLEANOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_VALUE_BOOLEAN_stagedOrder)
 
-	stage.ATTRIBUTE_VALUE_DATEOrder = __gong__recomputeOrder(stage.ATTRIBUTE_VALUE_DATE_stagedOrder)
+	stage.ATTRIBUTE_VALUE_DATEOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_VALUE_DATE_stagedOrder)
 
-	stage.ATTRIBUTE_VALUE_ENUMERATIONOrder = __gong__recomputeOrder(stage.ATTRIBUTE_VALUE_ENUMERATION_stagedOrder)
+	stage.ATTRIBUTE_VALUE_ENUMERATIONOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_VALUE_ENUMERATION_stagedOrder)
 
-	stage.ATTRIBUTE_VALUE_INTEGEROrder = __gong__recomputeOrder(stage.ATTRIBUTE_VALUE_INTEGER_stagedOrder)
+	stage.ATTRIBUTE_VALUE_INTEGEROrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_VALUE_INTEGER_stagedOrder)
 
-	stage.ATTRIBUTE_VALUE_REALOrder = __gong__recomputeOrder(stage.ATTRIBUTE_VALUE_REAL_stagedOrder)
+	stage.ATTRIBUTE_VALUE_REALOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_VALUE_REAL_stagedOrder)
 
-	stage.ATTRIBUTE_VALUE_STRINGOrder = __gong__recomputeOrder(stage.ATTRIBUTE_VALUE_STRING_stagedOrder)
+	stage.ATTRIBUTE_VALUE_STRINGOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_VALUE_STRING_stagedOrder)
 
-	stage.ATTRIBUTE_VALUE_XHTMLOrder = __gong__recomputeOrder(stage.ATTRIBUTE_VALUE_XHTML_stagedOrder)
+	stage.ATTRIBUTE_VALUE_XHTMLOrder = __gong__recomputeOrder(stage, stage.ATTRIBUTE_VALUE_XHTML_stagedOrder)
 
-	stage.A_ALTERNATIVE_IDOrder = __gong__recomputeOrder(stage.A_ALTERNATIVE_ID_stagedOrder)
+	stage.A_ALTERNATIVE_IDOrder = __gong__recomputeOrder(stage, stage.A_ALTERNATIVE_ID_stagedOrder)
 
-	stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_stagedOrder)
+	stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_stagedOrder)
 
-	stage.A_ATTRIBUTE_DEFINITION_DATE_REFOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_DEFINITION_DATE_REF_stagedOrder)
+	stage.A_ATTRIBUTE_DEFINITION_DATE_REFOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_DEFINITION_DATE_REF_stagedOrder)
 
-	stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_stagedOrder)
+	stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_stagedOrder)
 
-	stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_DEFINITION_INTEGER_REF_stagedOrder)
+	stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_DEFINITION_INTEGER_REF_stagedOrder)
 
-	stage.A_ATTRIBUTE_DEFINITION_REAL_REFOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_DEFINITION_REAL_REF_stagedOrder)
+	stage.A_ATTRIBUTE_DEFINITION_REAL_REFOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_DEFINITION_REAL_REF_stagedOrder)
 
-	stage.A_ATTRIBUTE_DEFINITION_STRING_REFOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_DEFINITION_STRING_REF_stagedOrder)
+	stage.A_ATTRIBUTE_DEFINITION_STRING_REFOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_DEFINITION_STRING_REF_stagedOrder)
 
-	stage.A_ATTRIBUTE_DEFINITION_XHTML_REFOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_DEFINITION_XHTML_REF_stagedOrder)
+	stage.A_ATTRIBUTE_DEFINITION_XHTML_REFOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_DEFINITION_XHTML_REF_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_BOOLEANOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_BOOLEAN_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_BOOLEANOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_BOOLEAN_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_DATEOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_DATE_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_DATEOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_DATE_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_ENUMERATIONOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_ENUMERATION_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_ENUMERATIONOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_ENUMERATION_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_INTEGEROrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_INTEGER_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_INTEGEROrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_INTEGER_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_REALOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_REAL_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_REALOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_REAL_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_STRINGOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_STRING_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_STRINGOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_STRING_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_XHTMLOrder = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_XHTML_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_XHTMLOrder = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_XHTML_stagedOrder)
 
-	stage.A_ATTRIBUTE_VALUE_XHTML_1Order = __gong__recomputeOrder(stage.A_ATTRIBUTE_VALUE_XHTML_1_stagedOrder)
+	stage.A_ATTRIBUTE_VALUE_XHTML_1Order = __gong__recomputeOrder(stage, stage.A_ATTRIBUTE_VALUE_XHTML_1_stagedOrder)
 
-	stage.A_CHILDRENOrder = __gong__recomputeOrder(stage.A_CHILDREN_stagedOrder)
+	stage.A_CHILDRENOrder = __gong__recomputeOrder(stage, stage.A_CHILDREN_stagedOrder)
 
-	stage.A_CORE_CONTENTOrder = __gong__recomputeOrder(stage.A_CORE_CONTENT_stagedOrder)
+	stage.A_CORE_CONTENTOrder = __gong__recomputeOrder(stage, stage.A_CORE_CONTENT_stagedOrder)
 
-	stage.A_DATATYPESOrder = __gong__recomputeOrder(stage.A_DATATYPES_stagedOrder)
+	stage.A_DATATYPESOrder = __gong__recomputeOrder(stage, stage.A_DATATYPES_stagedOrder)
 
-	stage.A_DATATYPE_DEFINITION_BOOLEAN_REFOrder = __gong__recomputeOrder(stage.A_DATATYPE_DEFINITION_BOOLEAN_REF_stagedOrder)
+	stage.A_DATATYPE_DEFINITION_BOOLEAN_REFOrder = __gong__recomputeOrder(stage, stage.A_DATATYPE_DEFINITION_BOOLEAN_REF_stagedOrder)
 
-	stage.A_DATATYPE_DEFINITION_DATE_REFOrder = __gong__recomputeOrder(stage.A_DATATYPE_DEFINITION_DATE_REF_stagedOrder)
+	stage.A_DATATYPE_DEFINITION_DATE_REFOrder = __gong__recomputeOrder(stage, stage.A_DATATYPE_DEFINITION_DATE_REF_stagedOrder)
 
-	stage.A_DATATYPE_DEFINITION_ENUMERATION_REFOrder = __gong__recomputeOrder(stage.A_DATATYPE_DEFINITION_ENUMERATION_REF_stagedOrder)
+	stage.A_DATATYPE_DEFINITION_ENUMERATION_REFOrder = __gong__recomputeOrder(stage, stage.A_DATATYPE_DEFINITION_ENUMERATION_REF_stagedOrder)
 
-	stage.A_DATATYPE_DEFINITION_INTEGER_REFOrder = __gong__recomputeOrder(stage.A_DATATYPE_DEFINITION_INTEGER_REF_stagedOrder)
+	stage.A_DATATYPE_DEFINITION_INTEGER_REFOrder = __gong__recomputeOrder(stage, stage.A_DATATYPE_DEFINITION_INTEGER_REF_stagedOrder)
 
-	stage.A_DATATYPE_DEFINITION_REAL_REFOrder = __gong__recomputeOrder(stage.A_DATATYPE_DEFINITION_REAL_REF_stagedOrder)
+	stage.A_DATATYPE_DEFINITION_REAL_REFOrder = __gong__recomputeOrder(stage, stage.A_DATATYPE_DEFINITION_REAL_REF_stagedOrder)
 
-	stage.A_DATATYPE_DEFINITION_STRING_REFOrder = __gong__recomputeOrder(stage.A_DATATYPE_DEFINITION_STRING_REF_stagedOrder)
+	stage.A_DATATYPE_DEFINITION_STRING_REFOrder = __gong__recomputeOrder(stage, stage.A_DATATYPE_DEFINITION_STRING_REF_stagedOrder)
 
-	stage.A_DATATYPE_DEFINITION_XHTML_REFOrder = __gong__recomputeOrder(stage.A_DATATYPE_DEFINITION_XHTML_REF_stagedOrder)
+	stage.A_DATATYPE_DEFINITION_XHTML_REFOrder = __gong__recomputeOrder(stage, stage.A_DATATYPE_DEFINITION_XHTML_REF_stagedOrder)
 
-	stage.A_EDITABLE_ATTSOrder = __gong__recomputeOrder(stage.A_EDITABLE_ATTS_stagedOrder)
+	stage.A_EDITABLE_ATTSOrder = __gong__recomputeOrder(stage, stage.A_EDITABLE_ATTS_stagedOrder)
 
-	stage.A_ENUM_VALUE_REFOrder = __gong__recomputeOrder(stage.A_ENUM_VALUE_REF_stagedOrder)
+	stage.A_ENUM_VALUE_REFOrder = __gong__recomputeOrder(stage, stage.A_ENUM_VALUE_REF_stagedOrder)
 
-	stage.A_OBJECTOrder = __gong__recomputeOrder(stage.A_OBJECT_stagedOrder)
+	stage.A_OBJECTOrder = __gong__recomputeOrder(stage, stage.A_OBJECT_stagedOrder)
 
-	stage.A_PROPERTIESOrder = __gong__recomputeOrder(stage.A_PROPERTIES_stagedOrder)
+	stage.A_PROPERTIESOrder = __gong__recomputeOrder(stage, stage.A_PROPERTIES_stagedOrder)
 
-	stage.A_RELATION_GROUP_TYPE_REFOrder = __gong__recomputeOrder(stage.A_RELATION_GROUP_TYPE_REF_stagedOrder)
+	stage.A_RELATION_GROUP_TYPE_REFOrder = __gong__recomputeOrder(stage, stage.A_RELATION_GROUP_TYPE_REF_stagedOrder)
 
-	stage.A_SOURCE_1Order = __gong__recomputeOrder(stage.A_SOURCE_1_stagedOrder)
+	stage.A_SOURCE_1Order = __gong__recomputeOrder(stage, stage.A_SOURCE_1_stagedOrder)
 
-	stage.A_SOURCE_SPECIFICATION_1Order = __gong__recomputeOrder(stage.A_SOURCE_SPECIFICATION_1_stagedOrder)
+	stage.A_SOURCE_SPECIFICATION_1Order = __gong__recomputeOrder(stage, stage.A_SOURCE_SPECIFICATION_1_stagedOrder)
 
-	stage.A_SPECIFICATIONSOrder = __gong__recomputeOrder(stage.A_SPECIFICATIONS_stagedOrder)
+	stage.A_SPECIFICATIONSOrder = __gong__recomputeOrder(stage, stage.A_SPECIFICATIONS_stagedOrder)
 
-	stage.A_SPECIFICATION_TYPE_REFOrder = __gong__recomputeOrder(stage.A_SPECIFICATION_TYPE_REF_stagedOrder)
+	stage.A_SPECIFICATION_TYPE_REFOrder = __gong__recomputeOrder(stage, stage.A_SPECIFICATION_TYPE_REF_stagedOrder)
 
-	stage.A_SPECIFIED_VALUESOrder = __gong__recomputeOrder(stage.A_SPECIFIED_VALUES_stagedOrder)
+	stage.A_SPECIFIED_VALUESOrder = __gong__recomputeOrder(stage, stage.A_SPECIFIED_VALUES_stagedOrder)
 
-	stage.A_SPEC_ATTRIBUTESOrder = __gong__recomputeOrder(stage.A_SPEC_ATTRIBUTES_stagedOrder)
+	stage.A_SPEC_ATTRIBUTESOrder = __gong__recomputeOrder(stage, stage.A_SPEC_ATTRIBUTES_stagedOrder)
 
-	stage.A_SPEC_OBJECTSOrder = __gong__recomputeOrder(stage.A_SPEC_OBJECTS_stagedOrder)
+	stage.A_SPEC_OBJECTSOrder = __gong__recomputeOrder(stage, stage.A_SPEC_OBJECTS_stagedOrder)
 
-	stage.A_SPEC_OBJECT_TYPE_REFOrder = __gong__recomputeOrder(stage.A_SPEC_OBJECT_TYPE_REF_stagedOrder)
+	stage.A_SPEC_OBJECT_TYPE_REFOrder = __gong__recomputeOrder(stage, stage.A_SPEC_OBJECT_TYPE_REF_stagedOrder)
 
-	stage.A_SPEC_RELATIONSOrder = __gong__recomputeOrder(stage.A_SPEC_RELATIONS_stagedOrder)
+	stage.A_SPEC_RELATIONSOrder = __gong__recomputeOrder(stage, stage.A_SPEC_RELATIONS_stagedOrder)
 
-	stage.A_SPEC_RELATION_GROUPSOrder = __gong__recomputeOrder(stage.A_SPEC_RELATION_GROUPS_stagedOrder)
+	stage.A_SPEC_RELATION_GROUPSOrder = __gong__recomputeOrder(stage, stage.A_SPEC_RELATION_GROUPS_stagedOrder)
 
-	stage.A_SPEC_RELATION_REFOrder = __gong__recomputeOrder(stage.A_SPEC_RELATION_REF_stagedOrder)
+	stage.A_SPEC_RELATION_REFOrder = __gong__recomputeOrder(stage, stage.A_SPEC_RELATION_REF_stagedOrder)
 
-	stage.A_SPEC_RELATION_TYPE_REFOrder = __gong__recomputeOrder(stage.A_SPEC_RELATION_TYPE_REF_stagedOrder)
+	stage.A_SPEC_RELATION_TYPE_REFOrder = __gong__recomputeOrder(stage, stage.A_SPEC_RELATION_TYPE_REF_stagedOrder)
 
-	stage.A_SPEC_TYPESOrder = __gong__recomputeOrder(stage.A_SPEC_TYPES_stagedOrder)
+	stage.A_SPEC_TYPESOrder = __gong__recomputeOrder(stage, stage.A_SPEC_TYPES_stagedOrder)
 
-	stage.A_THE_HEADEROrder = __gong__recomputeOrder(stage.A_THE_HEADER_stagedOrder)
+	stage.A_THE_HEADEROrder = __gong__recomputeOrder(stage, stage.A_THE_HEADER_stagedOrder)
 
-	stage.A_TOOL_EXTENSIONSOrder = __gong__recomputeOrder(stage.A_TOOL_EXTENSIONS_stagedOrder)
+	stage.A_TOOL_EXTENSIONSOrder = __gong__recomputeOrder(stage, stage.A_TOOL_EXTENSIONS_stagedOrder)
 
-	stage.DATATYPE_DEFINITION_BOOLEANOrder = __gong__recomputeOrder(stage.DATATYPE_DEFINITION_BOOLEAN_stagedOrder)
+	stage.DATATYPE_DEFINITION_BOOLEANOrder = __gong__recomputeOrder(stage, stage.DATATYPE_DEFINITION_BOOLEAN_stagedOrder)
 
-	stage.DATATYPE_DEFINITION_DATEOrder = __gong__recomputeOrder(stage.DATATYPE_DEFINITION_DATE_stagedOrder)
+	stage.DATATYPE_DEFINITION_DATEOrder = __gong__recomputeOrder(stage, stage.DATATYPE_DEFINITION_DATE_stagedOrder)
 
-	stage.DATATYPE_DEFINITION_ENUMERATIONOrder = __gong__recomputeOrder(stage.DATATYPE_DEFINITION_ENUMERATION_stagedOrder)
+	stage.DATATYPE_DEFINITION_ENUMERATIONOrder = __gong__recomputeOrder(stage, stage.DATATYPE_DEFINITION_ENUMERATION_stagedOrder)
 
-	stage.DATATYPE_DEFINITION_INTEGEROrder = __gong__recomputeOrder(stage.DATATYPE_DEFINITION_INTEGER_stagedOrder)
+	stage.DATATYPE_DEFINITION_INTEGEROrder = __gong__recomputeOrder(stage, stage.DATATYPE_DEFINITION_INTEGER_stagedOrder)
 
-	stage.DATATYPE_DEFINITION_REALOrder = __gong__recomputeOrder(stage.DATATYPE_DEFINITION_REAL_stagedOrder)
+	stage.DATATYPE_DEFINITION_REALOrder = __gong__recomputeOrder(stage, stage.DATATYPE_DEFINITION_REAL_stagedOrder)
 
-	stage.DATATYPE_DEFINITION_STRINGOrder = __gong__recomputeOrder(stage.DATATYPE_DEFINITION_STRING_stagedOrder)
+	stage.DATATYPE_DEFINITION_STRINGOrder = __gong__recomputeOrder(stage, stage.DATATYPE_DEFINITION_STRING_stagedOrder)
 
-	stage.DATATYPE_DEFINITION_XHTMLOrder = __gong__recomputeOrder(stage.DATATYPE_DEFINITION_XHTML_stagedOrder)
+	stage.DATATYPE_DEFINITION_XHTMLOrder = __gong__recomputeOrder(stage, stage.DATATYPE_DEFINITION_XHTML_stagedOrder)
 
-	stage.EMBEDDED_VALUEOrder = __gong__recomputeOrder(stage.EMBEDDED_VALUE_stagedOrder)
+	stage.EMBEDDED_VALUEOrder = __gong__recomputeOrder(stage, stage.EMBEDDED_VALUE_stagedOrder)
 
-	stage.ENUM_VALUEOrder = __gong__recomputeOrder(stage.ENUM_VALUE_stagedOrder)
+	stage.ENUM_VALUEOrder = __gong__recomputeOrder(stage, stage.ENUM_VALUE_stagedOrder)
 
-	stage.EmbeddedJpgImageOrder = __gong__recomputeOrder(stage.EmbeddedJpgImage_stagedOrder)
+	stage.EmbeddedJpgImageOrder = __gong__recomputeOrder(stage, stage.EmbeddedJpgImage_stagedOrder)
 
-	stage.EmbeddedPngImageOrder = __gong__recomputeOrder(stage.EmbeddedPngImage_stagedOrder)
+	stage.EmbeddedPngImageOrder = __gong__recomputeOrder(stage, stage.EmbeddedPngImage_stagedOrder)
 
-	stage.EmbeddedSvgImageOrder = __gong__recomputeOrder(stage.EmbeddedSvgImage_stagedOrder)
+	stage.EmbeddedSvgImageOrder = __gong__recomputeOrder(stage, stage.EmbeddedSvgImage_stagedOrder)
 
-	stage.KillOrder = __gong__recomputeOrder(stage.Kill_stagedOrder)
+	stage.KillOrder = __gong__recomputeOrder(stage, stage.Kill_stagedOrder)
 
-	stage.Map_identifier_boolOrder = __gong__recomputeOrder(stage.Map_identifier_bool_stagedOrder)
+	stage.Map_identifier_boolOrder = __gong__recomputeOrder(stage, stage.Map_identifier_bool_stagedOrder)
 
-	stage.RELATION_GROUPOrder = __gong__recomputeOrder(stage.RELATION_GROUP_stagedOrder)
+	stage.RELATION_GROUPOrder = __gong__recomputeOrder(stage, stage.RELATION_GROUP_stagedOrder)
 
-	stage.RELATION_GROUP_TYPEOrder = __gong__recomputeOrder(stage.RELATION_GROUP_TYPE_stagedOrder)
+	stage.RELATION_GROUP_TYPEOrder = __gong__recomputeOrder(stage, stage.RELATION_GROUP_TYPE_stagedOrder)
 
-	stage.REQ_IFOrder = __gong__recomputeOrder(stage.REQ_IF_stagedOrder)
+	stage.REQ_IFOrder = __gong__recomputeOrder(stage, stage.REQ_IF_stagedOrder)
 
-	stage.REQ_IF_CONTENTOrder = __gong__recomputeOrder(stage.REQ_IF_CONTENT_stagedOrder)
+	stage.REQ_IF_CONTENTOrder = __gong__recomputeOrder(stage, stage.REQ_IF_CONTENT_stagedOrder)
 
-	stage.REQ_IF_HEADEROrder = __gong__recomputeOrder(stage.REQ_IF_HEADER_stagedOrder)
+	stage.REQ_IF_HEADEROrder = __gong__recomputeOrder(stage, stage.REQ_IF_HEADER_stagedOrder)
 
-	stage.REQ_IF_TOOL_EXTENSIONOrder = __gong__recomputeOrder(stage.REQ_IF_TOOL_EXTENSION_stagedOrder)
+	stage.REQ_IF_TOOL_EXTENSIONOrder = __gong__recomputeOrder(stage, stage.REQ_IF_TOOL_EXTENSION_stagedOrder)
 
-	stage.SPECIFICATIONOrder = __gong__recomputeOrder(stage.SPECIFICATION_stagedOrder)
+	stage.SPECIFICATIONOrder = __gong__recomputeOrder(stage, stage.SPECIFICATION_stagedOrder)
 
-	stage.SPECIFICATION_RenderingOrder = __gong__recomputeOrder(stage.SPECIFICATION_Rendering_stagedOrder)
+	stage.SPECIFICATION_RenderingOrder = __gong__recomputeOrder(stage, stage.SPECIFICATION_Rendering_stagedOrder)
 
-	stage.SPECIFICATION_TYPEOrder = __gong__recomputeOrder(stage.SPECIFICATION_TYPE_stagedOrder)
+	stage.SPECIFICATION_TYPEOrder = __gong__recomputeOrder(stage, stage.SPECIFICATION_TYPE_stagedOrder)
 
-	stage.SPEC_HIERARCHYOrder = __gong__recomputeOrder(stage.SPEC_HIERARCHY_stagedOrder)
+	stage.SPEC_HIERARCHYOrder = __gong__recomputeOrder(stage, stage.SPEC_HIERARCHY_stagedOrder)
 
-	stage.SPEC_OBJECTOrder = __gong__recomputeOrder(stage.SPEC_OBJECT_stagedOrder)
+	stage.SPEC_OBJECTOrder = __gong__recomputeOrder(stage, stage.SPEC_OBJECT_stagedOrder)
 
-	stage.SPEC_OBJECT_TYPEOrder = __gong__recomputeOrder(stage.SPEC_OBJECT_TYPE_stagedOrder)
+	stage.SPEC_OBJECT_TYPEOrder = __gong__recomputeOrder(stage, stage.SPEC_OBJECT_TYPE_stagedOrder)
 
-	stage.SPEC_OBJECT_TYPE_RenderingOrder = __gong__recomputeOrder(stage.SPEC_OBJECT_TYPE_Rendering_stagedOrder)
+	stage.SPEC_OBJECT_TYPE_RenderingOrder = __gong__recomputeOrder(stage, stage.SPEC_OBJECT_TYPE_Rendering_stagedOrder)
 
-	stage.SPEC_RELATIONOrder = __gong__recomputeOrder(stage.SPEC_RELATION_stagedOrder)
+	stage.SPEC_RELATIONOrder = __gong__recomputeOrder(stage, stage.SPEC_RELATION_stagedOrder)
 
-	stage.SPEC_RELATION_TYPEOrder = __gong__recomputeOrder(stage.SPEC_RELATION_TYPE_stagedOrder)
+	stage.SPEC_RELATION_TYPEOrder = __gong__recomputeOrder(stage, stage.SPEC_RELATION_TYPE_stagedOrder)
 
-	stage.StaticWebSiteOrder = __gong__recomputeOrder(stage.StaticWebSite_stagedOrder)
+	stage.StaticWebSiteOrder = __gong__recomputeOrder(stage, stage.StaticWebSite_stagedOrder)
 
-	stage.StaticWebSiteChapterOrder = __gong__recomputeOrder(stage.StaticWebSiteChapter_stagedOrder)
+	stage.StaticWebSiteChapterOrder = __gong__recomputeOrder(stage, stage.StaticWebSiteChapter_stagedOrder)
 
-	stage.StaticWebSiteGeneratedImageOrder = __gong__recomputeOrder(stage.StaticWebSiteGeneratedImage_stagedOrder)
+	stage.StaticWebSiteGeneratedImageOrder = __gong__recomputeOrder(stage, stage.StaticWebSiteGeneratedImage_stagedOrder)
 
-	stage.StaticWebSiteImageOrder = __gong__recomputeOrder(stage.StaticWebSiteImage_stagedOrder)
+	stage.StaticWebSiteImageOrder = __gong__recomputeOrder(stage, stage.StaticWebSiteImage_stagedOrder)
 
-	stage.StaticWebSiteParagraphOrder = __gong__recomputeOrder(stage.StaticWebSiteParagraph_stagedOrder)
+	stage.StaticWebSiteParagraphOrder = __gong__recomputeOrder(stage, stage.StaticWebSiteParagraph_stagedOrder)
 
-	stage.XHTML_CONTENTOrder = __gong__recomputeOrder(stage.XHTML_CONTENT_stagedOrder)
+	stage.XHTML_CONTENTOrder = __gong__recomputeOrder(stage, stage.XHTML_CONTENT_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -4361,10 +4826,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -4374,6 +4842,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -4390,6 +4863,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -5435,13 +6001,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -5453,6 +6029,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -5473,7 +6050,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -5587,6 +6170,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -5656,6 +6247,9 @@ func (alternative_id *ALTERNATIVE_ID) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (alternative_id *ALTERNATIVE_ID) GetName() (res string) {
+	if alternative_id == nil {
+		return ""
+	}
 	return alternative_id.Name
 }
 
@@ -5696,6 +6290,9 @@ func (attribute_definition_boolean *ATTRIBUTE_DEFINITION_BOOLEAN) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_boolean *ATTRIBUTE_DEFINITION_BOOLEAN) GetName() (res string) {
+	if attribute_definition_boolean == nil {
+		return ""
+	}
 	return attribute_definition_boolean.Name
 }
 
@@ -5736,6 +6333,9 @@ func (attribute_definition_boolean_rendering *ATTRIBUTE_DEFINITION_BOOLEAN_Rende
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_boolean_rendering *ATTRIBUTE_DEFINITION_BOOLEAN_Rendering) GetName() (res string) {
+	if attribute_definition_boolean_rendering == nil {
+		return ""
+	}
 	return attribute_definition_boolean_rendering.Name
 }
 
@@ -5776,6 +6376,9 @@ func (attribute_definition_date *ATTRIBUTE_DEFINITION_DATE) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_date *ATTRIBUTE_DEFINITION_DATE) GetName() (res string) {
+	if attribute_definition_date == nil {
+		return ""
+	}
 	return attribute_definition_date.Name
 }
 
@@ -5816,6 +6419,9 @@ func (attribute_definition_date_rendering *ATTRIBUTE_DEFINITION_DATE_Rendering) 
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_date_rendering *ATTRIBUTE_DEFINITION_DATE_Rendering) GetName() (res string) {
+	if attribute_definition_date_rendering == nil {
+		return ""
+	}
 	return attribute_definition_date_rendering.Name
 }
 
@@ -5856,6 +6462,9 @@ func (attribute_definition_enumeration *ATTRIBUTE_DEFINITION_ENUMERATION) StageV
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_enumeration *ATTRIBUTE_DEFINITION_ENUMERATION) GetName() (res string) {
+	if attribute_definition_enumeration == nil {
+		return ""
+	}
 	return attribute_definition_enumeration.Name
 }
 
@@ -5896,6 +6505,9 @@ func (attribute_definition_enumeration_rendering *ATTRIBUTE_DEFINITION_ENUMERATI
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_enumeration_rendering *ATTRIBUTE_DEFINITION_ENUMERATION_Rendering) GetName() (res string) {
+	if attribute_definition_enumeration_rendering == nil {
+		return ""
+	}
 	return attribute_definition_enumeration_rendering.Name
 }
 
@@ -5936,6 +6548,9 @@ func (attribute_definition_integer *ATTRIBUTE_DEFINITION_INTEGER) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_integer *ATTRIBUTE_DEFINITION_INTEGER) GetName() (res string) {
+	if attribute_definition_integer == nil {
+		return ""
+	}
 	return attribute_definition_integer.Name
 }
 
@@ -5976,6 +6591,9 @@ func (attribute_definition_integer_rendering *ATTRIBUTE_DEFINITION_INTEGER_Rende
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_integer_rendering *ATTRIBUTE_DEFINITION_INTEGER_Rendering) GetName() (res string) {
+	if attribute_definition_integer_rendering == nil {
+		return ""
+	}
 	return attribute_definition_integer_rendering.Name
 }
 
@@ -6016,6 +6634,9 @@ func (attribute_definition_real *ATTRIBUTE_DEFINITION_REAL) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_real *ATTRIBUTE_DEFINITION_REAL) GetName() (res string) {
+	if attribute_definition_real == nil {
+		return ""
+	}
 	return attribute_definition_real.Name
 }
 
@@ -6056,6 +6677,9 @@ func (attribute_definition_real_rendering *ATTRIBUTE_DEFINITION_REAL_Rendering) 
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_real_rendering *ATTRIBUTE_DEFINITION_REAL_Rendering) GetName() (res string) {
+	if attribute_definition_real_rendering == nil {
+		return ""
+	}
 	return attribute_definition_real_rendering.Name
 }
 
@@ -6096,6 +6720,9 @@ func (attribute_definition_rendering *ATTRIBUTE_DEFINITION_Rendering) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_rendering *ATTRIBUTE_DEFINITION_Rendering) GetName() (res string) {
+	if attribute_definition_rendering == nil {
+		return ""
+	}
 	return attribute_definition_rendering.Name
 }
 
@@ -6136,6 +6763,9 @@ func (attribute_definition_string *ATTRIBUTE_DEFINITION_STRING) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_string *ATTRIBUTE_DEFINITION_STRING) GetName() (res string) {
+	if attribute_definition_string == nil {
+		return ""
+	}
 	return attribute_definition_string.Name
 }
 
@@ -6176,6 +6806,9 @@ func (attribute_definition_string_rendering *ATTRIBUTE_DEFINITION_STRING_Renderi
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_string_rendering *ATTRIBUTE_DEFINITION_STRING_Rendering) GetName() (res string) {
+	if attribute_definition_string_rendering == nil {
+		return ""
+	}
 	return attribute_definition_string_rendering.Name
 }
 
@@ -6216,6 +6849,9 @@ func (attribute_definition_xhtml *ATTRIBUTE_DEFINITION_XHTML) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_xhtml *ATTRIBUTE_DEFINITION_XHTML) GetName() (res string) {
+	if attribute_definition_xhtml == nil {
+		return ""
+	}
 	return attribute_definition_xhtml.Name
 }
 
@@ -6256,6 +6892,9 @@ func (attribute_definition_xhtml_rendering *ATTRIBUTE_DEFINITION_XHTML_Rendering
 
 // for satisfaction of GongStruct interface
 func (attribute_definition_xhtml_rendering *ATTRIBUTE_DEFINITION_XHTML_Rendering) GetName() (res string) {
+	if attribute_definition_xhtml_rendering == nil {
+		return ""
+	}
 	return attribute_definition_xhtml_rendering.Name
 }
 
@@ -6296,6 +6935,9 @@ func (attribute_value_boolean *ATTRIBUTE_VALUE_BOOLEAN) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (attribute_value_boolean *ATTRIBUTE_VALUE_BOOLEAN) GetName() (res string) {
+	if attribute_value_boolean == nil {
+		return ""
+	}
 	return attribute_value_boolean.Name
 }
 
@@ -6336,6 +6978,9 @@ func (attribute_value_date *ATTRIBUTE_VALUE_DATE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (attribute_value_date *ATTRIBUTE_VALUE_DATE) GetName() (res string) {
+	if attribute_value_date == nil {
+		return ""
+	}
 	return attribute_value_date.Name
 }
 
@@ -6376,6 +7021,9 @@ func (attribute_value_enumeration *ATTRIBUTE_VALUE_ENUMERATION) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (attribute_value_enumeration *ATTRIBUTE_VALUE_ENUMERATION) GetName() (res string) {
+	if attribute_value_enumeration == nil {
+		return ""
+	}
 	return attribute_value_enumeration.Name
 }
 
@@ -6416,6 +7064,9 @@ func (attribute_value_integer *ATTRIBUTE_VALUE_INTEGER) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (attribute_value_integer *ATTRIBUTE_VALUE_INTEGER) GetName() (res string) {
+	if attribute_value_integer == nil {
+		return ""
+	}
 	return attribute_value_integer.Name
 }
 
@@ -6456,6 +7107,9 @@ func (attribute_value_real *ATTRIBUTE_VALUE_REAL) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (attribute_value_real *ATTRIBUTE_VALUE_REAL) GetName() (res string) {
+	if attribute_value_real == nil {
+		return ""
+	}
 	return attribute_value_real.Name
 }
 
@@ -6496,6 +7150,9 @@ func (attribute_value_string *ATTRIBUTE_VALUE_STRING) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (attribute_value_string *ATTRIBUTE_VALUE_STRING) GetName() (res string) {
+	if attribute_value_string == nil {
+		return ""
+	}
 	return attribute_value_string.Name
 }
 
@@ -6536,6 +7193,9 @@ func (attribute_value_xhtml *ATTRIBUTE_VALUE_XHTML) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (attribute_value_xhtml *ATTRIBUTE_VALUE_XHTML) GetName() (res string) {
+	if attribute_value_xhtml == nil {
+		return ""
+	}
 	return attribute_value_xhtml.Name
 }
 
@@ -6576,6 +7236,9 @@ func (a_alternative_id *A_ALTERNATIVE_ID) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_alternative_id *A_ALTERNATIVE_ID) GetName() (res string) {
+	if a_alternative_id == nil {
+		return ""
+	}
 	return a_alternative_id.Name
 }
 
@@ -6616,6 +7279,9 @@ func (a_attribute_definition_boolean_ref *A_ATTRIBUTE_DEFINITION_BOOLEAN_REF) St
 
 // for satisfaction of GongStruct interface
 func (a_attribute_definition_boolean_ref *A_ATTRIBUTE_DEFINITION_BOOLEAN_REF) GetName() (res string) {
+	if a_attribute_definition_boolean_ref == nil {
+		return ""
+	}
 	return a_attribute_definition_boolean_ref.Name
 }
 
@@ -6656,6 +7322,9 @@ func (a_attribute_definition_date_ref *A_ATTRIBUTE_DEFINITION_DATE_REF) StageVoi
 
 // for satisfaction of GongStruct interface
 func (a_attribute_definition_date_ref *A_ATTRIBUTE_DEFINITION_DATE_REF) GetName() (res string) {
+	if a_attribute_definition_date_ref == nil {
+		return ""
+	}
 	return a_attribute_definition_date_ref.Name
 }
 
@@ -6696,6 +7365,9 @@ func (a_attribute_definition_enumeration_ref *A_ATTRIBUTE_DEFINITION_ENUMERATION
 
 // for satisfaction of GongStruct interface
 func (a_attribute_definition_enumeration_ref *A_ATTRIBUTE_DEFINITION_ENUMERATION_REF) GetName() (res string) {
+	if a_attribute_definition_enumeration_ref == nil {
+		return ""
+	}
 	return a_attribute_definition_enumeration_ref.Name
 }
 
@@ -6736,6 +7408,9 @@ func (a_attribute_definition_integer_ref *A_ATTRIBUTE_DEFINITION_INTEGER_REF) St
 
 // for satisfaction of GongStruct interface
 func (a_attribute_definition_integer_ref *A_ATTRIBUTE_DEFINITION_INTEGER_REF) GetName() (res string) {
+	if a_attribute_definition_integer_ref == nil {
+		return ""
+	}
 	return a_attribute_definition_integer_ref.Name
 }
 
@@ -6776,6 +7451,9 @@ func (a_attribute_definition_real_ref *A_ATTRIBUTE_DEFINITION_REAL_REF) StageVoi
 
 // for satisfaction of GongStruct interface
 func (a_attribute_definition_real_ref *A_ATTRIBUTE_DEFINITION_REAL_REF) GetName() (res string) {
+	if a_attribute_definition_real_ref == nil {
+		return ""
+	}
 	return a_attribute_definition_real_ref.Name
 }
 
@@ -6816,6 +7494,9 @@ func (a_attribute_definition_string_ref *A_ATTRIBUTE_DEFINITION_STRING_REF) Stag
 
 // for satisfaction of GongStruct interface
 func (a_attribute_definition_string_ref *A_ATTRIBUTE_DEFINITION_STRING_REF) GetName() (res string) {
+	if a_attribute_definition_string_ref == nil {
+		return ""
+	}
 	return a_attribute_definition_string_ref.Name
 }
 
@@ -6856,6 +7537,9 @@ func (a_attribute_definition_xhtml_ref *A_ATTRIBUTE_DEFINITION_XHTML_REF) StageV
 
 // for satisfaction of GongStruct interface
 func (a_attribute_definition_xhtml_ref *A_ATTRIBUTE_DEFINITION_XHTML_REF) GetName() (res string) {
+	if a_attribute_definition_xhtml_ref == nil {
+		return ""
+	}
 	return a_attribute_definition_xhtml_ref.Name
 }
 
@@ -6896,6 +7580,9 @@ func (a_attribute_value_boolean *A_ATTRIBUTE_VALUE_BOOLEAN) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_boolean *A_ATTRIBUTE_VALUE_BOOLEAN) GetName() (res string) {
+	if a_attribute_value_boolean == nil {
+		return ""
+	}
 	return a_attribute_value_boolean.Name
 }
 
@@ -6936,6 +7623,9 @@ func (a_attribute_value_date *A_ATTRIBUTE_VALUE_DATE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_date *A_ATTRIBUTE_VALUE_DATE) GetName() (res string) {
+	if a_attribute_value_date == nil {
+		return ""
+	}
 	return a_attribute_value_date.Name
 }
 
@@ -6976,6 +7666,9 @@ func (a_attribute_value_enumeration *A_ATTRIBUTE_VALUE_ENUMERATION) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_enumeration *A_ATTRIBUTE_VALUE_ENUMERATION) GetName() (res string) {
+	if a_attribute_value_enumeration == nil {
+		return ""
+	}
 	return a_attribute_value_enumeration.Name
 }
 
@@ -7016,6 +7709,9 @@ func (a_attribute_value_integer *A_ATTRIBUTE_VALUE_INTEGER) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_integer *A_ATTRIBUTE_VALUE_INTEGER) GetName() (res string) {
+	if a_attribute_value_integer == nil {
+		return ""
+	}
 	return a_attribute_value_integer.Name
 }
 
@@ -7056,6 +7752,9 @@ func (a_attribute_value_real *A_ATTRIBUTE_VALUE_REAL) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_real *A_ATTRIBUTE_VALUE_REAL) GetName() (res string) {
+	if a_attribute_value_real == nil {
+		return ""
+	}
 	return a_attribute_value_real.Name
 }
 
@@ -7096,6 +7795,9 @@ func (a_attribute_value_string *A_ATTRIBUTE_VALUE_STRING) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_string *A_ATTRIBUTE_VALUE_STRING) GetName() (res string) {
+	if a_attribute_value_string == nil {
+		return ""
+	}
 	return a_attribute_value_string.Name
 }
 
@@ -7136,6 +7838,9 @@ func (a_attribute_value_xhtml *A_ATTRIBUTE_VALUE_XHTML) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_xhtml *A_ATTRIBUTE_VALUE_XHTML) GetName() (res string) {
+	if a_attribute_value_xhtml == nil {
+		return ""
+	}
 	return a_attribute_value_xhtml.Name
 }
 
@@ -7176,6 +7881,9 @@ func (a_attribute_value_xhtml_1 *A_ATTRIBUTE_VALUE_XHTML_1) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (a_attribute_value_xhtml_1 *A_ATTRIBUTE_VALUE_XHTML_1) GetName() (res string) {
+	if a_attribute_value_xhtml_1 == nil {
+		return ""
+	}
 	return a_attribute_value_xhtml_1.Name
 }
 
@@ -7216,6 +7924,9 @@ func (a_children *A_CHILDREN) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_children *A_CHILDREN) GetName() (res string) {
+	if a_children == nil {
+		return ""
+	}
 	return a_children.Name
 }
 
@@ -7256,6 +7967,9 @@ func (a_core_content *A_CORE_CONTENT) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_core_content *A_CORE_CONTENT) GetName() (res string) {
+	if a_core_content == nil {
+		return ""
+	}
 	return a_core_content.Name
 }
 
@@ -7296,6 +8010,9 @@ func (a_datatypes *A_DATATYPES) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_datatypes *A_DATATYPES) GetName() (res string) {
+	if a_datatypes == nil {
+		return ""
+	}
 	return a_datatypes.Name
 }
 
@@ -7336,6 +8053,9 @@ func (a_datatype_definition_boolean_ref *A_DATATYPE_DEFINITION_BOOLEAN_REF) Stag
 
 // for satisfaction of GongStruct interface
 func (a_datatype_definition_boolean_ref *A_DATATYPE_DEFINITION_BOOLEAN_REF) GetName() (res string) {
+	if a_datatype_definition_boolean_ref == nil {
+		return ""
+	}
 	return a_datatype_definition_boolean_ref.Name
 }
 
@@ -7376,6 +8096,9 @@ func (a_datatype_definition_date_ref *A_DATATYPE_DEFINITION_DATE_REF) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (a_datatype_definition_date_ref *A_DATATYPE_DEFINITION_DATE_REF) GetName() (res string) {
+	if a_datatype_definition_date_ref == nil {
+		return ""
+	}
 	return a_datatype_definition_date_ref.Name
 }
 
@@ -7416,6 +8139,9 @@ func (a_datatype_definition_enumeration_ref *A_DATATYPE_DEFINITION_ENUMERATION_R
 
 // for satisfaction of GongStruct interface
 func (a_datatype_definition_enumeration_ref *A_DATATYPE_DEFINITION_ENUMERATION_REF) GetName() (res string) {
+	if a_datatype_definition_enumeration_ref == nil {
+		return ""
+	}
 	return a_datatype_definition_enumeration_ref.Name
 }
 
@@ -7456,6 +8182,9 @@ func (a_datatype_definition_integer_ref *A_DATATYPE_DEFINITION_INTEGER_REF) Stag
 
 // for satisfaction of GongStruct interface
 func (a_datatype_definition_integer_ref *A_DATATYPE_DEFINITION_INTEGER_REF) GetName() (res string) {
+	if a_datatype_definition_integer_ref == nil {
+		return ""
+	}
 	return a_datatype_definition_integer_ref.Name
 }
 
@@ -7496,6 +8225,9 @@ func (a_datatype_definition_real_ref *A_DATATYPE_DEFINITION_REAL_REF) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (a_datatype_definition_real_ref *A_DATATYPE_DEFINITION_REAL_REF) GetName() (res string) {
+	if a_datatype_definition_real_ref == nil {
+		return ""
+	}
 	return a_datatype_definition_real_ref.Name
 }
 
@@ -7536,6 +8268,9 @@ func (a_datatype_definition_string_ref *A_DATATYPE_DEFINITION_STRING_REF) StageV
 
 // for satisfaction of GongStruct interface
 func (a_datatype_definition_string_ref *A_DATATYPE_DEFINITION_STRING_REF) GetName() (res string) {
+	if a_datatype_definition_string_ref == nil {
+		return ""
+	}
 	return a_datatype_definition_string_ref.Name
 }
 
@@ -7576,6 +8311,9 @@ func (a_datatype_definition_xhtml_ref *A_DATATYPE_DEFINITION_XHTML_REF) StageVoi
 
 // for satisfaction of GongStruct interface
 func (a_datatype_definition_xhtml_ref *A_DATATYPE_DEFINITION_XHTML_REF) GetName() (res string) {
+	if a_datatype_definition_xhtml_ref == nil {
+		return ""
+	}
 	return a_datatype_definition_xhtml_ref.Name
 }
 
@@ -7616,6 +8354,9 @@ func (a_editable_atts *A_EDITABLE_ATTS) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_editable_atts *A_EDITABLE_ATTS) GetName() (res string) {
+	if a_editable_atts == nil {
+		return ""
+	}
 	return a_editable_atts.Name
 }
 
@@ -7656,6 +8397,9 @@ func (a_enum_value_ref *A_ENUM_VALUE_REF) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_enum_value_ref *A_ENUM_VALUE_REF) GetName() (res string) {
+	if a_enum_value_ref == nil {
+		return ""
+	}
 	return a_enum_value_ref.Name
 }
 
@@ -7696,6 +8440,9 @@ func (a_object *A_OBJECT) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_object *A_OBJECT) GetName() (res string) {
+	if a_object == nil {
+		return ""
+	}
 	return a_object.Name
 }
 
@@ -7736,6 +8483,9 @@ func (a_properties *A_PROPERTIES) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_properties *A_PROPERTIES) GetName() (res string) {
+	if a_properties == nil {
+		return ""
+	}
 	return a_properties.Name
 }
 
@@ -7776,6 +8526,9 @@ func (a_relation_group_type_ref *A_RELATION_GROUP_TYPE_REF) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (a_relation_group_type_ref *A_RELATION_GROUP_TYPE_REF) GetName() (res string) {
+	if a_relation_group_type_ref == nil {
+		return ""
+	}
 	return a_relation_group_type_ref.Name
 }
 
@@ -7816,6 +8569,9 @@ func (a_source_1 *A_SOURCE_1) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_source_1 *A_SOURCE_1) GetName() (res string) {
+	if a_source_1 == nil {
+		return ""
+	}
 	return a_source_1.Name
 }
 
@@ -7856,6 +8612,9 @@ func (a_source_specification_1 *A_SOURCE_SPECIFICATION_1) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (a_source_specification_1 *A_SOURCE_SPECIFICATION_1) GetName() (res string) {
+	if a_source_specification_1 == nil {
+		return ""
+	}
 	return a_source_specification_1.Name
 }
 
@@ -7896,6 +8655,9 @@ func (a_specifications *A_SPECIFICATIONS) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_specifications *A_SPECIFICATIONS) GetName() (res string) {
+	if a_specifications == nil {
+		return ""
+	}
 	return a_specifications.Name
 }
 
@@ -7936,6 +8698,9 @@ func (a_specification_type_ref *A_SPECIFICATION_TYPE_REF) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (a_specification_type_ref *A_SPECIFICATION_TYPE_REF) GetName() (res string) {
+	if a_specification_type_ref == nil {
+		return ""
+	}
 	return a_specification_type_ref.Name
 }
 
@@ -7976,6 +8741,9 @@ func (a_specified_values *A_SPECIFIED_VALUES) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_specified_values *A_SPECIFIED_VALUES) GetName() (res string) {
+	if a_specified_values == nil {
+		return ""
+	}
 	return a_specified_values.Name
 }
 
@@ -8016,6 +8784,9 @@ func (a_spec_attributes *A_SPEC_ATTRIBUTES) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_spec_attributes *A_SPEC_ATTRIBUTES) GetName() (res string) {
+	if a_spec_attributes == nil {
+		return ""
+	}
 	return a_spec_attributes.Name
 }
 
@@ -8056,6 +8827,9 @@ func (a_spec_objects *A_SPEC_OBJECTS) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_spec_objects *A_SPEC_OBJECTS) GetName() (res string) {
+	if a_spec_objects == nil {
+		return ""
+	}
 	return a_spec_objects.Name
 }
 
@@ -8096,6 +8870,9 @@ func (a_spec_object_type_ref *A_SPEC_OBJECT_TYPE_REF) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_spec_object_type_ref *A_SPEC_OBJECT_TYPE_REF) GetName() (res string) {
+	if a_spec_object_type_ref == nil {
+		return ""
+	}
 	return a_spec_object_type_ref.Name
 }
 
@@ -8136,6 +8913,9 @@ func (a_spec_relations *A_SPEC_RELATIONS) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_spec_relations *A_SPEC_RELATIONS) GetName() (res string) {
+	if a_spec_relations == nil {
+		return ""
+	}
 	return a_spec_relations.Name
 }
 
@@ -8176,6 +8956,9 @@ func (a_spec_relation_groups *A_SPEC_RELATION_GROUPS) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_spec_relation_groups *A_SPEC_RELATION_GROUPS) GetName() (res string) {
+	if a_spec_relation_groups == nil {
+		return ""
+	}
 	return a_spec_relation_groups.Name
 }
 
@@ -8216,6 +8999,9 @@ func (a_spec_relation_ref *A_SPEC_RELATION_REF) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_spec_relation_ref *A_SPEC_RELATION_REF) GetName() (res string) {
+	if a_spec_relation_ref == nil {
+		return ""
+	}
 	return a_spec_relation_ref.Name
 }
 
@@ -8256,6 +9042,9 @@ func (a_spec_relation_type_ref *A_SPEC_RELATION_TYPE_REF) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (a_spec_relation_type_ref *A_SPEC_RELATION_TYPE_REF) GetName() (res string) {
+	if a_spec_relation_type_ref == nil {
+		return ""
+	}
 	return a_spec_relation_type_ref.Name
 }
 
@@ -8296,6 +9085,9 @@ func (a_spec_types *A_SPEC_TYPES) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_spec_types *A_SPEC_TYPES) GetName() (res string) {
+	if a_spec_types == nil {
+		return ""
+	}
 	return a_spec_types.Name
 }
 
@@ -8336,6 +9128,9 @@ func (a_the_header *A_THE_HEADER) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_the_header *A_THE_HEADER) GetName() (res string) {
+	if a_the_header == nil {
+		return ""
+	}
 	return a_the_header.Name
 }
 
@@ -8376,6 +9171,9 @@ func (a_tool_extensions *A_TOOL_EXTENSIONS) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (a_tool_extensions *A_TOOL_EXTENSIONS) GetName() (res string) {
+	if a_tool_extensions == nil {
+		return ""
+	}
 	return a_tool_extensions.Name
 }
 
@@ -8416,6 +9214,9 @@ func (datatype_definition_boolean *DATATYPE_DEFINITION_BOOLEAN) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (datatype_definition_boolean *DATATYPE_DEFINITION_BOOLEAN) GetName() (res string) {
+	if datatype_definition_boolean == nil {
+		return ""
+	}
 	return datatype_definition_boolean.Name
 }
 
@@ -8456,6 +9257,9 @@ func (datatype_definition_date *DATATYPE_DEFINITION_DATE) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (datatype_definition_date *DATATYPE_DEFINITION_DATE) GetName() (res string) {
+	if datatype_definition_date == nil {
+		return ""
+	}
 	return datatype_definition_date.Name
 }
 
@@ -8496,6 +9300,9 @@ func (datatype_definition_enumeration *DATATYPE_DEFINITION_ENUMERATION) StageVoi
 
 // for satisfaction of GongStruct interface
 func (datatype_definition_enumeration *DATATYPE_DEFINITION_ENUMERATION) GetName() (res string) {
+	if datatype_definition_enumeration == nil {
+		return ""
+	}
 	return datatype_definition_enumeration.Name
 }
 
@@ -8536,6 +9343,9 @@ func (datatype_definition_integer *DATATYPE_DEFINITION_INTEGER) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (datatype_definition_integer *DATATYPE_DEFINITION_INTEGER) GetName() (res string) {
+	if datatype_definition_integer == nil {
+		return ""
+	}
 	return datatype_definition_integer.Name
 }
 
@@ -8576,6 +9386,9 @@ func (datatype_definition_real *DATATYPE_DEFINITION_REAL) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (datatype_definition_real *DATATYPE_DEFINITION_REAL) GetName() (res string) {
+	if datatype_definition_real == nil {
+		return ""
+	}
 	return datatype_definition_real.Name
 }
 
@@ -8616,6 +9429,9 @@ func (datatype_definition_string *DATATYPE_DEFINITION_STRING) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (datatype_definition_string *DATATYPE_DEFINITION_STRING) GetName() (res string) {
+	if datatype_definition_string == nil {
+		return ""
+	}
 	return datatype_definition_string.Name
 }
 
@@ -8656,6 +9472,9 @@ func (datatype_definition_xhtml *DATATYPE_DEFINITION_XHTML) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (datatype_definition_xhtml *DATATYPE_DEFINITION_XHTML) GetName() (res string) {
+	if datatype_definition_xhtml == nil {
+		return ""
+	}
 	return datatype_definition_xhtml.Name
 }
 
@@ -8696,6 +9515,9 @@ func (embedded_value *EMBEDDED_VALUE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (embedded_value *EMBEDDED_VALUE) GetName() (res string) {
+	if embedded_value == nil {
+		return ""
+	}
 	return embedded_value.Name
 }
 
@@ -8736,6 +9558,9 @@ func (enum_value *ENUM_VALUE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (enum_value *ENUM_VALUE) GetName() (res string) {
+	if enum_value == nil {
+		return ""
+	}
 	return enum_value.Name
 }
 
@@ -8776,6 +9601,9 @@ func (embeddedjpgimage *EmbeddedJpgImage) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (embeddedjpgimage *EmbeddedJpgImage) GetName() (res string) {
+	if embeddedjpgimage == nil {
+		return ""
+	}
 	return embeddedjpgimage.Name
 }
 
@@ -8816,6 +9644,9 @@ func (embeddedpngimage *EmbeddedPngImage) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (embeddedpngimage *EmbeddedPngImage) GetName() (res string) {
+	if embeddedpngimage == nil {
+		return ""
+	}
 	return embeddedpngimage.Name
 }
 
@@ -8856,6 +9687,9 @@ func (embeddedsvgimage *EmbeddedSvgImage) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (embeddedsvgimage *EmbeddedSvgImage) GetName() (res string) {
+	if embeddedsvgimage == nil {
+		return ""
+	}
 	return embeddedsvgimage.Name
 }
 
@@ -8896,6 +9730,9 @@ func (kill *Kill) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (kill *Kill) GetName() (res string) {
+	if kill == nil {
+		return ""
+	}
 	return kill.Name
 }
 
@@ -8936,6 +9773,9 @@ func (map_identifier_bool *Map_identifier_bool) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (map_identifier_bool *Map_identifier_bool) GetName() (res string) {
+	if map_identifier_bool == nil {
+		return ""
+	}
 	return map_identifier_bool.Name
 }
 
@@ -8976,6 +9816,9 @@ func (relation_group *RELATION_GROUP) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (relation_group *RELATION_GROUP) GetName() (res string) {
+	if relation_group == nil {
+		return ""
+	}
 	return relation_group.Name
 }
 
@@ -9016,6 +9859,9 @@ func (relation_group_type *RELATION_GROUP_TYPE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (relation_group_type *RELATION_GROUP_TYPE) GetName() (res string) {
+	if relation_group_type == nil {
+		return ""
+	}
 	return relation_group_type.Name
 }
 
@@ -9056,6 +9902,9 @@ func (req_if *REQ_IF) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (req_if *REQ_IF) GetName() (res string) {
+	if req_if == nil {
+		return ""
+	}
 	return req_if.Name
 }
 
@@ -9096,6 +9945,9 @@ func (req_if_content *REQ_IF_CONTENT) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (req_if_content *REQ_IF_CONTENT) GetName() (res string) {
+	if req_if_content == nil {
+		return ""
+	}
 	return req_if_content.Name
 }
 
@@ -9136,6 +9988,9 @@ func (req_if_header *REQ_IF_HEADER) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (req_if_header *REQ_IF_HEADER) GetName() (res string) {
+	if req_if_header == nil {
+		return ""
+	}
 	return req_if_header.Name
 }
 
@@ -9176,6 +10031,9 @@ func (req_if_tool_extension *REQ_IF_TOOL_EXTENSION) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (req_if_tool_extension *REQ_IF_TOOL_EXTENSION) GetName() (res string) {
+	if req_if_tool_extension == nil {
+		return ""
+	}
 	return req_if_tool_extension.Name
 }
 
@@ -9216,6 +10074,9 @@ func (specification *SPECIFICATION) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (specification *SPECIFICATION) GetName() (res string) {
+	if specification == nil {
+		return ""
+	}
 	return specification.Name
 }
 
@@ -9256,6 +10117,9 @@ func (specification_rendering *SPECIFICATION_Rendering) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (specification_rendering *SPECIFICATION_Rendering) GetName() (res string) {
+	if specification_rendering == nil {
+		return ""
+	}
 	return specification_rendering.Name
 }
 
@@ -9296,6 +10160,9 @@ func (specification_type *SPECIFICATION_TYPE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (specification_type *SPECIFICATION_TYPE) GetName() (res string) {
+	if specification_type == nil {
+		return ""
+	}
 	return specification_type.Name
 }
 
@@ -9336,6 +10203,9 @@ func (spec_hierarchy *SPEC_HIERARCHY) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (spec_hierarchy *SPEC_HIERARCHY) GetName() (res string) {
+	if spec_hierarchy == nil {
+		return ""
+	}
 	return spec_hierarchy.Name
 }
 
@@ -9376,6 +10246,9 @@ func (spec_object *SPEC_OBJECT) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (spec_object *SPEC_OBJECT) GetName() (res string) {
+	if spec_object == nil {
+		return ""
+	}
 	return spec_object.Name
 }
 
@@ -9416,6 +10289,9 @@ func (spec_object_type *SPEC_OBJECT_TYPE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (spec_object_type *SPEC_OBJECT_TYPE) GetName() (res string) {
+	if spec_object_type == nil {
+		return ""
+	}
 	return spec_object_type.Name
 }
 
@@ -9456,6 +10332,9 @@ func (spec_object_type_rendering *SPEC_OBJECT_TYPE_Rendering) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (spec_object_type_rendering *SPEC_OBJECT_TYPE_Rendering) GetName() (res string) {
+	if spec_object_type_rendering == nil {
+		return ""
+	}
 	return spec_object_type_rendering.Name
 }
 
@@ -9496,6 +10375,9 @@ func (spec_relation *SPEC_RELATION) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (spec_relation *SPEC_RELATION) GetName() (res string) {
+	if spec_relation == nil {
+		return ""
+	}
 	return spec_relation.Name
 }
 
@@ -9536,6 +10418,9 @@ func (spec_relation_type *SPEC_RELATION_TYPE) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (spec_relation_type *SPEC_RELATION_TYPE) GetName() (res string) {
+	if spec_relation_type == nil {
+		return ""
+	}
 	return spec_relation_type.Name
 }
 
@@ -9576,6 +10461,9 @@ func (staticwebsite *StaticWebSite) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staticwebsite *StaticWebSite) GetName() (res string) {
+	if staticwebsite == nil {
+		return ""
+	}
 	return staticwebsite.Name
 }
 
@@ -9616,6 +10504,9 @@ func (staticwebsitechapter *StaticWebSiteChapter) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staticwebsitechapter *StaticWebSiteChapter) GetName() (res string) {
+	if staticwebsitechapter == nil {
+		return ""
+	}
 	return staticwebsitechapter.Name
 }
 
@@ -9656,6 +10547,9 @@ func (staticwebsitegeneratedimage *StaticWebSiteGeneratedImage) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (staticwebsitegeneratedimage *StaticWebSiteGeneratedImage) GetName() (res string) {
+	if staticwebsitegeneratedimage == nil {
+		return ""
+	}
 	return staticwebsitegeneratedimage.Name
 }
 
@@ -9696,6 +10590,9 @@ func (staticwebsiteimage *StaticWebSiteImage) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staticwebsiteimage *StaticWebSiteImage) GetName() (res string) {
+	if staticwebsiteimage == nil {
+		return ""
+	}
 	return staticwebsiteimage.Name
 }
 
@@ -9736,6 +10633,9 @@ func (staticwebsiteparagraph *StaticWebSiteParagraph) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (staticwebsiteparagraph *StaticWebSiteParagraph) GetName() (res string) {
+	if staticwebsiteparagraph == nil {
+		return ""
+	}
 	return staticwebsiteparagraph.Name
 }
 
@@ -9776,6 +10676,9 @@ func (xhtml_content *XHTML_CONTENT) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (xhtml_content *XHTML_CONTENT) GetName() (res string) {
+	if xhtml_content == nil {
+		return ""
+	}
 	return xhtml_content.Name
 }
 
@@ -9784,7 +10687,11 @@ func (xhtml_content *XHTML_CONTENT) SetName(name string) {
 	xhtml_content.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.ALTERNATIVE_IDs, &stage.ALTERNATIVE_IDs_mapString, &stage.ALTERNATIVE_ID_stagedOrder, &stage.ALTERNATIVE_IDOrder)
 
 	__gong__resetStageType(&stage.ATTRIBUTE_DEFINITION_BOOLEANs, &stage.ATTRIBUTE_DEFINITION_BOOLEANs_mapString, &stage.ATTRIBUTE_DEFINITION_BOOLEAN_stagedOrder, &stage.ATTRIBUTE_DEFINITION_BOOLEANOrder)
@@ -9993,6 +10900,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.XHTML_CONTENTs, &stage.XHTML_CONTENTs_mapString, &stage.XHTML_CONTENT_stagedOrder, &stage.XHTML_CONTENTOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -10053,6 +10965,553 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *ALTERNATIVE_ID:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_BOOLEAN:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_BOOLEAN_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_DATE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_DATE_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_ENUMERATION:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_ENUMERATION_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_INTEGER:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_INTEGER_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_REAL:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_REAL_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_STRING:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_STRING_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_XHTML:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_DEFINITION_XHTML_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_VALUE_BOOLEAN:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_VALUE_DATE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_VALUE_ENUMERATION:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_VALUE_INTEGER:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_VALUE_REAL:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_VALUE_STRING:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ATTRIBUTE_VALUE_XHTML:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ALTERNATIVE_ID:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_DEFINITION_BOOLEAN_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_DEFINITION_DATE_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_DEFINITION_ENUMERATION_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_DEFINITION_INTEGER_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_DEFINITION_REAL_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_DEFINITION_STRING_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_DEFINITION_XHTML_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_BOOLEAN:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_DATE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_ENUMERATION:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_INTEGER:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_REAL:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_STRING:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_XHTML:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ATTRIBUTE_VALUE_XHTML_1:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_CHILDREN:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_CORE_CONTENT:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPES:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPE_DEFINITION_BOOLEAN_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPE_DEFINITION_DATE_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPE_DEFINITION_ENUMERATION_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPE_DEFINITION_INTEGER_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPE_DEFINITION_REAL_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPE_DEFINITION_STRING_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_DATATYPE_DEFINITION_XHTML_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_EDITABLE_ATTS:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_ENUM_VALUE_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_OBJECT:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_PROPERTIES:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_RELATION_GROUP_TYPE_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SOURCE_1:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SOURCE_SPECIFICATION_1:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPECIFICATIONS:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPECIFICATION_TYPE_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPECIFIED_VALUES:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_ATTRIBUTES:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_OBJECTS:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_OBJECT_TYPE_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_RELATIONS:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_RELATION_GROUPS:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_RELATION_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_RELATION_TYPE_REF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_SPEC_TYPES:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_THE_HEADER:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *A_TOOL_EXTENSIONS:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DATATYPE_DEFINITION_BOOLEAN:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DATATYPE_DEFINITION_DATE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DATATYPE_DEFINITION_ENUMERATION:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DATATYPE_DEFINITION_INTEGER:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DATATYPE_DEFINITION_REAL:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DATATYPE_DEFINITION_STRING:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *DATATYPE_DEFINITION_XHTML:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EMBEDDED_VALUE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ENUM_VALUE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EmbeddedJpgImage:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EmbeddedPngImage:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *EmbeddedSvgImage:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Kill:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Map_identifier_bool:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RELATION_GROUP:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *RELATION_GROUP_TYPE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *REQ_IF:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *REQ_IF_CONTENT:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *REQ_IF_HEADER:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *REQ_IF_TOOL_EXTENSION:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPECIFICATION:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPECIFICATION_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPECIFICATION_TYPE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPEC_HIERARCHY:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPEC_OBJECT:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPEC_OBJECT_TYPE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPEC_OBJECT_TYPE_Rendering:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPEC_RELATION:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SPEC_RELATION_TYPE:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StaticWebSite:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StaticWebSiteChapter:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StaticWebSiteGeneratedImage:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StaticWebSiteImage:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StaticWebSiteParagraph:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *XHTML_CONTENT:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

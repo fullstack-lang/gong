@@ -3019,7 +3019,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			dataIdent := strings.Replace(data.GongGetIdentifier(stage), "__models__", "__structure__", 1)
-			isInstExported := stage.IsForcedExportInstance(data)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(data)
 				stage.RecordKnownExport(expIdent, "Data", data.GongGetOrder(stage))
@@ -4479,7 +4479,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			partIdent := strings.Replace(part.GongGetIdentifier(stage), "__models__", "__structure__", 1)
-			isInstExported := stage.IsForcedExportInstance(part)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(part)
 				stage.RecordKnownExport(expIdent, "Part", part.GongGetOrder(stage))
@@ -5127,7 +5127,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			systemIdent := strings.Replace(system.GongGetIdentifier(stage), "__models__", "__structure__", 1)
-			isInstExported := stage.IsForcedExportInstance(system)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(system)
 				stage.RecordKnownExport(expIdent, "System", system.GongGetOrder(stage))
@@ -5587,6 +5587,8 @@ func (data *Data) GongMarshallField(stage *Stage, fieldName string) (res string)
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "SubDatas", _data.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_data_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Data", fieldName)
 	}
@@ -6575,6 +6577,8 @@ func (part *Part) GongMarshallField(stage *Stage, fieldName string) (res string)
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "PartAnchoredPath", _partanchoredpath.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_allocations":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Part", fieldName)
 	}
@@ -7086,6 +7090,8 @@ func (system *System) GongMarshallField(stage *Stage, fieldName string) (res str
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ExternalPartWhoseNodeIsExpanded", _part.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_allocations":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct System", fieldName)
 	}

@@ -14,7 +14,7 @@ func (stager *Stager) treeParticipantWithinLibrary(
 	parentNode *tree.Node,
 ) {
 	participantNode := &tree.Node{
-		Name:            participant.GetName(),
+		Name:            withReverseIFTreeBadge(participant.GetName(), participant.GetIsInRenameMode(), formatAllocationHooks(participant.IF_to_allocations)),
 		IsExpanded:      slices.Contains(library.ParticipantsWhoseNodeIsExpanded, participant),
 		IsNodeClickable: true,
 		IsInEditMode:    participant.GetIsInRenameMode(),
@@ -38,7 +38,7 @@ func (stager *Stager) treeParticipants(
 	// find the shape (if any)
 	shape, ok := diagramProcess.map_Participant_ParticipantShape[participant]
 	node := &tree.Node{
-		Name:                    participant.Name,
+		Name:                    withReverseIFTreeBadge(participant.Name, participant.isInRenameMode, formatAllocationHooks(participant.IF_to_allocations)),
 		IsExpanded:              slices.Contains(diagramProcess.ParticipantWhoseNodeIsExpanded, participant),
 		IsNodeClickable:         true,
 		IsInEditMode:            participant.isInRenameMode,

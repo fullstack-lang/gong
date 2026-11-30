@@ -1,5 +1,6 @@
 package models
 
+// gong:export
 type Part struct {
 	Name string
 
@@ -35,6 +36,9 @@ type Part struct {
 	IsPortsNodeExpanded         bool
 	IsTypePartsNodeExpanded     bool
 	IsTypeDataFlowsNodeExpanded bool
+
+	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
+	IF_to_allocations []IF_to_allocation
 }
 
 var _ AbstractType = (*Part)(nil)

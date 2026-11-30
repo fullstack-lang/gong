@@ -989,3 +989,187 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *Chapter:
+		if inst != nil {
+			return stage.Chapters_reference[inst]
+		}
+	case *Content:
+		if inst != nil {
+			return stage.Contents_reference[inst]
+		}
+	case *DownloadableFile:
+		if inst != nil {
+			return stage.DownloadableFiles_reference[inst]
+		}
+	case *JpgImage:
+		if inst != nil {
+			return stage.JpgImages_reference[inst]
+		}
+	case *Page:
+		if inst != nil {
+			return stage.Pages_reference[inst]
+		}
+	case *PngImage:
+		if inst != nil {
+			return stage.PngImages_reference[inst]
+		}
+	case *Section:
+		if inst != nil {
+			return stage.Sections_reference[inst]
+		}
+	case *SvgImage:
+		if inst != nil {
+			return stage.SvgImages_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *Chapter:
+		if ref != nil {
+			if inst, ok := stage.Chapters_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Content:
+		if ref != nil {
+			if inst, ok := stage.Contents_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DownloadableFile:
+		if ref != nil {
+			if inst, ok := stage.DownloadableFiles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *JpgImage:
+		if ref != nil {
+			if inst, ok := stage.JpgImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Page:
+		if ref != nil {
+			if inst, ok := stage.Pages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PngImage:
+		if ref != nil {
+			if inst, ok := stage.PngImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Section:
+		if ref != nil {
+			if inst, ok := stage.Sections_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SvgImage:
+		if ref != nil {
+			if inst, ok := stage.SvgImages_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

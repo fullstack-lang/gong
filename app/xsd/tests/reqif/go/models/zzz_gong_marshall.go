@@ -3401,42 +3401,198 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_reqif.go exposing StageReqif
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("reqif", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_reqif.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_reqif.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_XmlxsdStage := make(map[any]bool)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetForcedExportInstances(forced_XmlxsdStage)
+		defer stage.XmlxsdStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.XmlxsdStage != nil {
+		subFile := filepath.Join(dirPath, stage.XmlxsdStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.XmlxsdStage.HasLocalInstances() || len(stage.XmlxsdStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.XmlxsdStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_reqif.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
+}
+
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_reqif.go"] = true
+	if stage.XmlxsdStage != nil {
+		managedFiles[stage.XmlxsdStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XmlxsdStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
+}
+
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_reqif.go"] = true
+	if stage.XmlxsdStage != nil {
+		managedFiles[stage.XmlxsdStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.XmlxsdStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
 }
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
@@ -3444,20 +3600,68 @@ func (stage *Stage) GetDirStageFileName() string {
 	return "stage_reqif.go"
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_reqif.go and optionally go.mod), suitable for both native and WASM bridges.
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_reqif.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_XmlxsdStage := make(map[any]bool)
+	if stage.XmlxsdStage != nil {
+		stage.XmlxsdStage.SetForcedExportInstances(forced_XmlxsdStage)
+		defer stage.XmlxsdStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.XmlxsdStage != nil {
+		if stage.XmlxsdStage.HasLocalInstances() || len(stage.XmlxsdStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.XmlxsdStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.XmlxsdStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_reqif.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -3466,66 +3670,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_reqif.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
 // suitable for directory-based module persistence (exposing StageReqif).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_reqif.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
-	if stage.XmlxsdStage != nil {
-		for _, xmlxsd_schemaelement := range __gong__sortStageSetInstances(stage.XmlxsdStage.Xmlxsd_SchemaElements, stage.XmlxsdStage.Xmlxsd_SchemaElement_stagedOrder) {
-			if lastStageDecl != "XmlxsdStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "XmlxsdStage"
-			}
-			xmlxsd_schemaelementIdent := xmlxsd_schemaelement.GongGetIdentifier(stage.XmlxsdStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&xmlxsd.Xmlxsd_SchemaElement{Name: %s}).Stage(stage.XmlxsdStage)", xmlxsd_schemaelementIdent, __gong__toRawStringLiteral(xmlxsd_schemaelement.Name)))
-			if lastStageVal != "XmlxsdStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "XmlxsdStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xmlxsd_schemaelementIdent, __gong__toRawStringLiteral(xmlxsd_schemaelement.Name)))
-		}
-	}
 	if stage != nil {
 		for _, alternative_id := range __gong__sortStageSetInstances(stage.ALTERNATIVE_IDs, stage.ALTERNATIVE_ID_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(alternative_id) {
+				continue
 			}
 			alternative_idIdent := strings.Replace(alternative_id.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ALTERNATIVE_ID{Name: %s}).Stage(stage)", alternative_idIdent, __gong__toRawStringLiteral(alternative_id.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(alternative_id)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(alternative_id)
+				stage.RecordKnownExport(expIdent, "ALTERNATIVE_ID", alternative_id.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ALTERNATIVE_ID{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", alternative_idIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ALTERNATIVE_ID{Name: %s}).Stage(stage)", alternative_idIdent, __gong__toRawStringLiteral(alternative_id.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", alternative_idIdent, __gong__toRawStringLiteral(alternative_id.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IDENTIFIER = %s", alternative_idIdent, __gong__toRawStringLiteral(alternative_id.IDENTIFIER)))
@@ -3533,19 +3729,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, attribute_definition_boolean := range __gong__sortStageSetInstances(stage.ATTRIBUTE_DEFINITION_BOOLEANs, stage.ATTRIBUTE_DEFINITION_BOOLEAN_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_definition_boolean) {
+				continue
 			}
 			attribute_definition_booleanIdent := strings.Replace(attribute_definition_boolean.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_BOOLEAN{Name: %s}).Stage(stage)", attribute_definition_booleanIdent, __gong__toRawStringLiteral(attribute_definition_boolean.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_definition_boolean)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_definition_boolean)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_BOOLEAN", attribute_definition_boolean.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_BOOLEAN{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_booleanIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_BOOLEAN{Name: %s}).Stage(stage)", attribute_definition_booleanIdent, __gong__toRawStringLiteral(attribute_definition_boolean.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_definition_booleanIdent, __gong__toRawStringLiteral(attribute_definition_boolean.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", attribute_definition_booleanIdent, __gong__toRawStringLiteral(attribute_definition_boolean.DESC)))
@@ -3554,52 +3751,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", attribute_definition_booleanIdent, __gong__toRawStringLiteral(attribute_definition_boolean.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", attribute_definition_booleanIdent, __gong__toRawStringLiteral(attribute_definition_boolean.LONG_NAME)))
 			if attribute_definition_boolean.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_boolean.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_boolean.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_boolean.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_boolean.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", attribute_definition_booleanIdent, targetIdent))
 			}
 			if attribute_definition_boolean.DEFAULT_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_boolean.DEFAULT_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_boolean.DEFAULT_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_boolean.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_boolean.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFAULT_VALUE = %s", attribute_definition_booleanIdent, targetIdent))
 			}
 			if attribute_definition_boolean.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_boolean.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_boolean.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_boolean.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_boolean.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", attribute_definition_booleanIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_definition_date := range __gong__sortStageSetInstances(stage.ATTRIBUTE_DEFINITION_DATEs, stage.ATTRIBUTE_DEFINITION_DATE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_definition_date) {
+				continue
 			}
 			attribute_definition_dateIdent := strings.Replace(attribute_definition_date.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_DATE{Name: %s}).Stage(stage)", attribute_definition_dateIdent, __gong__toRawStringLiteral(attribute_definition_date.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_definition_date)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_definition_date)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_DATE", attribute_definition_date.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_DATE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_dateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_DATE{Name: %s}).Stage(stage)", attribute_definition_dateIdent, __gong__toRawStringLiteral(attribute_definition_date.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_definition_dateIdent, __gong__toRawStringLiteral(attribute_definition_date.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", attribute_definition_dateIdent, __gong__toRawStringLiteral(attribute_definition_date.DESC)))
@@ -3608,52 +3809,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", attribute_definition_dateIdent, __gong__toRawStringLiteral(attribute_definition_date.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", attribute_definition_dateIdent, __gong__toRawStringLiteral(attribute_definition_date.LONG_NAME)))
 			if attribute_definition_date.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_date.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_date.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_date.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_date.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", attribute_definition_dateIdent, targetIdent))
 			}
 			if attribute_definition_date.DEFAULT_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_date.DEFAULT_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_date.DEFAULT_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_date.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_date.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFAULT_VALUE = %s", attribute_definition_dateIdent, targetIdent))
 			}
 			if attribute_definition_date.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_date.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_date.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_date.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_date.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", attribute_definition_dateIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_definition_enumeration := range __gong__sortStageSetInstances(stage.ATTRIBUTE_DEFINITION_ENUMERATIONs, stage.ATTRIBUTE_DEFINITION_ENUMERATION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_definition_enumeration) {
+				continue
 			}
 			attribute_definition_enumerationIdent := strings.Replace(attribute_definition_enumeration.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_ENUMERATION{Name: %s}).Stage(stage)", attribute_definition_enumerationIdent, __gong__toRawStringLiteral(attribute_definition_enumeration.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_definition_enumeration)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_definition_enumeration)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_ENUMERATION", attribute_definition_enumeration.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_ENUMERATION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_enumerationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_ENUMERATION{Name: %s}).Stage(stage)", attribute_definition_enumerationIdent, __gong__toRawStringLiteral(attribute_definition_enumeration.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_definition_enumerationIdent, __gong__toRawStringLiteral(attribute_definition_enumeration.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", attribute_definition_enumerationIdent, __gong__toRawStringLiteral(attribute_definition_enumeration.DESC)))
@@ -3663,52 +3868,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", attribute_definition_enumerationIdent, __gong__toRawStringLiteral(attribute_definition_enumeration.LONG_NAME)))
 			values.WriteString(fmt.Sprintf("\n\t%s.MULTI_VALUED = %t", attribute_definition_enumerationIdent, attribute_definition_enumeration.MULTI_VALUED))
 			if attribute_definition_enumeration.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_enumeration.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_enumeration.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_enumeration.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_enumeration.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", attribute_definition_enumerationIdent, targetIdent))
 			}
 			if attribute_definition_enumeration.DEFAULT_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_enumeration.DEFAULT_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_enumeration.DEFAULT_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_enumeration.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_enumeration.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFAULT_VALUE = %s", attribute_definition_enumerationIdent, targetIdent))
 			}
 			if attribute_definition_enumeration.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_enumeration.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_enumeration.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_enumeration.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_enumeration.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", attribute_definition_enumerationIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_definition_integer := range __gong__sortStageSetInstances(stage.ATTRIBUTE_DEFINITION_INTEGERs, stage.ATTRIBUTE_DEFINITION_INTEGER_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_definition_integer) {
+				continue
 			}
 			attribute_definition_integerIdent := strings.Replace(attribute_definition_integer.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_INTEGER{Name: %s}).Stage(stage)", attribute_definition_integerIdent, __gong__toRawStringLiteral(attribute_definition_integer.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_definition_integer)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_definition_integer)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_INTEGER", attribute_definition_integer.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_INTEGER{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_integerIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_INTEGER{Name: %s}).Stage(stage)", attribute_definition_integerIdent, __gong__toRawStringLiteral(attribute_definition_integer.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_definition_integerIdent, __gong__toRawStringLiteral(attribute_definition_integer.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", attribute_definition_integerIdent, __gong__toRawStringLiteral(attribute_definition_integer.DESC)))
@@ -3717,52 +3926,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", attribute_definition_integerIdent, __gong__toRawStringLiteral(attribute_definition_integer.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", attribute_definition_integerIdent, __gong__toRawStringLiteral(attribute_definition_integer.LONG_NAME)))
 			if attribute_definition_integer.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_integer.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_integer.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_integer.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_integer.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", attribute_definition_integerIdent, targetIdent))
 			}
 			if attribute_definition_integer.DEFAULT_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_integer.DEFAULT_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_integer.DEFAULT_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_integer.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_integer.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFAULT_VALUE = %s", attribute_definition_integerIdent, targetIdent))
 			}
 			if attribute_definition_integer.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_integer.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_integer.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_integer.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_integer.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", attribute_definition_integerIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_definition_real := range __gong__sortStageSetInstances(stage.ATTRIBUTE_DEFINITION_REALs, stage.ATTRIBUTE_DEFINITION_REAL_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_definition_real) {
+				continue
 			}
 			attribute_definition_realIdent := strings.Replace(attribute_definition_real.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_REAL{Name: %s}).Stage(stage)", attribute_definition_realIdent, __gong__toRawStringLiteral(attribute_definition_real.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_definition_real)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_definition_real)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_REAL", attribute_definition_real.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_REAL{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_realIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_REAL{Name: %s}).Stage(stage)", attribute_definition_realIdent, __gong__toRawStringLiteral(attribute_definition_real.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_definition_realIdent, __gong__toRawStringLiteral(attribute_definition_real.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", attribute_definition_realIdent, __gong__toRawStringLiteral(attribute_definition_real.DESC)))
@@ -3771,52 +3984,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", attribute_definition_realIdent, __gong__toRawStringLiteral(attribute_definition_real.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", attribute_definition_realIdent, __gong__toRawStringLiteral(attribute_definition_real.LONG_NAME)))
 			if attribute_definition_real.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_real.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_real.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_real.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_real.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", attribute_definition_realIdent, targetIdent))
 			}
 			if attribute_definition_real.DEFAULT_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_real.DEFAULT_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_real.DEFAULT_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_real.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_real.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFAULT_VALUE = %s", attribute_definition_realIdent, targetIdent))
 			}
 			if attribute_definition_real.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_real.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_real.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_real.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_real.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", attribute_definition_realIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_definition_string := range __gong__sortStageSetInstances(stage.ATTRIBUTE_DEFINITION_STRINGs, stage.ATTRIBUTE_DEFINITION_STRING_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_definition_string) {
+				continue
 			}
 			attribute_definition_stringIdent := strings.Replace(attribute_definition_string.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_STRING{Name: %s}).Stage(stage)", attribute_definition_stringIdent, __gong__toRawStringLiteral(attribute_definition_string.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_definition_string)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_definition_string)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_STRING", attribute_definition_string.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_STRING{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_stringIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_STRING{Name: %s}).Stage(stage)", attribute_definition_stringIdent, __gong__toRawStringLiteral(attribute_definition_string.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_definition_stringIdent, __gong__toRawStringLiteral(attribute_definition_string.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", attribute_definition_stringIdent, __gong__toRawStringLiteral(attribute_definition_string.DESC)))
@@ -3825,52 +4042,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", attribute_definition_stringIdent, __gong__toRawStringLiteral(attribute_definition_string.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", attribute_definition_stringIdent, __gong__toRawStringLiteral(attribute_definition_string.LONG_NAME)))
 			if attribute_definition_string.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_string.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_string.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_string.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_string.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", attribute_definition_stringIdent, targetIdent))
 			}
 			if attribute_definition_string.DEFAULT_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_string.DEFAULT_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_string.DEFAULT_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_string.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_string.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFAULT_VALUE = %s", attribute_definition_stringIdent, targetIdent))
 			}
 			if attribute_definition_string.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_string.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_string.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_string.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_string.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", attribute_definition_stringIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_definition_xhtml := range __gong__sortStageSetInstances(stage.ATTRIBUTE_DEFINITION_XHTMLs, stage.ATTRIBUTE_DEFINITION_XHTML_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_definition_xhtml) {
+				continue
 			}
 			attribute_definition_xhtmlIdent := strings.Replace(attribute_definition_xhtml.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_XHTML{Name: %s}).Stage(stage)", attribute_definition_xhtmlIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_definition_xhtml)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_definition_xhtml)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_XHTML", attribute_definition_xhtml.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_XHTML{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_xhtmlIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_XHTML{Name: %s}).Stage(stage)", attribute_definition_xhtmlIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_definition_xhtmlIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", attribute_definition_xhtmlIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.DESC)))
@@ -3879,320 +4100,343 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", attribute_definition_xhtmlIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", attribute_definition_xhtmlIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.LONG_NAME)))
 			if attribute_definition_xhtml.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_xhtml.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_xhtml.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_xhtml.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_xhtml.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", attribute_definition_xhtmlIdent, targetIdent))
 			}
 			if attribute_definition_xhtml.DEFAULT_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_xhtml.DEFAULT_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_xhtml.DEFAULT_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_xhtml.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_xhtml.DEFAULT_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFAULT_VALUE = %s", attribute_definition_xhtmlIdent, targetIdent))
 			}
 			if attribute_definition_xhtml.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_definition_xhtml.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_definition_xhtml.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(attribute_definition_xhtml.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_definition_xhtml.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", attribute_definition_xhtmlIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_value_boolean := range __gong__sortStageSetInstances(stage.ATTRIBUTE_VALUE_BOOLEANs, stage.ATTRIBUTE_VALUE_BOOLEAN_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_value_boolean) {
+				continue
 			}
 			attribute_value_booleanIdent := strings.Replace(attribute_value_boolean.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_BOOLEAN{Name: %s}).Stage(stage)", attribute_value_booleanIdent, __gong__toRawStringLiteral(attribute_value_boolean.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_value_boolean)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_value_boolean)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_BOOLEAN", attribute_value_boolean.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_BOOLEAN{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_booleanIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_BOOLEAN{Name: %s}).Stage(stage)", attribute_value_booleanIdent, __gong__toRawStringLiteral(attribute_value_boolean.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_value_booleanIdent, __gong__toRawStringLiteral(attribute_value_boolean.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.THE_VALUE = %t", attribute_value_booleanIdent, attribute_value_boolean.THE_VALUE))
 			if attribute_value_boolean.DEFINITION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_boolean.DEFINITION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_boolean.DEFINITION)
+				} else {
+					targetIdent = strings.Replace(attribute_value_boolean.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_boolean.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFINITION = %s", attribute_value_booleanIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_value_date := range __gong__sortStageSetInstances(stage.ATTRIBUTE_VALUE_DATEs, stage.ATTRIBUTE_VALUE_DATE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_value_date) {
+				continue
 			}
 			attribute_value_dateIdent := strings.Replace(attribute_value_date.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_DATE{Name: %s}).Stage(stage)", attribute_value_dateIdent, __gong__toRawStringLiteral(attribute_value_date.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_value_date)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_value_date)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_DATE", attribute_value_date.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_DATE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_dateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_DATE{Name: %s}).Stage(stage)", attribute_value_dateIdent, __gong__toRawStringLiteral(attribute_value_date.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_value_dateIdent, __gong__toRawStringLiteral(attribute_value_date.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.THE_VALUE = %s", attribute_value_dateIdent, __gong__toRawStringLiteral(attribute_value_date.THE_VALUE)))
 			if attribute_value_date.DEFINITION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_date.DEFINITION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_date.DEFINITION)
+				} else {
+					targetIdent = strings.Replace(attribute_value_date.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_date.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFINITION = %s", attribute_value_dateIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_value_enumeration := range __gong__sortStageSetInstances(stage.ATTRIBUTE_VALUE_ENUMERATIONs, stage.ATTRIBUTE_VALUE_ENUMERATION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_value_enumeration) {
+				continue
 			}
 			attribute_value_enumerationIdent := strings.Replace(attribute_value_enumeration.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_ENUMERATION{Name: %s}).Stage(stage)", attribute_value_enumerationIdent, __gong__toRawStringLiteral(attribute_value_enumeration.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_value_enumeration)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_value_enumeration)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_ENUMERATION", attribute_value_enumeration.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_ENUMERATION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_enumerationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_ENUMERATION{Name: %s}).Stage(stage)", attribute_value_enumerationIdent, __gong__toRawStringLiteral(attribute_value_enumeration.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_value_enumerationIdent, __gong__toRawStringLiteral(attribute_value_enumeration.Name)))
 			if attribute_value_enumeration.DEFINITION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_enumeration.DEFINITION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_enumeration.DEFINITION)
+				} else {
+					targetIdent = strings.Replace(attribute_value_enumeration.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_enumeration.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFINITION = %s", attribute_value_enumerationIdent, targetIdent))
 			}
 			if attribute_value_enumeration.VALUES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_enumeration.VALUES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_enumeration.VALUES)
+				} else {
+					targetIdent = strings.Replace(attribute_value_enumeration.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_enumeration.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.VALUES = %s", attribute_value_enumerationIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_value_integer := range __gong__sortStageSetInstances(stage.ATTRIBUTE_VALUE_INTEGERs, stage.ATTRIBUTE_VALUE_INTEGER_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_value_integer) {
+				continue
 			}
 			attribute_value_integerIdent := strings.Replace(attribute_value_integer.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_INTEGER{Name: %s}).Stage(stage)", attribute_value_integerIdent, __gong__toRawStringLiteral(attribute_value_integer.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_value_integer)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_value_integer)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_INTEGER", attribute_value_integer.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_INTEGER{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_integerIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_INTEGER{Name: %s}).Stage(stage)", attribute_value_integerIdent, __gong__toRawStringLiteral(attribute_value_integer.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_value_integerIdent, __gong__toRawStringLiteral(attribute_value_integer.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.THE_VALUE = %d", attribute_value_integerIdent, attribute_value_integer.THE_VALUE))
 			if attribute_value_integer.DEFINITION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_integer.DEFINITION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_integer.DEFINITION)
+				} else {
+					targetIdent = strings.Replace(attribute_value_integer.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_integer.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFINITION = %s", attribute_value_integerIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_value_real := range __gong__sortStageSetInstances(stage.ATTRIBUTE_VALUE_REALs, stage.ATTRIBUTE_VALUE_REAL_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_value_real) {
+				continue
 			}
 			attribute_value_realIdent := strings.Replace(attribute_value_real.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_REAL{Name: %s}).Stage(stage)", attribute_value_realIdent, __gong__toRawStringLiteral(attribute_value_real.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_value_real)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_value_real)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_REAL", attribute_value_real.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_REAL{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_realIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_REAL{Name: %s}).Stage(stage)", attribute_value_realIdent, __gong__toRawStringLiteral(attribute_value_real.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_value_realIdent, __gong__toRawStringLiteral(attribute_value_real.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.THE_VALUE = %f", attribute_value_realIdent, attribute_value_real.THE_VALUE))
 			if attribute_value_real.DEFINITION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_real.DEFINITION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_real.DEFINITION)
+				} else {
+					targetIdent = strings.Replace(attribute_value_real.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_real.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFINITION = %s", attribute_value_realIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_value_string := range __gong__sortStageSetInstances(stage.ATTRIBUTE_VALUE_STRINGs, stage.ATTRIBUTE_VALUE_STRING_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_value_string) {
+				continue
 			}
 			attribute_value_stringIdent := strings.Replace(attribute_value_string.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_STRING{Name: %s}).Stage(stage)", attribute_value_stringIdent, __gong__toRawStringLiteral(attribute_value_string.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_value_string)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_value_string)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_STRING", attribute_value_string.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_STRING{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_stringIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_STRING{Name: %s}).Stage(stage)", attribute_value_stringIdent, __gong__toRawStringLiteral(attribute_value_string.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_value_stringIdent, __gong__toRawStringLiteral(attribute_value_string.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.THE_VALUE = %s", attribute_value_stringIdent, __gong__toRawStringLiteral(attribute_value_string.THE_VALUE)))
 			if attribute_value_string.DEFINITION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_string.DEFINITION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_string.DEFINITION)
+				} else {
+					targetIdent = strings.Replace(attribute_value_string.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_string.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFINITION = %s", attribute_value_stringIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, attribute_value_xhtml := range __gong__sortStageSetInstances(stage.ATTRIBUTE_VALUE_XHTMLs, stage.ATTRIBUTE_VALUE_XHTML_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(attribute_value_xhtml) {
+				continue
 			}
 			attribute_value_xhtmlIdent := strings.Replace(attribute_value_xhtml.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_XHTML{Name: %s}).Stage(stage)", attribute_value_xhtmlIdent, __gong__toRawStringLiteral(attribute_value_xhtml.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(attribute_value_xhtml)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(attribute_value_xhtml)
+				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_XHTML", attribute_value_xhtml.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_XHTML{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_xhtmlIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_XHTML{Name: %s}).Stage(stage)", attribute_value_xhtmlIdent, __gong__toRawStringLiteral(attribute_value_xhtml.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", attribute_value_xhtmlIdent, __gong__toRawStringLiteral(attribute_value_xhtml.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IS_SIMPLIFIED = %t", attribute_value_xhtmlIdent, attribute_value_xhtml.IS_SIMPLIFIED))
 			if attribute_value_xhtml.THE_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_xhtml.THE_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_xhtml.THE_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_value_xhtml.THE_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_xhtml.THE_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.THE_VALUE = %s", attribute_value_xhtmlIdent, targetIdent))
 			}
 			if attribute_value_xhtml.THE_ORIGINAL_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_xhtml.THE_ORIGINAL_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_xhtml.THE_ORIGINAL_VALUE)
+				} else {
+					targetIdent = strings.Replace(attribute_value_xhtml.THE_ORIGINAL_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_xhtml.THE_ORIGINAL_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.THE_ORIGINAL_VALUE = %s", attribute_value_xhtmlIdent, targetIdent))
 			}
 			if attribute_value_xhtml.DEFINITION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(attribute_value_xhtml.DEFINITION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(attribute_value_xhtml.DEFINITION)
+				} else {
+					targetIdent = strings.Replace(attribute_value_xhtml.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(attribute_value_xhtml.DEFINITION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DEFINITION = %s", attribute_value_xhtmlIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_alternative_id := range __gong__sortStageSetInstances(stage.A_ALTERNATIVE_IDs, stage.A_ALTERNATIVE_ID_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_alternative_id) {
+				continue
 			}
 			a_alternative_idIdent := strings.Replace(a_alternative_id.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ALTERNATIVE_ID{Name: %s}).Stage(stage)", a_alternative_idIdent, __gong__toRawStringLiteral(a_alternative_id.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_alternative_id)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_alternative_id)
+				stage.RecordKnownExport(expIdent, "A_ALTERNATIVE_ID", a_alternative_id.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ALTERNATIVE_ID{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_alternative_idIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ALTERNATIVE_ID{Name: %s}).Stage(stage)", a_alternative_idIdent, __gong__toRawStringLiteral(a_alternative_id.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_alternative_idIdent, __gong__toRawStringLiteral(a_alternative_id.Name)))
 			if a_alternative_id.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(a_alternative_id.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(a_alternative_id.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(a_alternative_id.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(a_alternative_id.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", a_alternative_idIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_definition_boolean_ref := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REFs, stage.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_definition_boolean_ref) {
+				continue
 			}
 			a_attribute_definition_boolean_refIdent := strings.Replace(a_attribute_definition_boolean_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF{Name: %s}).Stage(stage)", a_attribute_definition_boolean_refIdent, __gong__toRawStringLiteral(a_attribute_definition_boolean_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_definition_boolean_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_definition_boolean_ref)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_BOOLEAN_REF", a_attribute_definition_boolean_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_boolean_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF{Name: %s}).Stage(stage)", a_attribute_definition_boolean_refIdent, __gong__toRawStringLiteral(a_attribute_definition_boolean_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_definition_boolean_refIdent, __gong__toRawStringLiteral(a_attribute_definition_boolean_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_BOOLEAN_REF = %s", a_attribute_definition_boolean_refIdent, __gong__toRawStringLiteral(a_attribute_definition_boolean_ref.ATTRIBUTE_DEFINITION_BOOLEAN_REF)))
@@ -4200,19 +4444,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_attribute_definition_date_ref := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_DEFINITION_DATE_REFs, stage.A_ATTRIBUTE_DEFINITION_DATE_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_definition_date_ref) {
+				continue
 			}
 			a_attribute_definition_date_refIdent := strings.Replace(a_attribute_definition_date_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_DATE_REF{Name: %s}).Stage(stage)", a_attribute_definition_date_refIdent, __gong__toRawStringLiteral(a_attribute_definition_date_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_definition_date_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_definition_date_ref)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_DATE_REF", a_attribute_definition_date_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_DATE_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_date_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_DATE_REF{Name: %s}).Stage(stage)", a_attribute_definition_date_refIdent, __gong__toRawStringLiteral(a_attribute_definition_date_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_definition_date_refIdent, __gong__toRawStringLiteral(a_attribute_definition_date_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_DATE_REF = %s", a_attribute_definition_date_refIdent, __gong__toRawStringLiteral(a_attribute_definition_date_ref.ATTRIBUTE_DEFINITION_DATE_REF)))
@@ -4220,19 +4465,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_attribute_definition_enumeration_ref := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REFs, stage.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_definition_enumeration_ref) {
+				continue
 			}
 			a_attribute_definition_enumeration_refIdent := strings.Replace(a_attribute_definition_enumeration_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF{Name: %s}).Stage(stage)", a_attribute_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_attribute_definition_enumeration_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_definition_enumeration_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_definition_enumeration_ref)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_ENUMERATION_REF", a_attribute_definition_enumeration_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_enumeration_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF{Name: %s}).Stage(stage)", a_attribute_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_attribute_definition_enumeration_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_attribute_definition_enumeration_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_ENUMERATION_REF = %s", a_attribute_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_attribute_definition_enumeration_ref.ATTRIBUTE_DEFINITION_ENUMERATION_REF)))
@@ -4240,19 +4486,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_attribute_definition_integer_ref := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_DEFINITION_INTEGER_REFs, stage.A_ATTRIBUTE_DEFINITION_INTEGER_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_definition_integer_ref) {
+				continue
 			}
 			a_attribute_definition_integer_refIdent := strings.Replace(a_attribute_definition_integer_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_INTEGER_REF{Name: %s}).Stage(stage)", a_attribute_definition_integer_refIdent, __gong__toRawStringLiteral(a_attribute_definition_integer_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_definition_integer_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_definition_integer_ref)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_INTEGER_REF", a_attribute_definition_integer_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_INTEGER_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_integer_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_INTEGER_REF{Name: %s}).Stage(stage)", a_attribute_definition_integer_refIdent, __gong__toRawStringLiteral(a_attribute_definition_integer_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_definition_integer_refIdent, __gong__toRawStringLiteral(a_attribute_definition_integer_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_INTEGER_REF = %s", a_attribute_definition_integer_refIdent, __gong__toRawStringLiteral(a_attribute_definition_integer_ref.ATTRIBUTE_DEFINITION_INTEGER_REF)))
@@ -4260,19 +4507,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_attribute_definition_real_ref := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_DEFINITION_REAL_REFs, stage.A_ATTRIBUTE_DEFINITION_REAL_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_definition_real_ref) {
+				continue
 			}
 			a_attribute_definition_real_refIdent := strings.Replace(a_attribute_definition_real_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_REAL_REF{Name: %s}).Stage(stage)", a_attribute_definition_real_refIdent, __gong__toRawStringLiteral(a_attribute_definition_real_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_definition_real_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_definition_real_ref)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_REAL_REF", a_attribute_definition_real_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_REAL_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_real_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_REAL_REF{Name: %s}).Stage(stage)", a_attribute_definition_real_refIdent, __gong__toRawStringLiteral(a_attribute_definition_real_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_definition_real_refIdent, __gong__toRawStringLiteral(a_attribute_definition_real_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_REAL_REF = %s", a_attribute_definition_real_refIdent, __gong__toRawStringLiteral(a_attribute_definition_real_ref.ATTRIBUTE_DEFINITION_REAL_REF)))
@@ -4280,19 +4528,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_attribute_definition_string_ref := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_DEFINITION_STRING_REFs, stage.A_ATTRIBUTE_DEFINITION_STRING_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_definition_string_ref) {
+				continue
 			}
 			a_attribute_definition_string_refIdent := strings.Replace(a_attribute_definition_string_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_STRING_REF{Name: %s}).Stage(stage)", a_attribute_definition_string_refIdent, __gong__toRawStringLiteral(a_attribute_definition_string_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_definition_string_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_definition_string_ref)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_STRING_REF", a_attribute_definition_string_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_STRING_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_string_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_STRING_REF{Name: %s}).Stage(stage)", a_attribute_definition_string_refIdent, __gong__toRawStringLiteral(a_attribute_definition_string_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_definition_string_refIdent, __gong__toRawStringLiteral(a_attribute_definition_string_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_STRING_REF = %s", a_attribute_definition_string_refIdent, __gong__toRawStringLiteral(a_attribute_definition_string_ref.ATTRIBUTE_DEFINITION_STRING_REF)))
@@ -4300,19 +4549,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_attribute_definition_xhtml_ref := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_DEFINITION_XHTML_REFs, stage.A_ATTRIBUTE_DEFINITION_XHTML_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_definition_xhtml_ref) {
+				continue
 			}
 			a_attribute_definition_xhtml_refIdent := strings.Replace(a_attribute_definition_xhtml_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_XHTML_REF{Name: %s}).Stage(stage)", a_attribute_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_attribute_definition_xhtml_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_definition_xhtml_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_definition_xhtml_ref)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_XHTML_REF", a_attribute_definition_xhtml_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_XHTML_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_xhtml_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_XHTML_REF{Name: %s}).Stage(stage)", a_attribute_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_attribute_definition_xhtml_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_attribute_definition_xhtml_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_XHTML_REF = %s", a_attribute_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_attribute_definition_xhtml_ref.ATTRIBUTE_DEFINITION_XHTML_REF)))
@@ -4320,458 +4570,559 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_attribute_value_boolean := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_BOOLEANs, stage.A_ATTRIBUTE_VALUE_BOOLEAN_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_boolean) {
+				continue
 			}
 			a_attribute_value_booleanIdent := strings.Replace(a_attribute_value_boolean.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_BOOLEAN{Name: %s}).Stage(stage)", a_attribute_value_booleanIdent, __gong__toRawStringLiteral(a_attribute_value_boolean.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_boolean)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_boolean)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_BOOLEAN", a_attribute_value_boolean.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_BOOLEAN{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_booleanIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_BOOLEAN{Name: %s}).Stage(stage)", a_attribute_value_booleanIdent, __gong__toRawStringLiteral(a_attribute_value_boolean.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_booleanIdent, __gong__toRawStringLiteral(a_attribute_value_boolean.Name)))
 			for _, elem := range a_attribute_value_boolean.ATTRIBUTE_VALUE_BOOLEAN {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_BOOLEAN = append(%s.ATTRIBUTE_VALUE_BOOLEAN, %s)", a_attribute_value_booleanIdent, a_attribute_value_booleanIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_value_date := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_DATEs, stage.A_ATTRIBUTE_VALUE_DATE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_date) {
+				continue
 			}
 			a_attribute_value_dateIdent := strings.Replace(a_attribute_value_date.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_DATE{Name: %s}).Stage(stage)", a_attribute_value_dateIdent, __gong__toRawStringLiteral(a_attribute_value_date.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_date)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_date)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_DATE", a_attribute_value_date.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_DATE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_dateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_DATE{Name: %s}).Stage(stage)", a_attribute_value_dateIdent, __gong__toRawStringLiteral(a_attribute_value_date.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_dateIdent, __gong__toRawStringLiteral(a_attribute_value_date.Name)))
 			for _, elem := range a_attribute_value_date.ATTRIBUTE_VALUE_DATE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_DATE = append(%s.ATTRIBUTE_VALUE_DATE, %s)", a_attribute_value_dateIdent, a_attribute_value_dateIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_value_enumeration := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_ENUMERATIONs, stage.A_ATTRIBUTE_VALUE_ENUMERATION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_enumeration) {
+				continue
 			}
 			a_attribute_value_enumerationIdent := strings.Replace(a_attribute_value_enumeration.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_ENUMERATION{Name: %s}).Stage(stage)", a_attribute_value_enumerationIdent, __gong__toRawStringLiteral(a_attribute_value_enumeration.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_enumeration)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_enumeration)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_ENUMERATION", a_attribute_value_enumeration.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_ENUMERATION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_enumerationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_ENUMERATION{Name: %s}).Stage(stage)", a_attribute_value_enumerationIdent, __gong__toRawStringLiteral(a_attribute_value_enumeration.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_enumerationIdent, __gong__toRawStringLiteral(a_attribute_value_enumeration.Name)))
 			for _, elem := range a_attribute_value_enumeration.ATTRIBUTE_VALUE_ENUMERATION {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_ENUMERATION = append(%s.ATTRIBUTE_VALUE_ENUMERATION, %s)", a_attribute_value_enumerationIdent, a_attribute_value_enumerationIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_value_integer := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_INTEGERs, stage.A_ATTRIBUTE_VALUE_INTEGER_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_integer) {
+				continue
 			}
 			a_attribute_value_integerIdent := strings.Replace(a_attribute_value_integer.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_INTEGER{Name: %s}).Stage(stage)", a_attribute_value_integerIdent, __gong__toRawStringLiteral(a_attribute_value_integer.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_integer)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_integer)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_INTEGER", a_attribute_value_integer.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_INTEGER{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_integerIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_INTEGER{Name: %s}).Stage(stage)", a_attribute_value_integerIdent, __gong__toRawStringLiteral(a_attribute_value_integer.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_integerIdent, __gong__toRawStringLiteral(a_attribute_value_integer.Name)))
 			for _, elem := range a_attribute_value_integer.ATTRIBUTE_VALUE_INTEGER {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_INTEGER = append(%s.ATTRIBUTE_VALUE_INTEGER, %s)", a_attribute_value_integerIdent, a_attribute_value_integerIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_value_real := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_REALs, stage.A_ATTRIBUTE_VALUE_REAL_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_real) {
+				continue
 			}
 			a_attribute_value_realIdent := strings.Replace(a_attribute_value_real.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_REAL{Name: %s}).Stage(stage)", a_attribute_value_realIdent, __gong__toRawStringLiteral(a_attribute_value_real.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_real)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_real)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_REAL", a_attribute_value_real.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_REAL{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_realIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_REAL{Name: %s}).Stage(stage)", a_attribute_value_realIdent, __gong__toRawStringLiteral(a_attribute_value_real.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_realIdent, __gong__toRawStringLiteral(a_attribute_value_real.Name)))
 			for _, elem := range a_attribute_value_real.ATTRIBUTE_VALUE_REAL {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_REAL = append(%s.ATTRIBUTE_VALUE_REAL, %s)", a_attribute_value_realIdent, a_attribute_value_realIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_value_string := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_STRINGs, stage.A_ATTRIBUTE_VALUE_STRING_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_string) {
+				continue
 			}
 			a_attribute_value_stringIdent := strings.Replace(a_attribute_value_string.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_STRING{Name: %s}).Stage(stage)", a_attribute_value_stringIdent, __gong__toRawStringLiteral(a_attribute_value_string.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_string)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_string)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_STRING", a_attribute_value_string.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_STRING{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_stringIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_STRING{Name: %s}).Stage(stage)", a_attribute_value_stringIdent, __gong__toRawStringLiteral(a_attribute_value_string.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_stringIdent, __gong__toRawStringLiteral(a_attribute_value_string.Name)))
 			for _, elem := range a_attribute_value_string.ATTRIBUTE_VALUE_STRING {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_STRING = append(%s.ATTRIBUTE_VALUE_STRING, %s)", a_attribute_value_stringIdent, a_attribute_value_stringIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_value_xhtml := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_XHTMLs, stage.A_ATTRIBUTE_VALUE_XHTML_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_xhtml) {
+				continue
 			}
 			a_attribute_value_xhtmlIdent := strings.Replace(a_attribute_value_xhtml.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_XHTML{Name: %s}).Stage(stage)", a_attribute_value_xhtmlIdent, __gong__toRawStringLiteral(a_attribute_value_xhtml.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_xhtml)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_xhtml)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_XHTML", a_attribute_value_xhtml.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_XHTML{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_xhtmlIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_XHTML{Name: %s}).Stage(stage)", a_attribute_value_xhtmlIdent, __gong__toRawStringLiteral(a_attribute_value_xhtml.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_xhtmlIdent, __gong__toRawStringLiteral(a_attribute_value_xhtml.Name)))
 			for _, elem := range a_attribute_value_xhtml.ATTRIBUTE_VALUE_XHTML {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_XHTML = append(%s.ATTRIBUTE_VALUE_XHTML, %s)", a_attribute_value_xhtmlIdent, a_attribute_value_xhtmlIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_attribute_value_xhtml_1 := range __gong__sortStageSetInstances(stage.A_ATTRIBUTE_VALUE_XHTML_1s, stage.A_ATTRIBUTE_VALUE_XHTML_1_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_attribute_value_xhtml_1) {
+				continue
 			}
 			a_attribute_value_xhtml_1Ident := strings.Replace(a_attribute_value_xhtml_1.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_XHTML_1{Name: %s}).Stage(stage)", a_attribute_value_xhtml_1Ident, __gong__toRawStringLiteral(a_attribute_value_xhtml_1.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_attribute_value_xhtml_1)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_attribute_value_xhtml_1)
+				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_XHTML_1", a_attribute_value_xhtml_1.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_XHTML_1{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_xhtml_1Ident, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_XHTML_1{Name: %s}).Stage(stage)", a_attribute_value_xhtml_1Ident, __gong__toRawStringLiteral(a_attribute_value_xhtml_1.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_attribute_value_xhtml_1Ident, __gong__toRawStringLiteral(a_attribute_value_xhtml_1.Name)))
 			for _, elem := range a_attribute_value_xhtml_1.ATTRIBUTE_VALUE_BOOLEAN {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_BOOLEAN = append(%s.ATTRIBUTE_VALUE_BOOLEAN, %s)", a_attribute_value_xhtml_1Ident, a_attribute_value_xhtml_1Ident, targetIdent))
 			}
 			for _, elem := range a_attribute_value_xhtml_1.ATTRIBUTE_VALUE_DATE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_DATE = append(%s.ATTRIBUTE_VALUE_DATE, %s)", a_attribute_value_xhtml_1Ident, a_attribute_value_xhtml_1Ident, targetIdent))
 			}
 			for _, elem := range a_attribute_value_xhtml_1.ATTRIBUTE_VALUE_ENUMERATION {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_ENUMERATION = append(%s.ATTRIBUTE_VALUE_ENUMERATION, %s)", a_attribute_value_xhtml_1Ident, a_attribute_value_xhtml_1Ident, targetIdent))
 			}
 			for _, elem := range a_attribute_value_xhtml_1.ATTRIBUTE_VALUE_INTEGER {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_INTEGER = append(%s.ATTRIBUTE_VALUE_INTEGER, %s)", a_attribute_value_xhtml_1Ident, a_attribute_value_xhtml_1Ident, targetIdent))
 			}
 			for _, elem := range a_attribute_value_xhtml_1.ATTRIBUTE_VALUE_REAL {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_REAL = append(%s.ATTRIBUTE_VALUE_REAL, %s)", a_attribute_value_xhtml_1Ident, a_attribute_value_xhtml_1Ident, targetIdent))
 			}
 			for _, elem := range a_attribute_value_xhtml_1.ATTRIBUTE_VALUE_STRING {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_STRING = append(%s.ATTRIBUTE_VALUE_STRING, %s)", a_attribute_value_xhtml_1Ident, a_attribute_value_xhtml_1Ident, targetIdent))
 			}
 			for _, elem := range a_attribute_value_xhtml_1.ATTRIBUTE_VALUE_XHTML {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_VALUE_XHTML = append(%s.ATTRIBUTE_VALUE_XHTML, %s)", a_attribute_value_xhtml_1Ident, a_attribute_value_xhtml_1Ident, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_children := range __gong__sortStageSetInstances(stage.A_CHILDRENs, stage.A_CHILDREN_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_children) {
+				continue
 			}
 			a_childrenIdent := strings.Replace(a_children.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_CHILDREN{Name: %s}).Stage(stage)", a_childrenIdent, __gong__toRawStringLiteral(a_children.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_children)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_children)
+				stage.RecordKnownExport(expIdent, "A_CHILDREN", a_children.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_CHILDREN{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_childrenIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_CHILDREN{Name: %s}).Stage(stage)", a_childrenIdent, __gong__toRawStringLiteral(a_children.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_childrenIdent, __gong__toRawStringLiteral(a_children.Name)))
 			for _, elem := range a_children.SPEC_HIERARCHY {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_HIERARCHY = append(%s.SPEC_HIERARCHY, %s)", a_childrenIdent, a_childrenIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_core_content := range __gong__sortStageSetInstances(stage.A_CORE_CONTENTs, stage.A_CORE_CONTENT_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_core_content) {
+				continue
 			}
 			a_core_contentIdent := strings.Replace(a_core_content.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_CORE_CONTENT{Name: %s}).Stage(stage)", a_core_contentIdent, __gong__toRawStringLiteral(a_core_content.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_core_content)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_core_content)
+				stage.RecordKnownExport(expIdent, "A_CORE_CONTENT", a_core_content.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_CORE_CONTENT{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_core_contentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_CORE_CONTENT{Name: %s}).Stage(stage)", a_core_contentIdent, __gong__toRawStringLiteral(a_core_content.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_core_contentIdent, __gong__toRawStringLiteral(a_core_content.Name)))
 			if a_core_content.REQ_IF_CONTENT != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(a_core_content.REQ_IF_CONTENT); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(a_core_content.REQ_IF_CONTENT)
+				} else {
+					targetIdent = strings.Replace(a_core_content.REQ_IF_CONTENT.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(a_core_content.REQ_IF_CONTENT.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.REQ_IF_CONTENT = %s", a_core_contentIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_datatypes := range __gong__sortStageSetInstances(stage.A_DATATYPESs, stage.A_DATATYPES_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatypes) {
+				continue
 			}
 			a_datatypesIdent := strings.Replace(a_datatypes.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPES{Name: %s}).Stage(stage)", a_datatypesIdent, __gong__toRawStringLiteral(a_datatypes.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatypes)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatypes)
+				stage.RecordKnownExport(expIdent, "A_DATATYPES", a_datatypes.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPES{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatypesIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPES{Name: %s}).Stage(stage)", a_datatypesIdent, __gong__toRawStringLiteral(a_datatypes.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatypesIdent, __gong__toRawStringLiteral(a_datatypes.Name)))
 			for _, elem := range a_datatypes.DATATYPE_DEFINITION_BOOLEAN {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_BOOLEAN = append(%s.DATATYPE_DEFINITION_BOOLEAN, %s)", a_datatypesIdent, a_datatypesIdent, targetIdent))
 			}
 			for _, elem := range a_datatypes.DATATYPE_DEFINITION_DATE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_DATE = append(%s.DATATYPE_DEFINITION_DATE, %s)", a_datatypesIdent, a_datatypesIdent, targetIdent))
 			}
 			for _, elem := range a_datatypes.DATATYPE_DEFINITION_ENUMERATION {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_ENUMERATION = append(%s.DATATYPE_DEFINITION_ENUMERATION, %s)", a_datatypesIdent, a_datatypesIdent, targetIdent))
 			}
 			for _, elem := range a_datatypes.DATATYPE_DEFINITION_INTEGER {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_INTEGER = append(%s.DATATYPE_DEFINITION_INTEGER, %s)", a_datatypesIdent, a_datatypesIdent, targetIdent))
 			}
 			for _, elem := range a_datatypes.DATATYPE_DEFINITION_REAL {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_REAL = append(%s.DATATYPE_DEFINITION_REAL, %s)", a_datatypesIdent, a_datatypesIdent, targetIdent))
 			}
 			for _, elem := range a_datatypes.DATATYPE_DEFINITION_STRING {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_STRING = append(%s.DATATYPE_DEFINITION_STRING, %s)", a_datatypesIdent, a_datatypesIdent, targetIdent))
 			}
 			for _, elem := range a_datatypes.DATATYPE_DEFINITION_XHTML {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_XHTML = append(%s.DATATYPE_DEFINITION_XHTML, %s)", a_datatypesIdent, a_datatypesIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_datatype_definition_boolean_ref := range __gong__sortStageSetInstances(stage.A_DATATYPE_DEFINITION_BOOLEAN_REFs, stage.A_DATATYPE_DEFINITION_BOOLEAN_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatype_definition_boolean_ref) {
+				continue
 			}
 			a_datatype_definition_boolean_refIdent := strings.Replace(a_datatype_definition_boolean_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_BOOLEAN_REF{Name: %s}).Stage(stage)", a_datatype_definition_boolean_refIdent, __gong__toRawStringLiteral(a_datatype_definition_boolean_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatype_definition_boolean_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatype_definition_boolean_ref)
+				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_BOOLEAN_REF", a_datatype_definition_boolean_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_BOOLEAN_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_boolean_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_BOOLEAN_REF{Name: %s}).Stage(stage)", a_datatype_definition_boolean_refIdent, __gong__toRawStringLiteral(a_datatype_definition_boolean_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatype_definition_boolean_refIdent, __gong__toRawStringLiteral(a_datatype_definition_boolean_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_BOOLEAN_REF = %s", a_datatype_definition_boolean_refIdent, __gong__toRawStringLiteral(a_datatype_definition_boolean_ref.DATATYPE_DEFINITION_BOOLEAN_REF)))
@@ -4779,19 +5130,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_datatype_definition_date_ref := range __gong__sortStageSetInstances(stage.A_DATATYPE_DEFINITION_DATE_REFs, stage.A_DATATYPE_DEFINITION_DATE_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatype_definition_date_ref) {
+				continue
 			}
 			a_datatype_definition_date_refIdent := strings.Replace(a_datatype_definition_date_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_DATE_REF{Name: %s}).Stage(stage)", a_datatype_definition_date_refIdent, __gong__toRawStringLiteral(a_datatype_definition_date_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatype_definition_date_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatype_definition_date_ref)
+				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_DATE_REF", a_datatype_definition_date_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_DATE_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_date_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_DATE_REF{Name: %s}).Stage(stage)", a_datatype_definition_date_refIdent, __gong__toRawStringLiteral(a_datatype_definition_date_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatype_definition_date_refIdent, __gong__toRawStringLiteral(a_datatype_definition_date_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_DATE_REF = %s", a_datatype_definition_date_refIdent, __gong__toRawStringLiteral(a_datatype_definition_date_ref.DATATYPE_DEFINITION_DATE_REF)))
@@ -4799,19 +5151,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_datatype_definition_enumeration_ref := range __gong__sortStageSetInstances(stage.A_DATATYPE_DEFINITION_ENUMERATION_REFs, stage.A_DATATYPE_DEFINITION_ENUMERATION_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatype_definition_enumeration_ref) {
+				continue
 			}
 			a_datatype_definition_enumeration_refIdent := strings.Replace(a_datatype_definition_enumeration_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_ENUMERATION_REF{Name: %s}).Stage(stage)", a_datatype_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_datatype_definition_enumeration_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatype_definition_enumeration_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatype_definition_enumeration_ref)
+				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_ENUMERATION_REF", a_datatype_definition_enumeration_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_ENUMERATION_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_enumeration_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_ENUMERATION_REF{Name: %s}).Stage(stage)", a_datatype_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_datatype_definition_enumeration_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatype_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_datatype_definition_enumeration_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_ENUMERATION_REF = %s", a_datatype_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_datatype_definition_enumeration_ref.DATATYPE_DEFINITION_ENUMERATION_REF)))
@@ -4819,19 +5172,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_datatype_definition_integer_ref := range __gong__sortStageSetInstances(stage.A_DATATYPE_DEFINITION_INTEGER_REFs, stage.A_DATATYPE_DEFINITION_INTEGER_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatype_definition_integer_ref) {
+				continue
 			}
 			a_datatype_definition_integer_refIdent := strings.Replace(a_datatype_definition_integer_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_INTEGER_REF{Name: %s}).Stage(stage)", a_datatype_definition_integer_refIdent, __gong__toRawStringLiteral(a_datatype_definition_integer_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatype_definition_integer_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatype_definition_integer_ref)
+				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_INTEGER_REF", a_datatype_definition_integer_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_INTEGER_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_integer_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_INTEGER_REF{Name: %s}).Stage(stage)", a_datatype_definition_integer_refIdent, __gong__toRawStringLiteral(a_datatype_definition_integer_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatype_definition_integer_refIdent, __gong__toRawStringLiteral(a_datatype_definition_integer_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_INTEGER_REF = %s", a_datatype_definition_integer_refIdent, __gong__toRawStringLiteral(a_datatype_definition_integer_ref.DATATYPE_DEFINITION_INTEGER_REF)))
@@ -4839,19 +5193,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_datatype_definition_real_ref := range __gong__sortStageSetInstances(stage.A_DATATYPE_DEFINITION_REAL_REFs, stage.A_DATATYPE_DEFINITION_REAL_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatype_definition_real_ref) {
+				continue
 			}
 			a_datatype_definition_real_refIdent := strings.Replace(a_datatype_definition_real_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_REAL_REF{Name: %s}).Stage(stage)", a_datatype_definition_real_refIdent, __gong__toRawStringLiteral(a_datatype_definition_real_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatype_definition_real_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatype_definition_real_ref)
+				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_REAL_REF", a_datatype_definition_real_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_REAL_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_real_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_REAL_REF{Name: %s}).Stage(stage)", a_datatype_definition_real_refIdent, __gong__toRawStringLiteral(a_datatype_definition_real_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatype_definition_real_refIdent, __gong__toRawStringLiteral(a_datatype_definition_real_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_REAL_REF = %s", a_datatype_definition_real_refIdent, __gong__toRawStringLiteral(a_datatype_definition_real_ref.DATATYPE_DEFINITION_REAL_REF)))
@@ -4859,19 +5214,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_datatype_definition_string_ref := range __gong__sortStageSetInstances(stage.A_DATATYPE_DEFINITION_STRING_REFs, stage.A_DATATYPE_DEFINITION_STRING_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatype_definition_string_ref) {
+				continue
 			}
 			a_datatype_definition_string_refIdent := strings.Replace(a_datatype_definition_string_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_STRING_REF{Name: %s}).Stage(stage)", a_datatype_definition_string_refIdent, __gong__toRawStringLiteral(a_datatype_definition_string_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatype_definition_string_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatype_definition_string_ref)
+				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_STRING_REF", a_datatype_definition_string_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_STRING_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_string_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_STRING_REF{Name: %s}).Stage(stage)", a_datatype_definition_string_refIdent, __gong__toRawStringLiteral(a_datatype_definition_string_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatype_definition_string_refIdent, __gong__toRawStringLiteral(a_datatype_definition_string_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_STRING_REF = %s", a_datatype_definition_string_refIdent, __gong__toRawStringLiteral(a_datatype_definition_string_ref.DATATYPE_DEFINITION_STRING_REF)))
@@ -4879,19 +5235,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_datatype_definition_xhtml_ref := range __gong__sortStageSetInstances(stage.A_DATATYPE_DEFINITION_XHTML_REFs, stage.A_DATATYPE_DEFINITION_XHTML_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_datatype_definition_xhtml_ref) {
+				continue
 			}
 			a_datatype_definition_xhtml_refIdent := strings.Replace(a_datatype_definition_xhtml_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_XHTML_REF{Name: %s}).Stage(stage)", a_datatype_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_datatype_definition_xhtml_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_datatype_definition_xhtml_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_datatype_definition_xhtml_ref)
+				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_XHTML_REF", a_datatype_definition_xhtml_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_XHTML_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_xhtml_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_XHTML_REF{Name: %s}).Stage(stage)", a_datatype_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_datatype_definition_xhtml_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_datatype_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_datatype_definition_xhtml_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DATATYPE_DEFINITION_XHTML_REF = %s", a_datatype_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_datatype_definition_xhtml_ref.DATATYPE_DEFINITION_XHTML_REF)))
@@ -4899,19 +5256,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_editable_atts := range __gong__sortStageSetInstances(stage.A_EDITABLE_ATTSs, stage.A_EDITABLE_ATTS_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_editable_atts) {
+				continue
 			}
 			a_editable_attsIdent := strings.Replace(a_editable_atts.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_EDITABLE_ATTS{Name: %s}).Stage(stage)", a_editable_attsIdent, __gong__toRawStringLiteral(a_editable_atts.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_editable_atts)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_editable_atts)
+				stage.RecordKnownExport(expIdent, "A_EDITABLE_ATTS", a_editable_atts.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_EDITABLE_ATTS{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_editable_attsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_EDITABLE_ATTS{Name: %s}).Stage(stage)", a_editable_attsIdent, __gong__toRawStringLiteral(a_editable_atts.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_editable_attsIdent, __gong__toRawStringLiteral(a_editable_atts.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_BOOLEAN_REF = %s", a_editable_attsIdent, __gong__toRawStringLiteral(a_editable_atts.ATTRIBUTE_DEFINITION_BOOLEAN_REF)))
@@ -4925,19 +5283,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_enum_value_ref := range __gong__sortStageSetInstances(stage.A_ENUM_VALUE_REFs, stage.A_ENUM_VALUE_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_enum_value_ref) {
+				continue
 			}
 			a_enum_value_refIdent := strings.Replace(a_enum_value_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ENUM_VALUE_REF{Name: %s}).Stage(stage)", a_enum_value_refIdent, __gong__toRawStringLiteral(a_enum_value_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_enum_value_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_enum_value_ref)
+				stage.RecordKnownExport(expIdent, "A_ENUM_VALUE_REF", a_enum_value_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ENUM_VALUE_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_enum_value_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ENUM_VALUE_REF{Name: %s}).Stage(stage)", a_enum_value_refIdent, __gong__toRawStringLiteral(a_enum_value_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_enum_value_refIdent, __gong__toRawStringLiteral(a_enum_value_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ENUM_VALUE_REF = %s", a_enum_value_refIdent, __gong__toRawStringLiteral(a_enum_value_ref.ENUM_VALUE_REF)))
@@ -4945,19 +5304,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_object := range __gong__sortStageSetInstances(stage.A_OBJECTs, stage.A_OBJECT_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_object) {
+				continue
 			}
 			a_objectIdent := strings.Replace(a_object.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_OBJECT{Name: %s}).Stage(stage)", a_objectIdent, __gong__toRawStringLiteral(a_object.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_object)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_object)
+				stage.RecordKnownExport(expIdent, "A_OBJECT", a_object.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_OBJECT{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_objectIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_OBJECT{Name: %s}).Stage(stage)", a_objectIdent, __gong__toRawStringLiteral(a_object.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_objectIdent, __gong__toRawStringLiteral(a_object.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SPEC_OBJECT_REF = %s", a_objectIdent, __gong__toRawStringLiteral(a_object.SPEC_OBJECT_REF)))
@@ -4965,48 +5325,51 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_properties := range __gong__sortStageSetInstances(stage.A_PROPERTIESs, stage.A_PROPERTIES_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_properties) {
+				continue
 			}
 			a_propertiesIdent := strings.Replace(a_properties.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_PROPERTIES{Name: %s}).Stage(stage)", a_propertiesIdent, __gong__toRawStringLiteral(a_properties.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_properties)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_properties)
+				stage.RecordKnownExport(expIdent, "A_PROPERTIES", a_properties.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_PROPERTIES{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_propertiesIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_PROPERTIES{Name: %s}).Stage(stage)", a_propertiesIdent, __gong__toRawStringLiteral(a_properties.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_propertiesIdent, __gong__toRawStringLiteral(a_properties.Name)))
 			if a_properties.EMBEDDED_VALUE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(a_properties.EMBEDDED_VALUE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(a_properties.EMBEDDED_VALUE)
+				} else {
+					targetIdent = strings.Replace(a_properties.EMBEDDED_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(a_properties.EMBEDDED_VALUE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EMBEDDED_VALUE = %s", a_propertiesIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_relation_group_type_ref := range __gong__sortStageSetInstances(stage.A_RELATION_GROUP_TYPE_REFs, stage.A_RELATION_GROUP_TYPE_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_relation_group_type_ref) {
+				continue
 			}
 			a_relation_group_type_refIdent := strings.Replace(a_relation_group_type_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_RELATION_GROUP_TYPE_REF{Name: %s}).Stage(stage)", a_relation_group_type_refIdent, __gong__toRawStringLiteral(a_relation_group_type_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_relation_group_type_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_relation_group_type_ref)
+				stage.RecordKnownExport(expIdent, "A_RELATION_GROUP_TYPE_REF", a_relation_group_type_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_RELATION_GROUP_TYPE_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_relation_group_type_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_RELATION_GROUP_TYPE_REF{Name: %s}).Stage(stage)", a_relation_group_type_refIdent, __gong__toRawStringLiteral(a_relation_group_type_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_relation_group_type_refIdent, __gong__toRawStringLiteral(a_relation_group_type_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.RELATION_GROUP_TYPE_REF = %s", a_relation_group_type_refIdent, __gong__toRawStringLiteral(a_relation_group_type_ref.RELATION_GROUP_TYPE_REF)))
@@ -5014,19 +5377,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_source := range __gong__sortStageSetInstances(stage.A_SOURCEs, stage.A_SOURCE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_source) {
+				continue
 			}
 			a_sourceIdent := strings.Replace(a_source.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SOURCE{Name: %s}).Stage(stage)", a_sourceIdent, __gong__toRawStringLiteral(a_source.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_source)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_source)
+				stage.RecordKnownExport(expIdent, "A_SOURCE", a_source.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SOURCE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_sourceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SOURCE{Name: %s}).Stage(stage)", a_sourceIdent, __gong__toRawStringLiteral(a_source.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_sourceIdent, __gong__toRawStringLiteral(a_source.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SPEC_OBJECT_REF = %s", a_sourceIdent, __gong__toRawStringLiteral(a_source.SPEC_OBJECT_REF)))
@@ -5034,19 +5398,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_source_specification := range __gong__sortStageSetInstances(stage.A_SOURCE_SPECIFICATIONs, stage.A_SOURCE_SPECIFICATION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_source_specification) {
+				continue
 			}
 			a_source_specificationIdent := strings.Replace(a_source_specification.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SOURCE_SPECIFICATION{Name: %s}).Stage(stage)", a_source_specificationIdent, __gong__toRawStringLiteral(a_source_specification.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_source_specification)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_source_specification)
+				stage.RecordKnownExport(expIdent, "A_SOURCE_SPECIFICATION", a_source_specification.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SOURCE_SPECIFICATION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_source_specificationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SOURCE_SPECIFICATION{Name: %s}).Stage(stage)", a_source_specificationIdent, __gong__toRawStringLiteral(a_source_specification.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_source_specificationIdent, __gong__toRawStringLiteral(a_source_specification.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SPECIFICATION_REF = %s", a_source_specificationIdent, __gong__toRawStringLiteral(a_source_specification.SPECIFICATION_REF)))
@@ -5054,48 +5419,54 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_specifications := range __gong__sortStageSetInstances(stage.A_SPECIFICATIONSs, stage.A_SPECIFICATIONS_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_specifications) {
+				continue
 			}
 			a_specificationsIdent := strings.Replace(a_specifications.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFICATIONS{Name: %s}).Stage(stage)", a_specificationsIdent, __gong__toRawStringLiteral(a_specifications.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_specifications)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_specifications)
+				stage.RecordKnownExport(expIdent, "A_SPECIFICATIONS", a_specifications.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFICATIONS{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_specificationsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFICATIONS{Name: %s}).Stage(stage)", a_specificationsIdent, __gong__toRawStringLiteral(a_specifications.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_specificationsIdent, __gong__toRawStringLiteral(a_specifications.Name)))
 			for _, elem := range a_specifications.SPECIFICATION {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPECIFICATION = append(%s.SPECIFICATION, %s)", a_specificationsIdent, a_specificationsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_specification_type_ref := range __gong__sortStageSetInstances(stage.A_SPECIFICATION_TYPE_REFs, stage.A_SPECIFICATION_TYPE_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_specification_type_ref) {
+				continue
 			}
 			a_specification_type_refIdent := strings.Replace(a_specification_type_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFICATION_TYPE_REF{Name: %s}).Stage(stage)", a_specification_type_refIdent, __gong__toRawStringLiteral(a_specification_type_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_specification_type_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_specification_type_ref)
+				stage.RecordKnownExport(expIdent, "A_SPECIFICATION_TYPE_REF", a_specification_type_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFICATION_TYPE_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_specification_type_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFICATION_TYPE_REF{Name: %s}).Stage(stage)", a_specification_type_refIdent, __gong__toRawStringLiteral(a_specification_type_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_specification_type_refIdent, __gong__toRawStringLiteral(a_specification_type_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SPECIFICATION_TYPE_REF = %s", a_specification_type_refIdent, __gong__toRawStringLiteral(a_specification_type_ref.SPECIFICATION_TYPE_REF)))
@@ -5103,166 +5474,206 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_specified_values := range __gong__sortStageSetInstances(stage.A_SPECIFIED_VALUESs, stage.A_SPECIFIED_VALUES_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_specified_values) {
+				continue
 			}
 			a_specified_valuesIdent := strings.Replace(a_specified_values.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFIED_VALUES{Name: %s}).Stage(stage)", a_specified_valuesIdent, __gong__toRawStringLiteral(a_specified_values.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_specified_values)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_specified_values)
+				stage.RecordKnownExport(expIdent, "A_SPECIFIED_VALUES", a_specified_values.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFIED_VALUES{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_specified_valuesIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFIED_VALUES{Name: %s}).Stage(stage)", a_specified_valuesIdent, __gong__toRawStringLiteral(a_specified_values.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_specified_valuesIdent, __gong__toRawStringLiteral(a_specified_values.Name)))
 			for _, elem := range a_specified_values.ENUM_VALUE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ENUM_VALUE = append(%s.ENUM_VALUE, %s)", a_specified_valuesIdent, a_specified_valuesIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_spec_attributes := range __gong__sortStageSetInstances(stage.A_SPEC_ATTRIBUTESs, stage.A_SPEC_ATTRIBUTES_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_attributes) {
+				continue
 			}
 			a_spec_attributesIdent := strings.Replace(a_spec_attributes.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_ATTRIBUTES{Name: %s}).Stage(stage)", a_spec_attributesIdent, __gong__toRawStringLiteral(a_spec_attributes.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_attributes)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_attributes)
+				stage.RecordKnownExport(expIdent, "A_SPEC_ATTRIBUTES", a_spec_attributes.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_ATTRIBUTES{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_attributesIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_ATTRIBUTES{Name: %s}).Stage(stage)", a_spec_attributesIdent, __gong__toRawStringLiteral(a_spec_attributes.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_attributesIdent, __gong__toRawStringLiteral(a_spec_attributes.Name)))
 			for _, elem := range a_spec_attributes.ATTRIBUTE_DEFINITION_BOOLEAN {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_BOOLEAN = append(%s.ATTRIBUTE_DEFINITION_BOOLEAN, %s)", a_spec_attributesIdent, a_spec_attributesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_attributes.ATTRIBUTE_DEFINITION_DATE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_DATE = append(%s.ATTRIBUTE_DEFINITION_DATE, %s)", a_spec_attributesIdent, a_spec_attributesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_attributes.ATTRIBUTE_DEFINITION_ENUMERATION {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_ENUMERATION = append(%s.ATTRIBUTE_DEFINITION_ENUMERATION, %s)", a_spec_attributesIdent, a_spec_attributesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_attributes.ATTRIBUTE_DEFINITION_INTEGER {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_INTEGER = append(%s.ATTRIBUTE_DEFINITION_INTEGER, %s)", a_spec_attributesIdent, a_spec_attributesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_attributes.ATTRIBUTE_DEFINITION_REAL {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_REAL = append(%s.ATTRIBUTE_DEFINITION_REAL, %s)", a_spec_attributesIdent, a_spec_attributesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_attributes.ATTRIBUTE_DEFINITION_STRING {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_STRING = append(%s.ATTRIBUTE_DEFINITION_STRING, %s)", a_spec_attributesIdent, a_spec_attributesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_attributes.ATTRIBUTE_DEFINITION_XHTML {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ATTRIBUTE_DEFINITION_XHTML = append(%s.ATTRIBUTE_DEFINITION_XHTML, %s)", a_spec_attributesIdent, a_spec_attributesIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_spec_objects := range __gong__sortStageSetInstances(stage.A_SPEC_OBJECTSs, stage.A_SPEC_OBJECTS_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_objects) {
+				continue
 			}
 			a_spec_objectsIdent := strings.Replace(a_spec_objects.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_OBJECTS{Name: %s}).Stage(stage)", a_spec_objectsIdent, __gong__toRawStringLiteral(a_spec_objects.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_objects)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_objects)
+				stage.RecordKnownExport(expIdent, "A_SPEC_OBJECTS", a_spec_objects.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_OBJECTS{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_objectsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_OBJECTS{Name: %s}).Stage(stage)", a_spec_objectsIdent, __gong__toRawStringLiteral(a_spec_objects.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_objectsIdent, __gong__toRawStringLiteral(a_spec_objects.Name)))
 			for _, elem := range a_spec_objects.SPEC_OBJECT {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_OBJECT = append(%s.SPEC_OBJECT, %s)", a_spec_objectsIdent, a_spec_objectsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_spec_object_type_ref := range __gong__sortStageSetInstances(stage.A_SPEC_OBJECT_TYPE_REFs, stage.A_SPEC_OBJECT_TYPE_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_object_type_ref) {
+				continue
 			}
 			a_spec_object_type_refIdent := strings.Replace(a_spec_object_type_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_OBJECT_TYPE_REF{Name: %s}).Stage(stage)", a_spec_object_type_refIdent, __gong__toRawStringLiteral(a_spec_object_type_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_object_type_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_object_type_ref)
+				stage.RecordKnownExport(expIdent, "A_SPEC_OBJECT_TYPE_REF", a_spec_object_type_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_OBJECT_TYPE_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_object_type_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_OBJECT_TYPE_REF{Name: %s}).Stage(stage)", a_spec_object_type_refIdent, __gong__toRawStringLiteral(a_spec_object_type_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_object_type_refIdent, __gong__toRawStringLiteral(a_spec_object_type_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SPEC_OBJECT_TYPE_REF = %s", a_spec_object_type_refIdent, __gong__toRawStringLiteral(a_spec_object_type_ref.SPEC_OBJECT_TYPE_REF)))
@@ -5270,77 +5681,88 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_spec_relations := range __gong__sortStageSetInstances(stage.A_SPEC_RELATIONSs, stage.A_SPEC_RELATIONS_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_relations) {
+				continue
 			}
 			a_spec_relationsIdent := strings.Replace(a_spec_relations.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATIONS{Name: %s}).Stage(stage)", a_spec_relationsIdent, __gong__toRawStringLiteral(a_spec_relations.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_relations)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_relations)
+				stage.RecordKnownExport(expIdent, "A_SPEC_RELATIONS", a_spec_relations.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATIONS{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relationsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATIONS{Name: %s}).Stage(stage)", a_spec_relationsIdent, __gong__toRawStringLiteral(a_spec_relations.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_relationsIdent, __gong__toRawStringLiteral(a_spec_relations.Name)))
 			for _, elem := range a_spec_relations.SPEC_RELATION {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_RELATION = append(%s.SPEC_RELATION, %s)", a_spec_relationsIdent, a_spec_relationsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_spec_relation_groups := range __gong__sortStageSetInstances(stage.A_SPEC_RELATION_GROUPSs, stage.A_SPEC_RELATION_GROUPS_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_relation_groups) {
+				continue
 			}
 			a_spec_relation_groupsIdent := strings.Replace(a_spec_relation_groups.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_GROUPS{Name: %s}).Stage(stage)", a_spec_relation_groupsIdent, __gong__toRawStringLiteral(a_spec_relation_groups.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_relation_groups)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_relation_groups)
+				stage.RecordKnownExport(expIdent, "A_SPEC_RELATION_GROUPS", a_spec_relation_groups.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_GROUPS{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relation_groupsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_GROUPS{Name: %s}).Stage(stage)", a_spec_relation_groupsIdent, __gong__toRawStringLiteral(a_spec_relation_groups.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_relation_groupsIdent, __gong__toRawStringLiteral(a_spec_relation_groups.Name)))
 			for _, elem := range a_spec_relation_groups.RELATION_GROUP {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.RELATION_GROUP = append(%s.RELATION_GROUP, %s)", a_spec_relation_groupsIdent, a_spec_relation_groupsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_spec_relation_ref := range __gong__sortStageSetInstances(stage.A_SPEC_RELATION_REFs, stage.A_SPEC_RELATION_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_relation_ref) {
+				continue
 			}
 			a_spec_relation_refIdent := strings.Replace(a_spec_relation_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_REF{Name: %s}).Stage(stage)", a_spec_relation_refIdent, __gong__toRawStringLiteral(a_spec_relation_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_relation_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_relation_ref)
+				stage.RecordKnownExport(expIdent, "A_SPEC_RELATION_REF", a_spec_relation_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relation_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_REF{Name: %s}).Stage(stage)", a_spec_relation_refIdent, __gong__toRawStringLiteral(a_spec_relation_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_relation_refIdent, __gong__toRawStringLiteral(a_spec_relation_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SPEC_RELATION_REF = %s", a_spec_relation_refIdent, __gong__toRawStringLiteral(a_spec_relation_ref.SPEC_RELATION_REF)))
@@ -5348,19 +5770,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_spec_relation_type_ref := range __gong__sortStageSetInstances(stage.A_SPEC_RELATION_TYPE_REFs, stage.A_SPEC_RELATION_TYPE_REF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_relation_type_ref) {
+				continue
 			}
 			a_spec_relation_type_refIdent := strings.Replace(a_spec_relation_type_ref.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_TYPE_REF{Name: %s}).Stage(stage)", a_spec_relation_type_refIdent, __gong__toRawStringLiteral(a_spec_relation_type_ref.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_relation_type_ref)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_relation_type_ref)
+				stage.RecordKnownExport(expIdent, "A_SPEC_RELATION_TYPE_REF", a_spec_relation_type_ref.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_TYPE_REF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relation_type_refIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_TYPE_REF{Name: %s}).Stage(stage)", a_spec_relation_type_refIdent, __gong__toRawStringLiteral(a_spec_relation_type_ref.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_relation_type_refIdent, __gong__toRawStringLiteral(a_spec_relation_type_ref.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SPEC_RELATION_TYPE_REF = %s", a_spec_relation_type_refIdent, __gong__toRawStringLiteral(a_spec_relation_type_ref.SPEC_RELATION_TYPE_REF)))
@@ -5368,136 +5791,161 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, a_spec_types := range __gong__sortStageSetInstances(stage.A_SPEC_TYPESs, stage.A_SPEC_TYPES_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_spec_types) {
+				continue
 			}
 			a_spec_typesIdent := strings.Replace(a_spec_types.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_TYPES{Name: %s}).Stage(stage)", a_spec_typesIdent, __gong__toRawStringLiteral(a_spec_types.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_spec_types)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_spec_types)
+				stage.RecordKnownExport(expIdent, "A_SPEC_TYPES", a_spec_types.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_TYPES{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_typesIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_TYPES{Name: %s}).Stage(stage)", a_spec_typesIdent, __gong__toRawStringLiteral(a_spec_types.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_spec_typesIdent, __gong__toRawStringLiteral(a_spec_types.Name)))
 			for _, elem := range a_spec_types.RELATION_GROUP_TYPE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.RELATION_GROUP_TYPE = append(%s.RELATION_GROUP_TYPE, %s)", a_spec_typesIdent, a_spec_typesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_types.SPEC_OBJECT_TYPE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_OBJECT_TYPE = append(%s.SPEC_OBJECT_TYPE, %s)", a_spec_typesIdent, a_spec_typesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_types.SPEC_RELATION_TYPE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_RELATION_TYPE = append(%s.SPEC_RELATION_TYPE, %s)", a_spec_typesIdent, a_spec_typesIdent, targetIdent))
 			}
 			for _, elem := range a_spec_types.SPECIFICATION_TYPE {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPECIFICATION_TYPE = append(%s.SPECIFICATION_TYPE, %s)", a_spec_typesIdent, a_spec_typesIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_the_header := range __gong__sortStageSetInstances(stage.A_THE_HEADERs, stage.A_THE_HEADER_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_the_header) {
+				continue
 			}
 			a_the_headerIdent := strings.Replace(a_the_header.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_THE_HEADER{Name: %s}).Stage(stage)", a_the_headerIdent, __gong__toRawStringLiteral(a_the_header.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_the_header)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_the_header)
+				stage.RecordKnownExport(expIdent, "A_THE_HEADER", a_the_header.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_THE_HEADER{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_the_headerIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_THE_HEADER{Name: %s}).Stage(stage)", a_the_headerIdent, __gong__toRawStringLiteral(a_the_header.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_the_headerIdent, __gong__toRawStringLiteral(a_the_header.Name)))
 			if a_the_header.REQ_IF_HEADER != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(a_the_header.REQ_IF_HEADER); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(a_the_header.REQ_IF_HEADER)
+				} else {
+					targetIdent = strings.Replace(a_the_header.REQ_IF_HEADER.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(a_the_header.REQ_IF_HEADER.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.REQ_IF_HEADER = %s", a_the_headerIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, a_tool_extensions := range __gong__sortStageSetInstances(stage.A_TOOL_EXTENSIONSs, stage.A_TOOL_EXTENSIONS_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(a_tool_extensions) {
+				continue
 			}
 			a_tool_extensionsIdent := strings.Replace(a_tool_extensions.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_TOOL_EXTENSIONS{Name: %s}).Stage(stage)", a_tool_extensionsIdent, __gong__toRawStringLiteral(a_tool_extensions.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(a_tool_extensions)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(a_tool_extensions)
+				stage.RecordKnownExport(expIdent, "A_TOOL_EXTENSIONS", a_tool_extensions.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_TOOL_EXTENSIONS{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_tool_extensionsIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_TOOL_EXTENSIONS{Name: %s}).Stage(stage)", a_tool_extensionsIdent, __gong__toRawStringLiteral(a_tool_extensions.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", a_tool_extensionsIdent, __gong__toRawStringLiteral(a_tool_extensions.Name)))
 			for _, elem := range a_tool_extensions.REQ_IF_TOOL_EXTENSION {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.REQ_IF_TOOL_EXTENSION = append(%s.REQ_IF_TOOL_EXTENSION, %s)", a_tool_extensionsIdent, a_tool_extensionsIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, datatype_definition_boolean := range __gong__sortStageSetInstances(stage.DATATYPE_DEFINITION_BOOLEANs, stage.DATATYPE_DEFINITION_BOOLEAN_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datatype_definition_boolean) {
+				continue
 			}
 			datatype_definition_booleanIdent := strings.Replace(datatype_definition_boolean.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_BOOLEAN{Name: %s}).Stage(stage)", datatype_definition_booleanIdent, __gong__toRawStringLiteral(datatype_definition_boolean.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(datatype_definition_boolean)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datatype_definition_boolean)
+				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_BOOLEAN", datatype_definition_boolean.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_BOOLEAN{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_booleanIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_BOOLEAN{Name: %s}).Stage(stage)", datatype_definition_booleanIdent, __gong__toRawStringLiteral(datatype_definition_boolean.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datatype_definition_booleanIdent, __gong__toRawStringLiteral(datatype_definition_boolean.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", datatype_definition_booleanIdent, __gong__toRawStringLiteral(datatype_definition_boolean.DESC)))
@@ -5505,32 +5953,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", datatype_definition_booleanIdent, __gong__toRawStringLiteral(datatype_definition_boolean.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", datatype_definition_booleanIdent, __gong__toRawStringLiteral(datatype_definition_boolean.LONG_NAME)))
 			if datatype_definition_boolean.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_boolean.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_boolean.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_boolean.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_boolean.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", datatype_definition_booleanIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, datatype_definition_date := range __gong__sortStageSetInstances(stage.DATATYPE_DEFINITION_DATEs, stage.DATATYPE_DEFINITION_DATE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datatype_definition_date) {
+				continue
 			}
 			datatype_definition_dateIdent := strings.Replace(datatype_definition_date.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_DATE{Name: %s}).Stage(stage)", datatype_definition_dateIdent, __gong__toRawStringLiteral(datatype_definition_date.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(datatype_definition_date)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datatype_definition_date)
+				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_DATE", datatype_definition_date.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_DATE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_dateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_DATE{Name: %s}).Stage(stage)", datatype_definition_dateIdent, __gong__toRawStringLiteral(datatype_definition_date.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datatype_definition_dateIdent, __gong__toRawStringLiteral(datatype_definition_date.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", datatype_definition_dateIdent, __gong__toRawStringLiteral(datatype_definition_date.DESC)))
@@ -5538,32 +5988,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", datatype_definition_dateIdent, __gong__toRawStringLiteral(datatype_definition_date.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", datatype_definition_dateIdent, __gong__toRawStringLiteral(datatype_definition_date.LONG_NAME)))
 			if datatype_definition_date.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_date.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_date.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_date.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_date.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", datatype_definition_dateIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, datatype_definition_enumeration := range __gong__sortStageSetInstances(stage.DATATYPE_DEFINITION_ENUMERATIONs, stage.DATATYPE_DEFINITION_ENUMERATION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datatype_definition_enumeration) {
+				continue
 			}
 			datatype_definition_enumerationIdent := strings.Replace(datatype_definition_enumeration.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_ENUMERATION{Name: %s}).Stage(stage)", datatype_definition_enumerationIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(datatype_definition_enumeration)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datatype_definition_enumeration)
+				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_ENUMERATION", datatype_definition_enumeration.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_ENUMERATION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_enumerationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_ENUMERATION{Name: %s}).Stage(stage)", datatype_definition_enumerationIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datatype_definition_enumerationIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", datatype_definition_enumerationIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.DESC)))
@@ -5571,42 +6023,45 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", datatype_definition_enumerationIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", datatype_definition_enumerationIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.LONG_NAME)))
 			if datatype_definition_enumeration.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_enumeration.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_enumeration.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_enumeration.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_enumeration.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", datatype_definition_enumerationIdent, targetIdent))
 			}
 			if datatype_definition_enumeration.SPECIFIED_VALUES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_enumeration.SPECIFIED_VALUES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_enumeration.SPECIFIED_VALUES)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_enumeration.SPECIFIED_VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_enumeration.SPECIFIED_VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPECIFIED_VALUES = %s", datatype_definition_enumerationIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, datatype_definition_integer := range __gong__sortStageSetInstances(stage.DATATYPE_DEFINITION_INTEGERs, stage.DATATYPE_DEFINITION_INTEGER_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datatype_definition_integer) {
+				continue
 			}
 			datatype_definition_integerIdent := strings.Replace(datatype_definition_integer.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_INTEGER{Name: %s}).Stage(stage)", datatype_definition_integerIdent, __gong__toRawStringLiteral(datatype_definition_integer.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(datatype_definition_integer)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datatype_definition_integer)
+				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_INTEGER", datatype_definition_integer.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_INTEGER{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_integerIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_INTEGER{Name: %s}).Stage(stage)", datatype_definition_integerIdent, __gong__toRawStringLiteral(datatype_definition_integer.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datatype_definition_integerIdent, __gong__toRawStringLiteral(datatype_definition_integer.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", datatype_definition_integerIdent, __gong__toRawStringLiteral(datatype_definition_integer.DESC)))
@@ -5616,32 +6071,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.MAX_XSD = %d", datatype_definition_integerIdent, datatype_definition_integer.MAX_XSD))
 			values.WriteString(fmt.Sprintf("\n\t%s.MIN_XSD = %d", datatype_definition_integerIdent, datatype_definition_integer.MIN_XSD))
 			if datatype_definition_integer.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_integer.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_integer.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_integer.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_integer.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", datatype_definition_integerIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, datatype_definition_real := range __gong__sortStageSetInstances(stage.DATATYPE_DEFINITION_REALs, stage.DATATYPE_DEFINITION_REAL_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datatype_definition_real) {
+				continue
 			}
 			datatype_definition_realIdent := strings.Replace(datatype_definition_real.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_REAL{Name: %s}).Stage(stage)", datatype_definition_realIdent, __gong__toRawStringLiteral(datatype_definition_real.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(datatype_definition_real)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datatype_definition_real)
+				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_REAL", datatype_definition_real.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_REAL{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_realIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_REAL{Name: %s}).Stage(stage)", datatype_definition_realIdent, __gong__toRawStringLiteral(datatype_definition_real.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datatype_definition_realIdent, __gong__toRawStringLiteral(datatype_definition_real.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ACCURACY = %d", datatype_definition_realIdent, datatype_definition_real.ACCURACY))
@@ -5652,32 +6109,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.MAX_XSD = %f", datatype_definition_realIdent, datatype_definition_real.MAX_XSD))
 			values.WriteString(fmt.Sprintf("\n\t%s.MIN_XSD = %f", datatype_definition_realIdent, datatype_definition_real.MIN_XSD))
 			if datatype_definition_real.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_real.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_real.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_real.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_real.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", datatype_definition_realIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, datatype_definition_string := range __gong__sortStageSetInstances(stage.DATATYPE_DEFINITION_STRINGs, stage.DATATYPE_DEFINITION_STRING_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datatype_definition_string) {
+				continue
 			}
 			datatype_definition_stringIdent := strings.Replace(datatype_definition_string.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_STRING{Name: %s}).Stage(stage)", datatype_definition_stringIdent, __gong__toRawStringLiteral(datatype_definition_string.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(datatype_definition_string)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datatype_definition_string)
+				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_STRING", datatype_definition_string.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_STRING{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_stringIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_STRING{Name: %s}).Stage(stage)", datatype_definition_stringIdent, __gong__toRawStringLiteral(datatype_definition_string.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datatype_definition_stringIdent, __gong__toRawStringLiteral(datatype_definition_string.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", datatype_definition_stringIdent, __gong__toRawStringLiteral(datatype_definition_string.DESC)))
@@ -5686,32 +6145,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", datatype_definition_stringIdent, __gong__toRawStringLiteral(datatype_definition_string.LONG_NAME)))
 			values.WriteString(fmt.Sprintf("\n\t%s.MAX_LENGTH = %d", datatype_definition_stringIdent, datatype_definition_string.MAX_LENGTH))
 			if datatype_definition_string.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_string.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_string.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_string.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_string.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", datatype_definition_stringIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, datatype_definition_xhtml := range __gong__sortStageSetInstances(stage.DATATYPE_DEFINITION_XHTMLs, stage.DATATYPE_DEFINITION_XHTML_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(datatype_definition_xhtml) {
+				continue
 			}
 			datatype_definition_xhtmlIdent := strings.Replace(datatype_definition_xhtml.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_XHTML{Name: %s}).Stage(stage)", datatype_definition_xhtmlIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(datatype_definition_xhtml)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(datatype_definition_xhtml)
+				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_XHTML", datatype_definition_xhtml.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_XHTML{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_xhtmlIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_XHTML{Name: %s}).Stage(stage)", datatype_definition_xhtmlIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datatype_definition_xhtmlIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", datatype_definition_xhtmlIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.DESC)))
@@ -5719,32 +6180,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", datatype_definition_xhtmlIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", datatype_definition_xhtmlIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.LONG_NAME)))
 			if datatype_definition_xhtml.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(datatype_definition_xhtml.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(datatype_definition_xhtml.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(datatype_definition_xhtml.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(datatype_definition_xhtml.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", datatype_definition_xhtmlIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, embedded_value := range __gong__sortStageSetInstances(stage.EMBEDDED_VALUEs, stage.EMBEDDED_VALUE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(embedded_value) {
+				continue
 			}
 			embedded_valueIdent := strings.Replace(embedded_value.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.EMBEDDED_VALUE{Name: %s}).Stage(stage)", embedded_valueIdent, __gong__toRawStringLiteral(embedded_value.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(embedded_value)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(embedded_value)
+				stage.RecordKnownExport(expIdent, "EMBEDDED_VALUE", embedded_value.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.EMBEDDED_VALUE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", embedded_valueIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.EMBEDDED_VALUE{Name: %s}).Stage(stage)", embedded_valueIdent, __gong__toRawStringLiteral(embedded_value.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", embedded_valueIdent, __gong__toRawStringLiteral(embedded_value.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.KEY = %d", embedded_valueIdent, embedded_value.KEY))
@@ -5753,19 +6216,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, enum_value := range __gong__sortStageSetInstances(stage.ENUM_VALUEs, stage.ENUM_VALUE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(enum_value) {
+				continue
 			}
 			enum_valueIdent := strings.Replace(enum_value.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ENUM_VALUE{Name: %s}).Stage(stage)", enum_valueIdent, __gong__toRawStringLiteral(enum_value.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(enum_value)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(enum_value)
+				stage.RecordKnownExport(expIdent, "ENUM_VALUE", enum_value.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ENUM_VALUE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", enum_valueIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ENUM_VALUE{Name: %s}).Stage(stage)", enum_valueIdent, __gong__toRawStringLiteral(enum_value.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", enum_valueIdent, __gong__toRawStringLiteral(enum_value.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", enum_valueIdent, __gong__toRawStringLiteral(enum_value.DESC)))
@@ -5773,42 +6237,45 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", enum_valueIdent, __gong__toRawStringLiteral(enum_value.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", enum_valueIdent, __gong__toRawStringLiteral(enum_value.LONG_NAME)))
 			if enum_value.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(enum_value.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(enum_value.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(enum_value.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(enum_value.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", enum_valueIdent, targetIdent))
 			}
 			if enum_value.PROPERTIES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(enum_value.PROPERTIES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(enum_value.PROPERTIES)
+				} else {
+					targetIdent = strings.Replace(enum_value.PROPERTIES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(enum_value.PROPERTIES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.PROPERTIES = %s", enum_valueIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, relation_group := range __gong__sortStageSetInstances(stage.RELATION_GROUPs, stage.RELATION_GROUP_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(relation_group) {
+				continue
 			}
 			relation_groupIdent := strings.Replace(relation_group.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.RELATION_GROUP{Name: %s}).Stage(stage)", relation_groupIdent, __gong__toRawStringLiteral(relation_group.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(relation_group)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(relation_group)
+				stage.RecordKnownExport(expIdent, "RELATION_GROUP", relation_group.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.RELATION_GROUP{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", relation_groupIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.RELATION_GROUP{Name: %s}).Stage(stage)", relation_groupIdent, __gong__toRawStringLiteral(relation_group.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", relation_groupIdent, __gong__toRawStringLiteral(relation_group.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", relation_groupIdent, __gong__toRawStringLiteral(relation_group.DESC)))
@@ -5816,72 +6283,78 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", relation_groupIdent, __gong__toRawStringLiteral(relation_group.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", relation_groupIdent, __gong__toRawStringLiteral(relation_group.LONG_NAME)))
 			if relation_group.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(relation_group.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(relation_group.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(relation_group.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(relation_group.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", relation_groupIdent, targetIdent))
 			}
 			if relation_group.SOURCE_SPECIFICATION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(relation_group.SOURCE_SPECIFICATION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(relation_group.SOURCE_SPECIFICATION)
+				} else {
+					targetIdent = strings.Replace(relation_group.SOURCE_SPECIFICATION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(relation_group.SOURCE_SPECIFICATION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SOURCE_SPECIFICATION = %s", relation_groupIdent, targetIdent))
 			}
 			if relation_group.SPEC_RELATIONS != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(relation_group.SPEC_RELATIONS); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(relation_group.SPEC_RELATIONS)
+				} else {
+					targetIdent = strings.Replace(relation_group.SPEC_RELATIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(relation_group.SPEC_RELATIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_RELATIONS = %s", relation_groupIdent, targetIdent))
 			}
 			if relation_group.TARGET_SPECIFICATION != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(relation_group.TARGET_SPECIFICATION); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(relation_group.TARGET_SPECIFICATION)
+				} else {
+					targetIdent = strings.Replace(relation_group.TARGET_SPECIFICATION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(relation_group.TARGET_SPECIFICATION.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TARGET_SPECIFICATION = %s", relation_groupIdent, targetIdent))
 			}
 			if relation_group.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(relation_group.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(relation_group.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(relation_group.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(relation_group.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", relation_groupIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, relation_group_type := range __gong__sortStageSetInstances(stage.RELATION_GROUP_TYPEs, stage.RELATION_GROUP_TYPE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(relation_group_type) {
+				continue
 			}
 			relation_group_typeIdent := strings.Replace(relation_group_type.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.RELATION_GROUP_TYPE{Name: %s}).Stage(stage)", relation_group_typeIdent, __gong__toRawStringLiteral(relation_group_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(relation_group_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(relation_group_type)
+				stage.RecordKnownExport(expIdent, "RELATION_GROUP_TYPE", relation_group_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.RELATION_GROUP_TYPE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", relation_group_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.RELATION_GROUP_TYPE{Name: %s}).Stage(stage)", relation_group_typeIdent, __gong__toRawStringLiteral(relation_group_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", relation_group_typeIdent, __gong__toRawStringLiteral(relation_group_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", relation_group_typeIdent, __gong__toRawStringLiteral(relation_group_type.DESC)))
@@ -5889,171 +6362,185 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", relation_group_typeIdent, __gong__toRawStringLiteral(relation_group_type.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", relation_group_typeIdent, __gong__toRawStringLiteral(relation_group_type.LONG_NAME)))
 			if relation_group_type.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(relation_group_type.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(relation_group_type.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(relation_group_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(relation_group_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", relation_group_typeIdent, targetIdent))
 			}
 			if relation_group_type.SPEC_ATTRIBUTES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(relation_group_type.SPEC_ATTRIBUTES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(relation_group_type.SPEC_ATTRIBUTES)
+				} else {
+					targetIdent = strings.Replace(relation_group_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(relation_group_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_ATTRIBUTES = %s", relation_group_typeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, req_if := range __gong__sortStageSetInstances(stage.REQ_IFs, stage.REQ_IF_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(req_if) {
+				continue
 			}
 			req_ifIdent := strings.Replace(req_if.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF{Name: %s}).Stage(stage)", req_ifIdent, __gong__toRawStringLiteral(req_if.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(req_if)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(req_if)
+				stage.RecordKnownExport(expIdent, "REQ_IF", req_if.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_ifIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF{Name: %s}).Stage(stage)", req_ifIdent, __gong__toRawStringLiteral(req_if.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", req_ifIdent, __gong__toRawStringLiteral(req_if.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Lang = %s", req_ifIdent, __gong__toRawStringLiteral(req_if.Lang)))
 			if req_if.THE_HEADER != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if.THE_HEADER); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if.THE_HEADER)
+				} else {
+					targetIdent = strings.Replace(req_if.THE_HEADER.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if.THE_HEADER.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.THE_HEADER = %s", req_ifIdent, targetIdent))
 			}
 			if req_if.CORE_CONTENT != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if.CORE_CONTENT); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if.CORE_CONTENT)
+				} else {
+					targetIdent = strings.Replace(req_if.CORE_CONTENT.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if.CORE_CONTENT.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CORE_CONTENT = %s", req_ifIdent, targetIdent))
 			}
 			if req_if.TOOL_EXTENSIONS != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if.TOOL_EXTENSIONS); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if.TOOL_EXTENSIONS)
+				} else {
+					targetIdent = strings.Replace(req_if.TOOL_EXTENSIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if.TOOL_EXTENSIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TOOL_EXTENSIONS = %s", req_ifIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, req_if_content := range __gong__sortStageSetInstances(stage.REQ_IF_CONTENTs, stage.REQ_IF_CONTENT_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(req_if_content) {
+				continue
 			}
 			req_if_contentIdent := strings.Replace(req_if_content.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_CONTENT{Name: %s}).Stage(stage)", req_if_contentIdent, __gong__toRawStringLiteral(req_if_content.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(req_if_content)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(req_if_content)
+				stage.RecordKnownExport(expIdent, "REQ_IF_CONTENT", req_if_content.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_CONTENT{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_if_contentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_CONTENT{Name: %s}).Stage(stage)", req_if_contentIdent, __gong__toRawStringLiteral(req_if_content.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", req_if_contentIdent, __gong__toRawStringLiteral(req_if_content.Name)))
 			if req_if_content.DATATYPES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if_content.DATATYPES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if_content.DATATYPES)
+				} else {
+					targetIdent = strings.Replace(req_if_content.DATATYPES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if_content.DATATYPES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DATATYPES = %s", req_if_contentIdent, targetIdent))
 			}
 			if req_if_content.SPEC_TYPES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if_content.SPEC_TYPES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if_content.SPEC_TYPES)
+				} else {
+					targetIdent = strings.Replace(req_if_content.SPEC_TYPES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if_content.SPEC_TYPES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_TYPES = %s", req_if_contentIdent, targetIdent))
 			}
 			if req_if_content.SPEC_OBJECTS != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if_content.SPEC_OBJECTS); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if_content.SPEC_OBJECTS)
+				} else {
+					targetIdent = strings.Replace(req_if_content.SPEC_OBJECTS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if_content.SPEC_OBJECTS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_OBJECTS = %s", req_if_contentIdent, targetIdent))
 			}
 			if req_if_content.SPEC_RELATIONS != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if_content.SPEC_RELATIONS); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if_content.SPEC_RELATIONS)
+				} else {
+					targetIdent = strings.Replace(req_if_content.SPEC_RELATIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if_content.SPEC_RELATIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_RELATIONS = %s", req_if_contentIdent, targetIdent))
 			}
 			if req_if_content.SPECIFICATIONS != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if_content.SPECIFICATIONS); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if_content.SPECIFICATIONS)
+				} else {
+					targetIdent = strings.Replace(req_if_content.SPECIFICATIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if_content.SPECIFICATIONS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPECIFICATIONS = %s", req_if_contentIdent, targetIdent))
 			}
 			if req_if_content.SPEC_RELATION_GROUPS != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(req_if_content.SPEC_RELATION_GROUPS); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(req_if_content.SPEC_RELATION_GROUPS)
+				} else {
+					targetIdent = strings.Replace(req_if_content.SPEC_RELATION_GROUPS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(req_if_content.SPEC_RELATION_GROUPS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_RELATION_GROUPS = %s", req_if_contentIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, req_if_header := range __gong__sortStageSetInstances(stage.REQ_IF_HEADERs, stage.REQ_IF_HEADER_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(req_if_header) {
+				continue
 			}
 			req_if_headerIdent := strings.Replace(req_if_header.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_HEADER{Name: %s}).Stage(stage)", req_if_headerIdent, __gong__toRawStringLiteral(req_if_header.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(req_if_header)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(req_if_header)
+				stage.RecordKnownExport(expIdent, "REQ_IF_HEADER", req_if_header.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_HEADER{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_if_headerIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_HEADER{Name: %s}).Stage(stage)", req_if_headerIdent, __gong__toRawStringLiteral(req_if_header.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", req_if_headerIdent, __gong__toRawStringLiteral(req_if_header.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IDENTIFIER = %s", req_if_headerIdent, __gong__toRawStringLiteral(req_if_header.IDENTIFIER)))
@@ -6068,38 +6555,40 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, req_if_tool_extension := range __gong__sortStageSetInstances(stage.REQ_IF_TOOL_EXTENSIONs, stage.REQ_IF_TOOL_EXTENSION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(req_if_tool_extension) {
+				continue
 			}
 			req_if_tool_extensionIdent := strings.Replace(req_if_tool_extension.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_TOOL_EXTENSION{Name: %s}).Stage(stage)", req_if_tool_extensionIdent, __gong__toRawStringLiteral(req_if_tool_extension.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(req_if_tool_extension)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(req_if_tool_extension)
+				stage.RecordKnownExport(expIdent, "REQ_IF_TOOL_EXTENSION", req_if_tool_extension.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_TOOL_EXTENSION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_if_tool_extensionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_TOOL_EXTENSION{Name: %s}).Stage(stage)", req_if_tool_extensionIdent, __gong__toRawStringLiteral(req_if_tool_extension.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", req_if_tool_extensionIdent, __gong__toRawStringLiteral(req_if_tool_extension.Name)))
 		}
 	}
 	if stage != nil {
 		for _, specification := range __gong__sortStageSetInstances(stage.SPECIFICATIONs, stage.SPECIFICATION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(specification) {
+				continue
 			}
 			specificationIdent := strings.Replace(specification.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPECIFICATION{Name: %s}).Stage(stage)", specificationIdent, __gong__toRawStringLiteral(specification.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(specification)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(specification)
+				stage.RecordKnownExport(expIdent, "SPECIFICATION", specification.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPECIFICATION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specificationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPECIFICATION{Name: %s}).Stage(stage)", specificationIdent, __gong__toRawStringLiteral(specification.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", specificationIdent, __gong__toRawStringLiteral(specification.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", specificationIdent, __gong__toRawStringLiteral(specification.DESC)))
@@ -6107,62 +6596,67 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", specificationIdent, __gong__toRawStringLiteral(specification.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", specificationIdent, __gong__toRawStringLiteral(specification.LONG_NAME)))
 			if specification.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(specification.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(specification.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(specification.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(specification.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", specificationIdent, targetIdent))
 			}
 			if specification.CHILDREN != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(specification.CHILDREN); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(specification.CHILDREN)
+				} else {
+					targetIdent = strings.Replace(specification.CHILDREN.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(specification.CHILDREN.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CHILDREN = %s", specificationIdent, targetIdent))
 			}
 			if specification.VALUES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(specification.VALUES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(specification.VALUES)
+				} else {
+					targetIdent = strings.Replace(specification.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(specification.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.VALUES = %s", specificationIdent, targetIdent))
 			}
 			if specification.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(specification.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(specification.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(specification.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(specification.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", specificationIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, specification_type := range __gong__sortStageSetInstances(stage.SPECIFICATION_TYPEs, stage.SPECIFICATION_TYPE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(specification_type) {
+				continue
 			}
 			specification_typeIdent := strings.Replace(specification_type.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPECIFICATION_TYPE{Name: %s}).Stage(stage)", specification_typeIdent, __gong__toRawStringLiteral(specification_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(specification_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(specification_type)
+				stage.RecordKnownExport(expIdent, "SPECIFICATION_TYPE", specification_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPECIFICATION_TYPE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specification_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPECIFICATION_TYPE{Name: %s}).Stage(stage)", specification_typeIdent, __gong__toRawStringLiteral(specification_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", specification_typeIdent, __gong__toRawStringLiteral(specification_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", specification_typeIdent, __gong__toRawStringLiteral(specification_type.DESC)))
@@ -6170,42 +6664,45 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", specification_typeIdent, __gong__toRawStringLiteral(specification_type.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", specification_typeIdent, __gong__toRawStringLiteral(specification_type.LONG_NAME)))
 			if specification_type.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(specification_type.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(specification_type.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(specification_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(specification_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", specification_typeIdent, targetIdent))
 			}
 			if specification_type.SPEC_ATTRIBUTES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(specification_type.SPEC_ATTRIBUTES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(specification_type.SPEC_ATTRIBUTES)
+				} else {
+					targetIdent = strings.Replace(specification_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(specification_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_ATTRIBUTES = %s", specification_typeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, spec_hierarchy := range __gong__sortStageSetInstances(stage.SPEC_HIERARCHYs, stage.SPEC_HIERARCHY_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(spec_hierarchy) {
+				continue
 			}
 			spec_hierarchyIdent := strings.Replace(spec_hierarchy.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_HIERARCHY{Name: %s}).Stage(stage)", spec_hierarchyIdent, __gong__toRawStringLiteral(spec_hierarchy.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(spec_hierarchy)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(spec_hierarchy)
+				stage.RecordKnownExport(expIdent, "SPEC_HIERARCHY", spec_hierarchy.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_HIERARCHY{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_hierarchyIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_HIERARCHY{Name: %s}).Stage(stage)", spec_hierarchyIdent, __gong__toRawStringLiteral(spec_hierarchy.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", spec_hierarchyIdent, __gong__toRawStringLiteral(spec_hierarchy.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", spec_hierarchyIdent, __gong__toRawStringLiteral(spec_hierarchy.DESC)))
@@ -6215,62 +6712,67 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", spec_hierarchyIdent, __gong__toRawStringLiteral(spec_hierarchy.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", spec_hierarchyIdent, __gong__toRawStringLiteral(spec_hierarchy.LONG_NAME)))
 			if spec_hierarchy.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_hierarchy.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_hierarchy.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(spec_hierarchy.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_hierarchy.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", spec_hierarchyIdent, targetIdent))
 			}
 			if spec_hierarchy.CHILDREN != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_hierarchy.CHILDREN); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_hierarchy.CHILDREN)
+				} else {
+					targetIdent = strings.Replace(spec_hierarchy.CHILDREN.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_hierarchy.CHILDREN.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CHILDREN = %s", spec_hierarchyIdent, targetIdent))
 			}
 			if spec_hierarchy.EDITABLE_ATTS != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_hierarchy.EDITABLE_ATTS); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_hierarchy.EDITABLE_ATTS)
+				} else {
+					targetIdent = strings.Replace(spec_hierarchy.EDITABLE_ATTS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_hierarchy.EDITABLE_ATTS.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EDITABLE_ATTS = %s", spec_hierarchyIdent, targetIdent))
 			}
 			if spec_hierarchy.OBJECT != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_hierarchy.OBJECT); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_hierarchy.OBJECT)
+				} else {
+					targetIdent = strings.Replace(spec_hierarchy.OBJECT.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_hierarchy.OBJECT.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.OBJECT = %s", spec_hierarchyIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, spec_object := range __gong__sortStageSetInstances(stage.SPEC_OBJECTs, stage.SPEC_OBJECT_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(spec_object) {
+				continue
 			}
 			spec_objectIdent := strings.Replace(spec_object.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_OBJECT{Name: %s}).Stage(stage)", spec_objectIdent, __gong__toRawStringLiteral(spec_object.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(spec_object)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(spec_object)
+				stage.RecordKnownExport(expIdent, "SPEC_OBJECT", spec_object.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_OBJECT{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_objectIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_OBJECT{Name: %s}).Stage(stage)", spec_objectIdent, __gong__toRawStringLiteral(spec_object.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", spec_objectIdent, __gong__toRawStringLiteral(spec_object.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", spec_objectIdent, __gong__toRawStringLiteral(spec_object.DESC)))
@@ -6278,52 +6780,56 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", spec_objectIdent, __gong__toRawStringLiteral(spec_object.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", spec_objectIdent, __gong__toRawStringLiteral(spec_object.LONG_NAME)))
 			if spec_object.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_object.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_object.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(spec_object.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_object.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", spec_objectIdent, targetIdent))
 			}
 			if spec_object.VALUES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_object.VALUES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_object.VALUES)
+				} else {
+					targetIdent = strings.Replace(spec_object.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_object.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.VALUES = %s", spec_objectIdent, targetIdent))
 			}
 			if spec_object.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_object.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_object.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(spec_object.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_object.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", spec_objectIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, spec_object_type := range __gong__sortStageSetInstances(stage.SPEC_OBJECT_TYPEs, stage.SPEC_OBJECT_TYPE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(spec_object_type) {
+				continue
 			}
 			spec_object_typeIdent := strings.Replace(spec_object_type.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_OBJECT_TYPE{Name: %s}).Stage(stage)", spec_object_typeIdent, __gong__toRawStringLiteral(spec_object_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(spec_object_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(spec_object_type)
+				stage.RecordKnownExport(expIdent, "SPEC_OBJECT_TYPE", spec_object_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_OBJECT_TYPE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_object_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_OBJECT_TYPE{Name: %s}).Stage(stage)", spec_object_typeIdent, __gong__toRawStringLiteral(spec_object_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", spec_object_typeIdent, __gong__toRawStringLiteral(spec_object_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", spec_object_typeIdent, __gong__toRawStringLiteral(spec_object_type.DESC)))
@@ -6331,42 +6837,45 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", spec_object_typeIdent, __gong__toRawStringLiteral(spec_object_type.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", spec_object_typeIdent, __gong__toRawStringLiteral(spec_object_type.LONG_NAME)))
 			if spec_object_type.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_object_type.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_object_type.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(spec_object_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_object_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", spec_object_typeIdent, targetIdent))
 			}
 			if spec_object_type.SPEC_ATTRIBUTES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_object_type.SPEC_ATTRIBUTES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_object_type.SPEC_ATTRIBUTES)
+				} else {
+					targetIdent = strings.Replace(spec_object_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_object_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_ATTRIBUTES = %s", spec_object_typeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, spec_relation := range __gong__sortStageSetInstances(stage.SPEC_RELATIONs, stage.SPEC_RELATION_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(spec_relation) {
+				continue
 			}
 			spec_relationIdent := strings.Replace(spec_relation.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_RELATION{Name: %s}).Stage(stage)", spec_relationIdent, __gong__toRawStringLiteral(spec_relation.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(spec_relation)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(spec_relation)
+				stage.RecordKnownExport(expIdent, "SPEC_RELATION", spec_relation.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_RELATION{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_relationIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_RELATION{Name: %s}).Stage(stage)", spec_relationIdent, __gong__toRawStringLiteral(spec_relation.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", spec_relationIdent, __gong__toRawStringLiteral(spec_relation.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", spec_relationIdent, __gong__toRawStringLiteral(spec_relation.DESC)))
@@ -6374,72 +6883,78 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", spec_relationIdent, __gong__toRawStringLiteral(spec_relation.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", spec_relationIdent, __gong__toRawStringLiteral(spec_relation.LONG_NAME)))
 			if spec_relation.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_relation.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_relation.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(spec_relation.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_relation.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", spec_relationIdent, targetIdent))
 			}
 			if spec_relation.VALUES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_relation.VALUES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_relation.VALUES)
+				} else {
+					targetIdent = strings.Replace(spec_relation.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_relation.VALUES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.VALUES = %s", spec_relationIdent, targetIdent))
 			}
 			if spec_relation.SOURCE != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_relation.SOURCE); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_relation.SOURCE)
+				} else {
+					targetIdent = strings.Replace(spec_relation.SOURCE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_relation.SOURCE.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SOURCE = %s", spec_relationIdent, targetIdent))
 			}
 			if spec_relation.TARGET != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_relation.TARGET); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_relation.TARGET)
+				} else {
+					targetIdent = strings.Replace(spec_relation.TARGET.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_relation.TARGET.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TARGET = %s", spec_relationIdent, targetIdent))
 			}
 			if spec_relation.TYPE_XSD != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_relation.TYPE_XSD); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_relation.TYPE_XSD)
+				} else {
+					targetIdent = strings.Replace(spec_relation.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_relation.TYPE_XSD.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TYPE_XSD = %s", spec_relationIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, spec_relation_type := range __gong__sortStageSetInstances(stage.SPEC_RELATION_TYPEs, stage.SPEC_RELATION_TYPE_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(spec_relation_type) {
+				continue
 			}
 			spec_relation_typeIdent := strings.Replace(spec_relation_type.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_RELATION_TYPE{Name: %s}).Stage(stage)", spec_relation_typeIdent, __gong__toRawStringLiteral(spec_relation_type.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(spec_relation_type)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(spec_relation_type)
+				stage.RecordKnownExport(expIdent, "SPEC_RELATION_TYPE", spec_relation_type.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_RELATION_TYPE{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_relation_typeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_RELATION_TYPE{Name: %s}).Stage(stage)", spec_relation_typeIdent, __gong__toRawStringLiteral(spec_relation_type.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", spec_relation_typeIdent, __gong__toRawStringLiteral(spec_relation_type.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.DESC = %s", spec_relation_typeIdent, __gong__toRawStringLiteral(spec_relation_type.DESC)))
@@ -6447,46 +6962,93 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LAST_CHANGE = %s", spec_relation_typeIdent, __gong__toRawStringLiteral(spec_relation_type.LAST_CHANGE)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LONG_NAME = %s", spec_relation_typeIdent, __gong__toRawStringLiteral(spec_relation_type.LONG_NAME)))
 			if spec_relation_type.ALTERNATIVE_ID != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_relation_type.ALTERNATIVE_ID); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_relation_type.ALTERNATIVE_ID)
+				} else {
+					targetIdent = strings.Replace(spec_relation_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_relation_type.ALTERNATIVE_ID.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ALTERNATIVE_ID = %s", spec_relation_typeIdent, targetIdent))
 			}
 			if spec_relation_type.SPEC_ATTRIBUTES != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(spec_relation_type.SPEC_ATTRIBUTES); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(spec_relation_type.SPEC_ATTRIBUTES)
+				} else {
+					targetIdent = strings.Replace(spec_relation_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				}
-				targetIdent := strings.Replace(spec_relation_type.SPEC_ATTRIBUTES.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SPEC_ATTRIBUTES = %s", spec_relation_typeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, xhtml_content := range __gong__sortStageSetInstances(stage.XHTML_CONTENTs, stage.XHTML_CONTENT_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(xhtml_content) {
+				continue
 			}
 			xhtml_contentIdent := strings.Replace(xhtml_content.GongGetIdentifier(stage), "__models__", "__reqif__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.XHTML_CONTENT{Name: %s}).Stage(stage)", xhtml_contentIdent, __gong__toRawStringLiteral(xhtml_content.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(xhtml_content)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(xhtml_content)
+				stage.RecordKnownExport(expIdent, "XHTML_CONTENT", xhtml_content.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.XHTML_CONTENT{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xhtml_contentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.XHTML_CONTENT{Name: %s}).Stage(stage)", xhtml_contentIdent, __gong__toRawStringLiteral(xhtml_content.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", xhtml_contentIdent, __gong__toRawStringLiteral(xhtml_content.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.EnclosedText = %s", xhtml_contentIdent, __gong__toRawStringLiteral(xhtml_content.EnclosedText)))
 		}
+	}
+	validLocalStructs := map[string]bool{"ALTERNATIVE_ID": true, "ATTRIBUTE_DEFINITION_BOOLEAN": true, "ATTRIBUTE_DEFINITION_DATE": true, "ATTRIBUTE_DEFINITION_ENUMERATION": true, "ATTRIBUTE_DEFINITION_INTEGER": true, "ATTRIBUTE_DEFINITION_REAL": true, "ATTRIBUTE_DEFINITION_STRING": true, "ATTRIBUTE_DEFINITION_XHTML": true, "ATTRIBUTE_VALUE_BOOLEAN": true, "ATTRIBUTE_VALUE_DATE": true, "ATTRIBUTE_VALUE_ENUMERATION": true, "ATTRIBUTE_VALUE_INTEGER": true, "ATTRIBUTE_VALUE_REAL": true, "ATTRIBUTE_VALUE_STRING": true, "ATTRIBUTE_VALUE_XHTML": true, "A_ALTERNATIVE_ID": true, "A_ATTRIBUTE_DEFINITION_BOOLEAN_REF": true, "A_ATTRIBUTE_DEFINITION_DATE_REF": true, "A_ATTRIBUTE_DEFINITION_ENUMERATION_REF": true, "A_ATTRIBUTE_DEFINITION_INTEGER_REF": true, "A_ATTRIBUTE_DEFINITION_REAL_REF": true, "A_ATTRIBUTE_DEFINITION_STRING_REF": true, "A_ATTRIBUTE_DEFINITION_XHTML_REF": true, "A_ATTRIBUTE_VALUE_BOOLEAN": true, "A_ATTRIBUTE_VALUE_DATE": true, "A_ATTRIBUTE_VALUE_ENUMERATION": true, "A_ATTRIBUTE_VALUE_INTEGER": true, "A_ATTRIBUTE_VALUE_REAL": true, "A_ATTRIBUTE_VALUE_STRING": true, "A_ATTRIBUTE_VALUE_XHTML": true, "A_ATTRIBUTE_VALUE_XHTML_1": true, "A_CHILDREN": true, "A_CORE_CONTENT": true, "A_DATATYPES": true, "A_DATATYPE_DEFINITION_BOOLEAN_REF": true, "A_DATATYPE_DEFINITION_DATE_REF": true, "A_DATATYPE_DEFINITION_ENUMERATION_REF": true, "A_DATATYPE_DEFINITION_INTEGER_REF": true, "A_DATATYPE_DEFINITION_REAL_REF": true, "A_DATATYPE_DEFINITION_STRING_REF": true, "A_DATATYPE_DEFINITION_XHTML_REF": true, "A_EDITABLE_ATTS": true, "A_ENUM_VALUE_REF": true, "A_OBJECT": true, "A_PROPERTIES": true, "A_RELATION_GROUP_TYPE_REF": true, "A_SOURCE": true, "A_SOURCE_SPECIFICATION": true, "A_SPECIFICATIONS": true, "A_SPECIFICATION_TYPE_REF": true, "A_SPECIFIED_VALUES": true, "A_SPEC_ATTRIBUTES": true, "A_SPEC_OBJECTS": true, "A_SPEC_OBJECT_TYPE_REF": true, "A_SPEC_RELATIONS": true, "A_SPEC_RELATION_GROUPS": true, "A_SPEC_RELATION_REF": true, "A_SPEC_RELATION_TYPE_REF": true, "A_SPEC_TYPES": true, "A_THE_HEADER": true, "A_TOOL_EXTENSIONS": true, "DATATYPE_DEFINITION_BOOLEAN": true, "DATATYPE_DEFINITION_DATE": true, "DATATYPE_DEFINITION_ENUMERATION": true, "DATATYPE_DEFINITION_INTEGER": true, "DATATYPE_DEFINITION_REAL": true, "DATATYPE_DEFINITION_STRING": true, "DATATYPE_DEFINITION_XHTML": true, "EMBEDDED_VALUE": true, "ENUM_VALUE": true, "RELATION_GROUP": true, "RELATION_GROUP_TYPE": true, "REQ_IF": true, "REQ_IF_CONTENT": true, "REQ_IF_HEADER": true, "REQ_IF_TOOL_EXTENSION": true, "SPECIFICATION": true, "SPECIFICATION_TYPE": true, "SPEC_HIERARCHY": true, "SPEC_OBJECT": true, "SPEC_OBJECT_TYPE": true, "SPEC_RELATION": true, "SPEC_RELATION_TYPE": true, "XHTML_CONTENT": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *reqif.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -6515,7 +7077,7 @@ import (
 	"time"
 
 	reqif "github.com/fullstack-lang/gong/app/xsd/tests/reqif/go/models"
-	"github.com/fullstack-lang/gong/app/xsd/tests/reqif/go/models/xmlxsd"%s
+	"github.com/fullstack-lang/gong/app/xsd/tests/reqif/go/models/xmlxsd"%s%s
 )
 
 var (
@@ -6524,7 +7086,7 @@ var (
 
 	_ *reqif.Stage
 	_ *xmlxsd.Stage
-)%s
+)%s%s
 
 // StageReqif stages objects into stage
 func StageReqif(stage *reqif.Stage) {
@@ -6539,11 +7101,11 @@ func StageReqif(stage *reqif.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

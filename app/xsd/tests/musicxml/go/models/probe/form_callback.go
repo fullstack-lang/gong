@@ -7168,6 +7168,8 @@ func saveStageSet_ArcType_XlinkStage(
 			FormDivBasicFieldToField(&inst.From, formDiv)
 		case "To":
 			FormDivBasicFieldToField(&inst.To, formDiv)
+		case "Title_1":
+			StageSetFormDivSliceOfPointersToField(inst, "Title_1", &inst.Title_1, func() []*xlink.TitleEltType { return probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.TitleEltType]() }, formDiv, probe)
 		}
 	}
 }
@@ -7218,6 +7220,8 @@ func saveStageSet_LocatorType_XlinkStage(
 			FormDivBasicFieldToField(&inst.Title, formDiv)
 		case "Label":
 			FormDivBasicFieldToField(&inst.Label, formDiv)
+		case "Title_1":
+			StageSetFormDivSliceOfPointersToField(inst, "Title_1", &inst.Title_1, func() []*xlink.TitleEltType { return probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.TitleEltType]() }, formDiv, probe)
 		}
 	}
 }

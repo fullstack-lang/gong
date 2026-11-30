@@ -146,3 +146,4 @@ app/xsd/tests/aixm/airspace/go/cmd/airspace/data/Airspace.BASELINE.xml
 /process
 dsm/process/go/cmd/process/process
 
+dsm/procstruct/go/cmd/procstruct/procstruct

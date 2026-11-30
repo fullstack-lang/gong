@@ -2133,3 +2133,317 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *AsSplit:
+		if inst != nil {
+			return stage.AsSplits_reference[inst]
+		}
+	case *AsSplitArea:
+		if inst != nil {
+			return stage.AsSplitAreas_reference[inst]
+		}
+	case *Button:
+		if inst != nil {
+			return stage.Buttons_reference[inst]
+		}
+	case *Cesium:
+		if inst != nil {
+			return stage.Cesiums_reference[inst]
+		}
+	case *Cursor:
+		if inst != nil {
+			return stage.Cursors_reference[inst]
+		}
+	case *FavIcon:
+		if inst != nil {
+			return stage.FavIcons_reference[inst]
+		}
+	case *Form:
+		if inst != nil {
+			return stage.Forms_reference[inst]
+		}
+	case *Load:
+		if inst != nil {
+			return stage.Loads_reference[inst]
+		}
+	case *LogoOnTheLeft:
+		if inst != nil {
+			return stage.LogoOnTheLefts_reference[inst]
+		}
+	case *LogoOnTheRight:
+		if inst != nil {
+			return stage.LogoOnTheRights_reference[inst]
+		}
+	case *Maplibre:
+		if inst != nil {
+			return stage.Maplibres_reference[inst]
+		}
+	case *Markdown:
+		if inst != nil {
+			return stage.Markdowns_reference[inst]
+		}
+	case *Split:
+		if inst != nil {
+			return stage.Splits_reference[inst]
+		}
+	case *Svg:
+		if inst != nil {
+			return stage.Svgs_reference[inst]
+		}
+	case *Table:
+		if inst != nil {
+			return stage.Tables_reference[inst]
+		}
+	case *Threejs:
+		if inst != nil {
+			return stage.Threejss_reference[inst]
+		}
+	case *Title:
+		if inst != nil {
+			return stage.Titles_reference[inst]
+		}
+	case *Tone:
+		if inst != nil {
+			return stage.Tones_reference[inst]
+		}
+	case *Tree:
+		if inst != nil {
+			return stage.Trees_reference[inst]
+		}
+	case *View:
+		if inst != nil {
+			return stage.Views_reference[inst]
+		}
+	case *Xlsx:
+		if inst != nil {
+			return stage.Xlsxs_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *AsSplit:
+		if ref != nil {
+			if inst, ok := stage.AsSplits_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AsSplitArea:
+		if ref != nil {
+			if inst, ok := stage.AsSplitAreas_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Button:
+		if ref != nil {
+			if inst, ok := stage.Buttons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Cesium:
+		if ref != nil {
+			if inst, ok := stage.Cesiums_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Cursor:
+		if ref != nil {
+			if inst, ok := stage.Cursors_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *FavIcon:
+		if ref != nil {
+			if inst, ok := stage.FavIcons_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Form:
+		if ref != nil {
+			if inst, ok := stage.Forms_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Load:
+		if ref != nil {
+			if inst, ok := stage.Loads_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LogoOnTheLeft:
+		if ref != nil {
+			if inst, ok := stage.LogoOnTheLefts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LogoOnTheRight:
+		if ref != nil {
+			if inst, ok := stage.LogoOnTheRights_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Maplibre:
+		if ref != nil {
+			if inst, ok := stage.Maplibres_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Markdown:
+		if ref != nil {
+			if inst, ok := stage.Markdowns_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Split:
+		if ref != nil {
+			if inst, ok := stage.Splits_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Svg:
+		if ref != nil {
+			if inst, ok := stage.Svgs_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Table:
+		if ref != nil {
+			if inst, ok := stage.Tables_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Threejs:
+		if ref != nil {
+			if inst, ok := stage.Threejss_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Title:
+		if ref != nil {
+			if inst, ok := stage.Titles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tone:
+		if ref != nil {
+			if inst, ok := stage.Tones_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tree:
+		if ref != nil {
+			if inst, ok := stage.Trees_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *View:
+		if ref != nil {
+			if inst, ok := stage.Views_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Xlsx:
+		if ref != nil {
+			if inst, ok := stage.Xlsxs_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}
