@@ -1,10 +1,13 @@
 package models
 
 import (
+	"encoding/base64"
 	"go/parser"
 	"go/token"
 	"strings"
+	"time"
 
+	load "github.com/fullstack-lang/gong/lib/load/go/models"
 	"github.com/fullstack-lang/gong/lib/tree/go/buttons"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 )
@@ -53,6 +56,46 @@ func (stager *Stager) treeLibrary(
 		IsButtonInMenu:                     true,
 	}
 	addCreateItemButton(stager, confPlants)
+
+	if library == stager.getRootLibrary() || library.IsRootLibrary {
+		triggerGalleryExport := func() {
+			pyContent := stager.GenerateGalleryMuseumBlenderPy()
+			if pyContent == "" {
+				return
+			}
+			stager.loadStage.Reset()
+			fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+			fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(pyContent))
+			fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-gallery-museum-blender.py"
+			stager.loadStage.Commit()
+
+			time.Sleep(1 * time.Second)
+			stager.load()
+		}
+
+		galleryInlineBtn := &tree.Button{
+			Name:            "export Gallery Museum Blender (.py)",
+			Icon:            string(buttons.BUTTON_blender),
+			ToolTipText:     "export all objects in a gallery/museum setting (.py for Blender)",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick:         triggerGalleryExport,
+		}
+		libraryNode.Buttons = append([]*tree.Button{galleryInlineBtn}, libraryNode.Buttons...)
+
+		if libraryNode.Menu == nil {
+			libraryNode.Menu = &tree.Menu{Name: "Menu"}
+		}
+		galleryMenuBtn := &tree.Button{
+			Name:            "export Gallery Museum Blender (.py)",
+			Icon:            string(buttons.BUTTON_blender),
+			ToolTipText:     "export all objects in a gallery/museum setting (.py for Blender)",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick:         triggerGalleryExport,
+		}
+		libraryNode.Menu.Buttons = append(libraryNode.Menu.Buttons, galleryMenuBtn)
+	}
 
 	if library == stager.getRootLibrary() && DataFS != nil {
 		entries, err := DataFS.ReadDir("data")

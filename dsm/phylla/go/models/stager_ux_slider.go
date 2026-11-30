@@ -457,7 +457,7 @@ func (stager *Stager) ux_slider_table() {
 	}
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Tip Fillet Radius", 0.0, 0.25, 0.005, &ta.TipFilletRadius, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Gap Offset", 0.0, 0.1, 0.002, &ta.GapOffset, onUpdate)
-	form.AppendSlider(stager.sliderTableStage, formGroup, "Tabletop Thickness", 0.02, 0.4, 0.005, &ta.TableThickness, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Tabletop Thickness", 0.02, 3.0, 0.005, &ta.TableThickness, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Legs Height", 0.0, 3.0, 0.02, &ta.LegsHeight, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Leg Radius", 0.00, 0.25, 0.005, &ta.LegRadius, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Inner Leg Inset", 0.05, 0.6, 0.01, &ta.InnerLegInset, onUpdate)

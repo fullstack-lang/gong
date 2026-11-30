@@ -148,6 +148,7 @@ type Stager struct {
 	mirror3DUpdater      Mirror3DStageUpdaterInterface
 	table3DUpdater       Table3DStageUpdaterInterface
 	plant3DUpdater       Plant3DStageUpdaterInterface
+	galleryExporter      GalleryExporterInterface
 
 	// maps
 	m_Plant_Library map[*PlantAbstract]*Library
@@ -621,4 +622,16 @@ func (stager *Stager) UpdatePlant3DStage() {
 func (stager *Stager) GetPlant3dStage() *threejs.Stage {
 	return stager.plant3dStage
 }
+
+func (stager *Stager) SetGalleryExporter(exporter GalleryExporterInterface) {
+	stager.galleryExporter = exporter
+}
+
+func (stager *Stager) GenerateGalleryMuseumBlenderPy() string {
+	if stager.galleryExporter != nil {
+		return stager.galleryExporter.GenerateGalleryMuseumBlenderPy(stager)
+	}
+	return ""
+}
+
 
