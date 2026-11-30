@@ -62,6 +62,20 @@ type Astruct struct {
 }
 ```
 
+For **Multi-DSM directory persistence**, a gongstruct can be annotated with `// gong:export` so directory marshalling (`MarshallDirectory`) emits package-level pre-allocated hooks (`var E__<pkg>__<Struct>_000000 = &<pkg>.<Struct>{}`) alongside `Stage<Model>(stage *<pkg>.Stage)`, enabling order-independent cross-DSM pointer and reverse-interface (`IF_to_...`) wiring, standalone `nil` tombstones (`// Deprecated: unstaged`), and module-level `SquashDirectory`:
+
+```go
+type IF_to_allocation interface {
+    GetName() string
+}
+
+// gong:export
+type System struct {
+    Name             string
+    IF_to_allocation IF_to_allocation
+}
+```
+
 In the same package, *gong generate* will generate `zzz....go` files, that includes the generated functions `Stage()` and `Unstage` functions for each gongstruct.
 
 Calling `Stage()` to an instance is straightforward.

@@ -18,12 +18,16 @@ const FillUpFormTemplate = `// generated code - do not edit
 package probe
 
 import (
+	"strings"
+
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
 
 	"{{PkgPathRoot}}/models"
 )
 
 const FormName = "Form"
+
+var _ = strings.Join
 
 func FillUpForm(
 	instance any,
@@ -244,7 +248,59 @@ func CodeGeneratorFillUpForm(
 						ButtonImplFileFieldFieldSubTemplateCode[ButtonImplSubTmplSliceOfPointersField],
 						"{{FieldName}}", field.Name)
 				case *models.GongInterfaceField:
-					if !field.IsSlice {
+					if len(field.ImplementingGongStructs) == 0 {
+						if !field.IsSlice {
+							fieldToFormCode += fmt.Sprintf(`
+		if instanceWithInferedType.%s != nil {
+			var __revVal string
+			if __inst, ok := models.GongUnwrapInterface(instanceWithInferedType.%s); ok {
+				__revVal = __inst.GetName()
+			} else if __named, ok := any(instanceWithInferedType.%s).(interface{ GetName() string }); ok {
+				__revVal = __named.GetName()
+			}
+			__div := (&form.FormDiv{Name: "%s"}).Stage(probe.formStage)
+			formGroup.FormDivs = append(formGroup.FormDivs, __div)
+			__fld := (&form.FormField{
+				Name:       "%s",
+				Label:      "%s",
+				IsDisabled: true,
+				FormFieldString: (&form.FormFieldString{
+					Name:  "%s",
+					Value: __revVal,
+				}).Stage(probe.formStage),
+			}).Stage(probe.formStage)
+			__div.FormFields = append(__div.FormFields, __fld)
+		}`, field.Name, field.Name, field.Name, field.Name, field.Name, field.Name, field.Name)
+						} else {
+							fieldToFormCode += fmt.Sprintf(`
+		if len(instanceWithInferedType.%s) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.%s {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "%s"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "%s",
+					Label:      "%s",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "%s",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}`, field.Name, field.Name, field.Name, field.Name, field.Name, field.Name)
+						}
+					} else if !field.IsSlice {
 						fieldToFormCode += models.Replace2(
 							ButtonImplFileFieldFieldSubTemplateCode[ButtonImplSubTmplInterfaceField],
 							"{{FieldName}}", field.Name,
@@ -313,7 +369,7 @@ func CodeGeneratorFillUpForm(
 			continue
 		}
 		for _, field := range gongStruct.Fields {
-			if gif, ok := field.(*models.GongInterfaceField); ok {
+			if gif, ok := field.(*models.GongInterfaceField); ok && len(gif.ImplementingGongStructs) > 0 {
 				interfaceImpls[gif.InterfaceName] = gif.ImplementingGongStructs
 			}
 		}

@@ -687,6 +687,9 @@ func CodeGeneratorModelGongGraph(
 						"{{FieldName}}", field.Name,
 						"{{AssocStructName}}", field.GongStruct.Name)
 				case *models.GongInterfaceField:
+					if len(field.ImplementingGongStructs) == 0 {
+						continue
+					}
 					if !field.IsSlice {
 						pointerStagingCode += models.Replace1(
 							GongGraphFileFieldFieldSubTemplateCode[GongGraphFileFieldSubTmplStageInterfaceField],

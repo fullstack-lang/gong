@@ -192,7 +192,7 @@ func GenerateFieldParser(
 							owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
 						}
 
-					} else if gongIface := modelPkg.GetOrRegisterGongInterface(__fieldType.Name); gongIface != nil {
+					} else if gongIface := resolveFieldGongInterface(modelPkg, owningGongstruct, __fieldType.Name); gongIface != nil {
 						gongField := &GongInterfaceField{
 							Name:                    fieldName,
 							InterfaceName:           __fieldType.Name,
@@ -289,7 +289,7 @@ func GenerateFieldParser(
 						}
 					}
 				case *ast.Ident:
-					if gongIface := modelPkg.GetOrRegisterGongInterface(elt.Name); gongIface != nil {
+					if gongIface := resolveFieldGongInterface(modelPkg, owningGongstruct, elt.Name); gongIface != nil {
 						gongField := &GongInterfaceField{
 							Name:                    fieldName,
 							InterfaceName:           elt.Name,
@@ -589,7 +589,7 @@ func extractFieldsFromTypesStruct(
 					}
 					owningGongstruct.Fields = append(owningGongstruct.Fields, gongField)
 				} else if pkg != nil && pkg.Path() == modelPkg.PkgPath {
-					if gongIface := modelPkg.GetOrRegisterGongInterface(typeName); gongIface != nil {
+					if gongIface := resolveFieldGongInterface(modelPkg, owningGongstruct, typeName); gongIface != nil {
 						gongField := &GongInterfaceField{
 							Name:                    fieldName,
 							InterfaceName:           typeName,
@@ -652,7 +652,7 @@ func extractFieldsFromTypesStruct(
 				}
 			} else if elemNamed, ok := ft.Elem().(*types.Named); ok {
 				if elemPkg := elemNamed.Obj().Pkg(); elemPkg != nil && elemPkg.Path() == modelPkg.PkgPath {
-					if gongIface := modelPkg.GetOrRegisterGongInterface(elemNamed.Obj().Name()); gongIface != nil {
+					if gongIface := resolveFieldGongInterface(modelPkg, owningGongstruct, elemNamed.Obj().Name()); gongIface != nil {
 						gongField := &GongInterfaceField{
 							Name:                    fieldName,
 							InterfaceName:           elemNamed.Obj().Name(),
@@ -668,4 +668,14 @@ func extractFieldsFromTypesStruct(
 			}
 		}
 	}
+}
+
+func resolveFieldGongInterface(modelPkg *ModelPkg, owningGongstruct *GongStruct, interfaceName string) *GongInterface {
+	if gi := modelPkg.GetOrRegisterGongInterface(interfaceName); gi != nil {
+		return gi
+	}
+	if owningGongstruct != nil && (owningGongstruct.IsExported || strings.HasPrefix(interfaceName, "IF_")) {
+		return modelPkg.GetOrRegisterReverseGongInterface(interfaceName)
+	}
+	return nil
 }

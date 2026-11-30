@@ -58,6 +58,7 @@ const (
 
 	ModelGongStructResetHard
 	ModelGongStructInsertionClearReferences
+	ModelGongStructInsertionCompactOrders
 
 	ModelGongStructInsertionStageOps
 	ModelGongStructInsertionUnwrapInterface
@@ -141,6 +142,9 @@ func ({{structname}} *{{Structname}}) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func ({{structname}} *{{Structname}}) GetName() (res string) {
+	if {{structname}} == nil {
+		return ""
+	}
 	return {{structname}}.Name
 }
 
@@ -229,10 +233,13 @@ func ({{Structname}}) GongGetAssociationName() any {
 	ModelGongNamedStructSortedOrderInstances: ``,
 
 	ModelGongStructResetHard: `
-	stage.{{Structname}}Order = __gong__recomputeOrder(stage.{{Structname}}_stagedOrder)
+	stage.{{Structname}}Order = __gong__recomputeOrder(stage, stage.{{Structname}}_stagedOrder)
 `,
 	ModelGongStructInsertionClearReferences: `
 	__gong__clearReferences(&stage.{{Structname}}s_reference, &stage.{{Structname}}s_instance, &stage.{{Structname}}s_referenceOrder)
+`,
+	ModelGongStructInsertionCompactOrders: `
+	__gong__compactStructOrders(stage, stage.{{Structname}}s, stage.{{Structname}}_stagedOrder, stage.{{Structname}}_orderStaged, &stage.{{Structname}}Order, "{{DirMainPkgAlias}}", "{{Structname}}", keepExportIdents)
 `,
 	ModelGongStructInsertionStageOps: `
 func (*{{Structname}}) GongGetInstancesByOrder(stage *Stage) any {
@@ -474,6 +481,10 @@ map[GongFilePerStructSubTemplateId]string{
 		if __inst__, ok := GongUnwrapInterface({{structname}}.{{FieldName}}); ok {
 			res.valueString = __inst__.GetName()
 			res.ids = __inst__.GongGetUUID(stage)
+		} else if {{structname}}.{{FieldName}} != nil {
+			if __named__, ok := any({{structname}}.{{FieldName}}).(interface{ GetName() string }); ok {
+				res.valueString = __named__.GetName()
+			}
 		}`,
 	GongFileFieldSubTmplStringValueSliceOfInterfacesField: `
 	case "{{FieldName}}":
@@ -488,6 +499,14 @@ map[GongFilePerStructSubTemplateId]string{
 				res.valueString += __inst__.GetName()
 				res.ids += __inst__.GongGetUUID(stage)
 				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
 			}
 		}`,
 
@@ -840,6 +859,10 @@ func CodeGeneratorModelGong(
 		"{{SubStageCheckoutStatements}}", resolved.CheckoutStatements,
 		"{{SubStageResetStatements}}", resolved.ResetStatements,
 		"{{SubStageComputeInstancesNbStatements}}", resolved.ComputeInstancesNbStatements,
+		"{{SubStageSquashStatements}}", resolved.SquashStatements,
+		"{{SubStageCompactStatements}}", resolved.CompactStatements,
+		"{{SyncReverseInterfacesStatements}}", resolved.SyncReverseInterfacesStatements,
+		"{{DirMainPkgAlias}}", resolved.DirMainPkgAlias,
 	)
 
 	file, err := os.Create(filepath.Join(pkgPath, string(models.GeneratedGongGoFilePath)))

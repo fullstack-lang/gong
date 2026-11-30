@@ -254,6 +254,10 @@ func CodeGeneratorModelGongMarshall(
 				pointerInitCode2 += tmp
 			case *models.GongInterfaceField:
 				pointerInitCode2 += `	case "` + field.GetName() + `":`
+				if len(field.ImplementingGongStructs) == 0 {
+					pointerInitCode2 += "\n\t\tres = \"\"\n"
+					continue
+				}
 				var tmp string
 				if !field.IsSlice {
 					tmp = models.Replace1(
@@ -326,12 +330,18 @@ func CodeGeneratorModelGongMarshall(
 		"{{ProbePackageName}}", resolved.ProbePackageName,
 		"{{MarshallBody}}", resolved.MarshallBody,
 		"{{ModPath}}", resolved.ModPath,
+		"{{DirAllModPathsSlice}}", resolved.DirAllModPathsSlice,
 		"{{DirMainPkgAlias}}", resolved.DirMainPkgAlias,
 		"{{DirStageFuncSuffix}}", resolved.DirStageFuncSuffix,
 		"{{DirStageFileName}}", resolved.DirStageFileName,
 		"{{DirSyntheticImports}}", resolved.DirSyntheticImports,
 		"{{DirDummyDeclarations}}", resolved.DirDummyDeclarations,
 		"{{DirMarshallBody}}", resolved.DirMarshallBody,
+		"{{DirPrepareForcedExports}}", resolved.DirPrepareForcedExports,
+		"{{DirSubStageMarshallStatements}}", resolved.DirSubStageMarshallStatements,
+		"{{DirSubStageFilesStatements}}", resolved.DirSubStageFilesStatements,
+		"{{DirManagedFilesStatements}}", resolved.DirManagedFilesStatements,
+		"{{DirSuppressTombstonesStatements}}", resolved.DirSuppressTombstonesStatements,
 		"	 | ", "	", // for the replacement of the of the first bar in the Gongstruct Type def
 	)
 

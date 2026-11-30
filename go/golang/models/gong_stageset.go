@@ -58,24 +58,43 @@ func pascalCaseIdent(raw string) string {
 	return res
 }
 
+func deriveDirModelName(mPkg *models.ModelPkg) string {
+	if mPkg == nil {
+		return "models"
+	}
+	if mPkg.PkgPath != "" {
+		if inferred := models.InferLogicalModelName("", mPkg.PkgPath); inferred != "" && inferred != "models" {
+			return inferred
+		}
+	}
+	if mPkg.Name != "" {
+		return mPkg.Name
+	}
+	if mPkg.PkgGoName != "" {
+		return mPkg.PkgGoName
+	}
+	return "models"
+}
+
 type StageSetStructField struct {
-	Name              string
-	IsPointer         bool
-	IsSliceOfPointer  bool
-	IsInterface       bool
-	IsSliceInterface  bool
-	InterfaceName     string
-	LegacyFieldNames  []string
-	TargetPackagePath string
-	TargetStructName  string
-	BasicKind         types.BasicKind
-	IsEnum            bool
-	IsGongEnum        bool
-	EnumTypeQual      string
-	EnumPkgAlias      string
-	IsDuration        bool
-	IsTime            bool
-	IsAny             bool
+	Name               string
+	IsPointer          bool
+	IsSliceOfPointer   bool
+	IsInterface        bool
+	IsSliceInterface   bool
+	IsReverseInterface bool
+	InterfaceName      string
+	LegacyFieldNames   []string
+	TargetPackagePath  string
+	TargetStructName   string
+	BasicKind          types.BasicKind
+	IsEnum             bool
+	IsGongEnum         bool
+	EnumTypeQual       string
+	EnumPkgAlias       string
+	IsDuration         bool
+	IsTime             bool
+	IsAny              bool
 }
 
 func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToField ...map[string]*models.StageSetField) []StageSetStructField {
@@ -155,12 +174,13 @@ func ExtractStructFieldsWithPkgs(
 							// check GongInterfaceField (scalar or slice) from parsed GongStruct metadata (honors //gong:ignore & //gong:legacy)
 							if gif, ok := gifByName[fld.Name()]; ok {
 								result = append(result, StageSetStructField{
-									Name:              gif.Name,
-									IsInterface:       !gif.IsSlice,
-									IsSliceInterface:  gif.IsSlice,
-									InterfaceName:     gif.InterfaceName,
-									LegacyFieldNames:  gif.LegacyFieldNames,
-									TargetPackagePath: mPkg.PkgPath,
+									Name:               gif.Name,
+									IsInterface:        !gif.IsSlice,
+									IsSliceInterface:   gif.IsSlice,
+									IsReverseInterface: len(gif.ImplementingGongStructs) == 0,
+									InterfaceName:      gif.InterfaceName,
+									LegacyFieldNames:   gif.LegacyFieldNames,
+									TargetPackagePath:  mPkg.PkgPath,
 								})
 								continue
 							}
@@ -375,12 +395,13 @@ func ExtractStructFieldsWithPkgs(
 					}
 				case *models.GongInterfaceField:
 					result = append(result, StageSetStructField{
-						Name:              f.Name,
-						IsInterface:       !f.IsSlice,
-						IsSliceInterface:  f.IsSlice,
-						InterfaceName:     f.InterfaceName,
-						LegacyFieldNames:  f.LegacyFieldNames,
-						TargetPackagePath: mPkg.PkgPath,
+						Name:               f.Name,
+						IsInterface:        !f.IsSlice,
+						IsSliceInterface:   f.IsSlice,
+						IsReverseInterface: len(f.ImplementingGongStructs) == 0,
+						InterfaceName:      f.InterfaceName,
+						LegacyFieldNames:   f.LegacyFieldNames,
+						TargetPackagePath:  mPkg.PkgPath,
 					})
 				}
 			}
@@ -388,6 +409,131 @@ func ExtractStructFieldsWithPkgs(
 	}
 
 	return result
+}
+
+type reverseIFMatch struct {
+	FieldName     string
+	InterfaceName string
+	IsSlice       bool
+}
+
+func isGenericGongNameOnlyInterface(gif *models.GongInterfaceField) bool {
+	if gif == nil || gif.GongInterface == nil {
+		return false
+	}
+	if len(gif.GongInterface.GongInterfaceMethods) == 0 {
+		return false
+	}
+	for _, m := range gif.GongInterface.GongInterfaceMethods {
+		switch m.Name {
+		case "GetName", "SetName", "Stage", "Unstage", "StageVoid", "UnstageVoid":
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func structPointsToTarget(
+	sourcePkg *models.ModelPkg,
+	structName string,
+	targetPkgPath string,
+	targetStructName string,
+	p2f map[string]*models.StageSetField,
+	p2m map[string]*models.ModelPkg,
+) bool {
+	for _, fld := range ExtractStructFieldsWithPkgs(sourcePkg, structName, p2f, p2m) {
+		if (fld.IsPointer || fld.IsSliceOfPointer) && fld.TargetPackagePath == targetPkgPath && fld.TargetStructName == targetStructName {
+			return true
+		}
+	}
+	return false
+}
+
+func findMatchingReverseInterfaces(
+	sourcePkg *models.ModelPkg,
+	sourceStructName string,
+	targetSSF *models.StageSetField,
+	targetPkg *models.ModelPkg,
+	targetStructName string,
+	p2f map[string]*models.StageSetField,
+	p2m map[string]*models.ModelPkg,
+) []reverseIFMatch {
+	if sourcePkg == nil || targetSSF == nil || targetPkg == nil || targetSSF.IsLocal {
+		return nil
+	}
+	targetGS, ok := targetPkg.GongStructs[targetPkg.PkgPath+"."+targetStructName]
+	if !ok || targetGS == nil {
+		return nil
+	}
+
+	// Check if sourceStructName implements at least one domain-specific reverse interface on targetGS
+	implementsDomainSpecific := false
+	for _, gif := range targetGS.GongInterfaceFields {
+		if len(gif.ImplementingGongStructs) > 0 || isGenericGongNameOnlyInterface(gif) {
+			continue
+		}
+		if sourcePkg.Implements(sourceStructName, targetSSF.ImportAlias+"."+gif.InterfaceName) {
+			implementsDomainSpecific = true
+			break
+		}
+	}
+
+	var candidateStructs []string
+	for sKey, gs := range sourcePkg.GongStructs {
+		if gs.ModelPkg != nil && gs.ModelPkg.PkgPath == sourcePkg.PkgPath && gs.HasNameField() && !gs.IsOmittedForMarshalling {
+			cName := sKey[len(sourcePkg.PkgPath)+1:]
+			if structPointsToTarget(sourcePkg, cName, targetPkg.PkgPath, targetStructName, p2f, p2m) {
+				candidateStructs = append(candidateStructs, cName)
+			}
+		}
+	}
+
+	var matches []reverseIFMatch
+	for _, gif := range targetGS.GongInterfaceFields {
+		if len(gif.ImplementingGongStructs) > 0 {
+			continue
+		}
+		if !sourcePkg.Implements(sourceStructName, targetSSF.ImportAlias+"."+gif.InterfaceName) {
+			continue
+		}
+		if isGenericGongNameOnlyInterface(gif) {
+			if implementsDomainSpecific {
+				continue
+			}
+			lowerIF := strings.ToLower(gif.InterfaceName)
+			trimmedIF := strings.TrimPrefix(strings.TrimPrefix(lowerIF, "if_to_"), "if_")
+			hasExactMatch := false
+			for _, cName := range candidateStructs {
+				if strings.ToLower(cName) == trimmedIF {
+					hasExactMatch = true
+					break
+				}
+			}
+			if hasExactMatch {
+				if strings.ToLower(sourceStructName) != trimmedIF {
+					continue
+				}
+			} else {
+				hasSubstrMatch := false
+				for _, cName := range candidateStructs {
+					if strings.Contains(lowerIF, strings.ToLower(cName)) {
+						hasSubstrMatch = true
+						break
+					}
+				}
+				if hasSubstrMatch && !strings.Contains(lowerIF, strings.ToLower(sourceStructName)) {
+					continue
+				}
+			}
+		}
+		matches = append(matches, reverseIFMatch{
+			FieldName:     gif.Name,
+			InterfaceName: gif.InterfaceName,
+			IsSlice:       gif.IsSlice,
+		})
+	}
+	return matches
 }
 
 type ResolvedSubStages struct {
@@ -398,6 +544,9 @@ type ResolvedSubStages struct {
 	CheckoutStatements                  string
 	ResetStatements                     string
 	CleanStatements                     string
+	SquashStatements                    string
+	CompactStatements                   string
+	SyncReverseInterfacesStatements     string
 	ComputeReverseMapsStatements        string
 	ComputeInstancesNbStatements        string
 	ComputeReferenceAndOrdersStatements string
@@ -407,17 +556,30 @@ type ResolvedSubStages struct {
 	ProbePackageName                    string
 	MarshallBody                        string
 	ModPath                             string
+	DirAllModPathsSlice                 string
 	DirMainPkgAlias                     string
 	DirStageFuncSuffix                  string
 	DirStageFileName                    string
 	DirSyntheticImports                 string
 	DirDummyDeclarations                string
 	DirMarshallBody                     string
+	DirPrepareForcedExports             string
+	DirSubStageMarshallStatements       string
+	DirSubStageFilesStatements          string
+	DirManagedFilesStatements           string
+	DirSuppressTombstonesStatements     string
+	DirParseSubStagesStatements         string
+	DirParseSubStageFilesStatements     string
+	DirKnownModelPathsStatements        string
+	DirLoadExternalTransferStatements   string
 	ImportPathCases                     string
 	PrepopulateIdentifierMapStatements  string
+	TopLevelExportVarCases              string
+	StagePreAllocatedCases              string
 	DefineCases                         string
 	AssignCases                         string
 	UnstageCases                        string
+	ResetMapStringsSubStagesStatements  string
 }
 
 func ResolveSubStages(
@@ -456,6 +618,12 @@ func ResolveSubStages(
 	fieldToModelPkg := make(map[*models.StageSetField]*models.ModelPkg)
 	pkgPathToField := make(map[string]*models.StageSetField)
 	pkgPathToModelPkg := make(map[string]*models.ModelPkg)
+	allModPathsSet := make(map[string]bool)
+	var allModPaths []string
+	if modPath != "" {
+		allModPathsSet[modPath] = true
+		allModPaths = append(allModPaths, modPath)
+	}
 
 	for _, f := range stageSet.Fields {
 		pkgPathToField[f.PackagePath] = f
@@ -464,6 +632,10 @@ func ResolveSubStages(
 			pkgPathToModelPkg[f.PackagePath] = modelPkg
 		} else {
 			if depDir, _, ok := resolver.ResolvePackageDir(f.PackagePath, pkgPath); ok {
+				if _, depModPath := models.FindGoMod(depDir); depModPath != "" && !allModPathsSet[depModPath] {
+					allModPathsSet[depModPath] = true
+					allModPaths = append(allModPaths, depModPath)
+				}
 				depStage := models.NewStage("")
 				depPkg, err := models.LoadDependencyModelPkg(depStage, depDir, f.PackagePath)
 				if err == nil {
@@ -473,6 +645,12 @@ func ResolveSubStages(
 			}
 		}
 	}
+
+	var modPathLits []string
+	for _, mp := range allModPaths {
+		modPathLits = append(modPathLits, fmt.Sprintf("%q", mp))
+	}
+	dirAllModPathsSlice := "[]string{" + strings.Join(modPathLits, ", ") + "}"
 
 	// Sort fields in topological order: dependencies (leaves first), then local package
 	orderedFields := make([]*models.StageSetField, len(stageSet.Fields))
@@ -529,22 +707,32 @@ func ResolveSubStages(
 	var checkoutStatements strings.Builder
 	var resetStatements strings.Builder
 	var cleanStatements strings.Builder
+	var squashStatements strings.Builder
+	var compactStatements strings.Builder
+	var syncReverseInterfacesStatements strings.Builder
 	var computeReverseMapsStatements strings.Builder
 	var computeInstancesNbStatements strings.Builder
 	var computeReferenceAndOrdersStatements strings.Builder
+	var resetMapStringsSubStagesStatements strings.Builder
+
 	for _, f := range orderedFields {
 		if !f.IsLocal {
 			commitStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCommitOnce(map[any]bool) }); ok {\n\t\t\tcs.GongCommitOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Commit()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
 			checkoutStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCheckoutOnce(map[any]bool) }); ok {\n\t\t\tcs.GongCheckoutOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Checkout()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
 			resetStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongResetOnce(map[any]bool) }); ok {\n\t\t\tcs.GongResetOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Reset()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
 			cleanStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCleanOnce(map[any]bool) bool }); ok {\n\t\t\tmodified = cs.GongCleanOnce(visited) || modified\n\t\t} else {\n\t\t\tmodified = stage.%s.Clean() || modified\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
+			squashStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongSquashSubStage(map[any]bool) }); ok {\n\t\t\tcs.GongSquashSubStage(visited)\n\t\t}\n\t}\n", f.Name, f.Name))
+			compactStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {\n\t\t\tcs.GongCompactForSquash(visited, keepExportIdents)\n\t\t}\n\t}\n", f.Name, f.Name))
+			syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {\n\t\t\tcs.GongSyncReverseInterfacesOnce(visited)\n\t\t}\n\t}\n", f.Name, f.Name))
 			computeReverseMapsStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.ComputeReverseMaps()\n\t}\n", f.Name, f.Name))
 			computeInstancesNbStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.ComputeInstancesNb()\n\t}\n", f.Name, f.Name))
 			computeReferenceAndOrdersStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.ComputeReferenceAndOrders()\n\t}\n", f.Name, f.Name))
+			resetMapStringsSubStagesStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.ResetMapStrings()\n\t}\n", f.Name, f.Name))
 		}
 	}
 
-	// Clean cross-stage pointer & slice-of-pointer references on local structs
+	// Clean cross-stage pointer & slice-of-pointer references on local structs,
+	// and collect reverse-interface wiring rules for SyncReverseInterfacesStatements.
 	var localStructNames []string
 	for sName, gs := range modelPkg.GongStructs {
 		if gs.ModelPkg != nil && gs.ModelPkg.PkgPath == modelPkg.PkgPath && gs.HasNameField() {
@@ -552,6 +740,23 @@ func ResolveSubStages(
 		}
 	}
 	sort.Strings(localStructNames)
+
+	type revWireSource struct {
+		srcStructName string
+		srcFieldName  string
+		srcIsSlice    bool
+	}
+	type revWireTargetKey struct {
+		targetStageField string
+		targetAlias      string
+		targetStructName string
+		revFieldName     string
+		revInterfaceName string
+		revIsSlice       bool
+	}
+	revWireMap := make(map[revWireTargetKey][]revWireSource)
+	var revWireKeys []revWireTargetKey
+
 	for _, sName := range localStructNames {
 		flds := ExtractStructFieldsWithPkgs(modelPkg, sName, pkgPathToField, pkgPathToModelPkg)
 		var crossCleans strings.Builder
@@ -559,16 +764,90 @@ func ResolveSubStages(
 			if fld.IsPointer {
 				if targetSSF := pkgPathToField[fld.TargetPackagePath]; targetSSF != nil && !targetSSF.IsLocal {
 					crossCleans.WriteString(fmt.Sprintf("\t\tif stage.%s != nil {\n\t\t\tmodified = stage.%s.CleanPointer(&inst.%s) || modified\n\t\t}\n", targetSSF.Name, targetSSF.Name, fld.Name))
+					for _, rm := range findMatchingReverseInterfaces(modelPkg, sName, targetSSF, fieldToModelPkg[targetSSF], fld.TargetStructName, pkgPathToField, pkgPathToModelPkg) {
+						key := revWireTargetKey{
+							targetStageField: targetSSF.Name,
+							targetAlias:      targetSSF.ImportAlias,
+							targetStructName: fld.TargetStructName,
+							revFieldName:     rm.FieldName,
+							revInterfaceName: rm.InterfaceName,
+							revIsSlice:       rm.IsSlice,
+						}
+						if _, exists := revWireMap[key]; !exists {
+							revWireKeys = append(revWireKeys, key)
+						}
+						revWireMap[key] = append(revWireMap[key], revWireSource{
+							srcStructName: sName,
+							srcFieldName:  fld.Name,
+							srcIsSlice:    false,
+						})
+					}
 				}
 			} else if fld.IsSliceOfPointer {
 				if targetSSF := pkgPathToField[fld.TargetPackagePath]; targetSSF != nil && !targetSSF.IsLocal {
 					crossCleans.WriteString(fmt.Sprintf("\t\tif stage.%s != nil {\n\t\t\tmodified = stage.%s.CleanSlice(&inst.%s) || modified\n\t\t}\n", targetSSF.Name, targetSSF.Name, fld.Name))
+					for _, rm := range findMatchingReverseInterfaces(modelPkg, sName, targetSSF, fieldToModelPkg[targetSSF], fld.TargetStructName, pkgPathToField, pkgPathToModelPkg) {
+						key := revWireTargetKey{
+							targetStageField: targetSSF.Name,
+							targetAlias:      targetSSF.ImportAlias,
+							targetStructName: fld.TargetStructName,
+							revFieldName:     rm.FieldName,
+							revInterfaceName: rm.InterfaceName,
+							revIsSlice:       rm.IsSlice,
+						}
+						if _, exists := revWireMap[key]; !exists {
+							revWireKeys = append(revWireKeys, key)
+						}
+						revWireMap[key] = append(revWireMap[key], revWireSource{
+							srcStructName: sName,
+							srcFieldName:  fld.Name,
+							srcIsSlice:    true,
+						})
+					}
 				}
 			}
 		}
 		if crossCleans.Len() > 0 {
 			cleanStatements.WriteString(fmt.Sprintf("\tfor inst := range stage.%ss {\n%s\t}\n", sName, crossCleans.String()))
 		}
+	}
+
+	sort.Slice(revWireKeys, func(i, j int) bool {
+		a, b := revWireKeys[i], revWireKeys[j]
+		if a.targetStageField != b.targetStageField {
+			return a.targetStageField < b.targetStageField
+		}
+		if a.targetStructName != b.targetStructName {
+			return a.targetStructName < b.targetStructName
+		}
+		return a.revFieldName < b.revFieldName
+	})
+
+	for _, rk := range revWireKeys {
+		syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n", rk.targetStageField))
+		syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\tfor targetInst := range stage.%s.%ss {\n\t\t\ttargetInst.%s = nil\n\t\t}\n", rk.targetStageField, rk.targetStructName, rk.revFieldName))
+		for _, src := range revWireMap[rk] {
+			syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\tfor _, srcInst := range stage.GetInstancesByOrder[*%s]() {\n", src.srcStructName))
+			if !src.srcIsSlice {
+				syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\t\tif t := srcInst.%s; t != nil && stage.%s.IsStaged(t) {\n", src.srcFieldName, rk.targetStageField))
+				if !rk.revIsSlice {
+					syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\t\t\tt.%s = srcInst\n", rk.revFieldName))
+				} else {
+					syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\t\t\tif !slices.ContainsFunc(t.%s, func(v %s.%s) bool { return any(v) == any(srcInst) }) {\n\t\t\t\t\tt.%s = append(t.%s, srcInst)\n\t\t\t\t}\n", rk.revFieldName, rk.targetAlias, rk.revInterfaceName, rk.revFieldName, rk.revFieldName))
+				}
+				syncReverseInterfacesStatements.WriteString("\t\t\t}\n")
+			} else {
+				syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\t\tfor _, t := range srcInst.%s {\n\t\t\t\tif t != nil && stage.%s.IsStaged(t) {\n", src.srcFieldName, rk.targetStageField))
+				if !rk.revIsSlice {
+					syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\t\t\t\tt.%s = srcInst\n", rk.revFieldName))
+				} else {
+					syncReverseInterfacesStatements.WriteString(fmt.Sprintf("\t\t\t\t\tif !slices.ContainsFunc(t.%s, func(v %s.%s) bool { return any(v) == any(srcInst) }) {\n\t\t\t\t\t\tt.%s = append(t.%s, srcInst)\n\t\t\t\t\t}\n", rk.revFieldName, rk.targetAlias, rk.revInterfaceName, rk.revFieldName, rk.revFieldName))
+				}
+				syncReverseInterfacesStatements.WriteString("\t\t\t\t}\n\t\t\t}\n")
+			}
+			syncReverseInterfacesStatements.WriteString("\t\t}\n")
+		}
+		syncReverseInterfacesStatements.WriteString("\t}\n")
 	}
 
 	var syntheticImports strings.Builder
@@ -611,7 +890,7 @@ func ResolveSubStages(
 	}
 	probePackageName := mainPkgPath + "/probe/cmd/probe"
 
-	// Directory persistence metadata
+	// Directory persistence metadata (single deterministic derivation per modelPkg)
 	dirUsedAliases := map[string]bool{
 		"time":   true,
 		"slices": true,
@@ -621,10 +900,7 @@ func ResolveSubStages(
 			dirUsedAliases[f.ImportAlias] = true
 		}
 	}
-	rawDirName := modelPkg.Name
-	if rawDirName == "" {
-		rawDirName = rootPkgGoName
-	}
+	rawDirName := deriveDirModelName(modelPkg)
 	dirMainPkgAlias := sanitizeDirPkgAlias(rawDirName, dirUsedAliases)
 	dirStageFuncSuffix := pascalCaseIdent(rawDirName)
 	dirStageFileName := "stage_" + dirMainPkgAlias + ".go"
@@ -644,7 +920,8 @@ func ResolveSubStages(
 		dirDummyDeclarations.WriteString(fmt.Sprintf("\n\t_ *%s.Stage", alias))
 	}
 
-	buildMarshallBody := func(localAliasOverride string) string {
+	// Single-file MarshallToString body (persists all stages in StageSet inside one func _(stage *...Stage))
+	buildSingleFileMarshallBody := func() string {
 		var marshallBody strings.Builder
 		marshallBody.WriteString("\tvar declarations strings.Builder\n")
 		marshallBody.WriteString("\tvar values strings.Builder\n")
@@ -676,9 +953,6 @@ func ResolveSubStages(
 			}
 
 			stageImportAlias := f.ImportAlias
-			if f.IsLocal && localAliasOverride != "" {
-				stageImportAlias = localAliasOverride
-			}
 			rewriteStageIdent := stageImportAlias != f.PackageName && f.PackageName != ""
 
 			for _, sName := range structNames {
@@ -710,69 +984,15 @@ func ResolveSubStages(
 				marshallBody.WriteString("\t\t\t\t}\n")
 				marshallBody.WriteString(fmt.Sprintf("\t\t\t\tlastStageVal = %q\n", f.Name))
 				marshallBody.WriteString("\t\t\t}\n")
-				for _, fld := range fields {
-					if fld.IsPointer || fld.IsSliceOfPointer || fld.IsInterface || fld.IsSliceInterface {
-						continue
-					}
-					if fld.IsAny {
-						marshallBody.WriteString(fmt.Sprintf("\t\t\tif str, ok := %s.%s.(string); ok {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, str))\n\t\t\t}\n", sVar, fld.Name, fld.Name, sVar))
-						continue
-					}
-					if fld.IsGongEnum {
-						enumPkgAlias := fld.EnumPkgAlias
-						if localAliasOverride != "" && enumPkgAlias == mainPkgImportAlias {
-							enumPkgAlias = localAliasOverride
-						}
-						switch fld.BasicKind {
-						case types.Int, types.Int64, types.Int32, types.Int16, types.Int8, types.Uint, types.Uint64, types.Uint32, types.Uint16, types.Uint8:
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tif %s.%s.ToCodeString() != \"\" {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %s.%%s\", %sIdent, %s.%s.ToCodeString()))\n\t\t\t} else {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = 0\", %sIdent))\n\t\t\t}\n", sVar, fld.Name, fld.Name, enumPkgAlias, sVar, sVar, fld.Name, fld.Name, sVar))
-						default:
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tif %s.%s.ToCodeString() != \"\" {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %s.%%s\", %sIdent, %s.%s.ToCodeString()))\n\t\t\t} else {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = \\\"\\\"\", %sIdent))\n\t\t\t}\n", sVar, fld.Name, fld.Name, enumPkgAlias, sVar, sVar, fld.Name, fld.Name, sVar))
-						}
-						continue
-					}
-					switch fld.BasicKind {
-					case types.String:
-						if fld.IsEnum {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, __gong__toRawStringLiteral(string(%s.%s))))\n", fld.Name, sVar, sVar, fld.Name))
-						} else {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, __gong__toRawStringLiteral(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
-						}
-					case types.Int, types.Int64, types.Int32, types.Int16, types.Int8, types.Uint, types.Uint64, types.Uint32, types.Uint16, types.Uint8:
-						if fld.IsEnum {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%d\", %sIdent, int(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
-						} else {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%d\", %sIdent, %s.%s))\n", fld.Name, sVar, sVar, fld.Name))
-						}
-					case types.Float64, types.Float32:
-						if fld.IsEnum {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%f\", %sIdent, float64(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
-						} else {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%f\", %sIdent, %s.%s))\n", fld.Name, sVar, sVar, fld.Name))
-						}
-					case types.Bool:
-						if fld.IsEnum {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%t\", %sIdent, bool(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
-						} else {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%t\", %sIdent, %s.%s))\n", fld.Name, sVar, sVar, fld.Name))
-						}
-					default:
-						if fld.IsTime {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s, _ = time.Parse(\\\"2006-01-02 15:04:05.999999999 -0700 MST\\\", \\\"%%s\\\")\", %sIdent, %s.%s.String()))\n", fld.Name, sVar, sVar, fld.Name))
-						} else if fld.IsDuration {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = time.Duration(%%d)\", %sIdent, int64(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
-						} else if fld.IsEnum {
-							marshallBody.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, __gong__toRawStringLiteral(string(%s.%s))))\n", fld.Name, sVar, sVar, fld.Name))
-						}
-					}
-				}
+				writeValueFieldInitializers(&marshallBody, fields, sVar, mainPkgImportAlias, "")
 
 				// Phase 3 pointers
 				for _, fld := range fields {
 					if fld.IsPointer {
 						targetSSF := pkgPathToField[fld.TargetPackagePath]
 						if targetSSF != nil {
-							if targetPkg := fieldToModelPkg[targetSSF]; targetPkg != nil {
+							targetPkg := fieldToModelPkg[targetSSF]
+							if targetPkg != nil {
 								targetGS, isGS := targetPkg.GongStructs[targetPkg.PkgPath+"."+fld.TargetStructName]
 								if !isGS || targetGS.IsOmittedForMarshalling {
 									continue
@@ -783,9 +1003,6 @@ func ResolveSubStages(
 								targetStageExpr = "stage." + targetSSF.Name
 							}
 							targetAlias := targetSSF.ImportAlias
-							if targetSSF.IsLocal && localAliasOverride != "" {
-								targetAlias = localAliasOverride
-							}
 							rewriteTargetIdent := targetAlias != targetSSF.PackageName && targetSSF.PackageName != ""
 							marshallBody.WriteString(fmt.Sprintf("\t\t\tif %s.%s != nil {\n", sVar, fld.Name))
 							marshallBody.WriteString(fmt.Sprintf("\t\t\t\tif lastStagePtr != %q {\n", f.Name))
@@ -800,12 +1017,20 @@ func ResolveSubStages(
 								marshallBody.WriteString(fmt.Sprintf("\t\t\t\ttargetIdent := %s.%s.GongGetIdentifier(%s)\n", sVar, fld.Name, targetStageExpr))
 							}
 							marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, targetIdent))\n", fld.Name, sVar))
+							for _, rm := range findMatchingReverseInterfaces(mPkg, sName, targetSSF, targetPkg, fld.TargetStructName, pkgPathToField, pkgPathToModelPkg) {
+								if !rm.IsSlice {
+									marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", targetIdent, %sIdent))\n", rm.FieldName, sVar))
+								} else {
+									marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", targetIdent, targetIdent, %sIdent))\n", rm.FieldName, rm.FieldName, sVar))
+								}
+							}
 							marshallBody.WriteString("\t\t\t}\n")
 						}
 					} else if fld.IsSliceOfPointer {
 						targetSSF := pkgPathToField[fld.TargetPackagePath]
 						if targetSSF != nil {
-							if targetPkg := fieldToModelPkg[targetSSF]; targetPkg != nil {
+							targetPkg := fieldToModelPkg[targetSSF]
+							if targetPkg != nil {
 								targetGS, isGS := targetPkg.GongStructs[targetPkg.PkgPath+"."+fld.TargetStructName]
 								if !isGS || targetGS.IsOmittedForMarshalling {
 									continue
@@ -816,9 +1041,6 @@ func ResolveSubStages(
 								targetStageExpr = "stage." + targetSSF.Name
 							}
 							targetAlias := targetSSF.ImportAlias
-							if targetSSF.IsLocal && localAliasOverride != "" {
-								targetAlias = localAliasOverride
-							}
 							rewriteTargetIdent := targetAlias != targetSSF.PackageName && targetSSF.PackageName != ""
 							marshallBody.WriteString(fmt.Sprintf("\t\t\tfor _, elem := range %s.%s {\n", sVar, fld.Name))
 							marshallBody.WriteString(fmt.Sprintf("\t\t\t\tif lastStagePtr != %q {\n", f.Name))
@@ -833,9 +1055,16 @@ func ResolveSubStages(
 								marshallBody.WriteString(fmt.Sprintf("\t\t\t\ttargetIdent := elem.GongGetIdentifier(%s)\n", targetStageExpr))
 							}
 							marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", %sIdent, %sIdent, targetIdent))\n", fld.Name, fld.Name, sVar, sVar))
+							for _, rm := range findMatchingReverseInterfaces(mPkg, sName, targetSSF, targetPkg, fld.TargetStructName, pkgPathToField, pkgPathToModelPkg) {
+								if !rm.IsSlice {
+									marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", targetIdent, %sIdent))\n", rm.FieldName, sVar))
+								} else {
+									marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", targetIdent, targetIdent, %sIdent))\n", rm.FieldName, rm.FieldName, sVar))
+								}
+							}
 							marshallBody.WriteString("\t\t\t}\n")
 						}
-					} else if fld.IsInterface {
+					} else if fld.IsInterface && !fld.IsReverseInterface {
 						unwrapFn := "GongUnwrapInterface"
 						if !f.IsLocal {
 							unwrapFn = f.ImportAlias + ".GongUnwrapInterface"
@@ -854,7 +1083,7 @@ func ResolveSubStages(
 						}
 						marshallBody.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, targetIdent))\n", fld.Name, sVar))
 						marshallBody.WriteString("\t\t\t}\n")
-					} else if fld.IsSliceInterface {
+					} else if fld.IsSliceInterface && !fld.IsReverseInterface {
 						unwrapFn := "GongUnwrapInterface"
 						if !f.IsLocal {
 							unwrapFn = f.ImportAlias + ".GongUnwrapInterface"
@@ -885,11 +1114,381 @@ func ResolveSubStages(
 		return marshallBody.String()
 	}
 
-	marshallBodyStr := buildMarshallBody("")
-	dirMarshallBodyStr := buildMarshallBody(dirMainPkgAlias)
+	// Directory MarshallToDirectoryString body: emits ONLY this local stage's instances into stage_<dirMainPkgAlias>.go,
+	// using package-level E__ hooks for // gong:export structs, nil tombstones for standalone deletes,
+	// cross-stage E__ references, static reverse-interface wiring, and cross-module data imports.
+	buildOwnDirMarshallBody := func() string {
+		var body strings.Builder
+		body.WriteString("\tvar exportedVars strings.Builder\n")
+		body.WriteString("\tvar declarations strings.Builder\n")
+		body.WriteString("\tvar values strings.Builder\n")
+		body.WriteString("\tvar pointers strings.Builder\n")
+		body.WriteString("\tvar epilogue strings.Builder\n")
+		body.WriteString("\tactiveExportIdents := make(map[string]bool)\n")
+		body.WriteString("\textDataImports := make(map[string]string)\n")
+		body.WriteString("\textDataImportDirs := make(map[string]string)\n")
+		body.WriteString("\thasExportedStaged := false\n")
+		body.WriteString("\t_ = activeExportIdents\n")
+		body.WriteString("\t_ = extDataImports\n")
+		body.WriteString("\t_ = extDataImportDirs\n")
+		body.WriteString("\t_ = hasExportedStaged\n\n")
+
+		var localField *models.StageSetField
+		for _, f := range orderedFields {
+			if f.IsLocal {
+				localField = f
+				break
+			}
+		}
+		if localField != nil {
+			var structNames []string
+			for sName, gs := range modelPkg.GongStructs {
+				if gs.ModelPkg.PkgPath == modelPkg.PkgPath && gs.HasNameField() && !gs.IsOmittedForMarshalling {
+					structNames = append(structNames, sName[len(modelPkg.PkgPath)+1:])
+				}
+			}
+			sort.Strings(structNames)
+
+			rewriteLocalIdent := dirMainPkgAlias != localField.PackageName && localField.PackageName != ""
+
+			for _, sName := range structNames {
+				gs := modelPkg.GongStructs[modelPkg.PkgPath+"."+sName]
+				sVar := strings.ToLower(sName)
+				sPlural := sName + "s"
+				fields := ExtractStructFieldsWithPkgs(modelPkg, sName, pkgPathToField, pkgPathToModelPkg)
+
+				body.WriteString("\tif stage != nil {\n")
+				body.WriteString(fmt.Sprintf("\t\tfor _, %s := range __gong__sortStageSetInstances(stage.%s, stage.%s_stagedOrder) {\n", sVar, sPlural, sName))
+				body.WriteString(fmt.Sprintf("\t\t\tif stage.IsExternalInstance(%s) {\n\t\t\t\tcontinue\n\t\t\t}\n", sVar))
+				if rewriteLocalIdent {
+					body.WriteString(fmt.Sprintf("\t\t\t%sIdent := strings.Replace(%s.GongGetIdentifier(stage), \"__%s__\", \"__%s__\", 1)\n", sVar, sVar, localField.PackageName, dirMainPkgAlias))
+				} else {
+					body.WriteString(fmt.Sprintf("\t\t\t%sIdent := %s.GongGetIdentifier(stage)\n", sVar, sVar))
+				}
+
+				if gs.IsExported {
+					body.WriteString("\t\t\tisInstExported := true\n")
+				} else {
+					body.WriteString(fmt.Sprintf("\t\t\tisInstExported := stage.IsForcedExportInstance(%s)\n", sVar))
+				}
+				body.WriteString("\t\t\tif isInstExported {\n")
+				body.WriteString(fmt.Sprintf("\t\t\t\texpIdent := stage.GongGetExportIdentifier(%s)\n", sVar))
+				body.WriteString(fmt.Sprintf("\t\t\t\tstage.RecordKnownExport(expIdent, %q, %s.GongGetOrder(stage))\n", sName, sVar))
+				body.WriteString("\t\t\t\tactiveExportIdents[expIdent] = true\n")
+				body.WriteString("\t\t\t\thasExportedStaged = true\n")
+				body.WriteString(fmt.Sprintf("\t\t\t\texportedVars.WriteString(fmt.Sprintf(\"\\nvar %%s = &%s.%s{}\", expIdent))\n", dirMainPkgAlias, sName))
+				body.WriteString(fmt.Sprintf("\t\t\t\tdeclarations.WriteString(fmt.Sprintf(\"\\n\\t%%s := %%s.Stage(stage)\", %sIdent, expIdent))\n", sVar))
+				body.WriteString("\t\t\t} else {\n")
+				body.WriteString(fmt.Sprintf("\t\t\t\tdeclarations.WriteString(fmt.Sprintf(\"\\n\\t%%s := (&%s.%s{Name: %%s}).Stage(stage)\", %sIdent, __gong__toRawStringLiteral(%s.Name)))\n", dirMainPkgAlias, sName, sVar, sVar))
+				body.WriteString("\t\t\t}\n")
+
+				// Phase 2 values
+				writeValueFieldInitializers(&body, fields, sVar, mainPkgImportAlias, dirMainPkgAlias)
+
+				// Phase 3 pointers & reverse interfaces
+				for _, fld := range fields {
+					if fld.IsPointer {
+						targetSSF := pkgPathToField[fld.TargetPackagePath]
+						if targetSSF == nil {
+							continue
+						}
+						targetPkg := fieldToModelPkg[targetSSF]
+						if targetPkg != nil {
+							targetGS, isGS := targetPkg.GongStructs[targetPkg.PkgPath+"."+fld.TargetStructName]
+							if !isGS || targetGS.IsOmittedForMarshalling {
+								continue
+							}
+						}
+						body.WriteString(fmt.Sprintf("\t\t\tif %s.%s != nil {\n", sVar, fld.Name))
+						if targetSSF.IsLocal {
+							body.WriteString(fmt.Sprintf("\t\t\t\tvar targetIdent string\n\t\t\t\tif extRef, isExt := stage.GetExternalExport(%s.%s); isExt {\n\t\t\t\t\textDataImports[extRef.ImportPath] = extRef.Alias\n\t\t\t\t\textDataImportDirs[extRef.ImportPath] = extRef.SourceDir\n\t\t\t\t\ttargetIdent = stage.GongGetExportIdentifier(%s.%s)\n\t\t\t\t} else {\n", sVar, fld.Name, sVar, fld.Name))
+							if rewriteLocalIdent {
+								body.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent = strings.Replace(%s.%s.GongGetIdentifier(stage), \"__%s__\", \"__%s__\", 1)\n", sVar, fld.Name, localField.PackageName, dirMainPkgAlias))
+							} else {
+								body.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent = %s.%s.GongGetIdentifier(stage)\n", sVar, fld.Name))
+							}
+							body.WriteString("\t\t\t\t}\n")
+							body.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, targetIdent))\n", fld.Name, sVar))
+						} else {
+							targetStageExpr := "stage." + targetSSF.Name
+							body.WriteString(fmt.Sprintf("\t\t\t\tif %s != nil {\n", targetStageExpr))
+							body.WriteString(fmt.Sprintf("\t\t\t\t\tif extRef, isExt := %s.GetExternalExport(%s.%s); isExt {\n\t\t\t\t\t\textDataImports[extRef.ImportPath] = extRef.Alias\n\t\t\t\t\textDataImportDirs[extRef.ImportPath] = extRef.SourceDir\n\t\t\t\t\t}\n", targetStageExpr, sVar, fld.Name))
+							body.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent := %s.GongGetExportIdentifier(%s.%s)\n", targetStageExpr, sVar, fld.Name))
+							body.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, targetIdent))\n", fld.Name, sVar))
+							for _, rm := range findMatchingReverseInterfaces(modelPkg, sName, targetSSF, targetPkg, fld.TargetStructName, pkgPathToField, pkgPathToModelPkg) {
+								if !rm.IsSlice {
+									body.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\tif %%s != nil {\\n\\t\\t%%s.%s = %%s\\n\\t}\", targetIdent, targetIdent, %sIdent))\n", rm.FieldName, sVar))
+								} else {
+									body.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\tif %%s != nil {\\n\\t\\t%%s.%s = append(%%s.%s, %%s)\\n\\t}\", targetIdent, targetIdent, targetIdent, %sIdent))\n", rm.FieldName, rm.FieldName, sVar))
+								}
+							}
+							body.WriteString("\t\t\t\t}\n")
+						}
+						body.WriteString("\t\t\t}\n")
+					} else if fld.IsSliceOfPointer {
+						targetSSF := pkgPathToField[fld.TargetPackagePath]
+						if targetSSF == nil {
+							continue
+						}
+						targetPkg := fieldToModelPkg[targetSSF]
+						if targetPkg != nil {
+							targetGS, isGS := targetPkg.GongStructs[targetPkg.PkgPath+"."+fld.TargetStructName]
+							if !isGS || targetGS.IsOmittedForMarshalling {
+								continue
+							}
+						}
+						body.WriteString(fmt.Sprintf("\t\t\tfor _, elem := range %s.%s {\n\t\t\t\tif elem == nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n", sVar, fld.Name))
+						if targetSSF.IsLocal {
+							body.WriteString("\t\t\t\tvar targetIdent string\n\t\t\t\tif extRef, isExt := stage.GetExternalExport(elem); isExt {\n\t\t\t\t\textDataImports[extRef.ImportPath] = extRef.Alias\n\t\t\t\t\textDataImportDirs[extRef.ImportPath] = extRef.SourceDir\n\t\t\t\t\ttargetIdent = stage.GongGetExportIdentifier(elem)\n\t\t\t\t} else {\n")
+							if rewriteLocalIdent {
+								body.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent = strings.Replace(elem.GongGetIdentifier(stage), \"__%s__\", \"__%s__\", 1)\n", localField.PackageName, dirMainPkgAlias))
+							} else {
+								body.WriteString("\t\t\t\t\ttargetIdent = elem.GongGetIdentifier(stage)\n")
+							}
+							body.WriteString("\t\t\t\t}\n")
+							body.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", %sIdent, %sIdent, targetIdent))\n", fld.Name, fld.Name, sVar, sVar))
+						} else {
+							targetStageExpr := "stage." + targetSSF.Name
+							body.WriteString(fmt.Sprintf("\t\t\t\tif %s != nil {\n", targetStageExpr))
+							body.WriteString(fmt.Sprintf("\t\t\t\t\tif extRef, isExt := %s.GetExternalExport(elem); isExt {\n\t\t\t\t\t\textDataImports[extRef.ImportPath] = extRef.Alias\n\t\t\t\t\textDataImportDirs[extRef.ImportPath] = extRef.SourceDir\n\t\t\t\t\t}\n", targetStageExpr))
+							body.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent := %s.GongGetExportIdentifier(elem)\n", targetStageExpr))
+							body.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", %sIdent, %sIdent, targetIdent))\n", fld.Name, fld.Name, sVar, sVar))
+							for _, rm := range findMatchingReverseInterfaces(modelPkg, sName, targetSSF, targetPkg, fld.TargetStructName, pkgPathToField, pkgPathToModelPkg) {
+								if !rm.IsSlice {
+									body.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\tif %%s != nil {\\n\\t\\t%%s.%s = %%s\\n\\t}\", targetIdent, targetIdent, %sIdent))\n", rm.FieldName, sVar))
+								} else {
+									body.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\tif %%s != nil {\\n\\t\\t%%s.%s = append(%%s.%s, %%s)\\n\\t}\", targetIdent, targetIdent, targetIdent, %sIdent))\n", rm.FieldName, rm.FieldName, sVar))
+								}
+							}
+							body.WriteString("\t\t\t\t}\n")
+						}
+						body.WriteString("\t\t\t}\n")
+					} else if fld.IsInterface && !fld.IsReverseInterface {
+						body.WriteString(fmt.Sprintf("\t\t\tif targetInst, ok := GongUnwrapInterface(%s.%s); ok {\n", sVar, fld.Name))
+						body.WriteString("\t\t\t\tvar targetIdent string\n\t\t\t\tif extRef, isExt := stage.GetExternalExport(targetInst); isExt {\n\t\t\t\t\textDataImports[extRef.ImportPath] = extRef.Alias\n\t\t\t\t\textDataImportDirs[extRef.ImportPath] = extRef.SourceDir\n\t\t\t\t\ttargetIdent = stage.GongGetExportIdentifier(targetInst)\n\t\t\t\t} else {\n")
+						if rewriteLocalIdent {
+							body.WriteString(fmt.Sprintf("\t\t\t\t\ttargetIdent = strings.Replace(targetInst.GongGetIdentifier(stage), \"__%s__\", \"__%s__\", 1)\n", localField.PackageName, dirMainPkgAlias))
+						} else {
+							body.WriteString("\t\t\t\t\ttargetIdent = targetInst.GongGetIdentifier(stage)\n")
+						}
+						body.WriteString("\t\t\t\t}\n")
+						body.WriteString(fmt.Sprintf("\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, targetIdent))\n", fld.Name, sVar))
+						body.WriteString("\t\t\t}\n")
+					} else if fld.IsSliceInterface && !fld.IsReverseInterface {
+						body.WriteString(fmt.Sprintf("\t\t\tfor _, rawElem := range %s.%s {\n\t\t\t\tif elem, ok := GongUnwrapInterface(rawElem); ok {\n", sVar, fld.Name))
+						body.WriteString("\t\t\t\t\tvar targetIdent string\n\t\t\t\t\tif extRef, isExt := stage.GetExternalExport(elem); isExt {\n\t\t\t\t\t\textDataImports[extRef.ImportPath] = extRef.Alias\n\t\t\t\t\textDataImportDirs[extRef.ImportPath] = extRef.SourceDir\n\t\t\t\t\t\ttargetIdent = stage.GongGetExportIdentifier(elem)\n\t\t\t\t\t} else {\n")
+						if rewriteLocalIdent {
+							body.WriteString(fmt.Sprintf("\t\t\t\t\t\ttargetIdent = strings.Replace(elem.GongGetIdentifier(stage), \"__%s__\", \"__%s__\", 1)\n", localField.PackageName, dirMainPkgAlias))
+						} else {
+							body.WriteString("\t\t\t\t\t\ttargetIdent = elem.GongGetIdentifier(stage)\n")
+						}
+						body.WriteString("\t\t\t\t\t}\n")
+						body.WriteString(fmt.Sprintf("\t\t\t\t\tpointers.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = append(%%s.%s, %%s)\", %sIdent, %sIdent, targetIdent))\n", fld.Name, fld.Name, sVar, sVar))
+						body.WriteString("\t\t\t\t}\n\t\t\t}\n")
+					}
+				}
+
+				body.WriteString("\t\t}\n")
+				body.WriteString("\t}\n")
+			}
+
+			// Emit nil tombstones for unstaged known exports (in deterministic order)
+			var structLits []string
+			for _, sName := range structNames {
+				structLits = append(structLits, fmt.Sprintf("%q: true", sName))
+			}
+			body.WriteString(fmt.Sprintf("\tvalidLocalStructs := map[string]bool{%s}\n", strings.Join(structLits, ", ")))
+			body.WriteString("\tif stage != nil {\n")
+			body.WriteString("\t\tvar tombstones []gong_runtime.KnownExportInfo\n")
+			body.WriteString("\t\tfor _, ke := range stage.GetKnownExportsMap() {\n")
+			body.WriteString("\t\t\tif !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {\n")
+			body.WriteString("\t\t\t\ttombstones = append(tombstones, ke)\n")
+			body.WriteString("\t\t\t}\n")
+			body.WriteString("\t\t}\n")
+			body.WriteString("\t\tsort.Slice(tombstones, func(i, j int) bool {\n")
+			body.WriteString("\t\t\tif tombstones[i].StructName != tombstones[j].StructName {\n")
+			body.WriteString("\t\t\t\treturn tombstones[i].StructName < tombstones[j].StructName\n")
+			body.WriteString("\t\t\t}\n")
+			body.WriteString("\t\t\tif tombstones[i].Order != tombstones[j].Order {\n")
+			body.WriteString("\t\t\t\treturn tombstones[i].Order < tombstones[j].Order\n")
+			body.WriteString("\t\t\t}\n")
+			body.WriteString("\t\t\treturn tombstones[i].ExportIdent < tombstones[j].ExportIdent\n")
+			body.WriteString("\t\t})\n")
+			body.WriteString("\t\tfor _, ke := range tombstones {\n")
+			body.WriteString(fmt.Sprintf("\t\t\texportedVars.WriteString(fmt.Sprintf(\"\\n// Deprecated: unstaged\\nvar %%s *%s.%%s = nil\", ke.ExportIdent, ke.StructName))\n", dirMainPkgAlias))
+			body.WriteString("\t\t}\n")
+			body.WriteString("\t}\n")
+			body.WriteString("\tif hasExportedStaged {\n")
+			body.WriteString("\t\tepilogue.WriteString(\"\\n\\n\\tstage.ResetMapStrings()\")\n")
+			body.WriteString("\t}\n")
+		}
+
+		body.WriteString("\tvar extImportsBlock strings.Builder\n")
+		body.WriteString("\tif len(extDataImports) > 0 {\n")
+		body.WriteString("\t\tvar impPaths []string\n")
+		body.WriteString("\t\tfor p := range extDataImports {\n\t\t\timpPaths = append(impPaths, p)\n\t\t}\n")
+		body.WriteString("\t\tsort.Strings(impPaths)\n")
+		body.WriteString("\t\tfor _, p := range impPaths {\n")
+		body.WriteString("\t\t\ta := extDataImports[p]\n")
+		body.WriteString("\t\t\tif a != \"\" {\n\t\t\t\textImportsBlock.WriteString(fmt.Sprintf(\"\\n\\t%s %q\", a, p))\n\t\t\t} else {\n\t\t\t\textImportsBlock.WriteString(fmt.Sprintf(\"\\n\\t%q\", p))\n\t\t\t}\n")
+		body.WriteString("\t\t}\n")
+		body.WriteString("\t}\n")
+		body.WriteString("\texportedVarsSection := \"\"\n")
+		body.WriteString("\tif exportedVars.Len() > 0 {\n")
+		body.WriteString("\t\texportedVarsSection = \"\\n\" + exportedVars.String()\n")
+		body.WriteString("\t}\n")
+		return body.String()
+	}
+
+	marshallBodyStr := buildSingleFileMarshallBody()
+	dirMarshallBodyStr := buildOwnDirMarshallBody()
+
+	// Build sub-stage directory marshalling, forced-export detection, squash helpers, and AST directory loaders
+	var dirPrepareForcedExports strings.Builder
+	var dirSubStageMarshallStatements strings.Builder
+	var dirSubStageFilesStatements strings.Builder
+	var dirManagedFilesStatements strings.Builder
+	var dirSuppressTombstonesStatements strings.Builder
+	var dirParseSubStagesStatements strings.Builder
+	var dirParseSubStageFilesStatements strings.Builder
+	var dirKnownModelPathsStatements strings.Builder
+	var dirLoadExternalTransferStatements strings.Builder
+
+	dirManagedFilesStatements.WriteString(fmt.Sprintf("\tmanagedFiles[%q] = true\n", dirStageFileName))
+	dirSuppressTombstonesStatements.WriteString("\tstage.SetSuppressTombstones(true, keepRefs)\n\tdefer stage.SetSuppressTombstones(false, nil)\n")
+
+	for _, f := range orderedFields {
+		if f.PackagePath != "" {
+			dirKnownModelPathsStatements.WriteString(fmt.Sprintf("\t\t%q: true,\n", f.PackagePath))
+		}
+		if f.IsLocal {
+			continue
+		}
+		dirPrepareForcedExports.WriteString(fmt.Sprintf("\tforced_%s := make(map[any]bool)\n", f.Name))
+	}
+
+	// Scan all stages in StageSet for cross-stage pointers to non-IsExported target structs
+	for _, srcF := range orderedFields {
+		srcPkg := fieldToModelPkg[srcF]
+		if srcPkg == nil {
+			continue
+		}
+		srcStageExpr := "stage"
+		if !srcF.IsLocal {
+			srcStageExpr = "stage." + srcF.Name
+		}
+		var srcStructs []string
+		for sName, gs := range srcPkg.GongStructs {
+			if gs.ModelPkg.PkgPath == srcPkg.PkgPath && gs.HasNameField() && !gs.IsOmittedForMarshalling {
+				srcStructs = append(srcStructs, sName[len(srcPkg.PkgPath)+1:])
+			}
+		}
+		sort.Strings(srcStructs)
+		for _, sName := range srcStructs {
+			flds := ExtractStructFieldsWithPkgs(srcPkg, sName, pkgPathToField, pkgPathToModelPkg)
+			for _, fld := range flds {
+				if !fld.IsPointer && !fld.IsSliceOfPointer {
+					continue
+				}
+				targetSSF := pkgPathToField[fld.TargetPackagePath]
+				if targetSSF == nil || targetSSF.IsLocal || targetSSF.PackagePath == srcF.PackagePath {
+					continue
+				}
+				targetPkg := fieldToModelPkg[targetSSF]
+				if targetPkg != nil {
+					if targetGS, ok := targetPkg.GongStructs[targetPkg.PkgPath+"."+fld.TargetStructName]; ok && targetGS.IsExported {
+						continue
+					}
+				}
+				if fld.IsPointer {
+					dirPrepareForcedExports.WriteString(fmt.Sprintf("\tif %s != nil && stage.%s != nil {\n\t\tfor inst := range %s.%ss {\n\t\t\tif inst.%s != nil && !stage.%s.IsExternalInstance(inst.%s) {\n\t\t\t\tforced_%s[inst.%s] = true\n\t\t\t}\n\t\t}\n\t}\n", srcStageExpr, targetSSF.Name, srcStageExpr, sName, fld.Name, targetSSF.Name, fld.Name, targetSSF.Name, fld.Name))
+				} else {
+					dirPrepareForcedExports.WriteString(fmt.Sprintf("\tif %s != nil && stage.%s != nil {\n\t\tfor inst := range %s.%ss {\n\t\t\tfor _, elem := range inst.%s {\n\t\t\t\tif elem != nil && !stage.%s.IsExternalInstance(elem) {\n\t\t\t\t\tforced_%s[elem] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n", srcStageExpr, targetSSF.Name, srcStageExpr, sName, fld.Name, targetSSF.Name, targetSSF.Name))
+				}
+			}
+		}
+	}
+
+	for _, f := range orderedFields {
+		if f.IsLocal {
+			continue
+		}
+		dirPrepareForcedExports.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.SetForcedExportInstances(forced_%s)\n\t\tdefer stage.%s.SetForcedExportInstances(nil)\n\t}\n", f.Name, f.Name, f.Name, f.Name))
+
+		dirSubStageMarshallStatements.WriteString(fmt.Sprintf(`	if stage.%s != nil {
+		subFile := filepath.Join(dirPath, stage.%s.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.%s.HasLocalInstances() || len(stage.%s.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.%s.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+`, f.Name, f.Name, f.Name, f.Name, f.Name))
+
+		dirSubStageFilesStatements.WriteString(fmt.Sprintf(`	if stage.%s != nil {
+		if stage.%s.HasLocalInstances() || len(stage.%s.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.%s.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.%s.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+`, f.Name, f.Name, f.Name, f.Name, f.Name))
+
+		dirManagedFilesStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tmanagedFiles[stage.%s.GetDirStageFileName()] = true\n\t}\n", f.Name, f.Name))
+		dirSuppressTombstonesStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tstage.%s.SetSuppressTombstones(true, keepRefs)\n\t\tdefer stage.%s.SetSuppressTombstones(false, nil)\n\t}\n", f.Name, f.Name, f.Name))
+
+		dirParseSubStagesStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif err := stage.%s.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n", f.Name, f.Name))
+		dirParseSubStageFilesStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif err := stage.%s.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n", f.Name, f.Name))
+	}
+
+	// Transfer exported instances from tmpStage into stage for LoadExternalDataDirectory
+	for _, f := range orderedFields {
+		srcStage := "tmpStage"
+		dstStage := "stage"
+		if !f.IsLocal {
+			srcStage = "tmpStage." + f.Name
+			dstStage = "stage." + f.Name
+		}
+		mPkg := fieldToModelPkg[f]
+		if mPkg == nil {
+			continue
+		}
+		var structNames []string
+		for sName, gs := range mPkg.GongStructs {
+			if gs.ModelPkg.PkgPath == mPkg.PkgPath && gs.HasNameField() && !gs.IsOmittedForMarshalling {
+				structNames = append(structNames, sName[len(mPkg.PkgPath)+1:])
+			}
+		}
+		sort.Strings(structNames)
+		if len(structNames) == 0 {
+			continue
+		}
+		dirLoadExternalTransferStatements.WriteString(fmt.Sprintf("\tif %s != nil && %s != nil {\n", srcStage, dstStage))
+		for _, sName := range structNames {
+			typeQual := sName
+			if !f.IsLocal {
+				typeQual = f.ImportAlias + "." + sName
+			}
+			dirLoadExternalTransferStatements.WriteString(fmt.Sprintf("\t\tfor _, inst := range %s.GetInstancesByOrder[*%s]() {\n\t\t\tif exp := %s.GetInstanceExportIdent(inst); exp != \"\" && !%s.IsExternalInstance(inst) {\n\t\t\t\tord := %s.GetOrder(inst)\n\t\t\t\tinst.StagePreserveOrder(%s, 1000000+ord)\n\t\t\t\t%s.RegisterExternalExport(inst, alias, importPath, exp, dirPath)\n\t\t\t}\n\t\t}\n", srcStage, typeQual, srcStage, srcStage, srcStage, dstStage, dstStage))
+		}
+		dirLoadExternalTransferStatements.WriteString(fmt.Sprintf("\t\t%s.RecomputeOrders()\n\t\t%s.ResetMapStrings()\n", dstStage, dstStage))
+		dirLoadExternalTransferStatements.WriteString("\t}\n")
+	}
 
 	// Build AST Parsing (ParseAstFileFromAst)
 	var prepopulateIdentifierMap strings.Builder
+	var topLevelExportVarCases strings.Builder
+	var stagePreAllocatedCases strings.Builder
 	var defineCases strings.Builder
 	var assignCases strings.Builder
 	var unstageCases strings.Builder
@@ -923,6 +1522,8 @@ func ResolveSubStages(
 			if f.IsLocal && dirMainPkgAlias != f.ImportAlias && f.PackageName != "" {
 				prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\t\tidentifierMap[strings.Replace(instance.GongGetIdentifier(%s), \"__%s__\", \"__%s__\", 1)] = instance\n", stageExpr, f.PackageName, dirMainPkgAlias))
 			}
+			prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\t\tif expIdent := %s.GetInstanceExportIdent(instance); expIdent != \"\" {\n\t\t\t\tidentifierMap[expIdent] = instance\n\t\t\t}\n", stageExpr))
+			prepopulateIdentifierMap.WriteString(fmt.Sprintf("\t\t\tif extRef, isExt := %s.GetExternalExport(instance); isExt {\n\t\t\t\tif extRef.Alias != \"\" {\n\t\t\t\t\tidentifierMap[extRef.Alias+\".\"+extRef.ExportIdent] = instance\n\t\t\t\t}\n\t\t\t\tif fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != \"\" {\n\t\t\t\t\tidentifierMap[fileAlias+\".\"+extRef.ExportIdent] = instance\n\t\t\t\t}\n\t\t\t}\n", stageExpr))
 			prepopulateIdentifierMap.WriteString("\t\t}\n")
 			prepopulateIdentifierMap.WriteString("\t}\n")
 
@@ -936,6 +1537,19 @@ func ResolveSubStages(
 				unstageCases.WriteString("\t\t\t\t\t\t\t\t}\n")
 			}
 		}
+
+		topLevelExportVarCases.WriteString(fmt.Sprintf("\t\tcase %q:\n\t\t\tswitch ev.StructName {\n", f.ImportAlias))
+		for _, sName := range structNames {
+			typeQual := sName
+			if !f.IsLocal {
+				typeQual = f.ImportAlias + "." + sName
+			}
+			topLevelExportVarCases.WriteString(fmt.Sprintf("\t\t\tcase %q:\n", sName))
+			topLevelExportVarCases.WriteString(fmt.Sprintf("\t\t\t\tif ev.IsTombstone {\n\t\t\t\t\tif %s != nil {\n\t\t\t\t\t\t%s.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)\n\t\t\t\t\t\tif ev.HasOrder && ev.Order >= %s.%sOrder {\n\t\t\t\t\t\t\t%s.%sOrder = ev.Order + 1\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\tptr := new(%s)\n\t\t\t\t\tif ev.InstanceName != \"\" {\n\t\t\t\t\t\tptr.SetName(ev.InstanceName)\n\t\t\t\t\t}\n\t\t\t\t\tidentifierMap[ev.Ident] = ptr\n\t\t\t\t\tif %s != nil {\n\t\t\t\t\t\t%s.SetInstanceExportIdent(ptr, ev.Ident)\n\t\t\t\t\t\t%s.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)\n\t\t\t\t\t}\n\t\t\t\t}\n", stageExpr, stageExpr, stageExpr, sName, stageExpr, sName, typeQual, stageExpr, stageExpr, stageExpr))
+
+			stagePreAllocatedCases.WriteString(fmt.Sprintf("\t\tcase *%s:\n\t\t\tif %s != nil {\n\t\t\t\t__gong__stageExportedInit(preInst, %s, localIdent, expIdent, preserveOrder)\n\t\t\t}\n", typeQual, stageExpr, stageExpr))
+		}
+		topLevelExportVarCases.WriteString("\t\t\t}\n")
 
 		defineCases.WriteString(fmt.Sprintf("\t\t\tcase \"%s\":\n", f.ImportAlias))
 		defineCases.WriteString("\t\t\t\tswitch typeName {\n")
@@ -1111,6 +1725,9 @@ func ResolveSubStages(
 		CheckoutStatements:                  checkoutStatements.String(),
 		ResetStatements:                     resetStatements.String(),
 		CleanStatements:                     cleanStatements.String(),
+		SquashStatements:                    squashStatements.String(),
+		CompactStatements:                   compactStatements.String(),
+		SyncReverseInterfacesStatements:     syncReverseInterfacesStatements.String(),
 		ComputeReverseMapsStatements:        computeReverseMapsStatements.String(),
 		ComputeInstancesNbStatements:        computeInstancesNbStatements.String(),
 		ComputeReferenceAndOrdersStatements: computeReferenceAndOrdersStatements.String(),
@@ -1120,16 +1737,94 @@ func ResolveSubStages(
 		ProbePackageName:                    probePackageName,
 		MarshallBody:                        marshallBodyStr,
 		ModPath:                             modPath,
+		DirAllModPathsSlice:                 dirAllModPathsSlice,
 		DirMainPkgAlias:                     dirMainPkgAlias,
 		DirStageFuncSuffix:                  dirStageFuncSuffix,
 		DirStageFileName:                    dirStageFileName,
 		DirSyntheticImports:                 dirSyntheticImports.String(),
 		DirDummyDeclarations:                dirDummyDeclarations.String(),
 		DirMarshallBody:                     dirMarshallBodyStr,
+		DirPrepareForcedExports:             dirPrepareForcedExports.String(),
+		DirSubStageMarshallStatements:       dirSubStageMarshallStatements.String(),
+		DirSubStageFilesStatements:          dirSubStageFilesStatements.String(),
+		DirManagedFilesStatements:           dirManagedFilesStatements.String(),
+		DirSuppressTombstonesStatements:     dirSuppressTombstonesStatements.String(),
+		DirParseSubStagesStatements:         dirParseSubStagesStatements.String(),
+		DirParseSubStageFilesStatements:     dirParseSubStageFilesStatements.String(),
+		DirKnownModelPathsStatements:        dirKnownModelPathsStatements.String(),
+		DirLoadExternalTransferStatements:   dirLoadExternalTransferStatements.String(),
 		ImportPathCases:                     importPathCases.String(),
 		PrepopulateIdentifierMapStatements:  prepopulateIdentifierMap.String(),
+		TopLevelExportVarCases:              topLevelExportVarCases.String(),
+		StagePreAllocatedCases:              stagePreAllocatedCases.String(),
 		DefineCases:                         defineCases.String(),
 		AssignCases:                         assignCases.String(),
 		UnstageCases:                        unstageCases.String(),
+		ResetMapStringsSubStagesStatements:  resetMapStringsSubStagesStatements.String(),
+	}
+}
+
+func writeValueFieldInitializers(
+	out *strings.Builder,
+	fields []StageSetStructField,
+	sVar string,
+	mainPkgImportAlias string,
+	localAliasOverride string,
+) {
+	for _, fld := range fields {
+		if fld.IsPointer || fld.IsSliceOfPointer || fld.IsInterface || fld.IsSliceInterface {
+			continue
+		}
+		if fld.IsAny {
+			out.WriteString(fmt.Sprintf("\t\t\tif str, ok := %s.%s.(string); ok {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, str))\n\t\t\t}\n", sVar, fld.Name, fld.Name, sVar))
+			continue
+		}
+		if fld.IsGongEnum {
+			enumPkgAlias := fld.EnumPkgAlias
+			if localAliasOverride != "" && enumPkgAlias == mainPkgImportAlias {
+				enumPkgAlias = localAliasOverride
+			}
+			switch fld.BasicKind {
+			case types.Int, types.Int64, types.Int32, types.Int16, types.Int8, types.Uint, types.Uint64, types.Uint32, types.Uint16, types.Uint8:
+				out.WriteString(fmt.Sprintf("\t\t\tif %s.%s.ToCodeString() != \"\" {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %s.%%s\", %sIdent, %s.%s.ToCodeString()))\n\t\t\t} else {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = 0\", %sIdent))\n\t\t\t}\n", sVar, fld.Name, fld.Name, enumPkgAlias, sVar, sVar, fld.Name, fld.Name, sVar))
+			default:
+				out.WriteString(fmt.Sprintf("\t\t\tif %s.%s.ToCodeString() != \"\" {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %s.%%s\", %sIdent, %s.%s.ToCodeString()))\n\t\t\t} else {\n\t\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = \\\"\\\"\", %sIdent))\n\t\t\t}\n", sVar, fld.Name, fld.Name, enumPkgAlias, sVar, sVar, fld.Name, fld.Name, sVar))
+			}
+			continue
+		}
+		switch fld.BasicKind {
+		case types.String:
+			if fld.IsEnum {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, __gong__toRawStringLiteral(string(%s.%s))))\n", fld.Name, sVar, sVar, fld.Name))
+			} else {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, __gong__toRawStringLiteral(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
+			}
+		case types.Int, types.Int64, types.Int32, types.Int16, types.Int8, types.Uint, types.Uint64, types.Uint32, types.Uint16, types.Uint8:
+			if fld.IsEnum {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%d\", %sIdent, int(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
+			} else {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%d\", %sIdent, %s.%s))\n", fld.Name, sVar, sVar, fld.Name))
+			}
+		case types.Float64, types.Float32:
+			if fld.IsEnum {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%f\", %sIdent, float64(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
+			} else {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%f\", %sIdent, %s.%s))\n", fld.Name, sVar, sVar, fld.Name))
+			}
+		case types.Bool:
+			if fld.IsEnum {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%t\", %sIdent, bool(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
+			} else {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%t\", %sIdent, %s.%s))\n", fld.Name, sVar, sVar, fld.Name))
+			}
+		default:
+			if fld.IsTime {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s, _ = time.Parse(\\\"2006-01-02 15:04:05.999999999 -0700 MST\\\", \\\"%%s\\\")\", %sIdent, %s.%s.String()))\n", fld.Name, sVar, sVar, fld.Name))
+			} else if fld.IsDuration {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = time.Duration(%%d)\", %sIdent, int64(%s.%s)))\n", fld.Name, sVar, sVar, fld.Name))
+			} else if fld.IsEnum {
+				out.WriteString(fmt.Sprintf("\t\t\tvalues.WriteString(fmt.Sprintf(\"\\n\\t%%s.%s = %%s\", %sIdent, __gong__toRawStringLiteral(string(%s.%s))))\n", fld.Name, sVar, sVar, fld.Name))
+			}
+		}
 	}
 }

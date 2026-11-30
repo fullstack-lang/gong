@@ -265,6 +265,9 @@ func CodeGeneratorModelFormCallback(
 						"{{FieldName}}", field.Name,
 						"{{AssocStructName}}", field.GongStruct.Name)
 				case *models.GongInterfaceField:
+					if len(field.ImplementingGongStructs) == 0 {
+						continue
+					}
 					if !field.IsSlice {
 						fieldToFormCode += models.Replace2(
 							FormCallbackFileFieldFieldSubTemplateCode[FormCallbackSubTmplInterface],

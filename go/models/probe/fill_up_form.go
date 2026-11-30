@@ -2,12 +2,16 @@
 package probe
 
 import (
+	"strings"
+
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
 
 	"github.com/fullstack-lang/gong/go/models"
 )
 
 const FormName = "Form"
+
+var _ = strings.Join
 
 func FillUpForm(
 	instance any,
@@ -235,6 +239,8 @@ func FillUpForm(
 		BasicFieldtoForm("IsIgnoredForFront", instanceWithInferedType.IsIgnoredForFront, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsOmittedForMarshalling", instanceWithInferedType.IsOmittedForMarshalling, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsExported", instanceWithInferedType.IsExported, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",

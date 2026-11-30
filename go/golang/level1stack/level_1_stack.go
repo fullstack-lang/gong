@@ -149,7 +149,11 @@ func (impl *BeforeCommitImplementation) BeforeCommit(stage *models.Stage) {
 			if !filepath.IsAbs(targetPath) && !strings.HasPrefix(targetPath, "./") && !strings.HasPrefix(targetPath, "../") {
 				targetPath = "./" + targetPath
 			}
-			if err := impl.stage.MarshallDirectory(targetPath); err != nil {
+			if stage.IsSquashing() {
+				if err := impl.stage.SquashDirectory(targetPath); err != nil {
+					log.Println("Error squashing directory: " + err.Error())
+				}
+			} else if err := impl.stage.MarshallDirectory(targetPath); err != nil {
 				log.Println("Error marshalling directory: " + err.Error())
 			}
 		}

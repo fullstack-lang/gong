@@ -443,6 +443,8 @@ func saveGongStructFields(
 			FormDivBasicFieldToField(&(_instance.IsIgnoredForFront), formDiv)
 		case "IsOmittedForMarshalling":
 			FormDivBasicFieldToField(&(_instance.IsOmittedForMarshalling), formDiv)
+		case "IsExported":
+			FormDivBasicFieldToField(&(_instance.IsExported), formDiv)
 		case "GongInterface:ImplementingGongStructs":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ImplementingGongStructs", func(owner *models.GongInterface) *[]*models.GongStruct { return &owner.ImplementingGongStructs })
 		case "GongInterfaceField:ImplementingGongStructs":

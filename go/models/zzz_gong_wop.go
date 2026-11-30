@@ -182,6 +182,8 @@ type GongStruct_WOP struct {
 	IsIgnoredForFront bool
 
 	IsOmittedForMarshalling bool
+
+	IsExported bool
 }
 
 func (from *GongStruct) GongCopyBasicFields(to *GongStruct) {
@@ -190,6 +192,7 @@ func (from *GongStruct) GongCopyBasicFields(to *GongStruct) {
 	to.HasOnAfterUpdateSignature = from.HasOnAfterUpdateSignature
 	to.IsIgnoredForFront = from.IsIgnoredForFront
 	to.IsOmittedForMarshalling = from.IsOmittedForMarshalling
+	to.IsExported = from.IsExported
 }
 
 type GongTimeField_WOP struct {

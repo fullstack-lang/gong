@@ -43,8 +43,17 @@ func stripModuleVersionSuffix(seg string) string {
 func InferLogicalModelName(pkgDir string, importPath string) string {
 	p := strings.TrimSuffix(importPath, "/")
 	if p != "" {
-		if before, _, ok := strings.Cut(p, "/go/models"); ok && before != "" {
-			return stripModuleVersionSuffix(path.Base(before))
+		if before, after, ok := strings.Cut(p, "/go/models"); ok {
+			after = strings.TrimPrefix(after, "/")
+			if after == "" && before != "" {
+				return stripModuleVersionSuffix(path.Base(before))
+			}
+			if after != "" {
+				if strings.HasSuffix(after, "/models") {
+					return stripModuleVersionSuffix(strings.ReplaceAll(after, "/", "_"))
+				}
+				return stripModuleVersionSuffix(path.Base(after))
+			}
 		}
 		if strings.HasSuffix(p, "/models") {
 			trimmed := strings.TrimSuffix(p, "/models")
@@ -59,8 +68,17 @@ func InferLogicalModelName(pkgDir string, importPath string) string {
 		return "models"
 	}
 	slash := filepath.ToSlash(abs)
-	if before, _, ok := strings.Cut(slash, "/go/models"); ok && before != "" {
-		return stripModuleVersionSuffix(path.Base(before))
+	if before, after, ok := strings.Cut(slash, "/go/models"); ok {
+		after = strings.TrimPrefix(after, "/")
+		if after == "" && before != "" {
+			return stripModuleVersionSuffix(path.Base(before))
+		}
+		if after != "" {
+			if strings.HasSuffix(after, "/models") {
+				return stripModuleVersionSuffix(strings.ReplaceAll(after, "/", "_"))
+			}
+			return stripModuleVersionSuffix(path.Base(after))
+		}
 	}
 	return stripModuleVersionSuffix(filepath.Base(abs))
 }

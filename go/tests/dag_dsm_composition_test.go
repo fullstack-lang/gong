@@ -88,6 +88,7 @@ type BaseUpstreamIF interface {
 	GetUpstreamLabel() string
 }
 
+// gong:export
 type BaseNode struct {
 	Name string
 	AbstractTypeFields
@@ -111,6 +112,7 @@ type BaseNode struct {
 
 import extbase "github.com/example/extbase/go/models"
 
+// gong:export
 type Mid1Item struct {
 	Name string
 	AbstractTypeFields
@@ -121,6 +123,7 @@ type Mid1Item struct {
 
 import extbase "github.com/example/extbase/go/models"
 
+// gong:export
 type Mid2Item struct {
 	Name string
 	AbstractTypeFields
@@ -253,6 +256,9 @@ func TestDiamondDAGStageSharingPersistenceCleanAndProbe(t *testing.T) {
 	if restAlloc.Left.Base == nil || restAlloc.Rights[0].Base != restAlloc.Left.Base || restAlloc.RootBase != restAlloc.Left.Base {
 		t.Fatalf("expected diamond pointers to converge on the exact same *extbase.BaseNode instance")
 	}
+	if restAlloc.RootBase.Upstream == nil || restAlloc.RootBase.Upstream.GetUpstreamLabel() != "Bridge_1" {
+		t.Fatalf("expected reverse interface RootBase.Upstream to be restored in single-file round-trip, got %v", restAlloc.RootBase.Upstream)
+	}
 	if restAlloc.BaseKind != extbase.BaseKindSecondary {
 		t.Errorf("expected BaseKind == SECONDARY, got %q", restAlloc.BaseKind)
 	}
@@ -263,6 +269,12 @@ func TestDiamondDAGStageSharingPersistenceCleanAndProbe(t *testing.T) {
 		t.Fatalf("MkdirAll dataDir: %v", err)
 	}
 	stage.MarshallFile(dataDir)
+
+	for _, expectedFile := range []string{"stage_extbase.go", "stage_mid1.go", "stage_mid2.go", "stage_composite.go"} {
+		if _, err := os.Stat(filepath.Join(dataDir, expectedFile)); err != nil {
+			t.Fatalf("expected per-stage file %s in %s: %v", expectedFile, dataDir, err)
+		}
+	}
 
 	buildCmd := exec.Command("go", "build", "./...")
 	buildCmd.Dir = dataDir
@@ -277,6 +289,10 @@ func TestDiamondDAGStageSharingPersistenceCleanAndProbe(t *testing.T) {
 	if len(restoredDir.GetInstancesMapByName[*composite.Library]()) != 2 ||
 		len(restoredDir.ExtbaseStage.GetInstancesMapByName[*extbase.Library]()) != 1 {
 		t.Fatalf("expected distinct Library instances preserved per DSM stage")
+	}
+	dirBaseNode := restoredDir.ExtbaseStage.GetInstancesMapByName[*extbase.BaseNode]()["Core_1"]
+	if dirBaseNode == nil || dirBaseNode.Upstream == nil || dirBaseNode.Upstream.GetUpstreamLabel() != "Bridge_1" {
+		t.Fatalf("expected reverse interface Core_1.Upstream == Bridge_1 after directory round-trip, got %v", dirBaseNode)
 	}
 
 	// 5. Verify StageSet Probe: tree, non-clobbered ComputeInstancesNb, form, and cross-stage slice editing

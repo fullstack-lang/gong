@@ -29,7 +29,10 @@ const (
 	GONG__IDENTIFIER_CONST     GONG__ExpressionType = "IDENTIFIER_CONST"
 )
 
-var middleUintRegex = regexp.MustCompile(`__(\d+)_[^_]*$`)
+var (
+	middleUintRegex   = regexp.MustCompile(`__(\d+)_[^_]*$`)
+	trailingUintRegex = regexp.MustCompile(`_(\d+)_*$`)
+)
 
 // NotificationProbeIF abstracts notifications from probes
 type NotificationProbeIF interface {
@@ -222,9 +225,12 @@ func ExtractInt(expr ast.Expr) int {
 	return 0
 }
 
-// ExtractMiddleUint extracts a middle uint identifier from a formatted string
+// ExtractMiddleUint extracts a numeric order identifier from a Gong or E__ identifier string
 func ExtractMiddleUint(input string) (uint, error) {
 	matches := middleUintRegex.FindStringSubmatch(input)
+	if len(matches) < 2 {
+		matches = trailingUintRegex.FindStringSubmatch(input)
+	}
 	if len(matches) < 2 {
 		return 0, fmt.Errorf("pattern not found in string: %s", input)
 	}
@@ -233,6 +239,22 @@ func ExtractMiddleUint(input string) (uint, error) {
 		return 0, fmt.Errorf("failed to convert %s to int: %v", matches[1], err)
 	}
 	return uint(result), nil
+}
+
+// ExtractIdentOrSelector extracts an identifier ("X") or package-qualified selector ("pkg.X") from expr
+func ExtractIdentOrSelector(expr ast.Expr) (key string, isNil bool, ok bool) {
+	switch e := expr.(type) {
+	case *ast.Ident:
+		if e.Name == "nil" {
+			return "", true, true
+		}
+		return e.Name, false, true
+	case *ast.SelectorExpr:
+		if pkgId, isId := e.X.(*ast.Ident); isId {
+			return pkgId.Name + "." + e.Sel.Name, false, true
+		}
+	}
+	return "", false, false
 }
 
 // ExtractFloat extracts float64 from AST expression (including negative floats)
@@ -313,22 +335,20 @@ func UnmarshallSliceOfPointers[T any, M any](
 	valueExpr ast.Expr,
 	identifierMap map[string]M,
 ) error {
-	if ident, ok := valueExpr.(*ast.Ident); ok {
-		if ident.Name == "nil" {
-			*slice = nil
-		}
+	if _, isNil, ok := ExtractIdentOrSelector(valueExpr); ok && isNil {
+		*slice = nil
 		return nil
 	}
 	if compLit, ok := valueExpr.(*ast.CompositeLit); ok {
 		*slice = nil
 		for _, elt := range compLit.Elts {
-			if ident, ok := elt.(*ast.Ident); ok {
-				if val, ok := identifierMap[ident.Name]; ok {
+			if key, isNil, ok := ExtractIdentOrSelector(elt); ok && !isNil {
+				if val, ok := identifierMap[key]; ok {
 					if typed, ok := any(val).(T); ok {
 						*slice = append(*slice, typed)
 					}
 				} else {
-					log.Println("Ast2 CompositeLit Unkown identifier", ident.Name)
+					log.Println("Ast2 CompositeLit Unkown identifier", key)
 				}
 			}
 		}
@@ -360,26 +380,26 @@ func UnmarshallSliceOfPointers[T any, M any](
 				if index > len(*slice) {
 					return fmt.Errorf("index out of bounds: %d for len %d", index, len(*slice))
 				}
-				if ident, ok := call.Args[2].(*ast.Ident); ok {
-					if val, ok := identifierMap[ident.Name]; ok {
+				if key, isNil, ok := ExtractIdentOrSelector(call.Args[2]); ok && !isNil {
+					if val, ok := identifierMap[key]; ok {
 						if typed, ok := any(val).(T); ok {
 							*slice = slices.Insert(*slice, index, typed)
 						}
 					} else {
-						log.Println("Ast2 Insert Unkown identifier", ident.Name)
+						log.Println("Ast2 Insert Unkown identifier", key)
 					}
 				}
 			}
 		} else if funcName == "append" {
 			if len(call.Args) >= 2 {
 				for i := 1; i < len(call.Args); i++ {
-					if ident, ok := call.Args[i].(*ast.Ident); ok {
-						if val, ok := identifierMap[ident.Name]; ok {
+					if key, isNil, ok := ExtractIdentOrSelector(call.Args[i]); ok && !isNil {
+						if val, ok := identifierMap[key]; ok {
 							if typed, ok := any(val).(T); ok {
 								*slice = append(*slice, typed)
 							}
 						} else {
-							log.Println("Ast2 append Unkown identifier", ident.Name)
+							log.Println("Ast2 append Unkown identifier", key)
 						}
 					}
 				}
@@ -395,13 +415,13 @@ func UnmarshallPointer[T any, M any](
 	valueExpr ast.Expr,
 	identifierMap map[string]M,
 ) {
-	if ident, ok := valueExpr.(*ast.Ident); ok {
-		if ident.Name == "nil" {
+	if key, isNil, ok := ExtractIdentOrSelector(valueExpr); ok {
+		if isNil {
 			var zero T
 			*ptr = zero
 			return
 		}
-		if val, ok := identifierMap[ident.Name]; ok {
+		if val, exists := identifierMap[key]; exists {
 			if typed, ok := any(val).(T); ok {
 				*ptr = typed
 			}

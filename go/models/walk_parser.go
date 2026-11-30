@@ -96,10 +96,26 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 	modelPkg.GongStructs = make(map[string]*GongStruct)
 	modelPkg.GongNotes = make(map[string]*GongNote)
 	modelPkg.GongInterfaces = make(map[string]*GongInterface)
+	modelPkg.UserDeclaredInterfaces = make(map[string]bool)
 
-	// Extract ignore/omit directives from type declarations before doc.New mutates astPackage
+	commentGroupsContain := func(substr string, groups ...*ast.CommentGroup) bool {
+		for _, cg := range groups {
+			if cg == nil {
+				continue
+			}
+			for _, c := range cg.List {
+				if strings.Contains(c.Text, substr) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+
+	// Extract ignore/omit/export directives from type declarations before doc.New mutates astPackage
 	map_StructName_hasIgnoreStatement := make(map[string]bool)
 	map_StructName_hasOmitStatement := make(map[string]bool)
+	map_StructName_hasExportStatement := make(map[string]bool)
 	for _, file := range astPackage.Files {
 		for _, decl := range file.Decls {
 			genDecl, ok := decl.(*ast.GenDecl)
@@ -111,15 +127,9 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 				if !ok || typeSpec.Name == nil {
 					continue
 				}
-				var docText string
-				if genDecl.Doc != nil {
-					docText += genDecl.Doc.Text()
-				}
-				if typeSpec.Doc != nil {
-					docText += "\n" + typeSpec.Doc.Text()
-				}
-				map_StructName_hasIgnoreStatement[typeSpec.Name.Name] = strings.Contains(docText, "swagger:ignore") || strings.Contains(docText, "gong:ignore")
-				map_StructName_hasOmitStatement[typeSpec.Name.Name] = strings.Contains(docText, "gong:omit")
+				map_StructName_hasIgnoreStatement[typeSpec.Name.Name] = commentGroupsContain("swagger:ignore", genDecl.Doc, typeSpec.Doc) || commentGroupsContain("gong:ignore", genDecl.Doc, typeSpec.Doc)
+				map_StructName_hasOmitStatement[typeSpec.Name.Name] = commentGroupsContain("gong:omit", genDecl.Doc, typeSpec.Doc)
+				map_StructName_hasExportStatement[typeSpec.Name.Name] = commentGroupsContain("gong:export", genDecl.Doc, typeSpec.Doc)
 			}
 		}
 	}
@@ -278,10 +288,12 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 
 							if IsNamedStruct && !hasIgnoreStatement {
 								hasOmitStatement := map_StructName_hasOmitStatement[typeSpec.Name.Name]
+								hasExportStatement := map_StructName_hasExportStatement[typeSpec.Name.Name]
 								gongstruct := (&GongStruct{
 									Name:                    typeSpec.Name.Name,
 									IsIgnoredForFront:       isFileFrontIgnored,
 									IsOmittedForMarshalling: hasOmitStatement,
+									IsExported:              hasExportStatement,
 									ModelPkg:                modelPkg,
 								}).
 									Stage(modelPkg.GetStage())
@@ -376,6 +388,7 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 					continue
 				}
 				if _, isIface := typeSpec.Type.(*ast.InterfaceType); isIface {
+					modelPkg.UserDeclaredInterfaces[typeSpec.Name.Name] = true
 					modelPkg.GetOrRegisterGongInterface(typeSpec.Name.Name)
 				}
 			}

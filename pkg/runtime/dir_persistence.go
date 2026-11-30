@@ -74,7 +74,31 @@ func detectRuntimeGoVersion() string {
 // name, requirements, and replace directives are preserved.
 // It returns formatted bytes and whether the content differs from existingGoMod.
 func BuildDataGoMod(dirName string, modPath string, existingGoMod []byte) (formatted []byte, changed bool, err error) {
-	if modPath == "" {
+	var modPaths []string
+	if modPath != "" {
+		modPaths = []string{modPath}
+	}
+	return BuildMultiDataGoMod(dirName, modPaths, nil, existingGoMod)
+}
+
+// BuildMultiDataGoMod builds a formatted go.mod file in memory requiring all modPaths
+// (plus any extraReplaces for local cross-module persistence data packages).
+func BuildMultiDataGoMod(dirName string, modPaths []string, extraReplaces map[string]string, existingGoMod []byte) (formatted []byte, changed bool, err error) {
+	var nonEmpty []string
+	seen := make(map[string]bool)
+	for _, mp := range modPaths {
+		if mp != "" && !seen[mp] {
+			seen[mp] = true
+			nonEmpty = append(nonEmpty, mp)
+		}
+	}
+	for mp := range extraReplaces {
+		if mp != "" && !seen[mp] {
+			seen[mp] = true
+			nonEmpty = append(nonEmpty, mp)
+		}
+	}
+	if len(nonEmpty) == 0 {
 		return nil, false, nil
 	}
 
@@ -91,69 +115,77 @@ func BuildDataGoMod(dirName string, modPath string, existingGoMod []byte) (forma
 		}
 	}
 
-	// Determine version and optional local module directory for replace
-	reqVersion := ""
-	if buildInfo, ok := debug.ReadBuildInfo(); ok {
-		if buildInfo.Main.Path == modPath && buildInfo.Main.Version != "" && buildInfo.Main.Version != "(devel)" {
-			reqVersion = strings.ReplaceAll(buildInfo.Main.Version, "+dirty", "")
-		} else {
-			for _, dep := range buildInfo.Deps {
-				if dep.Path == modPath && dep.Version != "" && dep.Version != "(devel)" {
-					reqVersion = dep.Version
-					break
+	for _, modPath := range nonEmpty {
+		reqVersion := ""
+		if buildInfo, ok := debug.ReadBuildInfo(); ok {
+			if buildInfo.Main.Path == modPath && buildInfo.Main.Version != "" && buildInfo.Main.Version != "(devel)" {
+				reqVersion = strings.ReplaceAll(buildInfo.Main.Version, "+dirty", "")
+			} else {
+				for _, dep := range buildInfo.Deps {
+					if dep.Path == modPath && dep.Version != "" && dep.Version != "(devel)" {
+						reqVersion = dep.Version
+						break
+					}
 				}
 			}
 		}
-	}
 
-	localModDir, localGoVer, localReplaces := findLocalModuleInfo(modPath)
-
-	if mf.Go == nil {
-		goVer := localGoVer
-		if goVer == "" {
-			goVer = detectRuntimeGoVersion()
+		localModDir, localGoVer, localReplaces := findLocalModuleInfo(modPath)
+		if localModDir == "" && extraReplaces != nil {
+			localModDir = extraReplaces[modPath]
 		}
-		_ = mf.AddGoStmt(goVer)
-	}
 
-	if reqVersion == "" {
-		reqVersion = "v0.0.0"
-	}
-
-	hasRequire := false
-	for _, req := range mf.Require {
-		if req.Mod.Path == modPath {
-			hasRequire = true
-			break
+		if mf.Go == nil {
+			goVer := localGoVer
+			if goVer == "" {
+				goVer = detectRuntimeGoVersion()
+			}
+			_ = mf.AddGoStmt(goVer)
 		}
-	}
-	if !hasRequire {
-		mf.AddNewRequire(modPath, reqVersion, false)
-	}
 
-	if localModDir != "" && reqVersion == "v0.0.0" {
-		hasReplace := false
-		for _, rep := range mf.Replace {
-			if rep.Old.Path == modPath {
-				hasReplace = true
+		if reqVersion == "" {
+			reqVersion = "v0.0.0"
+		}
+
+		hasRequire := false
+		for _, req := range mf.Require {
+			if req.Mod.Path == modPath {
+				hasRequire = true
 				break
 			}
 		}
-		if !hasReplace {
-			_ = mf.AddReplace(modPath, "", localModDir, "")
+		if !hasRequire {
+			mf.AddNewRequire(modPath, reqVersion, false)
 		}
-		for _, lr := range localReplaces {
-			already := false
+
+		if localModDir != "" && reqVersion == "v0.0.0" {
+			hasReplace := false
 			for _, rep := range mf.Replace {
-				if rep.Old.Path == lr.oldPath && rep.Old.Version == lr.oldVersion {
-					already = true
+				if rep.Old.Path == modPath {
+					hasReplace = true
 					break
 				}
 			}
-			if !already {
-				_ = mf.AddReplace(lr.oldPath, lr.oldVersion, lr.newPath, lr.newVersion)
+			if !hasReplace {
+				_ = mf.AddReplace(modPath, "", localModDir, "")
+			}
+			for _, lr := range localReplaces {
+				already := false
+				for _, rep := range mf.Replace {
+					if rep.Old.Path == lr.oldPath && rep.Old.Version == lr.oldVersion {
+						already = true
+						break
+					}
+				}
+				if !already {
+					_ = mf.AddReplace(lr.oldPath, lr.oldVersion, lr.newPath, lr.newVersion)
+				}
 			}
 		}
+	}
+
+	if mf.Go == nil {
+		_ = mf.AddGoStmt(detectRuntimeGoVersion())
 	}
 
 	mf.Cleanup()
@@ -173,10 +205,19 @@ func BuildDataGoMod(dirName string, modPath string, existingGoMod []byte) (forma
 // preserving any existing module name, requirements, and replace directives.
 // It returns true if go.mod was newly created or modified.
 func EnsureDataGoMod(dirPath string, modPath string) (changed bool, err error) {
+	var modPaths []string
+	if modPath != "" {
+		modPaths = []string{modPath}
+	}
+	return EnsureMultiDataGoMod(dirPath, modPaths, nil)
+}
+
+// EnsureMultiDataGoMod ensures that dirPath contains a valid go.mod requiring all modPaths.
+func EnsureMultiDataGoMod(dirPath string, modPaths []string, extraReplaces map[string]string) (changed bool, err error) {
 	if err = os.MkdirAll(dirPath, 0755); err != nil {
 		return false, err
 	}
-	if modPath == "" {
+	if len(modPaths) == 0 && len(extraReplaces) == 0 {
 		return false, nil
 	}
 
@@ -186,8 +227,8 @@ func EnsureDataGoMod(dirPath string, modPath string) (changed bool, err error) {
 		existingBytes = raw
 	}
 
-	formatted, changed, err := BuildDataGoMod(dirPath, modPath, existingBytes)
-	if err != nil || !changed {
+	formatted, changed, err := BuildMultiDataGoMod(dirPath, modPaths, extraReplaces, existingBytes)
+	if err != nil || !changed || len(formatted) == 0 {
 		return changed, err
 	}
 

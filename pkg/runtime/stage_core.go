@@ -34,10 +34,32 @@ type StageCore struct {
 	isSquashing              bool
 	modified                 bool
 
+	instanceExportIdents  map[any]string
+	knownExports          map[string]KnownExportInfo
+	externalExports       map[any]ExternalExportRef
+	forcedExportInstances map[any]bool
+	suppressTombstones    bool
+	keepTombstones        map[string]bool
+
 	beforeCommitHooks []func()
 	afterCommitHooks  []func()
 
 	lock sync.RWMutex
+}
+
+// KnownExportInfo describes an exported E__ symbol known for this stage (staged or tombstoned).
+type KnownExportInfo struct {
+	ExportIdent string
+	StructName  string
+	Order       uint
+}
+
+// ExternalExportRef describes an instance loaded from an imported persistence data package.
+type ExternalExportRef struct {
+	Alias       string
+	ImportPath  string
+	ExportIdent string
+	SourceDir   string
 }
 
 func (sc *StageCore) SetName(name string) {
@@ -298,4 +320,131 @@ func (sc *StageCore) SquashCore() {
 
 func (sc *StageCore) EndSquash() {
 	sc.isSquashing = false
+}
+
+func (sc *StageCore) SetInstanceExportIdent(inst any, ident string) {
+	if inst == nil {
+		return
+	}
+	if ident == "" {
+		if sc.instanceExportIdents != nil {
+			delete(sc.instanceExportIdents, inst)
+		}
+		return
+	}
+	if sc.instanceExportIdents == nil {
+		sc.instanceExportIdents = make(map[any]string)
+	}
+	sc.instanceExportIdents[inst] = ident
+}
+
+func (sc *StageCore) GetInstanceExportIdent(inst any) string {
+	if sc.instanceExportIdents == nil || inst == nil {
+		return ""
+	}
+	return sc.instanceExportIdents[inst]
+}
+
+func (sc *StageCore) ClearInstanceExportIdents() {
+	sc.instanceExportIdents = nil
+}
+
+func (sc *StageCore) RecordKnownExport(ident string, structName string, order uint) {
+	if ident == "" || structName == "" {
+		return
+	}
+	if sc.knownExports == nil {
+		sc.knownExports = make(map[string]KnownExportInfo)
+	}
+	sc.knownExports[ident] = KnownExportInfo{
+		ExportIdent: ident,
+		StructName:  structName,
+		Order:       order,
+	}
+}
+
+func (sc *StageCore) GetKnownExportsMap() map[string]KnownExportInfo {
+	return sc.knownExports
+}
+
+func (sc *StageCore) PruneKnownExports(keep map[string]bool) {
+	if sc.knownExports == nil {
+		return
+	}
+	for ident := range sc.knownExports {
+		if keep == nil || !keep[ident] {
+			delete(sc.knownExports, ident)
+		}
+	}
+}
+
+func (sc *StageCore) SetSuppressTombstones(suppress bool, keep map[string]bool) {
+	sc.suppressTombstones = suppress
+	sc.keepTombstones = keep
+}
+
+func (sc *StageCore) IsSuppressingTombstones() bool {
+	return sc.suppressTombstones
+}
+
+func (sc *StageCore) ShouldEmitTombstone(ident string) bool {
+	if !sc.suppressTombstones {
+		return true
+	}
+	return sc.keepTombstones != nil && sc.keepTombstones[ident]
+}
+
+func (sc *StageCore) RegisterExternalExport(inst any, alias string, importPath string, exportIdent string, sourceDir ...string) {
+	if inst == nil || importPath == "" || exportIdent == "" {
+		return
+	}
+	if sc.externalExports == nil {
+		sc.externalExports = make(map[any]ExternalExportRef)
+	}
+	var srcDir string
+	if len(sourceDir) > 0 {
+		srcDir = sourceDir[0]
+	}
+	sc.externalExports[inst] = ExternalExportRef{
+		Alias:       alias,
+		ImportPath:  importPath,
+		ExportIdent: exportIdent,
+		SourceDir:   srcDir,
+	}
+}
+
+func (sc *StageCore) GetExternalExport(inst any) (ExternalExportRef, bool) {
+	if sc.externalExports == nil || inst == nil {
+		return ExternalExportRef{}, false
+	}
+	ref, ok := sc.externalExports[inst]
+	return ref, ok
+}
+
+func (sc *StageCore) IsExternalInstance(inst any) bool {
+	if sc.externalExports == nil || inst == nil {
+		return false
+	}
+	_, ok := sc.externalExports[inst]
+	return ok
+}
+
+func (sc *StageCore) SetForcedExportInstances(m map[any]bool) {
+	sc.forcedExportInstances = m
+}
+
+func (sc *StageCore) IsForcedExportInstance(inst any) bool {
+	if sc.forcedExportInstances == nil || inst == nil {
+		return false
+	}
+	return sc.forcedExportInstances[inst]
+}
+
+func (sc *StageCore) ResetExportState() {
+	sc.instanceExportIdents = nil
+	sc.knownExports = nil
+	sc.externalExports = nil
+	sc.forcedExportInstances = nil
+	sc.suppressTombstones = false
+	sc.keepTombstones = nil
 }

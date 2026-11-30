@@ -1480,6 +1480,9 @@ func (gongstruct *GongStruct) GongDiff(stage *Stage, gongstructOther *GongStruct
 	if gongstruct.IsOmittedForMarshalling != gongstructOther.IsOmittedForMarshalling {
 		diffs = append(diffs, gongstruct.GongMarshallField(stage, "IsOmittedForMarshalling"))
 	}
+	if gongstruct.IsExported != gongstructOther.IsExported {
+		diffs = append(diffs, gongstruct.GongMarshallField(stage, "IsExported"))
+	}
 
 	return
 }

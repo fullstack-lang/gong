@@ -33,6 +33,10 @@ type GongStruct struct {
 	// if a struct has a gong:omit, then it is not marshalled
 	IsOmittedForMarshalling bool
 
+	// IsExported indicates whether the struct has a // gong:export directive,
+	// causing directory persistence to emit package-level var E__... hooks.
+	IsExported bool
+
 	// ModelPkg is the owning model package
 	// swagger:ignore
 	ModelPkg *ModelPkg `gorm:"-"`

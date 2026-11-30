@@ -105,6 +105,7 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 			modified = cleaner.GongClean(stage) || modified
 		}
 	}
+	stage.SyncReverseInterfaces()
 	if modified {
 		if stage.probeIF != nil {
 			stage.probeIF.AddNotification(time.Now(), "Stage clean generated a modification")
@@ -224,6 +225,9 @@ func CodeGeneratorModelGongClean(
 						"{{AssociationStructName}}", field.GongStruct.Name,
 						"{{associationStructName}}", strings.ToLower(field.GongStruct.Name))
 				case *models.GongInterfaceField:
+					if len(field.ImplementingGongStructs) == 0 {
+						continue
+					}
 					if !field.IsSlice {
 						cleanOfPointer += models.Replace1(
 							GongCleanFileFieldFieldSubTemplateCode[GongCleanSubTmplCleanInterface],

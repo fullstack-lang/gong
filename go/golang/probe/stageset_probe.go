@@ -109,7 +109,8 @@ func CodeGeneratorStageSetProbe(
 		}
 	}
 
-	// Generate probe/form_helpers.go
+	// Generate form_helpers.go with StageSetUnwrapNamed available across probe package
+	_ = allStructs
 	generateStageSetFormHelpers(pkgPath)
 
 	// Generate probe/probe.go
@@ -144,6 +145,17 @@ import (
 	table "github.com/fullstack-lang/gong/lib/table/go/models"
 	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
+
+// StageSetUnwrapNamed extracts GetName() from a non-nil interface value without reflect
+func StageSetUnwrapNamed(v any) (string, bool) {
+	if v == nil {
+		return "", false
+	}
+	if named, ok := v.(interface{ GetName() string }); ok {
+		return named.GetName(), true
+	}
+	return "", false
+}
 
 // StageSetBasicFieldtoForm appends a basic field to the form
 func StageSetBasicFieldtoForm(
@@ -1537,11 +1549,13 @@ func generateStageSetProbeUxTable(
 			val := ""
 			if inst, ok := %s(structInstance.%s); ok {
 				val = inst.GetName()
+			} else if revName, ok := StageSetUnwrapNamed(structInstance.%s); ok {
+				val = revName
 			}
 			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
-`, fld.Name, unwrapQual, fld.Name))
+`, fld.Name, unwrapQual, fld.Name, fld.Name))
 			} else if fld.IsSliceInterface {
 				unwrapQual := "models.GongUnwrapInterface"
 				if !si.pkgField.IsLocal {
@@ -1554,6 +1568,8 @@ func generateStageSetProbeUxTable(
 			for _, rawElem := range structInstance.%s {
 				if inst, ok := %s(rawElem); ok {
 					names = append(names, inst.GetName())
+				} else if revName, ok := StageSetUnwrapNamed(rawElem); ok {
+					names = append(names, revName)
 				}
 			}
 			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
@@ -1855,7 +1871,9 @@ func generateStageSetFillUpForm(
 		if si.pkgField.IsLocal {
 			if gs, ok := si.mPkg.GongStructs[si.mPkg.PkgPath+"."+si.structName]; ok {
 				for _, gif := range gs.GongInterfaceFields {
-					localInterfaceImpls[gif.InterfaceName] = gif.ImplementingGongStructs
+					if len(gif.ImplementingGongStructs) > 0 {
+						localInterfaceImpls[gif.InterfaceName] = gif.ImplementingGongStructs
+					}
 				}
 			}
 		}
@@ -1889,54 +1907,70 @@ func generateStageSetFillUpForm(
 					}
 				}
 			} else if fld.IsInterface {
-				if si.pkgField.IsLocal {
+				if si.pkgField.IsLocal && !fld.IsReverseInterface {
 					cases.WriteString(fmt.Sprintf("\t\tInterfaceFieldToForm(\"%s\", inst.%s, __gong__getCandidates_%s, \"%s\", formGroup, probe)\n", fld.Name, fld.Name, fld.InterfaceName, fld.InterfaceName))
 				} else {
-					unwrapQual := si.pkgField.ImportAlias + ".GongUnwrapInterface"
+					unwrapQual := "models.GongUnwrapInterface"
+					if !si.pkgField.IsLocal {
+						unwrapQual = si.pkgField.ImportAlias + ".GongUnwrapInterface"
+					}
 					cases.WriteString(fmt.Sprintf(`
-		{
+		if inst.%s != nil {
 			div := (&form.FormDiv{Name: "%s"}).Stage(probe.formStage)
 			formGroup.FormDivs = append(formGroup.FormDivs, div)
 			val := ""
 			if targetInst, ok := %s(inst.%s); ok {
 				val = targetInst.GetName()
+			} else if revName, ok := StageSetUnwrapNamed(inst.%s); ok {
+				val = revName
 			}
 			fld := (&form.FormField{
-				Name:  "%s",
-				Label: "%s",
-				FormFieldString: &form.FormFieldString{
+				Name:       "%s",
+				Label:      "%s",
+				IsDisabled: true,
+				FormFieldString: (&form.FormFieldString{
+					Name:  "%s",
 					Value: val,
-				},
+				}).Stage(probe.formStage),
 			}).Stage(probe.formStage)
 			div.FormFields = append(div.FormFields, fld)
 		}
-`, fld.Name, unwrapQual, fld.Name, fld.Name, fld.Name))
+`, fld.Name, fld.Name, unwrapQual, fld.Name, fld.Name, fld.Name, fld.Name, fld.Name))
 				}
 			} else if fld.IsSliceInterface {
-				if si.pkgField.IsLocal {
+				if si.pkgField.IsLocal && !fld.IsReverseInterface {
 					cases.WriteString(fmt.Sprintf("\t\tInterfaceSliceToForm(\"%s\", inst, &inst.%s, __gong__getCandidates_%s, \"%s\", formGroup, probe)\n", fld.Name, fld.Name, fld.InterfaceName, fld.InterfaceName))
 				} else {
-					unwrapQual := si.pkgField.ImportAlias + ".GongUnwrapInterface"
+					unwrapQual := "models.GongUnwrapInterface"
+					if !si.pkgField.IsLocal {
+						unwrapQual = si.pkgField.ImportAlias + ".GongUnwrapInterface"
+					}
 					cases.WriteString(fmt.Sprintf(`
-		{
-			div := (&form.FormDiv{Name: "%s"}).Stage(probe.formStage)
-			formGroup.FormDivs = append(formGroup.FormDivs, div)
+		if len(inst.%s) > 0 {
 			var names []string
 			for _, rawElem := range inst.%s {
 				if targetInst, ok := %s(rawElem); ok {
 					names = append(names, targetInst.GetName())
+				} else if revName, ok := StageSetUnwrapNamed(rawElem); ok {
+					names = append(names, revName)
 				}
 			}
-			fld := (&form.FormField{
-				Name:  "%s",
-				Label: "%s",
-				FormFieldString: &form.FormFieldString{
-					Value: strings.Join(names, ", "),
-				},
-			}).Stage(probe.formStage)
-			div.FormFields = append(div.FormFields, fld)
+			if len(names) > 0 {
+				div := (&form.FormDiv{Name: "%s"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, div)
+				fld := (&form.FormField{
+					Name:       "%s",
+					Label:      "%s",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "%s",
+						Value: strings.Join(names, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				div.FormFields = append(div.FormFields, fld)
+			}
 		}
-`, fld.Name, fld.Name, unwrapQual, fld.Name, fld.Name))
+`, fld.Name, fld.Name, unwrapQual, fld.Name, fld.Name, fld.Name, fld.Name))
 				}
 			} else if fld.IsEnum {
 				if fld.BasicKind == types.Int || fld.BasicKind == types.Int8 || fld.BasicKind == types.Int16 || fld.BasicKind == types.Int32 || fld.BasicKind == types.Int64 {
@@ -2131,11 +2165,11 @@ func generateStageSetFormCallback(
 					}
 				}
 			} else if fld.IsInterface {
-				if si.pkgField.IsLocal {
+				if si.pkgField.IsLocal && !fld.IsReverseInterface {
 					fieldSaves.WriteString(fmt.Sprintf("\t\tcase \"%s\":\n\t\t\tFormDivInterfaceFieldToField(&inst.%s, probe.stageOfInterest, __gong__getCandidates_%s, formDiv)\n", fld.Name, fld.Name, fld.InterfaceName))
 				}
 			} else if fld.IsSliceInterface {
-				if si.pkgField.IsLocal {
+				if si.pkgField.IsLocal && !fld.IsReverseInterface {
 					fieldSaves.WriteString(fmt.Sprintf("\t\tcase \"%s\":\n\t\t\tFormDivSliceOfInterfacesToField(inst, \"%s\", &inst.%s, __gong__getCandidates_%s, formDiv, probe)\n", fld.Name, fld.Name, fld.Name, fld.InterfaceName))
 				}
 			} else if fld.IsAny {
