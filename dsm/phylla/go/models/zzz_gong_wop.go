@@ -3133,6 +3133,8 @@ type TubeVase3DDiagram_WOP struct {
 
 	IsHiddenVaseTrapezeBasePlateShape bool
 
+	IsHiddenVoidLamps3DShape bool
+
 	AmbientLightLevel float64
 
 	IsCutoffEnabled bool
@@ -3179,6 +3181,7 @@ func (from *TubeVase3DDiagram) GongCopyBasicFields(to *TubeVase3DDiagram) {
 	to.IsHiddenCarvedOutVaseTrapezeRingShape = from.IsHiddenCarvedOutVaseTrapezeRingShape
 	to.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = from.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape
 	to.IsHiddenVaseTrapezeBasePlateShape = from.IsHiddenVaseTrapezeBasePlateShape
+	to.IsHiddenVoidLamps3DShape = from.IsHiddenVoidLamps3DShape
 	to.AmbientLightLevel = from.AmbientLightLevel
 	to.IsCutoffEnabled = from.IsCutoffEnabled
 	to.IsCutoffHelperVisible = from.IsCutoffHelperVisible
@@ -3259,6 +3262,8 @@ type TubeVaseAbstract_WOP struct {
 
 	ColorCombination int
 
+	VoidLampIntensity float64
+
 	RelativeTrajectoryOffsetX float64
 
 	RelativeTrajectoryOffsetY float64
@@ -3317,6 +3322,7 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.RadialRepetitions = from.RadialRepetitions
 	to.Transparency = from.Transparency
 	to.ColorCombination = from.ColorCombination
+	to.VoidLampIntensity = from.VoidLampIntensity
 	to.RelativeTrajectoryOffsetX = from.RelativeTrajectoryOffsetX
 	to.RelativeTrajectoryOffsetY = from.RelativeTrajectoryOffsetY
 	to.NbStepP1P2 = from.NbStepP1P2
@@ -3446,6 +3452,17 @@ type VerticalTorusStackShape_WOP struct {
 }
 
 func (from *VerticalTorusStackShape) GongCopyBasicFields(to *VerticalTorusStackShape) {
+	// insertion point
+	*to = *from
+}
+
+type VoidLamps3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *VoidLamps3DShape) GongCopyBasicFields(to *VoidLamps3DShape) {
 	// insertion point
 	*to = *from
 }

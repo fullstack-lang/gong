@@ -1,5 +1,7 @@
 package models
 
+const DefaultTubeVaseVoidLampIntensity = 1.0
+
 type TubeVaseAbstract struct {
 	Name string
 
@@ -123,6 +125,10 @@ type TubeVaseAbstract struct {
 
 	// ColorCombination selects one of 10 designer color combinations (from 1 to 10) for the rings in the stack
 	ColorCombination int
+
+	// VoidLampIntensity controls the luminous intensity of the outward-facing radial curved-glass lamps
+	// placed inside each phyllotactic void of the TubeVase (default 1.0).
+	VoidLampIntensity float64
 
 	// RelativeTrajectoryOffsetX x PlantCircumferenceShape.Length
 	// RelativeTrajectoryOffsetY x PlantCircumferenceShape.Length

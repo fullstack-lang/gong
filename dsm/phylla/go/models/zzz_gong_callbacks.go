@@ -4265,6 +4265,32 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongAfterDeleteFromFront
 	}
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterVoidLamps3DShapeCreateCallback != nil {
+		stage.OnAfterVoidLamps3DShapeCreateCallback.OnAfterCreate(stage, voidlamps3dshape)
+	}
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterVoidLamps3DShapeUpdateCallback != nil {
+		var frontVoidLamps3DShape *VoidLamps3DShape
+		if front != nil {
+			frontVoidLamps3DShape, _ = front.(*VoidLamps3DShape)
+		}
+		stage.OnAfterVoidLamps3DShapeUpdateCallback.OnAfterUpdate(stage, voidlamps3dshape, frontVoidLamps3DShape)
+	}
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterVoidLamps3DShapeDeleteCallback != nil {
+		var frontVoidLamps3DShape *VoidLamps3DShape
+		if front != nil {
+			frontVoidLamps3DShape, _ = front.(*VoidLamps3DShape)
+		}
+		stage.OnAfterVoidLamps3DShapeDeleteCallback.OnAfterDelete(stage, voidlamps3dshape, frontVoidLamps3DShape)
+	}
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterVolumeKey3DShapeCreateCallback != nil {
 		stage.OnAfterVolumeKey3DShapeCreateCallback.OnAfterCreate(stage, volumekey3dshape)

@@ -1048,42 +1048,166 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_barrgraph.go exposing StageBarrgraph
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("barrgraph", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_barrgraph.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_barrgraph.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_barrgraph.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
+}
+
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_barrgraph.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
+}
+
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_barrgraph.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
 }
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
@@ -1091,20 +1215,51 @@ func (stage *Stage) GetDirStageFileName() string {
 	return "stage_barrgraph.go"
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_barrgraph.go and optionally go.mod), suitable for both native and WASM bridges.
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_barrgraph.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_barrgraph.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -1113,47 +1268,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_barrgraph.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
 // suitable for directory-based module persistence (exposing StageBarrgraph).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_barrgraph.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
 	if stage != nil {
 		for _, artefacttype := range __gong__sortStageSetInstances(stage.ArtefactTypes, stage.ArtefactType_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(artefacttype) {
+				continue
 			}
 			artefacttypeIdent := strings.Replace(artefacttype.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ArtefactType{Name: %s}).Stage(stage)", artefacttypeIdent, __gong__toRawStringLiteral(artefacttype.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(artefacttype)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(artefacttype)
+				stage.RecordKnownExport(expIdent, "ArtefactType", artefacttype.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.ArtefactType{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", artefacttypeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ArtefactType{Name: %s}).Stage(stage)", artefacttypeIdent, __gong__toRawStringLiteral(artefacttype.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", artefacttypeIdent, __gong__toRawStringLiteral(artefacttype.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", artefacttypeIdent, __gong__toRawStringLiteral(artefacttype.ComputedPrefix)))
@@ -1162,19 +1328,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, artefacttypeshape := range __gong__sortStageSetInstances(stage.ArtefactTypeShapes, stage.ArtefactTypeShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(artefacttypeshape) {
+				continue
 			}
 			artefacttypeshapeIdent := strings.Replace(artefacttypeshape.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ArtefactTypeShape{Name: %s}).Stage(stage)", artefacttypeshapeIdent, __gong__toRawStringLiteral(artefacttypeshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(artefacttypeshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(artefacttypeshape)
+				stage.RecordKnownExport(expIdent, "ArtefactTypeShape", artefacttypeshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.ArtefactTypeShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", artefacttypeshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ArtefactTypeShape{Name: %s}).Stage(stage)", artefacttypeshapeIdent, __gong__toRawStringLiteral(artefacttypeshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", artefacttypeshapeIdent, __gong__toRawStringLiteral(artefacttypeshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", artefacttypeshapeIdent, artefacttypeshape.X))
@@ -1183,32 +1350,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", artefacttypeshapeIdent, artefacttypeshape.Height))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", artefacttypeshapeIdent, artefacttypeshape.IsHidden))
 			if artefacttypeshape.ArtefactType != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(artefacttypeshape.ArtefactType); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(artefacttypeshape.ArtefactType)
+				} else {
+					targetIdent = strings.Replace(artefacttypeshape.ArtefactType.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(artefacttypeshape.ArtefactType.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ArtefactType = %s", artefacttypeshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, artist := range __gong__sortStageSetInstances(stage.Artists, stage.Artist_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(artist) {
+				continue
 			}
 			artistIdent := strings.Replace(artist.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Artist{Name: %s}).Stage(stage)", artistIdent, __gong__toRawStringLiteral(artist.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(artist)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(artist)
+				stage.RecordKnownExport(expIdent, "Artist", artist.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.Artist{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", artistIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Artist{Name: %s}).Stage(stage)", artistIdent, __gong__toRawStringLiteral(artist.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", artistIdent, __gong__toRawStringLiteral(artist.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", artistIdent, __gong__toRawStringLiteral(artist.ComputedPrefix)))
@@ -1216,32 +1385,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDead = %t", artistIdent, artist.IsDead))
 			values.WriteString(fmt.Sprintf("\n\t%s.DateOfDeath, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", artistIdent, artist.DateOfDeath.String()))
 			if artist.Place != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(artist.Place); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(artist.Place)
+				} else {
+					targetIdent = strings.Replace(artist.Place.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(artist.Place.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Place = %s", artistIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, artistshape := range __gong__sortStageSetInstances(stage.ArtistShapes, stage.ArtistShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(artistshape) {
+				continue
 			}
 			artistshapeIdent := strings.Replace(artistshape.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ArtistShape{Name: %s}).Stage(stage)", artistshapeIdent, __gong__toRawStringLiteral(artistshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(artistshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(artistshape)
+				stage.RecordKnownExport(expIdent, "ArtistShape", artistshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.ArtistShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", artistshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ArtistShape{Name: %s}).Stage(stage)", artistshapeIdent, __gong__toRawStringLiteral(artistshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", artistshapeIdent, __gong__toRawStringLiteral(artistshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", artistshapeIdent, artistshape.X))
@@ -1262,32 +1433,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ImagePngBase64Content = %s", artistshapeIdent, __gong__toRawStringLiteral(artistshape.ImagePngBase64Content)))
 			if artistshape.Artist != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(artistshape.Artist); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(artistshape.Artist)
+				} else {
+					targetIdent = strings.Replace(artistshape.Artist.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(artistshape.Artist.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Artist = %s", artistshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, controlpointshape := range __gong__sortStageSetInstances(stage.ControlPointShapes, stage.ControlPointShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(controlpointshape) {
+				continue
 			}
 			controlpointshapeIdent := strings.Replace(controlpointshape.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ControlPointShape{Name: %s}).Stage(stage)", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(controlpointshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(controlpointshape)
+				stage.RecordKnownExport(expIdent, "ControlPointShape", controlpointshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.ControlPointShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", controlpointshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.ControlPointShape{Name: %s}).Stage(stage)", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X_Relative = %f", controlpointshapeIdent, controlpointshape.X_Relative))
@@ -1297,48 +1470,51 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, desk := range __gong__sortStageSetInstances(stage.Desks, stage.Desk_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(desk) {
+				continue
 			}
 			deskIdent := strings.Replace(desk.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Desk{Name: %s}).Stage(stage)", deskIdent, __gong__toRawStringLiteral(desk.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(desk)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(desk)
+				stage.RecordKnownExport(expIdent, "Desk", desk.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.Desk{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", deskIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Desk{Name: %s}).Stage(stage)", deskIdent, __gong__toRawStringLiteral(desk.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", deskIdent, __gong__toRawStringLiteral(desk.Name)))
 			if desk.SelectedDiagram != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(desk.SelectedDiagram); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(desk.SelectedDiagram)
+				} else {
+					targetIdent = strings.Replace(desk.SelectedDiagram.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(desk.SelectedDiagram.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SelectedDiagram = %s", deskIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, diagram := range __gong__sortStageSetInstances(stage.Diagrams, stage.Diagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(diagram) {
+				continue
 			}
 			diagramIdent := strings.Replace(diagram.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Diagram{Name: %s}).Stage(stage)", diagramIdent, __gong__toRawStringLiteral(diagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(diagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(diagram)
+				stage.RecordKnownExport(expIdent, "Diagram", diagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.Diagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", diagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Diagram{Name: %s}).Stage(stage)", diagramIdent, __gong__toRawStringLiteral(diagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", diagramIdent, __gong__toRawStringLiteral(diagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", diagramIdent, __gong__toRawStringLiteral(diagram.ComputedPrefix)))
@@ -1521,144 +1697,170 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.InfluenceCornerRadius = %f", diagramIdent, diagram.InfluenceCornerRadius))
 			values.WriteString(fmt.Sprintf("\n\t%s.InfluenceDashedLinePattern = %s", diagramIdent, __gong__toRawStringLiteral(diagram.InfluenceDashedLinePattern)))
 			for _, elem := range diagram.MovementShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.MovementShapes = append(%s.MovementShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ArtefactTypeShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ArtefactTypeShapes = append(%s.ArtefactTypeShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ArtistShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ArtistShapes = append(%s.ArtistShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.InfluenceShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.InfluenceShapes = append(%s.InfluenceShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, influence := range __gong__sortStageSetInstances(stage.Influences, stage.Influence_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(influence) {
+				continue
 			}
 			influenceIdent := strings.Replace(influence.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Influence{Name: %s}).Stage(stage)", influenceIdent, __gong__toRawStringLiteral(influence.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(influence)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(influence)
+				stage.RecordKnownExport(expIdent, "Influence", influence.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.Influence{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", influenceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Influence{Name: %s}).Stage(stage)", influenceIdent, __gong__toRawStringLiteral(influence.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", influenceIdent, __gong__toRawStringLiteral(influence.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", influenceIdent, __gong__toRawStringLiteral(influence.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", influenceIdent, influence.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHypothtical = %t", influenceIdent, influence.IsHypothtical))
 			if targetInst, ok := GongUnwrapInterface(influence.Source); ok {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(targetInst); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(targetInst)
+				} else {
+					targetIdent = strings.Replace(targetInst.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(targetInst.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Source = %s", influenceIdent, targetIdent))
 			}
 			if targetInst, ok := GongUnwrapInterface(influence.Target); ok {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(targetInst); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(targetInst)
+				} else {
+					targetIdent = strings.Replace(targetInst.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(targetInst.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Target = %s", influenceIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, influenceshape := range __gong__sortStageSetInstances(stage.InfluenceShapes, stage.InfluenceShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(influenceshape) {
+				continue
 			}
 			influenceshapeIdent := strings.Replace(influenceshape.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.InfluenceShape{Name: %s}).Stage(stage)", influenceshapeIdent, __gong__toRawStringLiteral(influenceshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(influenceshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(influenceshape)
+				stage.RecordKnownExport(expIdent, "InfluenceShape", influenceshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.InfluenceShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", influenceshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.InfluenceShape{Name: %s}).Stage(stage)", influenceshapeIdent, __gong__toRawStringLiteral(influenceshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", influenceshapeIdent, __gong__toRawStringLiteral(influenceshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", influenceshapeIdent, influenceshape.IsHidden))
 			if influenceshape.Influence != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(influenceshape.Influence); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(influenceshape.Influence)
+				} else {
+					targetIdent = strings.Replace(influenceshape.Influence.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(influenceshape.Influence.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Influence = %s", influenceshapeIdent, targetIdent))
 			}
 			for _, elem := range influenceshape.ControlPointShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPointShapes = append(%s.ControlPointShapes, %s)", influenceshapeIdent, influenceshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, library := range __gong__sortStageSetInstances(stage.Librarys, stage.Library_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(library) {
+				continue
 			}
 			libraryIdent := strings.Replace(library.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(library)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(library)
+				stage.RecordKnownExport(expIdent, "Library", library.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.Library{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", libraryIdent, __gong__toRawStringLiteral(library.Description)))
@@ -1670,42 +1872,51 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpandedTmp = %t", libraryIdent, library.IsExpandedTmp))
 			for _, elem := range library.SubLibraries {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibraries = append(%s.SubLibraries, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.SubLibrariesWhoseNodeIsExpanded {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibrariesWhoseNodeIsExpanded = append(%s.SubLibrariesWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, movement := range __gong__sortStageSetInstances(stage.Movements, stage.Movement_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(movement) {
+				continue
 			}
 			movementIdent := strings.Replace(movement.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Movement{Name: %s}).Stage(stage)", movementIdent, __gong__toRawStringLiteral(movement.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(movement)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(movement)
+				stage.RecordKnownExport(expIdent, "Movement", movement.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.Movement{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", movementIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Movement{Name: %s}).Stage(stage)", movementIdent, __gong__toRawStringLiteral(movement.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", movementIdent, __gong__toRawStringLiteral(movement.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", movementIdent, __gong__toRawStringLiteral(movement.ComputedPrefix)))
@@ -1720,32 +1931,37 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsMinor = %t", movementIdent, movement.IsMinor))
 			values.WriteString(fmt.Sprintf("\n\t%s.AdditionnalName = %s", movementIdent, __gong__toRawStringLiteral(movement.AdditionnalName)))
 			for _, elem := range movement.Places {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Places = append(%s.Places, %s)", movementIdent, movementIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, movementshape := range __gong__sortStageSetInstances(stage.MovementShapes, stage.MovementShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(movementshape) {
+				continue
 			}
 			movementshapeIdent := strings.Replace(movementshape.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.MovementShape{Name: %s}).Stage(stage)", movementshapeIdent, __gong__toRawStringLiteral(movementshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(movementshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(movementshape)
+				stage.RecordKnownExport(expIdent, "MovementShape", movementshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.MovementShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", movementshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.MovementShape{Name: %s}).Stage(stage)", movementshapeIdent, __gong__toRawStringLiteral(movementshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", movementshapeIdent, __gong__toRawStringLiteral(movementshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", movementshapeIdent, movementshape.X))
@@ -1754,35 +1970,81 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", movementshapeIdent, movementshape.Height))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", movementshapeIdent, movementshape.IsHidden))
 			if movementshape.Movement != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(movementshape.Movement); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(movementshape.Movement)
+				} else {
+					targetIdent = strings.Replace(movementshape.Movement.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				}
-				targetIdent := strings.Replace(movementshape.Movement.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Movement = %s", movementshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, place := range __gong__sortStageSetInstances(stage.Places, stage.Place_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(place) {
+				continue
 			}
 			placeIdent := strings.Replace(place.GongGetIdentifier(stage), "__models__", "__barrgraph__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Place{Name: %s}).Stage(stage)", placeIdent, __gong__toRawStringLiteral(place.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(place)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(place)
+				stage.RecordKnownExport(expIdent, "Place", place.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &barrgraph.Place{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", placeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&barrgraph.Place{Name: %s}).Stage(stage)", placeIdent, __gong__toRawStringLiteral(place.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", placeIdent, __gong__toRawStringLiteral(place.Name)))
 		}
+	}
+	validLocalStructs := map[string]bool{"ArtefactType": true, "ArtefactTypeShape": true, "Artist": true, "ArtistShape": true, "ControlPointShape": true, "Desk": true, "Diagram": true, "Influence": true, "InfluenceShape": true, "Library": true, "Movement": true, "MovementShape": true, "Place": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *barrgraph.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -1810,7 +2072,7 @@ import (
 	"slices"
 	"time"
 
-	barrgraph "github.com/fullstack-lang/gong/dsm/barrgraph/go/models"%s
+	barrgraph "github.com/fullstack-lang/gong/dsm/barrgraph/go/models"%s%s
 )
 
 var (
@@ -1818,7 +2080,7 @@ var (
 	_ = slices.Index[[]int, int]
 
 	_ *barrgraph.Stage
-)%s
+)%s%s
 
 // StageBarrgraph stages objects into stage
 func StageBarrgraph(stage *barrgraph.Stage) {
@@ -1833,11 +2095,11 @@ func StageBarrgraph(stage *barrgraph.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

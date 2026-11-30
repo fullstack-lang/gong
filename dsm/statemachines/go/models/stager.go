@@ -84,26 +84,47 @@ func NewStager(
 	probeForm ProbeIF,
 	fileName string,
 ) (stager *Stager) {
+	return newStager(r, stage, probeForm, fileName, false)
+}
+
+func NewEmbeddedStager(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+) (stager *Stager) {
+	return newStager(r, stage, probeForm, "", true)
+}
+
+func newStager(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+	fileName string,
+	embedded bool,
+) (stager *Stager) {
 
 	stager = new(Stager)
 
 	stager.stage = stage
-	stager.probeForm = probeForm
 	stager.fileName = fileName
+	stager.SetEmbedded(embedded)
+	if embedded {
+		stager.probeForm = stager.WrapEmbeddedProbe(probeForm)
+	} else {
+		stager.probeForm = probeForm
+	}
 
-	// the root split name is "" by convention. Is is the same for all gong applications
-	// that do not develop their specific angular component
-	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
+	// the root split name is "" by convention for standalone applications
+	stager.splitStage = split_stack.NewStack(r, stager.RootOrEmbeddedSplitStackName(), "", "", "", false, false).Stage
 
-	stackName := "statemachines"
-	stager.treeObjectsSimulationStage = tree_stack.NewStack(r, stackName+"-objects", "", "", "", true, true).Stage
-	stager.treeStage = tree_stack.NewStack(r, stackName+"-diagrams", "", "", "", true, true).Stage
-	stager.svgStage = svg_stack.NewStack(r, stackName, "", "", "", true, true).Stage
-	stager.loadStage, _ = load_fullstack.NewStackInstance(r, "")
-	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, "multistage")
-	stager.buttonTransitionsStage = button_stack.NewStack(r, stackName+"-transitions", "", "", "", false, false).Stage
-	stager.buttonStage = button_stack.NewStack(r, stackName+"-exportXL", "", "", "", true, true).Stage
-	stager.shapeFormStage = form_stack.NewStack(r, "shapeForm", "", "", "", true, true).Stage
+	stager.treeObjectsSimulationStage = tree_stack.NewStack(r, stager.SubStackName("objects"), "", "", "", true, true).Stage
+	stager.treeStage = tree_stack.NewStack(r, stager.SubStackName("diagrams"), "", "", "", true, true).Stage
+	stager.svgStage = svg_stack.NewStack(r, stager.SubStackName("svg"), "", "", "", true, true).Stage
+	stager.loadStage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("load"))
+	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("multistage"))
+	stager.buttonTransitionsStage = button_stack.NewStack(r, stager.SubStackName("transitions"), "", "", "", false, false).Stage
+	stager.buttonStage = button_stack.NewStack(r, stager.SubStackName("exportXL"), "", "", "", true, true).Stage
+	stager.shapeFormStage = form_stack.NewStack(r, stager.SubStackName("shapeForm"), "", "", "", true, true).Stage
 
 	stager.createViews()
 
@@ -111,27 +132,43 @@ func NewStager(
 		stager.enforceSemantic()
 	}
 	afterCommit := func(stage *Stage) {
-		stager.treeSimulation()
-		stager.buttonSimulation()
-		stager.button()
-		stager.svg()
-		stager.load()
-		stager.ux_tree()
+		stager.RefreshViews()
+		stager.NotifyEmbeddedCommit()
 	}
 
 	stager.stage.RegisterBeforeCommit(beforeCommit)
 	stager.stage.RegisterAfterCommit(afterCommit)
 	beforeCommit(stager.stage)
-	afterCommit(stager.stage)
+	stager.RefreshViews()
 
-	// hook the stage on a kill command
-	// 	curl --request POST \
-	//   --url http://localhost:8000/api/gongstatesmachines/go/v1/kills?Name="gongstatesmachines" \
-	//   --header 'content-type: application/json' \
-	//   --data '{"Name": "Die !"}'
-	stage.OnAfterKillCreateCallback = &OnAfterKillCreateCallback{}
+	if !embedded {
+		// hook the stage on a kill command
+		stage.OnAfterKillCreateCallback = &OnAfterKillCreateCallback{}
+	}
 
 	return
+}
+
+func (stager *Stager) RefreshViews() {
+	stager.treeSimulation()
+	stager.buttonSimulation()
+	if !stager.IsEmbedded() {
+		stager.button()
+		stager.load()
+	}
+	stager.svg()
+	stager.ux_tree()
+	if stager.probeForm != nil {
+		stager.probeForm.Refresh()
+	}
+}
+
+func (stager *Stager) GetTreeStage() *tree.Stage {
+	return stager.treeStage
+}
+
+func (stager *Stager) GetSvgStage() *svg.Stage {
+	return stager.svgStage
 }
 
 type Kill struct {

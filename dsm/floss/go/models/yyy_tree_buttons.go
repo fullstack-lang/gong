@@ -155,7 +155,9 @@ func processAbstractItemAddition[
 	*conf.sliceForNewAddedItem = append(*conf.sliceForNewAddedItem, newAbstractElement)
 	stager.stage.ComputeReverseMaps() // this is important, otherwise, the form is not correctly initialized
 
-	stager.probeForm.FillUpFormFromGongstruct(newAbstractElement, GetPointerToGongstructName[PAT]())
+	if stager.probeForm != nil {
+		stager.probeForm.FillUpFormFromGongstruct(newAbstractElement, GetPointerToGongstructName[PAT]())
+	}
 
 	// add the parent item to the list of items whose node is expanded
 	if conf.isParentNodeExpandedByAddOperation {
@@ -1120,6 +1122,9 @@ func (stager *Stager) button() {
 	stagerStateMutex.Unlock()
 
 	buttonStage := stager.buttonStage
+	if buttonStage == nil {
+		return
+	}
 	buttonStage.Reset()
 
 	layout := new(button.Layout)
@@ -1446,6 +1451,9 @@ type FileToUploadProxy struct {
 }
 
 func (stager *Stager) load() {
+	if stager.loadStage == nil {
+		return
+	}
 	stager.loadStage.Reset()
 
 	stageLoadInputs(stager)
@@ -1566,7 +1574,9 @@ func (stager *Stager) onNameChange(element AbstractType) func(newName string) {
 
 func onNodeClicked[T AbstractType](stager *Stager, element T) func(frontNode *tree.Node) {
 	return func(frontNode *tree.Node) {
-		stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[T]())
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[T]())
+		}
 		clearShapeAppearanceForm(stager)
 		stager.stage.CommitWithSuspendedCallbacks()
 	}

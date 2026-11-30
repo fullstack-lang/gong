@@ -91,7 +91,11 @@ func (stager *Stager) ux_slider() {
 	}
 
 	form.AppendSlider(stager.sliderStage, formGroup, "Inside Angle", 0, 180, 1, &plant.RhombusInsideAngle, onUpdate)
-	form.AppendSlider(stager.sliderStage, formGroup, "Stack Height", 0, 20, 1, &plant.StackHeight, onUpdate)
+	stackHeightMax := 20
+	if plant.PlantType == TubeVase {
+		stackHeightMax = 80
+	}
+	form.AppendSlider(stager.sliderStage, formGroup, "Stack Height", 0, stackHeightMax, 1, &plant.StackHeight, onUpdate)
 
 	if plant.CurrentView == VIEW_PLANT_3D {
 		if transparency := stager.getActivePlant3DCylinderTransparency(plant); transparency != nil {
@@ -160,6 +164,10 @@ func (stager *Stager) ux_slider() {
 			form.AppendSlider(stager.sliderStage, formGroup, "Height Key", 0, 500, 1, &plant.TubeVaseAbstract.HeightKey, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Key Size Reduction", 0.0, 1.0, 0.01, &plant.TubeVaseAbstract.RelativeKeySize, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Movie Nb Frames", 0, 1000, 1, &plant.TubeVaseAbstract.MovieNbFrames, onUpdate)
+			if plant.CurrentView != VIEW_TUBE_VASE_3D {
+				form.StartAccordion(stager.sliderStage, formGroup, "Lighting", true)
+				form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Intensity", 0.05, 5.0, 0.05, &plant.TubeVaseAbstract.VoidLampIntensity, onUpdate)
+			}
 		}
 
 		if plant.CurrentView == VIEW_TUBE_VASE_3D || plant.CurrentView == VIEW_VASE_TRAPEZE_3D {
@@ -170,6 +178,9 @@ func (stager *Stager) ux_slider() {
 				}
 				form.StartAccordion(stager.sliderStage, formGroup, "Lighting", true)
 				form.AppendSlider(stager.sliderStage, formGroup, "Ambient Light", 0.05, 3.0, 0.05, &diagram.AmbientLightLevel, onUpdateLighting)
+				if plant.PlantType == TubeVase {
+					form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Intensity", 0.05, 5.0, 0.05, &plant.TubeVaseAbstract.VoidLampIntensity, onUpdate)
+				}
 
 				onUpdateCutoff := func() {
 					stager.UpdateCutoffPlane()

@@ -112,6 +112,28 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 		return false
 	}
 
+	commentGroupsHaveDirective := func(directive string, groups ...*ast.CommentGroup) bool {
+		for _, cg := range groups {
+			if cg == nil {
+				continue
+			}
+			for _, c := range cg.List {
+				for _, rawLine := range strings.Split(c.Text, "\n") {
+					line := strings.TrimSpace(rawLine)
+					line = strings.TrimPrefix(line, "//")
+					line = strings.TrimPrefix(line, "/*")
+					line = strings.TrimSuffix(line, "*/")
+					line = strings.TrimSpace(strings.TrimPrefix(line, "*"))
+					line = strings.TrimSpace(line)
+					if line == directive || strings.HasPrefix(line, directive+" ") || strings.HasPrefix(line, directive+"\t") {
+						return true
+					}
+				}
+			}
+		}
+		return false
+	}
+
 	// Extract ignore/omit/export directives from type declarations before doc.New mutates astPackage
 	map_StructName_hasIgnoreStatement := make(map[string]bool)
 	map_StructName_hasOmitStatement := make(map[string]bool)
@@ -129,7 +151,7 @@ func WalkParser(parserPkgs map[string]*ast.Package, modelPkg *ModelPkg, goGitign
 				}
 				map_StructName_hasIgnoreStatement[typeSpec.Name.Name] = commentGroupsContain("swagger:ignore", genDecl.Doc, typeSpec.Doc) || commentGroupsContain("gong:ignore", genDecl.Doc, typeSpec.Doc)
 				map_StructName_hasOmitStatement[typeSpec.Name.Name] = commentGroupsContain("gong:omit", genDecl.Doc, typeSpec.Doc)
-				map_StructName_hasExportStatement[typeSpec.Name.Name] = commentGroupsContain("gong:export", genDecl.Doc, typeSpec.Doc)
+				map_StructName_hasExportStatement[typeSpec.Name.Name] = commentGroupsHaveDirective("gong:export", genDecl.Doc, typeSpec.Doc)
 			}
 		}
 	}

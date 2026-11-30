@@ -80,7 +80,8 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 		!checkedDiagram.IsHiddenVaseTrapezeRingShape ||
 		!checkedDiagram.IsHiddenCarvedOutVaseTrapezeRingShape ||
 		!checkedDiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape ||
-		!checkedDiagram.IsHiddenVaseTrapezeBasePlateShape
+		!checkedDiagram.IsHiddenVaseTrapezeBasePlateShape ||
+		(plant.PlantType == models.TubeVase && !checkedDiagram.IsHiddenVoidLamps3DShape)
 
 	// Ribbon generated from GrowthCurve2D and TopGrowthCurve2D
 	if !isOne3DShapeVisible || plant.StackHeight == 0 {
@@ -1846,6 +1847,10 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 
 			u.generateLayerWithModulo(stager, h, stackHeight, dx, dy, thetaOffset, "Stack Of Partially Rotated Torus", plant, checkedDiagram, resampledBaseBottom, resampledBaseTop, thickness, globalR, canvas)
 		}
+	}
+
+	if plant.PlantType == models.TubeVase && !checkedDiagram.IsHiddenVoidLamps3DShape {
+		u.addTubeVaseVoidLamps(stager, plant, checkedDiagram, canvas)
 	}
 
 	if (!checkedDiagram.IsHiddenKey3DShape || !checkedDiagram.IsHiddenVolumeKey3DShape) && plant.PlantType != models.VaseTrapeze && plant.TubeVaseAbstract != nil && plant.TubeVaseAbstract.KeyHoleShape != nil && globalR > 0 {

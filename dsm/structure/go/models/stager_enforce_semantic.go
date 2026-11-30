@@ -47,7 +47,9 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 	stager.refreshComputedState()
 
 	if needCommit {
-		stager.probeForm.CommitNotificationTable()
+		if stager.probeForm != nil {
+			stager.probeForm.CommitNotificationTable()
+		}
 		stage.CommitWithSuspendedCallbacks()
 	}
 

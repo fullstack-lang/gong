@@ -158,6 +158,7 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	refCarvedOutVaseTrapezeRingShape := make(map[*CarvedOutVaseTrapezeRingShape]bool)
 	refStackOfRotatedCarvedOutVaseTrapezeRingsShape := make(map[*StackOfRotatedCarvedOutVaseTrapezeRingsShape]bool)
 	refVaseTrapezeBasePlateShape := make(map[*VaseTrapezeBasePlateShape]bool)
+	refVoidLamps3DShape := make(map[*VoidLamps3DShape]bool)
 
 	// Collect referenced shapes from all plants
 	for plant := range *stage.GetInstancesSet[*PlantAbstract]() {
@@ -551,6 +552,9 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 		}
 		if diagram.VaseTrapezeBasePlateShape != nil {
 			refVaseTrapezeBasePlateShape[diagram.VaseTrapezeBasePlateShape] = true
+		}
+		if diagram.VoidLamps3DShape != nil {
+			refVoidLamps3DShape[diagram.VoidLamps3DShape] = true
 		}
 	}
 	for diagram := range *stage.GetInstancesSet[*Stool3DDiagram]() {
@@ -1607,6 +1611,12 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	}
 	for shape := range *stage.GetInstancesSet[*TableLegs3DShape]() {
 		if !refTableLegs3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*VoidLamps3DShape]() {
+		if !refVoidLamps3DShape[shape] {
 			shape.Unstage(stage)
 			needCommit = true
 		}

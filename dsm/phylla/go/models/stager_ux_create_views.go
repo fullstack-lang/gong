@@ -29,15 +29,68 @@ func (stager *Stager) updateSelectedViewFromPlant(plant *PlantAbstract) {
 	}
 }
 
+func (stager *Stager) BuildMainEditSplitArea() *split.AsSplitArea {
+	return &split.AsSplitArea{
+		Name:             stager.SubStackName("main-edit"),
+		ShowNameInHeader: false,
+		IsAny:            true,
+		Size:             100,
+		AsSplit: &split.AsSplit{
+			Name:          "main edit split",
+			Direction:     split.Horizontal,
+			IsSizeInPixel: true,
+			AsSplitAreas: []*split.AsSplitArea{
+				{
+					Name:             "Sidebar with both trees",
+					ShowNameInHeader: false,
+					IsAny:            true,
+					AsSplit: &split.AsSplit{
+						Name:          "as split",
+						IsSizeInPixel: true,
+						Direction:     split.Horizontal,
+						AsSplitAreas: []*split.AsSplitArea{
+							{
+								Size: 525,
+								AsSplit: &split.AsSplit{
+									Direction:    split.Vertical,
+									AsSplitAreas: stager.buildSidebarAreas(stager.treeStage2D.GetName(), 80, 10, 10),
+								},
+							},
+							{
+								IsAny: true,
+								Svg: &split.Svg{
+									StackName: stager.svgPlantStage.GetName(),
+								},
+							},
+						},
+					},
+				},
+				{
+					Size: 525,
+					Form: &split.Form{
+						StackName: stager.sliderStage.GetName(),
+					},
+				},
+			},
+		},
+	}
+}
+
+func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
+	return stager.buildStandardDiagramAndTreeSplitArea(stager.svgPlantStage.GetName(), 30)
+}
+
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
 	stager.splitStage.SetOrchestratorOnAfterUpdate[split.View]()
 
-	tabTitle := &split.Title{
-		Name: "Phylla (" + getPersistanceFile(stager) + ")",
+	if !stager.IsEmbedded() {
+		tabTitle := &split.Title{
+			Name: "Phylla (" + getPersistanceFile(stager) + ")",
+		}
+		tabTitle.Stage(stager.splitStage)
 	}
-	tabTitle.Stage(stager.splitStage)
 
 	plant := stager.GetCurrentPlant()
 	currentView := VIEW_PLANT_2D
@@ -198,58 +251,7 @@ func (stager *Stager) createViews() {
 		IsSizeInPixel:  true,
 		IsSelectedView: isView0Selected,
 		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				Name:             "Sidebar with both trees",
-				ShowNameInHeader: false,
-				IsAny:            true,
-				AsSplit: &split.AsSplit{
-					Name:          "as split",
-					IsSizeInPixel: true,
-					Direction:     split.Horizontal,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Size: 525,
-							AsSplit: &split.AsSplit{
-								Direction: split.Vertical,
-								AsSplitAreas: []*split.AsSplitArea{
-									{
-										Name:             "Libraries",
-										Size:             80,
-										ShowNameInHeader: false,
-										Tree: &split.Tree{
-											StackName: stager.treeStage2D.GetName(),
-										},
-									},
-									{
-										Size: 10,
-										Load: &split.Load{
-											StackName: stager.loadStage.GetName(),
-										},
-									},
-									{
-										Size: 10,
-										Button: &split.Button{
-											StackName: stager.buttonStage.GetName(),
-										},
-									},
-								},
-							},
-						},
-						{
-							IsAny: true,
-							Svg: &split.Svg{
-								StackName: stager.svgPlantStage.GetName(),
-							},
-						},
-					},
-				},
-			},
-			{
-				Size: 525,
-				Form: &split.Form{
-					StackName: stager.sliderStage.GetName(),
-				},
-			},
+			stager.BuildMainEditSplitArea(),
 		},
 	}
 	if isPlant2DChecked || isStool2DChecked || isClock2DChecked || isClockLegacy || isClock || isMirror || isTable || (!isVase2DChecked && !isTubeVase3DChecked && !isStool3DChecked && !isClock3DChecked) {

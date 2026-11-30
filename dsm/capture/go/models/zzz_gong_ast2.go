@@ -54,8 +54,8 @@ type GongModelUnmarshaller interface {
 
 type ModelUnmarshaller = GongModelUnmarshaller
 
-// ParseAstDirectory parses the stage file for this model inside dirPath
-func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
+// ParseAstOwnDirectory parses only this stage's own file (stage_capture.go) inside dirPath
+func (stage *Stage) ParseAstOwnDirectory(dirPath string, preserveOrder bool) error {
 	stageFilePath := filepath.Join(dirPath, "stage_capture.go")
 	if _, err := os.Stat(stageFilePath); os.IsNotExist(err) {
 		return nil
@@ -67,8 +67,8 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
 }
 
-// ParseAstDirectoryFiles parses the stage file for this model from an in-memory directory map
-func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+// ParseAstOwnDirectoryFiles parses only this stage's own file (stage_capture.go) from an in-memory directory map
+func (stage *Stage) ParseAstOwnDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
 	raw, ok := files["stage_capture.go"]
 	if !ok {
 		return nil
@@ -79,6 +79,308 @@ func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrde
 		return err
 	}
 	return stage.ParseAstFileFromAst(inFile, fset, preserveOrder)
+}
+
+// LoadExternalDataDirectory loads exported E__ instances from an upstream persistence data directory
+// and registers them on this stage (and matching sub-stages) as external cross-module references.
+func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string, alias string) error {
+	if alias == "" {
+		alias = gong_runtime.SanitizeModuleName(importPath)
+	}
+	tmpStage := NewStage("")
+	if err := tmpStage.ParseAstDirectory(dirPath, true); err != nil {
+		return err
+	}
+	_ = tmpStage
+	if tmpStage != nil && stage != nil {
+		for _, inst := range tmpStage.GetInstancesByOrder[*AnalysisNeed]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Concept]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ConceptShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Concern]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ConcernCompositionShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ConcernInputShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ConcernOutputShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ConcernShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ControlPointShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Deliverable]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeliverableCompositionShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeliverableConceptShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeliverableShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*DeliverableViewShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Diagram]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Library]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*LibraryShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Note]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NoteDeliverableShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NoteShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NoteStakeholderShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NoteTaskShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Requirement]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RequirementConceptShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RequirementConcernShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RequirementShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*RequirementViewShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Stakeholder]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StakeholderCompositionShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StakeholderConcernShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StakeholderShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*SupportLevel]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Tool]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*View]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ViewConceptShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ViewShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.RecomputeOrders()
+		stage.ResetMapStrings()
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectory parses the stage file(s) for this model and its coordinated sub-stages inside dirPath,
+// resolving any cross-module persistence data imports in topological order (enforcing Dataset DAG acyclicity).
+func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error {
+	nonDataPaths := map[string]bool{
+		"github.com/fullstack-lang/gong/dsm/capture/go/models": true,
+	}
+	extImports, err := gong_runtime.ResolveDataModuleImports(dirPath, nonDataPaths)
+	if err != nil {
+		return err
+	}
+	for _, ext := range extImports {
+		if errLoad := stage.LoadExternalDataDirectory(ext.Dir, ext.ImportPath, ext.Alias); errLoad != nil {
+			return errLoad
+		}
+	}
+	if err := stage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
+}
+
+// ParseAstDirectoryFiles parses the stage file(s) for this model and its sub-stages from an in-memory directory map
+func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrder bool) error {
+	if err := stage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+		return err
+	}
+	stage.SyncReverseInterfaces()
+	return nil
 }
 
 // ParseAstFile Parse pathToFile and stages all instances declared in the file (or directory)
@@ -126,14 +428,7 @@ func (stage *Stage) ParseAstString(blob string, preserveOrder bool) error {
 func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, preserveOrder bool) error {
 	gong_runtime.CheckModuleVersion(stage.GetProbeIF(), inFile)
 
-	identifierMap := make(map[string]any)
-
-	if stage != nil {
-		for _, instance := range stage.GetInstances() {
-			identifierMap[instance.GongGetIdentifier(stage)] = instance
-		}
-	}
-
+	importPathToFileAlias := make(map[string]string)
 	aliasToCanonical := make(map[string]string)
 	for _, imp := range inFile.Imports {
 		p := strings.Trim(imp.Path.Value, "\"`")
@@ -141,10 +436,890 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		if imp.Name != nil {
 			alias = imp.Name.Name
 		}
+		importPathToFileAlias[p] = alias
 		switch p {
 		case "github.com/fullstack-lang/gong/dsm/capture/go/models":
 			aliasToCanonical[alias] = "models"
 		}
+	}
+	_ = importPathToFileAlias
+
+	identifierMap := make(map[string]any)
+
+	if stage != nil {
+		for _, instance := range stage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage)] = instance
+			identifierMap[strings.Replace(instance.GongGetIdentifier(stage), "__models__", "__capture__", 1)] = instance
+			if expIdent := stage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+
+	for _, ev := range gong_runtime.ParseFileExportedVars(inFile) {
+		pkgAlias := ev.PkgAlias
+		if canonical, ok := aliasToCanonical[pkgAlias]; ok {
+			pkgAlias = canonical
+		} else if pkgAlias == "" || pkgAlias == "models" || pkgAlias == "capture" || len(inFile.Imports) == 0 {
+			pkgAlias = "models"
+		}
+		switch pkgAlias {
+		case "models":
+			switch ev.StructName {
+			case "AnalysisNeed":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.AnalysisNeedOrder {
+							stage.AnalysisNeedOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(AnalysisNeed)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Concept":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConceptOrder {
+							stage.ConceptOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Concept)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ConceptShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConceptShapeOrder {
+							stage.ConceptShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ConceptShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Concern":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConcernOrder {
+							stage.ConcernOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Concern)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ConcernCompositionShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConcernCompositionShapeOrder {
+							stage.ConcernCompositionShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ConcernCompositionShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ConcernInputShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConcernInputShapeOrder {
+							stage.ConcernInputShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ConcernInputShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ConcernOutputShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConcernOutputShapeOrder {
+							stage.ConcernOutputShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ConcernOutputShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ConcernShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ConcernShapeOrder {
+							stage.ConcernShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ConcernShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ControlPointShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ControlPointShapeOrder {
+							stage.ControlPointShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ControlPointShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Deliverable":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeliverableOrder {
+							stage.DeliverableOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Deliverable)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeliverableCompositionShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeliverableCompositionShapeOrder {
+							stage.DeliverableCompositionShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeliverableCompositionShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeliverableConceptShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeliverableConceptShapeOrder {
+							stage.DeliverableConceptShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeliverableConceptShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeliverableShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeliverableShapeOrder {
+							stage.DeliverableShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeliverableShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "DeliverableViewShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DeliverableViewShapeOrder {
+							stage.DeliverableViewShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(DeliverableViewShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Diagram":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.DiagramOrder {
+							stage.DiagramOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Diagram)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Library":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LibraryOrder {
+							stage.LibraryOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Library)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "LibraryShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.LibraryShapeOrder {
+							stage.LibraryShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(LibraryShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Note":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteOrder {
+							stage.NoteOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Note)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoteDeliverableShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteDeliverableShapeOrder {
+							stage.NoteDeliverableShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NoteDeliverableShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoteShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteShapeOrder {
+							stage.NoteShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NoteShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoteStakeholderShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteStakeholderShapeOrder {
+							stage.NoteStakeholderShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NoteStakeholderShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoteTaskShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteTaskShapeOrder {
+							stage.NoteTaskShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NoteTaskShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Requirement":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RequirementOrder {
+							stage.RequirementOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Requirement)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RequirementConceptShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RequirementConceptShapeOrder {
+							stage.RequirementConceptShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RequirementConceptShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RequirementConcernShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RequirementConcernShapeOrder {
+							stage.RequirementConcernShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RequirementConcernShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RequirementShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RequirementShapeOrder {
+							stage.RequirementShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RequirementShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "RequirementViewShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.RequirementViewShapeOrder {
+							stage.RequirementViewShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(RequirementViewShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Stakeholder":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StakeholderOrder {
+							stage.StakeholderOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Stakeholder)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StakeholderCompositionShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StakeholderCompositionShapeOrder {
+							stage.StakeholderCompositionShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StakeholderCompositionShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StakeholderConcernShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StakeholderConcernShapeOrder {
+							stage.StakeholderConcernShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StakeholderConcernShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StakeholderShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StakeholderShapeOrder {
+							stage.StakeholderShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StakeholderShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "SupportLevel":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SupportLevelOrder {
+							stage.SupportLevelOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(SupportLevel)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "Tool":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ToolOrder {
+							stage.ToolOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Tool)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "View":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ViewOrder {
+							stage.ViewOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(View)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ViewConceptShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ViewConceptShapeOrder {
+							stage.ViewConceptShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ViewConceptShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ViewShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ViewShapeOrder {
+							stage.ViewShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ViewShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		}
+	}
+
+	stagePreAllocated := func(localIdent string, expIdent string) bool {
+		preObj, exists := identifierMap[expIdent]
+		if !exists || preObj == nil {
+			return false
+		}
+		switch preInst := preObj.(type) {
+		case *AnalysisNeed:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Concept:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ConceptShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Concern:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ConcernCompositionShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ConcernInputShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ConcernOutputShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ConcernShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ControlPointShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Deliverable:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeliverableCompositionShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeliverableConceptShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeliverableShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *DeliverableViewShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Diagram:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Library:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *LibraryShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Note:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NoteDeliverableShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NoteShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NoteStakeholderShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NoteTaskShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Requirement:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RequirementConceptShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RequirementConcernShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RequirementShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *RequirementViewShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Stakeholder:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StakeholderCompositionShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StakeholderConcernShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StakeholderShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *SupportLevel:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Tool:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *View:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ViewConceptShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ViewShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		default:
+			_ = preInst
+			return false
+		}
+		if localIdent != "" {
+			identifierMap[localIdent] = preObj
+		}
+		return true
 	}
 
 	ast.Inspect(inFile, func(n ast.Node) bool {
@@ -157,6 +1332,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 1: Initialization ( := )
 			if node.Tok == token.DEFINE {
 				if ident, ok := node.Lhs[0].(*ast.Ident); ok {
+					if call, isCall := node.Rhs[0].(*ast.CallExpr); isCall {
+						if sel, isSel := call.Fun.(*ast.SelectorExpr); isSel && sel.Sel.Name == "Stage" {
+							if recvId, isId := sel.X.(*ast.Ident); isId {
+								if stagePreAllocated(ident.Name, recvId.Name) {
+									return false
+								}
+							}
+						}
+					}
+
 					var pkgAlias string
 					var typeName string
 					var instanceName string
@@ -185,7 +1370,7 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 
 					if canonical, ok := aliasToCanonical[pkgAlias]; ok {
 						pkgAlias = canonical
-					} else if pkgAlias == "" || pkgAlias == "models" || len(inFile.Imports) == 0 {
+					} else if pkgAlias == "" || pkgAlias == "models" || pkgAlias == "capture" || len(inFile.Imports) == 0 {
 						pkgAlias = "models"
 					}
 
@@ -273,8 +1458,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			// CASE 2: Assignment ( = )
 			if node.Tok == token.ASSIGN {
 				if selExpr, ok := node.Lhs[0].(*ast.SelectorExpr); ok {
-					if ident, ok := selExpr.X.(*ast.Ident); ok {
-						if instance, exists := identifierMap[ident.Name]; exists {
+					if lhsKey, isNil, okKey := gong_runtime.ExtractIdentOrSelector(selExpr.X); okKey && !isNil {
+						if instance, exists := identifierMap[lhsKey]; exists {
 							fieldName := selExpr.Sel.Name
 							rhs := node.Rhs[0]
 							switch inst := instance.(type) {
@@ -1482,6 +2667,11 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		case *ast.ExprStmt:
 			if call, ok := node.X.(*ast.CallExpr); ok {
 				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+					if sel.Sel.Name == "Stage" {
+						if recvId, ok := sel.X.(*ast.Ident); ok {
+							stagePreAllocated("", recvId.Name)
+						}
+					}
 					if sel.Sel.Name == "Unstage" {
 						if ident, ok := sel.X.(*ast.Ident); ok {
 							if instance, ok := identifierMap[ident.Name]; ok {
@@ -1514,6 +2704,9 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 		}
 		return true
 	})
+
+	stage.ResetMapStrings()
+	stage.SyncReverseInterfaces()
 
 	return nil
 }
@@ -1550,64 +2743,33 @@ func __gong__stageSetInit[P interface {
 	return instance
 }
 
-func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
-	if rIdent, ok := rhs.(*ast.Ident); ok {
-		if rIdent.Name == "nil" {
-			*targetPtr = nil
+func __gong__stageExportedInit[P interface {
+	StageVoid(S)
+	StagePreserveOrder(S, uint)
+}, S any](instance P, stage S, localIdent string, expIdent string, preserveOrder bool) {
+	if !preserveOrder {
+		instance.StageVoid(stage)
+		return
+	}
+	if localIdent != "" {
+		if order, err := __gong__extractMiddleUint(localIdent); err == nil {
+			instance.StagePreserveOrder(stage, order)
 			return
 		}
-		if target, ok := identifierMap[rIdent.Name]; ok {
-			if typedTarget, ok := target.(*T); ok {
-				*targetPtr = typedTarget
-			}
-		}
 	}
+	if order, err := __gong__extractMiddleUint(expIdent); err == nil {
+		instance.StagePreserveOrder(stage, order)
+		return
+	}
+	instance.StageVoid(stage)
+}
+
+func __gong__assignPointer[T any](targetPtr **T, rhs ast.Expr, identifierMap map[string]any) {
+	gong_runtime.UnmarshallPointer(targetPtr, rhs, identifierMap)
 }
 
 func __gong__assignSliceOfPointers[T any](slice *[]*T, rhs ast.Expr, identifierMap map[string]any) {
-	if call, ok := rhs.(*ast.CallExpr); ok {
-		funcName := ""
-		var isSlices bool
-		if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-			if ident, ok := sel.X.(*ast.Ident); ok && ident.Name == "slices" {
-				isSlices = true
-				funcName = sel.Sel.Name
-			}
-		} else if ident, ok := call.Fun.(*ast.Ident); ok {
-			funcName = ident.Name
-		}
-
-		if isSlices {
-			if funcName == "Delete" && len(call.Args) == 3 {
-				start := GongExtractInt(call.Args[1])
-				end := GongExtractInt(call.Args[2])
-				if end <= len(*slice) {
-					*slice = slices.Delete(*slice, start, end)
-				}
-			} else if funcName == "Insert" && len(call.Args) == 3 {
-				index := GongExtractInt(call.Args[1])
-				if index <= len(*slice) {
-					if rIdent, ok := call.Args[2].(*ast.Ident); ok {
-						if target, ok := identifierMap[rIdent.Name]; ok {
-							if typedTarget, ok := target.(*T); ok {
-								*slice = slices.Insert(*slice, index, typedTarget)
-							}
-						}
-					}
-				}
-			}
-		} else if funcName == "append" && len(call.Args) >= 2 {
-			for i := 1; i < len(call.Args); i++ {
-				if rIdent, ok := call.Args[i].(*ast.Ident); ok {
-					if target, ok := identifierMap[rIdent.Name]; ok {
-						if typedTarget, ok := target.(*T); ok {
-							*slice = append(*slice, typedTarget)
-						}
-					}
-				}
-			}
-		}
-	}
+	_ = gong_runtime.UnmarshallSliceOfPointers(slice, rhs, identifierMap)
 }
 
 // GongUnmarshallSliceOfPointers handles append, slices.Delete, and slices.Insert for slice fields
@@ -1624,6 +2786,22 @@ func GongUnmarshallPointer[T GongstructPtr](
 	valueExpr ast.Expr,
 	identifierMap map[string]GongstructIF) {
 	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallInterface handles assignment of a scalar interface field without reflect
+func GongUnmarshallInterface[T any, M any](
+	ptr *T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) {
+	gong_runtime.UnmarshallPointer(ptr, valueExpr, identifierMap)
+}
+
+// GongUnmarshallSliceOfInterfaces handles append, slices.Delete, slices.Insert, and composite literals for slice-of-interface fields
+func GongUnmarshallSliceOfInterfaces[T any, M any](
+	slice *[]T,
+	valueExpr ast.Expr,
+	identifierMap map[string]M) (err error) {
+	return gong_runtime.UnmarshallSliceOfPointers(slice, valueExpr, identifierMap)
 }
 
 // GongUnmarshallEnum handles assignment of enum fields (via SelectorExpr or String fallback)

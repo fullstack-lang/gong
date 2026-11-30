@@ -658,7 +658,6 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Start, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.Start.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.End, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.End.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumberOfYearsBetweenTicks = %d", diagramIdent, diagram.NumberOfYearsBetweenTicks))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsInDrawMode = %t", diagramIdent, diagram.IsInDrawMode))
 			for _, elem := range diagram.EvolutionDirectionShapes {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1727,42 +1726,166 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_scenario.go exposing StageScenario
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("scenario", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_scenario.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_scenario.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_scenario.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
+}
+
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_scenario.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
+}
+
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_scenario.go"] = true
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
 }
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
@@ -1770,20 +1893,51 @@ func (stage *Stage) GetDirStageFileName() string {
 	return "stage_scenario.go"
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_scenario.go and optionally go.mod), suitable for both native and WASM bridges.
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_scenario.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_scenario.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -1792,47 +1946,58 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_scenario.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
 // suitable for directory-based module persistence (exposing StageScenario).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_scenario.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
 	if stage != nil {
 		for _, actorstate := range __gong__sortStageSetInstances(stage.ActorStates, stage.ActorState_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(actorstate) {
+				continue
 			}
 			actorstateIdent := strings.Replace(actorstate.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorState{Name: %s}).Stage(stage)", actorstateIdent, __gong__toRawStringLiteral(actorstate.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(actorstate)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(actorstate)
+				stage.RecordKnownExport(expIdent, "ActorState", actorstate.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ActorState{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", actorstateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorState{Name: %s}).Stage(stage)", actorstateIdent, __gong__toRawStringLiteral(actorstate.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", actorstateIdent, __gong__toRawStringLiteral(actorstate.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", actorstateIdent, __gong__toRawStringLiteral(actorstate.Description)))
@@ -1848,19 +2013,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, actorstateshape := range __gong__sortStageSetInstances(stage.ActorStateShapes, stage.ActorStateShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(actorstateshape) {
+				continue
 			}
 			actorstateshapeIdent := strings.Replace(actorstateshape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorStateShape{Name: %s}).Stage(stage)", actorstateshapeIdent, __gong__toRawStringLiteral(actorstateshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(actorstateshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(actorstateshape)
+				stage.RecordKnownExport(expIdent, "ActorStateShape", actorstateshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ActorStateShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", actorstateshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorStateShape{Name: %s}).Stage(stage)", actorstateshapeIdent, __gong__toRawStringLiteral(actorstateshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", actorstateshapeIdent, __gong__toRawStringLiteral(actorstateshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", actorstateshapeIdent, actorstateshape.X))
@@ -1880,83 +2046,92 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", actorstateshapeIdent, __gong__toRawStringLiteral(actorstateshape.FontWeight)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", actorstateshapeIdent, __gong__toRawStringLiteral(actorstateshape.FontColor)))
 			if actorstateshape.ActorState != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(actorstateshape.ActorState); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(actorstateshape.ActorState)
+				} else {
+					targetIdent = strings.Replace(actorstateshape.ActorState.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(actorstateshape.ActorState.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorState = %s", actorstateshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, actorstatetransition := range __gong__sortStageSetInstances(stage.ActorStateTransitions, stage.ActorStateTransition_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(actorstatetransition) {
+				continue
 			}
 			actorstatetransitionIdent := strings.Replace(actorstatetransition.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorStateTransition{Name: %s}).Stage(stage)", actorstatetransitionIdent, __gong__toRawStringLiteral(actorstatetransition.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(actorstatetransition)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(actorstatetransition)
+				stage.RecordKnownExport(expIdent, "ActorStateTransition", actorstatetransition.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ActorStateTransition{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", actorstatetransitionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorStateTransition{Name: %s}).Stage(stage)", actorstatetransitionIdent, __gong__toRawStringLiteral(actorstatetransition.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", actorstatetransitionIdent, __gong__toRawStringLiteral(actorstatetransition.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", actorstatetransitionIdent, __gong__toRawStringLiteral(actorstatetransition.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", actorstatetransitionIdent, actorstatetransition.IsExpanded))
 			if actorstatetransition.StartState != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(actorstatetransition.StartState); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(actorstatetransition.StartState)
+				} else {
+					targetIdent = strings.Replace(actorstatetransition.StartState.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(actorstatetransition.StartState.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.StartState = %s", actorstatetransitionIdent, targetIdent))
 			}
 			if actorstatetransition.EndState != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(actorstatetransition.EndState); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(actorstatetransition.EndState)
+				} else {
+					targetIdent = strings.Replace(actorstatetransition.EndState.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(actorstatetransition.EndState.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EndState = %s", actorstatetransitionIdent, targetIdent))
 			}
 			for _, elem := range actorstatetransition.Justifications {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Justifications = append(%s.Justifications, %s)", actorstatetransitionIdent, actorstatetransitionIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, actorstatetransitionshape := range __gong__sortStageSetInstances(stage.ActorStateTransitionShapes, stage.ActorStateTransitionShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(actorstatetransitionshape) {
+				continue
 			}
 			actorstatetransitionshapeIdent := strings.Replace(actorstatetransitionshape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorStateTransitionShape{Name: %s}).Stage(stage)", actorstatetransitionshapeIdent, __gong__toRawStringLiteral(actorstatetransitionshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(actorstatetransitionshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(actorstatetransitionshape)
+				stage.RecordKnownExport(expIdent, "ActorStateTransitionShape", actorstatetransitionshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ActorStateTransitionShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", actorstatetransitionshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ActorStateTransitionShape{Name: %s}).Stage(stage)", actorstatetransitionshapeIdent, __gong__toRawStringLiteral(actorstatetransitionshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", actorstatetransitionshapeIdent, __gong__toRawStringLiteral(actorstatetransitionshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", actorstatetransitionshapeIdent, actorstatetransitionshape.X))
@@ -1976,62 +2151,70 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", actorstatetransitionshapeIdent, __gong__toRawStringLiteral(actorstatetransitionshape.FontWeight)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", actorstatetransitionshapeIdent, __gong__toRawStringLiteral(actorstatetransitionshape.FontColor)))
 			if actorstatetransitionshape.ActorStateTransition != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(actorstatetransitionshape.ActorStateTransition); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(actorstatetransitionshape.ActorStateTransition)
+				} else {
+					targetIdent = strings.Replace(actorstatetransitionshape.ActorStateTransition.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(actorstatetransitionshape.ActorStateTransition.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorStateTransition = %s", actorstatetransitionshapeIdent, targetIdent))
 			}
 			if actorstatetransitionshape.Start != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(actorstatetransitionshape.Start); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(actorstatetransitionshape.Start)
+				} else {
+					targetIdent = strings.Replace(actorstatetransitionshape.Start.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(actorstatetransitionshape.Start.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Start = %s", actorstatetransitionshapeIdent, targetIdent))
 			}
 			if actorstatetransitionshape.End != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(actorstatetransitionshape.End); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(actorstatetransitionshape.End)
+				} else {
+					targetIdent = strings.Replace(actorstatetransitionshape.End.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(actorstatetransitionshape.End.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.End = %s", actorstatetransitionshapeIdent, targetIdent))
 			}
 			for _, elem := range actorstatetransitionshape.ControlPointShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPointShapes = append(%s.ControlPointShapes, %s)", actorstatetransitionshapeIdent, actorstatetransitionshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, analysis := range __gong__sortStageSetInstances(stage.Analysiss, stage.Analysis_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(analysis) {
+				continue
 			}
 			analysisIdent := strings.Replace(analysis.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Analysis{Name: %s}).Stage(stage)", analysisIdent, __gong__toRawStringLiteral(analysis.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(analysis)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(analysis)
+				stage.RecordKnownExport(expIdent, "Analysis", analysis.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Analysis{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", analysisIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Analysis{Name: %s}).Stage(stage)", analysisIdent, __gong__toRawStringLiteral(analysis.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", analysisIdent, __gong__toRawStringLiteral(analysis.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", analysisIdent, __gong__toRawStringLiteral(analysis.Description)))
@@ -2042,62 +2225,79 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", analysisIdent, __gong__toRawStringLiteral(analysis.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", analysisIdent, analysis.IsExpanded))
 			for _, elem := range analysis.Scenarios {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Scenarios = append(%s.Scenarios, %s)", analysisIdent, analysisIdent, targetIdent))
 			}
 			for _, elem := range analysis.GroupUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GroupUse = append(%s.GroupUse, %s)", analysisIdent, analysisIdent, targetIdent))
 			}
 			for _, elem := range analysis.GeoObjectUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GeoObjectUse = append(%s.GeoObjectUse, %s)", analysisIdent, analysisIdent, targetIdent))
 			}
 			for _, elem := range analysis.MapUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.MapUse = append(%s.MapUse, %s)", analysisIdent, analysisIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, controlpointshape := range __gong__sortStageSetInstances(stage.ControlPointShapes, stage.ControlPointShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(controlpointshape) {
+				continue
 			}
 			controlpointshapeIdent := strings.Replace(controlpointshape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ControlPointShape{Name: %s}).Stage(stage)", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(controlpointshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(controlpointshape)
+				stage.RecordKnownExport(expIdent, "ControlPointShape", controlpointshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ControlPointShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", controlpointshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ControlPointShape{Name: %s}).Stage(stage)", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X_Relative = %f", controlpointshapeIdent, controlpointshape.X_Relative))
@@ -2107,19 +2307,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, diagram := range __gong__sortStageSetInstances(stage.Diagrams, stage.Diagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(diagram) {
+				continue
 			}
 			diagramIdent := strings.Replace(diagram.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Diagram{Name: %s}).Stage(stage)", diagramIdent, __gong__toRawStringLiteral(diagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(diagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(diagram)
+				stage.RecordKnownExport(expIdent, "Diagram", diagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Diagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", diagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Diagram{Name: %s}).Stage(stage)", diagramIdent, __gong__toRawStringLiteral(diagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", diagramIdent, __gong__toRawStringLiteral(diagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", diagramIdent, __gong__toRawStringLiteral(diagram.ComputedPrefix)))
@@ -2141,184 +2342,231 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.Start, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.Start.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.End, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.End.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.NumberOfYearsBetweenTicks = %d", diagramIdent, diagram.NumberOfYearsBetweenTicks))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsInDrawMode = %t", diagramIdent, diagram.IsInDrawMode))
 			for _, elem := range diagram.EvolutionDirectionShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EvolutionDirectionShapes = append(%s.EvolutionDirectionShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.EvolutionDirectionsWhoseNodeIsExpanded {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EvolutionDirectionsWhoseNodeIsExpanded = append(%s.EvolutionDirectionsWhoseNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ActorStateShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorStateShapes = append(%s.ActorStateShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ActorStatesWhoseNodeIsExpanded {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorStatesWhoseNodeIsExpanded = append(%s.ActorStatesWhoseNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ParameterShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParameterShapes = append(%s.ParameterShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ParametersWhoseNodeIsExpanded {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParametersWhoseNodeIsExpanded = append(%s.ParametersWhoseNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ScenarioParameterShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ScenarioParameterShapes = append(%s.ScenarioParameterShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ParametersAggregatesWhoseNodeIsExpanded {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParametersAggregatesWhoseNodeIsExpanded = append(%s.ParametersAggregatesWhoseNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ActorStateTransitionShapes {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorStateTransitionShapes = append(%s.ActorStateTransitionShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.ActorStateTransitionsWhoseNodeIsExpanded {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorStateTransitionsWhoseNodeIsExpanded = append(%s.ActorStateTransitionsWhoseNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, document := range __gong__sortStageSetInstances(stage.Documents, stage.Document_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(document) {
+				continue
 			}
 			documentIdent := strings.Replace(document.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Document{Name: %s}).Stage(stage)", documentIdent, __gong__toRawStringLiteral(document.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(document)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(document)
+				stage.RecordKnownExport(expIdent, "Document", document.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Document{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", documentIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Document{Name: %s}).Stage(stage)", documentIdent, __gong__toRawStringLiteral(document.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", documentIdent, __gong__toRawStringLiteral(document.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", documentIdent, __gong__toRawStringLiteral(document.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", documentIdent, document.IsExpanded))
 			for _, elem := range document.GeoObjectUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GeoObjectUse = append(%s.GeoObjectUse, %s)", documentIdent, documentIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, documentuse := range __gong__sortStageSetInstances(stage.DocumentUses, stage.DocumentUse_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(documentuse) {
+				continue
 			}
 			documentuseIdent := strings.Replace(documentuse.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.DocumentUse{Name: %s}).Stage(stage)", documentuseIdent, __gong__toRawStringLiteral(documentuse.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(documentuse)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(documentuse)
+				stage.RecordKnownExport(expIdent, "DocumentUse", documentuse.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.DocumentUse{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", documentuseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.DocumentUse{Name: %s}).Stage(stage)", documentuseIdent, __gong__toRawStringLiteral(documentuse.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", documentuseIdent, __gong__toRawStringLiteral(documentuse.Name)))
 			if documentuse.Document != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(documentuse.Document); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(documentuse.Document)
+				} else {
+					targetIdent = strings.Replace(documentuse.Document.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(documentuse.Document.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Document = %s", documentuseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, evolutiondirection := range __gong__sortStageSetInstances(stage.EvolutionDirections, stage.EvolutionDirection_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(evolutiondirection) {
+				continue
 			}
 			evolutiondirectionIdent := strings.Replace(evolutiondirection.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.EvolutionDirection{Name: %s}).Stage(stage)", evolutiondirectionIdent, __gong__toRawStringLiteral(evolutiondirection.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(evolutiondirection)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(evolutiondirection)
+				stage.RecordKnownExport(expIdent, "EvolutionDirection", evolutiondirection.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.EvolutionDirection{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", evolutiondirectionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.EvolutionDirection{Name: %s}).Stage(stage)", evolutiondirectionIdent, __gong__toRawStringLiteral(evolutiondirection.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", evolutiondirectionIdent, __gong__toRawStringLiteral(evolutiondirection.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", evolutiondirectionIdent, __gong__toRawStringLiteral(evolutiondirection.Description)))
@@ -2328,19 +2576,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, evolutiondirectionshape := range __gong__sortStageSetInstances(stage.EvolutionDirectionShapes, stage.EvolutionDirectionShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(evolutiondirectionshape) {
+				continue
 			}
 			evolutiondirectionshapeIdent := strings.Replace(evolutiondirectionshape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.EvolutionDirectionShape{Name: %s}).Stage(stage)", evolutiondirectionshapeIdent, __gong__toRawStringLiteral(evolutiondirectionshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(evolutiondirectionshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(evolutiondirectionshape)
+				stage.RecordKnownExport(expIdent, "EvolutionDirectionShape", evolutiondirectionshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.EvolutionDirectionShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", evolutiondirectionshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.EvolutionDirectionShape{Name: %s}).Stage(stage)", evolutiondirectionshapeIdent, __gong__toRawStringLiteral(evolutiondirectionshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", evolutiondirectionshapeIdent, __gong__toRawStringLiteral(evolutiondirectionshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", evolutiondirectionshapeIdent, evolutiondirectionshape.X))
@@ -2360,51 +2609,54 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", evolutiondirectionshapeIdent, __gong__toRawStringLiteral(evolutiondirectionshape.FontWeight)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", evolutiondirectionshapeIdent, __gong__toRawStringLiteral(evolutiondirectionshape.FontColor)))
 			if evolutiondirectionshape.EvolutionDirection != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(evolutiondirectionshape.EvolutionDirection); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(evolutiondirectionshape.EvolutionDirection)
+				} else {
+					targetIdent = strings.Replace(evolutiondirectionshape.EvolutionDirection.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(evolutiondirectionshape.EvolutionDirection.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EvolutionDirection = %s", evolutiondirectionshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, foo := range __gong__sortStageSetInstances(stage.Foos, stage.Foo_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(foo) {
+				continue
 			}
 			fooIdent := strings.Replace(foo.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Foo{Name: %s}).Stage(stage)", fooIdent, __gong__toRawStringLiteral(foo.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(foo)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(foo)
+				stage.RecordKnownExport(expIdent, "Foo", foo.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Foo{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", fooIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Foo{Name: %s}).Stage(stage)", fooIdent, __gong__toRawStringLiteral(foo.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", fooIdent, __gong__toRawStringLiteral(foo.Name)))
 		}
 	}
 	if stage != nil {
 		for _, geoobject := range __gong__sortStageSetInstances(stage.GeoObjects, stage.GeoObject_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(geoobject) {
+				continue
 			}
 			geoobjectIdent := strings.Replace(geoobject.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.GeoObject{Name: %s}).Stage(stage)", geoobjectIdent, __gong__toRawStringLiteral(geoobject.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(geoobject)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(geoobject)
+				stage.RecordKnownExport(expIdent, "GeoObject", geoobject.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.GeoObject{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", geoobjectIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.GeoObject{Name: %s}).Stage(stage)", geoobjectIdent, __gong__toRawStringLiteral(geoobject.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", geoobjectIdent, __gong__toRawStringLiteral(geoobject.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", geoobjectIdent, __gong__toRawStringLiteral(geoobject.ComputedPrefix)))
@@ -2413,108 +2665,118 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, geoobjectuse := range __gong__sortStageSetInstances(stage.GeoObjectUses, stage.GeoObjectUse_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(geoobjectuse) {
+				continue
 			}
 			geoobjectuseIdent := strings.Replace(geoobjectuse.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.GeoObjectUse{Name: %s}).Stage(stage)", geoobjectuseIdent, __gong__toRawStringLiteral(geoobjectuse.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(geoobjectuse)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(geoobjectuse)
+				stage.RecordKnownExport(expIdent, "GeoObjectUse", geoobjectuse.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.GeoObjectUse{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", geoobjectuseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.GeoObjectUse{Name: %s}).Stage(stage)", geoobjectuseIdent, __gong__toRawStringLiteral(geoobjectuse.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", geoobjectuseIdent, __gong__toRawStringLiteral(geoobjectuse.Name)))
 			if geoobjectuse.GeoObject != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(geoobjectuse.GeoObject); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(geoobjectuse.GeoObject)
+				} else {
+					targetIdent = strings.Replace(geoobjectuse.GeoObject.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(geoobjectuse.GeoObject.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GeoObject = %s", geoobjectuseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, group := range __gong__sortStageSetInstances(stage.Groups, stage.Group_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(group) {
+				continue
 			}
 			groupIdent := strings.Replace(group.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Group{Name: %s}).Stage(stage)", groupIdent, __gong__toRawStringLiteral(group.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(group)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(group)
+				stage.RecordKnownExport(expIdent, "Group", group.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Group{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", groupIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Group{Name: %s}).Stage(stage)", groupIdent, __gong__toRawStringLiteral(group.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", groupIdent, __gong__toRawStringLiteral(group.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", groupIdent, __gong__toRawStringLiteral(group.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", groupIdent, group.IsExpanded))
 			for _, elem := range group.UserUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.UserUse = append(%s.UserUse, %s)", groupIdent, groupIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, groupuse := range __gong__sortStageSetInstances(stage.GroupUses, stage.GroupUse_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(groupuse) {
+				continue
 			}
 			groupuseIdent := strings.Replace(groupuse.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.GroupUse{Name: %s}).Stage(stage)", groupuseIdent, __gong__toRawStringLiteral(groupuse.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(groupuse)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(groupuse)
+				stage.RecordKnownExport(expIdent, "GroupUse", groupuse.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.GroupUse{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", groupuseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.GroupUse{Name: %s}).Stage(stage)", groupuseIdent, __gong__toRawStringLiteral(groupuse.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", groupuseIdent, __gong__toRawStringLiteral(groupuse.Name)))
 			if groupuse.Group != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(groupuse.Group); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(groupuse.Group)
+				} else {
+					targetIdent = strings.Replace(groupuse.Group.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(groupuse.Group.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Group = %s", groupuseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, library := range __gong__sortStageSetInstances(stage.Librarys, stage.Library_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(library) {
+				continue
 			}
 			libraryIdent := strings.Replace(library.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(library)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(library)
+				stage.RecordKnownExport(expIdent, "Library", library.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Library{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", libraryIdent, __gong__toRawStringLiteral(library.Description)))
@@ -2527,52 +2789,65 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpandedTmp = %t", libraryIdent, library.IsExpandedTmp))
 			for _, elem := range library.Analyses {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Analyses = append(%s.Analyses, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.SubLibraries {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibraries = append(%s.SubLibraries, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.SubLibrariesWhoseNodeIsExpanded {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibrariesWhoseNodeIsExpanded = append(%s.SubLibrariesWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, mapobject := range __gong__sortStageSetInstances(stage.MapObjects, stage.MapObject_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(mapobject) {
+				continue
 			}
 			mapobjectIdent := strings.Replace(mapobject.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.MapObject{Name: %s}).Stage(stage)", mapobjectIdent, __gong__toRawStringLiteral(mapobject.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(mapobject)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(mapobject)
+				stage.RecordKnownExport(expIdent, "MapObject", mapobject.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.MapObject{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", mapobjectIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.MapObject{Name: %s}).Stage(stage)", mapobjectIdent, __gong__toRawStringLiteral(mapobject.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mapobjectIdent, __gong__toRawStringLiteral(mapobject.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", mapobjectIdent, __gong__toRawStringLiteral(mapobject.ComputedPrefix)))
@@ -2581,48 +2856,51 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, mapobjectuse := range __gong__sortStageSetInstances(stage.MapObjectUses, stage.MapObjectUse_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(mapobjectuse) {
+				continue
 			}
 			mapobjectuseIdent := strings.Replace(mapobjectuse.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.MapObjectUse{Name: %s}).Stage(stage)", mapobjectuseIdent, __gong__toRawStringLiteral(mapobjectuse.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(mapobjectuse)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(mapobjectuse)
+				stage.RecordKnownExport(expIdent, "MapObjectUse", mapobjectuse.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.MapObjectUse{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", mapobjectuseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.MapObjectUse{Name: %s}).Stage(stage)", mapobjectuseIdent, __gong__toRawStringLiteral(mapobjectuse.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mapobjectuseIdent, __gong__toRawStringLiteral(mapobjectuse.Name)))
 			if mapobjectuse.Map != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(mapobjectuse.Map); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(mapobjectuse.Map)
+				} else {
+					targetIdent = strings.Replace(mapobjectuse.Map.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(mapobjectuse.Map.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Map = %s", mapobjectuseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, parameter := range __gong__sortStageSetInstances(stage.Parameters, stage.Parameter_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parameter) {
+				continue
 			}
 			parameterIdent := strings.Replace(parameter.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Parameter{Name: %s}).Stage(stage)", parameterIdent, __gong__toRawStringLiteral(parameter.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parameter)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parameter)
+				stage.RecordKnownExport(expIdent, "Parameter", parameter.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Parameter{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parameterIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Parameter{Name: %s}).Stage(stage)", parameterIdent, __gong__toRawStringLiteral(parameter.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parameterIdent, __gong__toRawStringLiteral(parameter.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", parameterIdent, __gong__toRawStringLiteral(parameter.Description)))
@@ -2634,112 +2912,132 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", parameterIdent, __gong__toRawStringLiteral(parameter.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", parameterIdent, parameter.IsExpanded))
 			for _, elem := range parameter.GroupUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GroupUse = append(%s.GroupUse, %s)", parameterIdent, parameterIdent, targetIdent))
 			}
 			for _, elem := range parameter.DocumentUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DocumentUse = append(%s.DocumentUse, %s)", parameterIdent, parameterIdent, targetIdent))
 			}
 			for _, elem := range parameter.GeoObjectUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GeoObjectUse = append(%s.GeoObjectUse, %s)", parameterIdent, parameterIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, parametercategory := range __gong__sortStageSetInstances(stage.ParameterCategorys, stage.ParameterCategory_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parametercategory) {
+				continue
 			}
 			parametercategoryIdent := strings.Replace(parametercategory.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParameterCategory{Name: %s}).Stage(stage)", parametercategoryIdent, __gong__toRawStringLiteral(parametercategory.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parametercategory)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parametercategory)
+				stage.RecordKnownExport(expIdent, "ParameterCategory", parametercategory.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ParameterCategory{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parametercategoryIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParameterCategory{Name: %s}).Stage(stage)", parametercategoryIdent, __gong__toRawStringLiteral(parametercategory.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parametercategoryIdent, __gong__toRawStringLiteral(parametercategory.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", parametercategoryIdent, __gong__toRawStringLiteral(parametercategory.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", parametercategoryIdent, parametercategory.IsExpanded))
 			for _, elem := range parametercategory.ParameterUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParameterUse = append(%s.ParameterUse, %s)", parametercategoryIdent, parametercategoryIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, parametercategoryuse := range __gong__sortStageSetInstances(stage.ParameterCategoryUses, stage.ParameterCategoryUse_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parametercategoryuse) {
+				continue
 			}
 			parametercategoryuseIdent := strings.Replace(parametercategoryuse.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParameterCategoryUse{Name: %s}).Stage(stage)", parametercategoryuseIdent, __gong__toRawStringLiteral(parametercategoryuse.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parametercategoryuse)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parametercategoryuse)
+				stage.RecordKnownExport(expIdent, "ParameterCategoryUse", parametercategoryuse.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ParameterCategoryUse{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parametercategoryuseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParameterCategoryUse{Name: %s}).Stage(stage)", parametercategoryuseIdent, __gong__toRawStringLiteral(parametercategoryuse.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parametercategoryuseIdent, __gong__toRawStringLiteral(parametercategoryuse.Name)))
 			if parametercategoryuse.ParameterCategory != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(parametercategoryuse.ParameterCategory); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(parametercategoryuse.ParameterCategory)
+				} else {
+					targetIdent = strings.Replace(parametercategoryuse.ParameterCategory.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(parametercategoryuse.ParameterCategory.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParameterCategory = %s", parametercategoryuseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, parametershape := range __gong__sortStageSetInstances(stage.ParameterShapes, stage.ParameterShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parametershape) {
+				continue
 			}
 			parametershapeIdent := strings.Replace(parametershape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParameterShape{Name: %s}).Stage(stage)", parametershapeIdent, __gong__toRawStringLiteral(parametershape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parametershape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parametershape)
+				stage.RecordKnownExport(expIdent, "ParameterShape", parametershape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ParameterShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parametershapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParameterShape{Name: %s}).Stage(stage)", parametershapeIdent, __gong__toRawStringLiteral(parametershape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parametershapeIdent, __gong__toRawStringLiteral(parametershape.Name)))
 			if parametershape.Direction.ToCodeString() != "" {
@@ -2765,32 +3063,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", parametershapeIdent, __gong__toRawStringLiteral(parametershape.FontWeight)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", parametershapeIdent, __gong__toRawStringLiteral(parametershape.FontColor)))
 			if parametershape.Parameter != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(parametershape.Parameter); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(parametershape.Parameter)
+				} else {
+					targetIdent = strings.Replace(parametershape.Parameter.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(parametershape.Parameter.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Parameter = %s", parametershapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, parametersaggregate := range __gong__sortStageSetInstances(stage.ParametersAggregates, stage.ParametersAggregate_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parametersaggregate) {
+				continue
 			}
 			parametersaggregateIdent := strings.Replace(parametersaggregate.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParametersAggregate{Name: %s}).Stage(stage)", parametersaggregateIdent, __gong__toRawStringLiteral(parametersaggregate.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parametersaggregate)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parametersaggregate)
+				stage.RecordKnownExport(expIdent, "ParametersAggregate", parametersaggregate.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ParametersAggregate{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parametersaggregateIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParametersAggregate{Name: %s}).Stage(stage)", parametersaggregateIdent, __gong__toRawStringLiteral(parametersaggregate.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parametersaggregateIdent, __gong__toRawStringLiteral(parametersaggregate.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Tag = %s", parametersaggregateIdent, __gong__toRawStringLiteral(parametersaggregate.Tag)))
@@ -2798,32 +3098,37 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", parametersaggregateIdent, __gong__toRawStringLiteral(parametersaggregate.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", parametersaggregateIdent, parametersaggregate.IsExpanded))
 			for _, elem := range parametersaggregate.Parameters {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Parameters = append(%s.Parameters, %s)", parametersaggregateIdent, parametersaggregateIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, parametersaggregateshape := range __gong__sortStageSetInstances(stage.ParametersAggregateShapes, stage.ParametersAggregateShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parametersaggregateshape) {
+				continue
 			}
 			parametersaggregateshapeIdent := strings.Replace(parametersaggregateshape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParametersAggregateShape{Name: %s}).Stage(stage)", parametersaggregateshapeIdent, __gong__toRawStringLiteral(parametersaggregateshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parametersaggregateshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parametersaggregateshape)
+				stage.RecordKnownExport(expIdent, "ParametersAggregateShape", parametersaggregateshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.ParametersAggregateShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parametersaggregateshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.ParametersAggregateShape{Name: %s}).Stage(stage)", parametersaggregateshapeIdent, __gong__toRawStringLiteral(parametersaggregateshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parametersaggregateshapeIdent, __gong__toRawStringLiteral(parametersaggregateshape.Name)))
 			if parametersaggregateshape.Direction.ToCodeString() != "" {
@@ -2848,32 +3153,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", parametersaggregateshapeIdent, __gong__toRawStringLiteral(parametersaggregateshape.FontWeight)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", parametersaggregateshapeIdent, __gong__toRawStringLiteral(parametersaggregateshape.FontColor)))
 			if parametersaggregateshape.ScenarioParameter != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(parametersaggregateshape.ScenarioParameter); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(parametersaggregateshape.ScenarioParameter)
+				} else {
+					targetIdent = strings.Replace(parametersaggregateshape.ScenarioParameter.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(parametersaggregateshape.ScenarioParameter.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ScenarioParameter = %s", parametersaggregateshapeIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, position := range __gong__sortStageSetInstances(stage.Positions, stage.Position_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(position) {
+				continue
 			}
 			positionIdent := strings.Replace(position.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Position{Name: %s}).Stage(stage)", positionIdent, __gong__toRawStringLiteral(position.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(position)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(position)
+				stage.RecordKnownExport(expIdent, "Position", position.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Position{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", positionIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Position{Name: %s}).Stage(stage)", positionIdent, __gong__toRawStringLiteral(position.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", positionIdent, __gong__toRawStringLiteral(position.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Date, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", positionIdent, position.Date.String()))
@@ -2884,60 +3191,70 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, repository := range __gong__sortStageSetInstances(stage.Repositorys, stage.Repository_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(repository) {
+				continue
 			}
 			repositoryIdent := strings.Replace(repository.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Repository{Name: %s}).Stage(stage)", repositoryIdent, __gong__toRawStringLiteral(repository.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(repository)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(repository)
+				stage.RecordKnownExport(expIdent, "Repository", repository.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Repository{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", repositoryIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Repository{Name: %s}).Stage(stage)", repositoryIdent, __gong__toRawStringLiteral(repository.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", repositoryIdent, __gong__toRawStringLiteral(repository.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", repositoryIdent, __gong__toRawStringLiteral(repository.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", repositoryIdent, repository.IsExpanded))
 			for _, elem := range repository.ParameterUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParameterUse = append(%s.ParameterUse, %s)", repositoryIdent, repositoryIdent, targetIdent))
 			}
 			for _, elem := range repository.GroupUse {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.GroupUse = append(%s.GroupUse, %s)", repositoryIdent, repositoryIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, scenario := range __gong__sortStageSetInstances(stage.Scenarios, stage.Scenario_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(scenario) {
+				continue
 			}
 			scenarioIdent := strings.Replace(scenario.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Scenario{Name: %s}).Stage(stage)", scenarioIdent, __gong__toRawStringLiteral(scenario.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(scenario)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(scenario)
+				stage.RecordKnownExport(expIdent, "Scenario", scenario.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Scenario{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", scenarioIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Scenario{Name: %s}).Stage(stage)", scenarioIdent, __gong__toRawStringLiteral(scenario.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", scenarioIdent, __gong__toRawStringLiteral(scenario.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", scenarioIdent, __gong__toRawStringLiteral(scenario.Description)))
@@ -2950,82 +3267,107 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", scenarioIdent, __gong__toRawStringLiteral(scenario.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", scenarioIdent, scenario.IsExpanded))
 			for _, elem := range scenario.Diagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Diagrams = append(%s.Diagrams, %s)", scenarioIdent, scenarioIdent, targetIdent))
 			}
 			for _, elem := range scenario.ActorStates {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorStates = append(%s.ActorStates, %s)", scenarioIdent, scenarioIdent, targetIdent))
 			}
 			for _, elem := range scenario.ActorStateTransitions {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ActorStateTransitions = append(%s.ActorStateTransitions, %s)", scenarioIdent, scenarioIdent, targetIdent))
 			}
 			for _, elem := range scenario.EvolutionDirections {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.EvolutionDirections = append(%s.EvolutionDirections, %s)", scenarioIdent, scenarioIdent, targetIdent))
 			}
 			for _, elem := range scenario.Parameters {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Parameters = append(%s.Parameters, %s)", scenarioIdent, scenarioIdent, targetIdent))
 			}
 			for _, elem := range scenario.ParametersAggretates {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParametersAggretates = append(%s.ParametersAggretates, %s)", scenarioIdent, scenarioIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, user := range __gong__sortStageSetInstances(stage.Users, stage.User_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(user) {
+				continue
 			}
 			userIdent := strings.Replace(user.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.User{Name: %s}).Stage(stage)", userIdent, __gong__toRawStringLiteral(user.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(user)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(user)
+				stage.RecordKnownExport(expIdent, "User", user.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.User{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", userIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.User{Name: %s}).Stage(stage)", userIdent, __gong__toRawStringLiteral(user.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", userIdent, __gong__toRawStringLiteral(user.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", userIdent, __gong__toRawStringLiteral(user.ComputedPrefix)))
@@ -3034,113 +3376,166 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, useruse := range __gong__sortStageSetInstances(stage.UserUses, stage.UserUse_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(useruse) {
+				continue
 			}
 			useruseIdent := strings.Replace(useruse.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.UserUse{Name: %s}).Stage(stage)", useruseIdent, __gong__toRawStringLiteral(useruse.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(useruse)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(useruse)
+				stage.RecordKnownExport(expIdent, "UserUse", useruse.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.UserUse{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", useruseIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.UserUse{Name: %s}).Stage(stage)", useruseIdent, __gong__toRawStringLiteral(useruse.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", useruseIdent, __gong__toRawStringLiteral(useruse.Name)))
 			if useruse.User != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(useruse.User); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(useruse.User)
+				} else {
+					targetIdent = strings.Replace(useruse.User.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(useruse.User.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.User = %s", useruseIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, workspace := range __gong__sortStageSetInstances(stage.Workspaces, stage.Workspace_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(workspace) {
+				continue
 			}
 			workspaceIdent := strings.Replace(workspace.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Workspace{Name: %s}).Stage(stage)", workspaceIdent, __gong__toRawStringLiteral(workspace.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(workspace)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(workspace)
+				stage.RecordKnownExport(expIdent, "Workspace", workspace.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &scenario.Workspace{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", workspaceIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&scenario.Workspace{Name: %s}).Stage(stage)", workspaceIdent, __gong__toRawStringLiteral(workspace.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", workspaceIdent, __gong__toRawStringLiteral(workspace.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", workspaceIdent, __gong__toRawStringLiteral(workspace.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", workspaceIdent, workspace.IsExpanded))
 			if workspace.SelectedDiagram != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(workspace.SelectedDiagram); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(workspace.SelectedDiagram)
+				} else {
+					targetIdent = strings.Replace(workspace.SelectedDiagram.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(workspace.SelectedDiagram.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SelectedDiagram = %s", workspaceIdent, targetIdent))
 			}
 			if workspace.Default_EvolutionDirectionShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(workspace.Default_EvolutionDirectionShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(workspace.Default_EvolutionDirectionShape)
+				} else {
+					targetIdent = strings.Replace(workspace.Default_EvolutionDirectionShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(workspace.Default_EvolutionDirectionShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Default_EvolutionDirectionShape = %s", workspaceIdent, targetIdent))
 			}
 			if workspace.Default_ParameterShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(workspace.Default_ParameterShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(workspace.Default_ParameterShape)
+				} else {
+					targetIdent = strings.Replace(workspace.Default_ParameterShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(workspace.Default_ParameterShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Default_ParameterShape = %s", workspaceIdent, targetIdent))
 			}
 			if workspace.Default_ScenarioParameterShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(workspace.Default_ScenarioParameterShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(workspace.Default_ScenarioParameterShape)
+				} else {
+					targetIdent = strings.Replace(workspace.Default_ScenarioParameterShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(workspace.Default_ScenarioParameterShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Default_ScenarioParameterShape = %s", workspaceIdent, targetIdent))
 			}
 			if workspace.Default_ActorStateShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(workspace.Default_ActorStateShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(workspace.Default_ActorStateShape)
+				} else {
+					targetIdent = strings.Replace(workspace.Default_ActorStateShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(workspace.Default_ActorStateShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Default_ActorStateShape = %s", workspaceIdent, targetIdent))
 			}
 			if workspace.Default_ActorStateTransitionShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(workspace.Default_ActorStateTransitionShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(workspace.Default_ActorStateTransitionShape)
+				} else {
+					targetIdent = strings.Replace(workspace.Default_ActorStateTransitionShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				}
-				targetIdent := strings.Replace(workspace.Default_ActorStateTransitionShape.GongGetIdentifier(stage), "__models__", "__scenario__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Default_ActorStateTransitionShape = %s", workspaceIdent, targetIdent))
 			}
 		}
+	}
+	validLocalStructs := map[string]bool{"ActorState": true, "ActorStateShape": true, "ActorStateTransition": true, "ActorStateTransitionShape": true, "Analysis": true, "ControlPointShape": true, "Diagram": true, "Document": true, "DocumentUse": true, "EvolutionDirection": true, "EvolutionDirectionShape": true, "Foo": true, "GeoObject": true, "GeoObjectUse": true, "Group": true, "GroupUse": true, "Library": true, "MapObject": true, "MapObjectUse": true, "Parameter": true, "ParameterCategory": true, "ParameterCategoryUse": true, "ParameterShape": true, "ParametersAggregate": true, "ParametersAggregateShape": true, "Position": true, "Repository": true, "Scenario": true, "User": true, "UserUse": true, "Workspace": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *scenario.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -3168,7 +3563,7 @@ import (
 	"slices"
 	"time"
 
-	scenario "github.com/fullstack-lang/gong/dsm/scenario/go/models"%s
+	scenario "github.com/fullstack-lang/gong/dsm/scenario/go/models"%s%s
 )
 
 var (
@@ -3176,7 +3571,7 @@ var (
 	_ = slices.Index[[]int, int]
 
 	_ *scenario.Stage
-)%s
+)%s%s
 
 // StageScenario stages objects into stage
 func StageScenario(stage *scenario.Stage) {
@@ -3191,11 +3586,11 @@ func StageScenario(stage *scenario.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods

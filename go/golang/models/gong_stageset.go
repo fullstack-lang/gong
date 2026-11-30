@@ -541,6 +541,7 @@ type ResolvedSubStages struct {
 	SubStageFields                      string
 	NewSubStageStatements               string
 	CommitStatements                    string
+	AfterCommitStatements               string
 	CheckoutStatements                  string
 	ResetStatements                     string
 	CleanStatements                     string
@@ -704,6 +705,7 @@ func ResolveSubStages(
 	}
 
 	var commitStatements strings.Builder
+	var afterCommitStatements strings.Builder
 	var checkoutStatements strings.Builder
 	var resetStatements strings.Builder
 	var cleanStatements strings.Builder
@@ -718,6 +720,7 @@ func ResolveSubStages(
 	for _, f := range orderedFields {
 		if !f.IsLocal {
 			commitStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCommitOnce(map[any]bool) }); ok {\n\t\t\tcs.GongCommitOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Commit()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
+			afterCommitStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {\n\t\t\tcs.GongAfterCommitOnce(visited)\n\t\t}\n\t}\n", f.Name, f.Name))
 			checkoutStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCheckoutOnce(map[any]bool) }); ok {\n\t\t\tcs.GongCheckoutOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Checkout()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
 			resetStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongResetOnce(map[any]bool) }); ok {\n\t\t\tcs.GongResetOnce(visited)\n\t\t} else {\n\t\t\tstage.%s.Reset()\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
 			cleanStatements.WriteString(fmt.Sprintf("\tif stage.%s != nil {\n\t\tif cs, ok := any(stage.%s).(interface{ GongCleanOnce(map[any]bool) bool }); ok {\n\t\t\tmodified = cs.GongCleanOnce(visited) || modified\n\t\t} else {\n\t\t\tmodified = stage.%s.Clean() || modified\n\t\t}\n\t}\n", f.Name, f.Name, f.Name))
@@ -1722,6 +1725,7 @@ func ResolveSubStages(
 		SubStageFields:                      subStageFields.String(),
 		NewSubStageStatements:               newSubStageStatements.String(),
 		CommitStatements:                    commitStatements.String(),
+		AfterCommitStatements:               afterCommitStatements.String(),
 		CheckoutStatements:                  checkoutStatements.String(),
 		ResetStatements:                     resetStatements.String(),
 		CleanStatements:                     cleanStatements.String(),

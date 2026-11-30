@@ -856,6 +856,7 @@ func CodeGeneratorModelGong(
 		"{{SubStageFields}}", resolved.SubStageFields,
 		"{{NewSubStageStatements}}", resolved.NewSubStageStatements,
 		"{{SubStageCommitStatements}}", resolved.CommitStatements,
+		"{{SubStageAfterCommitStatements}}", resolved.AfterCommitStatements,
 		"{{SubStageCheckoutStatements}}", resolved.CheckoutStatements,
 		"{{SubStageResetStatements}}", resolved.ResetStatements,
 		"{{SubStageComputeInstancesNbStatements}}", resolved.ComputeInstancesNbStatements,

@@ -54,27 +54,48 @@ func NewStager(
 	stage *Stage,
 	probeForm ProbeIF,
 ) (stager *Stager) {
+	return newStager(r, stage, probeForm, false)
+}
+
+func NewEmbeddedStager(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+) (stager *Stager) {
+	return newStager(r, stage, probeForm, true)
+}
+
+func newStager(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+	embedded bool,
+) (stager *Stager) {
 
 	stager = new(Stager)
 
 	stager.stage = stage
-	stager.probeForm = probeForm
+	stager.SetEmbedded(embedded)
 	stager.map_Element_Diagrams = make(map[AbstractType][]*Diagram)
 
-	// enable delta mode on the stage
-	// so that changes are tracked and undo/redo are possible
-	stage.SetDeltaMode(true)
+	if embedded {
+		stager.probeForm = stager.WrapEmbeddedProbe(probeForm)
+	} else {
+		stager.probeForm = probeForm
+		// enable delta mode on the stage
+		// so that changes are tracked and undo/redo are possible
+		stage.SetDeltaMode(true)
+	}
 
-	// the root split name is "" by convention. Is is the same for all gong applications
-	// that do not develop their specific angular component
-	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
-	stager.treeStage = tree_stack.NewStack(r, "", "", "", "", true, true).Stage
-	stager.ssgStage = ssg_stack.NewLevel1Stack("", "", "", true, true).Stage
-	stager.svgStage = svg_stack.NewStack(r, "", "", "", "", true, true).Stage
-	stager.loadStage, _ = load_fullstack.NewStackInstance(r, "")
-	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, "multistage")
-	stager.buttonStage = button_stack.NewStack(r, "", "", "", "", true, true).Stage
-	stager.shapeFormStage = form_stack.NewStack(r, "shapeForm", "", "", "", true, true).Stage
+	// the root split name is "" by convention for standalone applications
+	stager.splitStage = split_stack.NewStack(r, stager.RootOrEmbeddedSplitStackName(), "", "", "", false, false).Stage
+	stager.treeStage = tree_stack.NewStack(r, stager.SubStackName("tree"), "", "", "", true, true).Stage
+	stager.ssgStage = ssg_stack.NewLevel1Stack(stager.SubStackName("ssg"), "", "", true, true).Stage
+	stager.svgStage = svg_stack.NewStack(r, stager.SubStackName("svg"), "", "", "", true, true).Stage
+	stager.loadStage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("load"))
+	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("multistage"))
+	stager.buttonStage = button_stack.NewStack(r, stager.SubStackName("button"), "", "", "", true, true).Stage
+	stager.shapeFormStage = form_stack.NewStack(r, stager.SubStackName("shapeForm"), "", "", "", true, true).Stage
 
 	stager.createViews()
 
@@ -82,18 +103,36 @@ func NewStager(
 		stager.enforceSemantic()
 	}
 	afterCommit := func(stage *Stage) {
-		stager.ux_tree()
-		stager.svg()
-		stager.button()
-		stager.load()
+		stager.RefreshViews()
+		stager.NotifyEmbeddedCommit()
 	}
 
 	stager.stage.RegisterBeforeCommit(beforeCommit)
 	stager.stage.RegisterAfterCommit(afterCommit)
 	beforeCommit(stager.stage)
-	afterCommit(stager.stage)
+	stager.RefreshViews()
 
 	return
+}
+
+func (stager *Stager) RefreshViews() {
+	stager.ux_tree()
+	stager.svg()
+	if !stager.IsEmbedded() {
+		stager.button()
+		stager.load()
+	}
+	if stager.probeForm != nil {
+		stager.probeForm.Refresh()
+	}
+}
+
+func (stager *Stager) GetTreeStage() *tree.Stage {
+	return stager.treeStage
+}
+
+func (stager *Stager) GetSvgStage() *svg.Stage {
+	return stager.svgStage
 }
 
 type BeforeCommitImplementation struct {

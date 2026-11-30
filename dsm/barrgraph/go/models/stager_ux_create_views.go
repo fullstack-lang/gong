@@ -2,8 +2,15 @@ package models
 
 import (
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
-	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
+
+func (stager *Stager) BuildMainEditSplitArea() *split.AsSplitArea {
+	return stager.buildStandardMainEditSplitArea(stager.svgStage.GetName(), 25, 80, 20)
+}
+
+func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
+	return stager.buildStandardDiagramAndTreeSplitArea(stager.svgStage.GetName(), 25)
+}
 
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
@@ -12,52 +19,7 @@ func (stager *Stager) createViews() {
 		Name: "tree & diagram",
 
 		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				AsSplit: &split.AsSplit{
-					Direction: split.Horizontal,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Size: 20,
-							AsSplit: &split.AsSplit{
-								Direction: split.Vertical,
-								AsSplitAreas: []*split.AsSplitArea{
-									{
-										Size: 78,
-										Tree: (&split.Tree{
-											StackName: stager.treeStage.GetName(),
-										}),
-									},
-									{
-										Size: 11,
-										Load: &split.Load{
-											StackName: stager.loadStage.GetName(),
-										},
-									},
-									{
-										Size: 11,
-										Button: &split.Button{
-											StackName: stager.buttonStage.GetName(),
-										},
-									},
-								},
-							},
-						},
-						{
-							Size: 60,
-							Svg: (&split.Svg{
-								StackName: stager.svgStage.GetName(),
-							}),
-						},
-						{
-							Size: 20,
-							AsSplit: gongprobe.CreateFormsLayout(
-								stager.probeForm.GetFormStage().GetName(),
-								stager.shapeFormStage.GetName(),
-							),
-						},
-					},
-				},
-			},
+			stager.BuildMainEditSplitArea(),
 		},
 	})
 

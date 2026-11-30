@@ -830,6 +830,11 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongIsStaged(stage *Stag
 	return ok
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.VoidLamps3DShapes[voidlamps3dshape]
+	return ok
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.VolumeKey3DShapes[volumekey3dshape]
 	return ok
@@ -3414,6 +3419,21 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongStageBranch(stage *S
 
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(voidlamps3dshape) {
+		return
+	}
+
+	voidlamps3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -4090,6 +4110,10 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *VerticalTorusStackShape:
 		toT := GongCopyBranchVerticalTorusStackShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *VoidLamps3DShape:
+		toT := GongCopyBranchVoidLamps3DShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *VolumeKey3DShape:
@@ -6666,6 +6690,21 @@ func GongCopyBranchVerticalTorusStackShape(mapOrigCopy map[any]any, verticaltoru
 		return
 	}
 	verticaltorusstackshapeFrom.GongCopyBasicFields(verticaltorusstackshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchVoidLamps3DShape(mapOrigCopy map[any]any, voidlamps3dshapeFrom *VoidLamps3DShape) (voidlamps3dshapeTo *VoidLamps3DShape) {
+	var alreadyCopied bool
+	voidlamps3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, voidlamps3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	voidlamps3dshapeFrom.GongCopyBasicFields(voidlamps3dshapeTo)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -9272,6 +9311,21 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongUnstageBranch(stage 
 
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(voidlamps3dshape) {
+		return
+	}
+
+	voidlamps3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -10145,6 +10199,11 @@ func (reference *VerticalTorusStackShape) GongReconstructPointersFromReferences(
 	// insertion point for slice of pointers field
 }
 
+func (reference *VoidLamps3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *VoidLamps3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *VolumeKey3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *VolumeKey3DShape) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -11004,6 +11063,11 @@ func (reference *VaseTrapezeRingShape) GongReconstructPointersFromInstances(stag
 }
 
 func (reference *VerticalTorusStackShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *VoidLamps3DShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
@@ -14797,6 +14861,9 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongDiff(stage *Stage, tubevase3ddia
 	if tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape != tubevase3ddiagramOther.IsHiddenVaseTrapezeBasePlateShape {
 		diffs = append(diffs, tubevase3ddiagram.GongMarshallField(stage, "IsHiddenVaseTrapezeBasePlateShape"))
 	}
+	if tubevase3ddiagram.IsHiddenVoidLamps3DShape != tubevase3ddiagramOther.IsHiddenVoidLamps3DShape {
+		diffs = append(diffs, tubevase3ddiagram.GongMarshallField(stage, "IsHiddenVoidLamps3DShape"))
+	}
 	if tubevase3ddiagram.AmbientLightLevel != tubevase3ddiagramOther.AmbientLightLevel {
 		diffs = append(diffs, tubevase3ddiagram.GongMarshallField(stage, "AmbientLightLevel"))
 	}
@@ -14972,6 +15039,9 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	}
 	if tubevaseabstract.ColorCombination != tubevaseabstractOther.ColorCombination {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "ColorCombination"))
+	}
+	if tubevaseabstract.VoidLampIntensity != tubevaseabstractOther.VoidLampIntensity {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "VoidLampIntensity"))
 	}
 	if tubevaseabstract.RelativeTrajectoryOffsetX != tubevaseabstractOther.RelativeTrajectoryOffsetX {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeTrajectoryOffsetX"))
@@ -15163,6 +15233,17 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongDiff(stage *Stage, v
 	// insertion point for field diffs
 	if verticaltorusstackshape.Name != verticaltorusstackshapeOther.Name {
 		diffs = append(diffs, verticaltorusstackshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (voidlamps3dshape *VoidLamps3DShape) GongDiff(stage *Stage, voidlamps3dshapeOther *VoidLamps3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if voidlamps3dshape.Name != voidlamps3dshapeOther.Name {
+		diffs = append(diffs, voidlamps3dshape.GongMarshallField(stage, "Name"))
 	}
 
 	return
@@ -15980,6 +16061,10 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 	case *VerticalTorusStackShape:
 		if inst != nil {
 			return stage.VerticalTorusStackShapes_reference[inst]
+		}
+	case *VoidLamps3DShape:
+		if inst != nil {
+			return stage.VoidLamps3DShapes_reference[inst]
 		}
 	case *VolumeKey3DShape:
 		if inst != nil {
@@ -16968,6 +17053,12 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *VerticalTorusStackShape:
 		if ref != nil {
 			if inst, ok := stage.VerticalTorusStackShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *VoidLamps3DShape:
+		if ref != nil {
+			if inst, ok := stage.VoidLamps3DShapes_instance[ref]; ok {
 				return inst
 			}
 		}

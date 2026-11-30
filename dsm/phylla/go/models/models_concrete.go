@@ -713,6 +713,12 @@ type TorusEdge3DShape struct {
 	Name string
 }
 
+// VoidLamps3DShape of a TubeVase,
+// gong:omit
+type VoidLamps3DShape struct {
+	Name string
+}
+
 // TiledFloor3DShape of a plant,
 // gong:omit
 type TiledFloor3DShape struct {

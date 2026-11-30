@@ -331,7 +331,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		blenderSuspensionBtn := &tree.Button{
 			Name:            "export Suspension Blender (.py)",
 			Icon:            string(buttons.BUTTON_blender),
-			ToolTipText:     "export Blender Python script (.py) for room suspension rendering (pure & inside LEDs)",
+			ToolTipText:     "export Blender Python script (.py) for room suspension rendering (pure & void lamps)",
 			HasToolTip:      true,
 			ToolTipPosition: tree.Right,
 			OnClick: func() {

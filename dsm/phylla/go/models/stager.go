@@ -163,52 +163,78 @@ func NewStager(
 	clock3DUpdater Clock3DStageUpdaterInterface,
 	plant3DUpdater Plant3DStageUpdaterInterface,
 ) (stager *Stager) {
+	return newStager(r, stage, probeForm, persistanceFile, threeJSUpdater, stool3DUpdater, clock3DUpdater, plant3DUpdater, false)
+}
+
+func NewEmbeddedStager(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+) (stager *Stager) {
+	return newStager(r, stage, probeForm, "", nil, nil, nil, nil, true)
+}
+
+func newStager(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+	persistanceFile string,
+	threeJSUpdater ThreeJSStageUpdaterInterface,
+	stool3DUpdater Stool3DStageUpdaterInterface,
+	clock3DUpdater Clock3DStageUpdaterInterface,
+	plant3DUpdater Plant3DStageUpdaterInterface,
+	embedded bool,
+) (stager *Stager) {
 
 	stager = new(Stager)
 
 	stager.stage = stage
-	stager.probeForm = probeForm
+	stager.SetEmbedded(embedded)
+	if embedded {
+		stager.probeForm = stager.WrapEmbeddedProbe(probeForm)
+	} else {
+		stager.probeForm = probeForm
+	}
 	stager.persistanceFile = persistanceFile
 	stager.threeJSUpdater = threeJSUpdater
 	stager.stool3DUpdater = stool3DUpdater
 	stager.clock3DUpdater = clock3DUpdater
 	stager.plant3DUpdater = plant3DUpdater
 
-	// the root split name is "" by convention. Is is the same for all gong applications
-	// that do not develop their specific angular component
-	stager.buttonStage = button_stack.NewStack(r, "", "", "", "", true, true).Stage
-	stager.loadStage, _ = load_fullstack.NewStackInstance(r, "")
-	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, "multistage")
-	stager.sliderStage = form_stack.NewStack(r, "plantFormStage", "", "", "", true, true).Stage
-	stager.sliderStoolStage = form_stack.NewStack(r, "sliderStoolStage", "", "", "", true, true).Stage
-	stager.sliderClockLegacyStage = form_stack.NewStack(r, "sliderClockLegacyStage", "", "", "", true, true).Stage
-	stager.sliderClockStage = form_stack.NewStack(r, "sliderClockStage", "", "", "", true, true).Stage
-	stager.sliderMirrorStage = form_stack.NewStack(r, "sliderMirrorStage", "", "", "", true, true).Stage
-	stager.sliderTableStage = form_stack.NewStack(r, "sliderTableStage", "", "", "", true, true).Stage
-	stager.sliderMusicStage = form_stack.NewStack(r, "sliderMusicStage", "", "", "", true, true).Stage
-	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
-	stager.ssgStage = ssg_stack.NewLevel1Stack("", "", "", true, true).Stage
-	stager.svgPlantStage = svg_stack.NewStack(r, "svgPlantStage", "", "", "", true, true).Stage
-	stager.svgVaseStage = svg_stack.NewStack(r, "svgVaseStage", "", "", "", true, true).Stage
-	stager.svgMusicStage = svg_stack.NewStack(r, "svgMusicStage", "", "", "", true, true).Stage
+	// the root split name is "" by convention for standalone applications
+	stager.buttonStage = button_stack.NewStack(r, stager.SubStackName("button"), "", "", "", true, true).Stage
+	stager.loadStage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("load"))
+	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("multistage"))
+	stager.sliderStage = form_stack.NewStack(r, stager.SubStackName("plantFormStage"), "", "", "", true, true).Stage
+	stager.sliderStoolStage = form_stack.NewStack(r, stager.SubStackName("sliderStoolStage"), "", "", "", true, true).Stage
+	stager.sliderClockLegacyStage = form_stack.NewStack(r, stager.SubStackName("sliderClockLegacyStage"), "", "", "", true, true).Stage
+	stager.sliderClockStage = form_stack.NewStack(r, stager.SubStackName("sliderClockStage"), "", "", "", true, true).Stage
+	stager.sliderMirrorStage = form_stack.NewStack(r, stager.SubStackName("sliderMirrorStage"), "", "", "", true, true).Stage
+	stager.sliderTableStage = form_stack.NewStack(r, stager.SubStackName("sliderTableStage"), "", "", "", true, true).Stage
+	stager.sliderMusicStage = form_stack.NewStack(r, stager.SubStackName("sliderMusicStage"), "", "", "", true, true).Stage
+	stager.splitStage = split_stack.NewStack(r, stager.RootOrEmbeddedSplitStackName(), "", "", "", false, false).Stage
+	stager.ssgStage = ssg_stack.NewLevel1Stack(stager.SubStackName("ssg"), "", "", true, true).Stage
+	stager.svgPlantStage = svg_stack.NewStack(r, stager.SubStackName("svgPlantStage"), "", "", "", true, true).Stage
+	stager.svgVaseStage = svg_stack.NewStack(r, stager.SubStackName("svgVaseStage"), "", "", "", true, true).Stage
+	stager.svgMusicStage = svg_stack.NewStack(r, stager.SubStackName("svgMusicStage"), "", "", "", true, true).Stage
 	stager.svgStage = stager.svgPlantStage
-	stager.buttonMusicStage = button_stack.NewStack(r, "buttonMusicStage", "", "", "", true, true).Stage
-	stager.toneStage = tone_stack.NewStack(r, "toneStage", "", "", "", true, true).Stage
-	stager.cursorStage = cursor_stack.NewStack(r, "cursorStage", "", "", "", true, true).Stage
-	stager.threejsStage = threejs_stack.NewStack(r, "", "", "", "", true, true).Stage
-	stager.stool3dStage = threejs_stack.NewStack(r, "stool3d", "", "", "", true, true).Stage
-	stager.clockLegacy3dStage = threejs_stack.NewStack(r, "clockLegacy3d", "", "", "", true, true).Stage
-	stager.clock3dStage = threejs_stack.NewStack(r, "clock3d", "", "", "", true, true).Stage
-	stager.mirror3dStage = threejs_stack.NewStack(r, "mirror3d", "", "", "", true, true).Stage
-	stager.table3dStage = threejs_stack.NewStack(r, "table3d", "", "", "", true, true).Stage
-	stager.plant3dStage = threejs_stack.NewStack(r, "plant3d", "", "", "", true, true).Stage
-	stager.markdownStage = markdown_stack.NewStack(r, "", "", "", "", true, true).Stage
+	stager.buttonMusicStage = button_stack.NewStack(r, stager.SubStackName("buttonMusicStage"), "", "", "", true, true).Stage
+	stager.toneStage = tone_stack.NewStack(r, stager.SubStackName("toneStage"), "", "", "", true, true).Stage
+	stager.cursorStage = cursor_stack.NewStack(r, stager.SubStackName("cursorStage"), "", "", "", true, true).Stage
+	stager.threejsStage = threejs_stack.NewStack(r, stager.SubStackName("threejs"), "", "", "", true, true).Stage
+	stager.stool3dStage = threejs_stack.NewStack(r, stager.SubStackName("stool3d"), "", "", "", true, true).Stage
+	stager.clockLegacy3dStage = threejs_stack.NewStack(r, stager.SubStackName("clockLegacy3d"), "", "", "", true, true).Stage
+	stager.clock3dStage = threejs_stack.NewStack(r, stager.SubStackName("clock3d"), "", "", "", true, true).Stage
+	stager.mirror3dStage = threejs_stack.NewStack(r, stager.SubStackName("mirror3d"), "", "", "", true, true).Stage
+	stager.table3dStage = threejs_stack.NewStack(r, stager.SubStackName("table3d"), "", "", "", true, true).Stage
+	stager.plant3dStage = threejs_stack.NewStack(r, stager.SubStackName("plant3d"), "", "", "", true, true).Stage
+	stager.markdownStage = markdown_stack.NewStack(r, stager.SubStackName("markdown"), "", "", "", true, true).Stage
 
 	stager.cursor = new(cursor.Cursor).Stage(stager.cursorStage)
 	stager.cursorStage.Commit()
 
-	stager.treeStage2D = tree_stack.NewStack(r, "treeStage2D", "", "", "", true, true).Stage
-	stager.treeStage3D = tree_stack.NewStack(r, "treeStage3D", "", "", "", true, true).Stage
+	stager.treeStage2D = tree_stack.NewStack(r, stager.SubStackName("treeStage2D"), "", "", "", true, true).Stage
+	stager.treeStage3D = tree_stack.NewStack(r, stager.SubStackName("treeStage3D"), "", "", "", true, true).Stage
 
 	stager.createViews()
 
@@ -216,46 +242,62 @@ func NewStager(
 		stager.enforceSemantic()
 	}
 	afterCommit := func(stage *Stage) {
-		stager.createViews()
-		stager.ux_tree() // DSM mandatory name, to be changed
-		stager.button()
-		stager.load()
-		stager.ux_markdown()
-		stager.updateSelectedViewFromPlant(stager.GetCurrentPlant())
-		stager.ux_slider()
-		stager.ux_slider_stool()
-		stager.ux_slider_clock_legacy()
-		stager.ux_slider_clock()
-		stager.ux_slider_mirror()
-		stager.ux_slider_table()
-		stager.ux_slider_music()
-		stager.ux_button_music()
-		stager.ux_svg_plant_diagram()
-		stager.ux_svg_music()
-		stager.ux_tone_music()
-		stager.ux_cursor_music()
-		stager.UpdateThreeJSStage()
-		stager.UpdateStool3DStage()
-		stager.UpdateClockLegacy3DStage()
-		stager.UpdateClock3DStage()
-		stager.UpdateMirror3DStage()
-		stager.UpdateTable3DStage()
-		stager.UpdatePlant3DStage()
+		stager.RefreshViews()
+		stager.NotifyEmbeddedCommit()
 	}
 
 	stager.stage.RegisterBeforeCommit(beforeCommit)
 	stager.stage.RegisterAfterCommit(afterCommit)
 
 	beforeCommit(stager.stage)
-	afterCommit(stager.stage)
+	stager.RefreshViews()
 
-	for plant := range *stager.stage.GetInstancesSet[*PlantAbstract]() {
-		if plant.IsSelected {
-			stager.probeForm.FillUpFormFromGongstruct(plant, GetPointerToGongstructName[*PlantAbstract]())
-			break
+	if stager.probeForm != nil {
+		for plant := range *stager.stage.GetInstancesSet[*PlantAbstract]() {
+			if plant.IsSelected {
+				stager.probeForm.FillUpFormFromGongstruct(plant, GetPointerToGongstructName[*PlantAbstract]())
+				break
+			}
 		}
 	}
 	return
+}
+
+func (stager *Stager) RefreshViews() {
+	stager.createViews()
+	stager.ux_tree() // DSM mandatory name, to be changed
+	if !stager.IsEmbedded() {
+		stager.button()
+		stager.load()
+	}
+	stager.ux_markdown()
+	stager.updateSelectedViewFromPlant(stager.GetCurrentPlant())
+	stager.ux_slider()
+	stager.ux_slider_stool()
+	stager.ux_slider_clock_legacy()
+	stager.ux_slider_clock()
+	stager.ux_slider_mirror()
+	stager.ux_slider_table()
+	stager.ux_slider_music()
+	stager.ux_button_music()
+	stager.ux_svg_plant_diagram()
+	stager.ux_svg_music()
+	stager.ux_tone_music()
+	stager.ux_cursor_music()
+	stager.UpdateThreeJSStage()
+	stager.UpdateStool3DStage()
+	stager.UpdateClockLegacy3DStage()
+	stager.UpdateClock3DStage()
+	stager.UpdateMirror3DStage()
+	stager.UpdateTable3DStage()
+	stager.UpdatePlant3DStage()
+	if stager.probeForm != nil {
+		stager.probeForm.Refresh()
+	}
+}
+
+func (stager *Stager) GetTreeStage() *tree.Stage {
+	return stager.treeStage2D
 }
 
 func (stager *Stager) GetStage() *Stage {

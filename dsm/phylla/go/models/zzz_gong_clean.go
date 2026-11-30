@@ -545,6 +545,7 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongClean(stage *Stage) (modified bo
 	modified = stage.CleanPointer(&tubevase3ddiagram.CarvedOutVaseTrapezeRingShape) || modified
 	modified = stage.CleanPointer(&tubevase3ddiagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape) || modified
 	modified = stage.CleanPointer(&tubevase3ddiagram.VaseTrapezeBasePlateShape) || modified
+	modified = stage.CleanPointer(&tubevase3ddiagram.VoidLamps3DShape) || modified
 	return
 }
 
@@ -583,29 +584,82 @@ func (tubevaseabstract *TubeVaseAbstract) GongClean(stage *Stage) (modified bool
 
 // Clean garbage collect unstaged instances that are referenced by staged elements
 func (stage *Stage) Clean() (modified bool) {
+	return stage.GongCleanOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
+	if visited[stage] {
+		return false
+	}
+	visited[stage] = true
 	if stage.ClockStage != nil {
-		modified = stage.ClockStage.Clean() || modified
+		if cs, ok := any(stage.ClockStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.ClockStage.Clean() || modified
+		}
 	}
 	if stage.ClocklegacyStage != nil {
-		modified = stage.ClocklegacyStage.Clean() || modified
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.ClocklegacyStage.Clean() || modified
+		}
 	}
 	if stage.LowtableStage != nil {
-		modified = stage.LowtableStage.Clean() || modified
+		if cs, ok := any(stage.LowtableStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.LowtableStage.Clean() || modified
+		}
 	}
 	if stage.MirrorStage != nil {
-		modified = stage.MirrorStage.Clean() || modified
+		if cs, ok := any(stage.MirrorStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.MirrorStage.Clean() || modified
+		}
 	}
 	if stage.MusicStage != nil {
-		modified = stage.MusicStage.Clean() || modified
+		if cs, ok := any(stage.MusicStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.MusicStage.Clean() || modified
+		}
 	}
 	if stage.StoolStage != nil {
-		modified = stage.StoolStage.Clean() || modified
+		if cs, ok := any(stage.StoolStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.StoolStage.Clean() || modified
+		}
+	}
+	for inst := range stage.PlantAbstracts {
+		if stage.StoolStage != nil {
+			modified = stage.StoolStage.CleanPointer(&inst.StoolAbstract) || modified
+		}
+		if stage.ClocklegacyStage != nil {
+			modified = stage.ClocklegacyStage.CleanPointer(&inst.ClockLegacyAbstract) || modified
+		}
+		if stage.ClockStage != nil {
+			modified = stage.ClockStage.CleanPointer(&inst.ClockAbstract) || modified
+		}
+		if stage.MirrorStage != nil {
+			modified = stage.MirrorStage.CleanPointer(&inst.MirrorAbstract) || modified
+		}
+		if stage.LowtableStage != nil {
+			modified = stage.LowtableStage.CleanPointer(&inst.TableAbstract) || modified
+		}
+		if stage.MusicStage != nil {
+			modified = stage.MusicStage.CleanPointer(&inst.MusicAbstract) || modified
+		}
 	}
 	for _, instance := range stage.GetInstances() {
 		if cleaner, ok := any(instance).(GongCleaner); ok {
 			modified = cleaner.GongClean(stage) || modified
 		}
 	}
+	stage.SyncReverseInterfaces()
 	if modified {
 		if stage.probeIF != nil {
 			stage.probeIF.AddNotification(time.Now(), "Stage clean generated a modification")

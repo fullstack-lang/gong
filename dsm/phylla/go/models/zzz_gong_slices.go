@@ -466,6 +466,8 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 
 	res = __gong__appendInstances(res, stage.VerticalTorusStackShapes)
 
+	res = __gong__appendInstances(res, stage.VoidLamps3DShapes)
+
 	res = __gong__appendInstances(res, stage.VolumeKey3DShapes)
 
 	return
@@ -1450,6 +1452,12 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongCopy() GongstructIF 
 	return newInstance
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongCopy() GongstructIF {
+	newInstance := new(VoidLamps3DShape)
+	voidlamps3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongCopy() GongstructIF {
 	newInstance := new(VolumeKey3DShape)
 	volumekey3dshape.GongCopyBasicFields(newInstance)
@@ -2107,6 +2115,10 @@ func (vasetrapezeringshape *VaseTrapezeRingShape) GongGetUUID(stage *Stage) stri
 
 func (verticaltorusstackshape *VerticalTorusStackShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, verticaltorusstackshape)
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, voidlamps3dshape)
 }
 
 func (volumekey3dshape *VolumeKey3DShape) GongGetUUID(stage *Stage) string {
@@ -3170,6 +3182,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.VerticalTorusStackShapes, &stage.VerticalTorusStackShapes_reference, &stage.VerticalTorusStackShapes_referenceOrder, &stage.VerticalTorusStackShapes_instance)
 
+	__gong__computeReferencePass1(stage, stage.VoidLamps3DShapes, &stage.VoidLamps3DShapes_reference, &stage.VoidLamps3DShapes_referenceOrder, &stage.VoidLamps3DShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.VolumeKey3DShapes, &stage.VolumeKey3DShapes_reference, &stage.VolumeKey3DShapes_referenceOrder, &stage.VolumeKey3DShapes_instance)
 
 	// insertion point per named struct
@@ -3498,6 +3512,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.VaseTrapezeRingShapes, stage.VaseTrapezeRingShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.VerticalTorusStackShapes, stage.VerticalTorusStackShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.VoidLamps3DShapes, stage.VoidLamps3DShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.VolumeKey3DShapes, stage.VolumeKey3DShapes_reference, stage)
 
@@ -4161,6 +4177,10 @@ func (vasetrapezeringshape *VaseTrapezeRingShape) GongGetOrder(stage *Stage) uin
 
 func (verticaltorusstackshape *VerticalTorusStackShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.VerticalTorusStackShape_stagedOrder, stage.VerticalTorusStackShapes_referenceOrder, verticaltorusstackshape, "VerticalTorusStackShape")
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.VoidLamps3DShape_stagedOrder, stage.VoidLamps3DShapes_referenceOrder, voidlamps3dshape, "VoidLamps3DShape")
 }
 
 func (volumekey3dshape *VolumeKey3DShape) GongGetOrder(stage *Stage) uint {
@@ -5639,6 +5659,15 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongGetReferenceIdentifi
 	return verticaltorusstackshape.GongGetIdentifier(stage)
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(voidlamps3dshape, voidlamps3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (voidlamps3dshape *VoidLamps3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return voidlamps3dshape.GongGetIdentifier(stage)
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongGetIdentifier(stage *Stage) string {
 	return __gong__formatIdentifier(volumekey3dshape, volumekey3dshape.GongGetOrder(stage))
 }
@@ -6303,6 +6332,10 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongMarshallIdentifier(s
 	return __gong__marshallIdentifier(verticaltorusstackshape.GongGetIdentifier(stage), "VerticalTorusStackShape", verticaltorusstackshape.Name)
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(voidlamps3dshape.GongGetIdentifier(stage), "VoidLamps3DShape", voidlamps3dshape.Name)
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(volumekey3dshape.GongGetIdentifier(stage), "VolumeKey3DShape", volumekey3dshape.Name)
 }
@@ -6958,6 +6991,10 @@ func (vasetrapezeringshape *VaseTrapezeRingShape) GongMarshallUnstaging(stage *S
 
 func (verticaltorusstackshape *VerticalTorusStackShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(verticaltorusstackshape.GongGetReferenceIdentifier(stage))
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(voidlamps3dshape.GongGetReferenceIdentifier(stage))
 }
 
 func (volumekey3dshape *VolumeKey3DShape) GongMarshallUnstaging(stage *Stage) string {

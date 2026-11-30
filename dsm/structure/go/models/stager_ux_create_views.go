@@ -5,6 +5,14 @@ import (
 	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
 
+func (stager *Stager) BuildMainEditSplitArea() *split.AsSplitArea {
+	return stager.buildStandardMainEditSplitArea(stager.systemDiagramSvgStage.GetName(), 36, 82, 18)
+}
+
+func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
+	return stager.buildStandardDiagramAndTreeSplitArea(stager.systemDiagramSvgStage.GetName(), 36)
+}
+
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
@@ -14,57 +22,7 @@ func (stager *Stager) createViews() {
 		Direction:      split.Horizontal,
 		IsSelectedView: true,
 		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				Name:             "Sidebar with both trees",
-				ShowNameInHeader: false,
-				Size:             82,
-				AsSplit: &split.AsSplit{
-					Name:      "as split",
-					Direction: split.Horizontal,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Size: 36,
-							AsSplit: &split.AsSplit{
-								Direction: split.Vertical,
-								AsSplitAreas: []*split.AsSplitArea{
-									{
-										Size:             86,
-										ShowNameInHeader: false,
-										Tree: &split.Tree{
-											StackName: stager.treeStage.GetName(),
-										},
-									},
-									{
-										Size: 7,
-										Load: &split.Load{
-											StackName: stager.loadStage.GetName(),
-										},
-									},
-									{
-										Size: 7,
-										Button: &split.Button{
-											StackName: stager.buttonStage.GetName(),
-										},
-									},
-								},
-							},
-						},
-						{
-							Size: 64,
-							Svg: &split.Svg{
-								StackName: stager.systemDiagramSvgStage.GetName(),
-							},
-						},
-					},
-				},
-			},
-			{
-				Size: 18,
-				AsSplit: gongprobe.CreateFormsLayout(
-					stager.probeForm.GetFormStage().GetName(),
-					stager.shapeFormStage.GetName(),
-				),
-			},
+			stager.BuildMainEditSplitArea(),
 		},
 	})
 

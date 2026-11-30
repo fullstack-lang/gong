@@ -70,7 +70,7 @@
         {
             "label": "gong generate --dsm go/models in all dsm projects but project",
             "type": "shell",
-            "command": "for p in barrgraph capture floss phylla process scenario statemachines structure; do cd ${workspaceFolder}/dsm/$p && gong generate --dsm go/models; done",
+            "command": "for p in barrgraph capture floss phylla process reqif scenario statemachines structure; do cd ${workspaceFolder}/dsm/$p && gong generate --dsm go/models; done",
             "windows": {
                 "options": {
                     "shell": {

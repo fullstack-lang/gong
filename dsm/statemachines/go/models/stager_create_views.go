@@ -2,7 +2,6 @@ package models
 
 import (
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
-	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
 
 func getFileName(stager *Stager) string {
@@ -13,102 +12,30 @@ func getFileName(stager *Stager) string {
 	}
 }
 
+func (stager *Stager) BuildMainEditSplitArea() *split.AsSplitArea {
+	return stager.buildStandardMainEditSplitArea(stager.svgStage.GetName(), 25, 80, 20)
+}
+
+func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
+	return stager.buildStandardDiagramAndTreeSplitArea(stager.svgStage.GetName(), 25)
+}
+
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
-	tabTitle := &split.Title{
-		Name: "State Machines (" + getFileName(stager) + ")",
+	if !stager.IsEmbedded() {
+		tabTitle := &split.Title{
+			Name: "State Machines (" + getFileName(stager) + ")",
+		}
+		tabTitle.Stage(stager.splitStage)
 	}
-	tabTitle.Stage(stager.splitStage)
 
 	stager.splitStage.StageBranch(&split.View{
 		Name:           "Edit view (" + getFileName(stager) + ")",
+		Direction:      split.Horizontal,
 		IsSelectedView: true,
 		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				Name:             "Main view area",
-				Size:             100,
-				ShowNameInHeader: false,
-				AsSplit: &split.AsSplit{
-					Direction: split.Vertical,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Name:             "Main view area",
-							Size:             100,
-							ShowNameInHeader: false,
-							AsSplit: &split.AsSplit{
-								Direction: split.Horizontal,
-								AsSplitAreas: []*split.AsSplitArea{
-									// Sidebar
-									{
-										Name:             "Sidebar with both trees",
-										ShowNameInHeader: false,
-										Size:             25,
-										AsSplit: &split.AsSplit{
-											Name:      "as split",
-											Direction: split.Vertical,
-											AsSplitAreas: []*split.AsSplitArea{
-												{
-													Name:             "Top",
-													Size:             100,
-													ShowNameInHeader: false,
-
-													AsSplit: &split.AsSplit{
-														Direction: split.Vertical,
-														AsSplitAreas: []*split.AsSplitArea{
-															{
-																Name:             "Model tree",
-																Size:             80,
-																ShowNameInHeader: false,
-																Tree: &split.Tree{
-																	StackName: stager.treeStage.GetName(),
-																},
-															},
-															{
-																Size: 10,
-																Load: &split.Load{
-																	StackName: stager.loadStage.GetName(),
-																},
-															},
-															{
-																Name:             "Export XL button",
-																Size:             10,
-																ShowNameInHeader: false,
-																Button: &split.Button{
-																	StackName: stager.buttonStage.GetName(),
-																},
-															},
-															//
-														}},
-												},
-											},
-										},
-									},
-
-									// SVG area
-									{
-										Name:             "svg diagram",
-										ShowNameInHeader: false,
-										Size:             55,
-										Svg: &split.Svg{
-											StackName: stager.svgStage.GetName(),
-										},
-									},
-									{
-										Name:             "form",
-										ShowNameInHeader: false,
-										Size:             20,
-										AsSplit: gongprobe.CreateFormsLayout(
-											stager.probeForm.GetFormStage().GetName(),
-											stager.shapeFormStage.GetName(),
-										),
-									},
-								},
-							},
-						},
-					},
-				},
-			},
+			stager.BuildMainEditSplitArea(),
 		},
 	})
 

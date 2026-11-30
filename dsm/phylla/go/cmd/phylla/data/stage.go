@@ -979,8 +979,8 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000005_.PlantType = models.VaseTrapeze
 	__models__PlantAbstract__00000005_.CurrentView = models.VIEW_VASE_TRAPEZE_3D
 	__models__PlantAbstract__00000005_.ComputedPrefix = ``
-	__models__PlantAbstract__00000005_.IsExpanded = false
-	__models__PlantAbstract__00000005_.IsSelected = false
+	__models__PlantAbstract__00000005_.IsExpanded = true
+	__models__PlantAbstract__00000005_.IsSelected = true
 	__models__PlantAbstract__00000005_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000005_.IsPlant3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000005_.IsVase2DDiagramsNodeExpanded = false
@@ -1068,7 +1068,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.CurrentView = models.VIEW_VASE_TRAPEZE_3D
 	__models__PlantAbstract__00000009_.ComputedPrefix = ``
 	__models__PlantAbstract__00000009_.IsExpanded = false
-	__models__PlantAbstract__00000009_.IsSelected = true
+	__models__PlantAbstract__00000009_.IsSelected = false
 	__models__PlantAbstract__00000009_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsPlant3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000009_.IsVase2DDiagramsNodeExpanded = false
@@ -1217,9 +1217,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000017_.TargetZ = 0.000000
 	__models__Rendered3DShape__00000017_.Fov = 50.000000
 	__models__Rendered3DShape__00000018_.Name = `Vase Trapeze-TubeVase3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000018_.ViewX = 281.689032
-	__models__Rendered3DShape__00000018_.ViewY = 2015.276335
-	__models__Rendered3DShape__00000018_.ViewZ = 2179.703459
+	__models__Rendered3DShape__00000018_.ViewX = -351.089043
+	__models__Rendered3DShape__00000018_.ViewY = 1685.138072
+	__models__Rendered3DShape__00000018_.ViewZ = 2295.117694
 	__models__Rendered3DShape__00000018_.TargetX = -26.534718
 	__models__Rendered3DShape__00000018_.TargetY = 1050.000000
 	__models__Rendered3DShape__00000018_.TargetZ = -6.785737
@@ -1359,9 +1359,9 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000001_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000001_.CutoffAxis = models.CutoffAxisY
 	__models__TubeVase3DDiagram__00000001_.CutoffOffset = -0.080000
-	__models__TubeVase3DDiagram__00000001_.IsChecked = false
+	__models__TubeVase3DDiagram__00000001_.IsChecked = true
 	__models__TubeVase3DDiagram__00000001_.ComputedPrefix = ``
-	__models__TubeVase3DDiagram__00000001_.IsExpanded = true
+	__models__TubeVase3DDiagram__00000001_.IsExpanded = false
 	__models__TubeVase3DDiagram__00000002_.Name = `Vase Trapeze-TubeVase3DDiagram`
 	__models__TubeVase3DDiagram__00000002_.IsHiddenStackOfPartiallyRotatedGrowthCurve2DRibbon = false
 	__models__TubeVase3DDiagram__00000002_.IsHiddenTorusStackShape = true
@@ -1393,7 +1393,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000002_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000002_.CutoffAxis = models.CutoffAxisX
 	__models__TubeVase3DDiagram__00000002_.CutoffOffset = 0.000000
-	__models__TubeVase3DDiagram__00000002_.IsChecked = true
+	__models__TubeVase3DDiagram__00000002_.IsChecked = false
 	__models__TubeVase3DDiagram__00000002_.ComputedPrefix = ``
 	__models__TubeVase3DDiagram__00000002_.IsExpanded = true
 	__models__TubeVaseAbstract__00000000_.Name = `Tube Vase (2,1,104)-TubeVaseAbstract`

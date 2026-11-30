@@ -44,6 +44,7 @@ func (stager *Stager) enforceDiagramShapes() bool {
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.CarvedOutVaseTrapezeRingShape, "CarvedOutVaseTrapezeRingShape", func() *CarvedOutVaseTrapezeRingShape { return new(CarvedOutVaseTrapezeRingShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape, "StackOfRotatedCarvedOutVaseTrapezeRingsShape", func() *StackOfRotatedCarvedOutVaseTrapezeRingsShape { return new(StackOfRotatedCarvedOutVaseTrapezeRingsShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.VaseTrapezeBasePlateShape, "VaseTrapezeBasePlateShape", func() *VaseTrapezeBasePlateShape { return new(VaseTrapezeBasePlateShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.VoidLamps3DShape, "VoidLamps3DShape", func() *VoidLamps3DShape { return new(VoidLamps3DShape) }) || modified
 	}
 
 	for diagram := range *stage.GetInstancesSet[*Stool3DDiagram]() {

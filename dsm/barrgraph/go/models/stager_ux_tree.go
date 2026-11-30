@@ -22,59 +22,65 @@ func (stager *Stager) ux_tree() {
 		Name: "Tree of objects",
 	}
 
-	stager.probeForm.AddCommitNavigationNode(func(gni GongNodeIF) {
-		tree_.RootNodes = append(tree_.RootNodes, gni.(*tree.Node))
-	})
-
-	galleryNode := &tree.Node{
-		Name:            "Gallery",
-		IsNodeClickable: true,
-		IsExpanded:      true,
+	if stager.probeForm != nil && !stager.IsEmbedded() {
+		stager.probeForm.AddCommitNavigationNode(func(gni GongNodeIF) {
+			tree_.RootNodes = append(tree_.RootNodes, gni.(*tree.Node))
+		})
 	}
 
-	galleryNode.Menu = &tree.Menu{
-		Name: "Gallery Menu",
-	}
+	if !stager.IsEmbedded() {
+		galleryNode := &tree.Node{
+			Name:            "Gallery",
+			IsNodeClickable: true,
+			IsExpanded:      true,
+		}
 
-	if DataFS != nil {
-		entries, err := DataFS.ReadDir("data")
-		if err == nil {
-			for _, entry := range entries {
-				if entry.IsDir() {
-					continue
-				}
-				entryName := entry.Name()
-				if !strings.HasSuffix(entryName, ".go") {
-					continue
-				}
-				galleryNode.Menu.Buttons = append(galleryNode.Menu.Buttons, &tree.Button{
-					Name: entryName,
-					Icon: string(buttons.BUTTON_file_open),
-					OnClick: func() {
-						content, err := DataFS.ReadFile("data/" + entryName)
-						if err == nil {
-							// if the user loads a gallery file, we don't want the file to be automatically overwritten
-							stager.stage.OnInitCommitCallback = nil
+		galleryNode.Menu = &tree.Menu{
+			Name: "Gallery Menu",
+		}
 
-							stager.stage.Reset()
-
-							fset := token.NewFileSet()
-							file, err := parser.ParseFile(fset, "", string(content), parser.ParseComments)
+		if DataFS != nil {
+			entries, err := DataFS.ReadDir("data")
+			if err == nil {
+				for _, entry := range entries {
+					if entry.IsDir() {
+						continue
+					}
+					entryName := entry.Name()
+					if !strings.HasSuffix(entryName, ".go") {
+						continue
+					}
+					galleryNode.Menu.Buttons = append(galleryNode.Menu.Buttons, &tree.Button{
+						Name: entryName,
+						Icon: string(buttons.BUTTON_file_open),
+						OnClick: func() {
+							content, err := DataFS.ReadFile("data/" + entryName)
 							if err == nil {
-								stager.stage.ParseAstFileFromAst(file, fset, true)
-								stager.stage.ComputeReverseMaps()
-								stager.stage.ComputeInstancesNb()
-								stager.stage.ComputeReferenceAndOrders()
-								stager.stage.Commit()
-								stager.probeForm.Refresh()
+								// if the user loads a gallery file, we don't want the file to be automatically overwritten
+								stager.stage.OnInitCommitCallback = nil
+
+								stager.stage.Reset()
+
+								fset := token.NewFileSet()
+								file, err := parser.ParseFile(fset, "", string(content), parser.ParseComments)
+								if err == nil {
+									stager.stage.ParseAstFileFromAst(file, fset, true)
+									stager.stage.ComputeReverseMaps()
+									stager.stage.ComputeInstancesNb()
+									stager.stage.ComputeReferenceAndOrders()
+									stager.stage.Commit()
+									if stager.probeForm != nil {
+										stager.probeForm.Refresh()
+									}
+								}
 							}
-						}
-					},
-				})
+						},
+					})
+				}
 			}
 		}
+		tree_.RootNodes = append(tree_.RootNodes, galleryNode)
 	}
-	tree_.RootNodes = append(tree_.RootNodes, galleryNode)
 
 	for _, diagram := range stager.stage.GetInstancesSorted[*Diagram]() {
 

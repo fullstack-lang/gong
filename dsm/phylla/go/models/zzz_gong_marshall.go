@@ -1612,6 +1612,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenCarvedOutVaseTrapezeRingShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenCarvedOutVaseTrapezeRingShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVaseTrapezeBasePlateShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVoidLamps3DShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVoidLamps3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.AmbientLightLevel = %f", tubevase3ddiagramIdent, tubevase3ddiagram.AmbientLightLevel))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffEnabled = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffEnabled))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffHelperVisible = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffHelperVisible))
@@ -1816,6 +1817,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", tubevaseabstractIdent, tubevaseabstract.RadialRepetitions))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", tubevaseabstractIdent, tubevaseabstract.Transparency))
 			values.WriteString(fmt.Sprintf("\n\t%s.ColorCombination = %d", tubevaseabstractIdent, tubevaseabstract.ColorCombination))
+			values.WriteString(fmt.Sprintf("\n\t%s.VoidLampIntensity = %f", tubevaseabstractIdent, tubevaseabstract.VoidLampIntensity))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetX = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetX))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetY = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetY))
 			values.WriteString(fmt.Sprintf("\n\t%s.NbStepP1P2 = %d", tubevaseabstractIdent, tubevaseabstract.NbStepP1P2))
@@ -2004,42 +2006,400 @@ func _(stage *models.Stage) {
 	return res, nil
 }
 
-// MarshallDirectory marshals the stage content into dirPath as a directory
-// containing stage_phylla.go exposing StagePhylla
+// GongGetExportIdentifier returns the package-level E__... (or alias.E__...) identifier for inst.
+func (stage *Stage) GongGetExportIdentifier(inst GongstructIF) string {
+	if inst == nil {
+		return "nil"
+	}
+	if ext, ok := stage.GetExternalExport(inst); ok {
+		if ext.Alias != "" {
+			return ext.Alias + "." + ext.ExportIdent
+		}
+		return ext.ExportIdent
+	}
+	if custom := stage.GetInstanceExportIdent(inst); custom != "" {
+		return custom
+	}
+	ident := gong_runtime.FormatExportIdentifier("phylla", inst.GongGetGongstructName(), inst.GongGetOrder(stage))
+	stage.SetInstanceExportIdent(inst, ident)
+	return ident
+}
+
+// MarshallOwnDirectory marshals only this stage's own file (stage_phylla.go) into dirPath
+// and returns external persistence data import paths -> sourceDirs referenced by this stage.
+func (stage *Stage) MarshallOwnDirectory(dirPath string) (map[string]string, error) {
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return nil, err
+	}
+	stageFilePath := filepath.Join(dirPath, "stage_phylla.go")
+	if !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanDiskFileExportedVars(stageFilePath) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
+	code, extImportDirs, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
+		return nil, err
+	}
+	return extImportDirs, nil
+}
+
+// MarshallDirectory marshals the stage (and any coordinated sub-stages) into dirPath as a Go module
+// directory containing per-stage stage_*.go files exposing Stage<Model>() functions
 // (and go.mod unless skipped via skipGoMod or stage.SetSkipGoMod(true)).
 func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
-
-	var goModChanged bool
-	if skip {
-		if err := os.MkdirAll(dirPath, 0755); err != nil {
-			return err
-		}
-	} else {
-		var err error
-		goModChanged, err = gong_runtime.EnsureDataGoMod(dirPath, "github.com/fullstack-lang/gong")
-		if err != nil {
-			return err
-		}
+	if err := os.MkdirAll(dirPath, 0755); err != nil {
+		return err
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
+	stage.SyncReverseInterfaces()
+
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_ClockStage := make(map[any]bool)
+	forced_ClocklegacyStage := make(map[any]bool)
+	forced_LowtableStage := make(map[any]bool)
+	forced_MirrorStage := make(map[any]bool)
+	forced_MusicStage := make(map[any]bool)
+	forced_StoolStage := make(map[any]bool)
+	if stage != nil && stage.StoolStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.StoolAbstract != nil && !stage.StoolStage.IsExternalInstance(inst.StoolAbstract) {
+				forced_StoolStage[inst.StoolAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.ClocklegacyStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.ClockLegacyAbstract != nil && !stage.ClocklegacyStage.IsExternalInstance(inst.ClockLegacyAbstract) {
+				forced_ClocklegacyStage[inst.ClockLegacyAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.ClockStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.ClockAbstract != nil && !stage.ClockStage.IsExternalInstance(inst.ClockAbstract) {
+				forced_ClockStage[inst.ClockAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.MirrorStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.MirrorAbstract != nil && !stage.MirrorStage.IsExternalInstance(inst.MirrorAbstract) {
+				forced_MirrorStage[inst.MirrorAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.LowtableStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.TableAbstract != nil && !stage.LowtableStage.IsExternalInstance(inst.TableAbstract) {
+				forced_LowtableStage[inst.TableAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.MusicStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.MusicAbstract != nil && !stage.MusicStage.IsExternalInstance(inst.MusicAbstract) {
+				forced_MusicStage[inst.MusicAbstract] = true
+			}
+		}
+	}
+	if stage.ClockStage != nil {
+		stage.ClockStage.SetForcedExportInstances(forced_ClockStage)
+		defer stage.ClockStage.SetForcedExportInstances(nil)
+	}
+	if stage.ClocklegacyStage != nil {
+		stage.ClocklegacyStage.SetForcedExportInstances(forced_ClocklegacyStage)
+		defer stage.ClocklegacyStage.SetForcedExportInstances(nil)
+	}
+	if stage.LowtableStage != nil {
+		stage.LowtableStage.SetForcedExportInstances(forced_LowtableStage)
+		defer stage.LowtableStage.SetForcedExportInstances(nil)
+	}
+	if stage.MirrorStage != nil {
+		stage.MirrorStage.SetForcedExportInstances(forced_MirrorStage)
+		defer stage.MirrorStage.SetForcedExportInstances(nil)
+	}
+	if stage.MusicStage != nil {
+		stage.MusicStage.SetForcedExportInstances(forced_MusicStage)
+		defer stage.MusicStage.SetForcedExportInstances(nil)
+	}
+	if stage.StoolStage != nil {
+		stage.StoolStage.SetForcedExportInstances(forced_StoolStage)
+		defer stage.StoolStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.ClockStage != nil {
+		subFile := filepath.Join(dirPath, stage.ClockStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.ClockStage.HasLocalInstances() || len(stage.ClockStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.ClockStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		subFile := filepath.Join(dirPath, stage.ClocklegacyStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.ClocklegacyStage.HasLocalInstances() || len(stage.ClocklegacyStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.ClocklegacyStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.LowtableStage != nil {
+		subFile := filepath.Join(dirPath, stage.LowtableStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.LowtableStage.HasLocalInstances() || len(stage.LowtableStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.LowtableStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.MirrorStage != nil {
+		subFile := filepath.Join(dirPath, stage.MirrorStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.MirrorStage.HasLocalInstances() || len(stage.MirrorStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.MirrorStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.MusicStage != nil {
+		subFile := filepath.Join(dirPath, stage.MusicStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.MusicStage.HasLocalInstances() || len(stage.MusicStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.MusicStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.StoolStage != nil {
+		subFile := filepath.Join(dirPath, stage.StoolStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.StoolStage.HasLocalInstances() || len(stage.StoolStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.StoolStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	ownImports, err := stage.MarshallOwnDirectory(dirPath)
 	if err != nil {
 		return err
 	}
-
-	stageFilePath := filepath.Join(dirPath, "stage_phylla.go")
-	if err := os.WriteFile(stageFilePath, []byte(code), 0644); err != nil {
-		return err
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
 	}
 
 	if !skip {
+		goModChanged, errMod := gong_runtime.EnsureMultiDataGoMod(dirPath, modPaths, extraReplaces)
+		if errMod != nil {
+			return errMod
+		}
 		gong_runtime.FinalizeDataGoMod(dirPath, goModChanged)
 	}
 	return nil
+}
+
+// SquashDirectory performs a whole-directory / module-level Squash on dirPath:
+// cleans dangling intra-stage and cross-stage pointers, removes all unreferenced nil tombstones,
+// compacts local instance orders atomically across coordinated stages, clears delta history,
+// rewrites per-stage files, and verifies cross-stage consistency across dirPath.
+func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_phylla.go"] = true
+	if stage.ClockStage != nil {
+		managedFiles[stage.ClockStage.GetDirStageFileName()] = true
+	}
+	if stage.ClocklegacyStage != nil {
+		managedFiles[stage.ClocklegacyStage.GetDirStageFileName()] = true
+	}
+	if stage.LowtableStage != nil {
+		managedFiles[stage.LowtableStage.GetDirStageFileName()] = true
+	}
+	if stage.MirrorStage != nil {
+		managedFiles[stage.MirrorStage.GetDirStageFileName()] = true
+	}
+	if stage.MusicStage != nil {
+		managedFiles[stage.MusicStage.GetDirStageFileName()] = true
+	}
+	if stage.StoolStage != nil {
+		managedFiles[stage.StoolStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInDir(dirPath, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.ClockStage != nil {
+		stage.ClockStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.ClockStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.ClocklegacyStage != nil {
+		stage.ClocklegacyStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.ClocklegacyStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.LowtableStage != nil {
+		stage.LowtableStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.LowtableStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.MirrorStage != nil {
+		stage.MirrorStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.MirrorStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.MusicStage != nil {
+		stage.MusicStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.MusicStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.StoolStage != nil {
+		stage.StoolStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.StoolStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	if err := stage.MarshallDirectory(dirPath, skipGoMod...); err != nil {
+		return err
+	}
+	return gong_runtime.VerifyDirectoryConsistency(dirPath)
+}
+
+// SquashDirectoryFiles performs an in-memory module-level Squash (suitable for WASM and RAM workflows).
+func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[string][]byte, skipGoMod ...bool) (map[string][]byte, error) {
+	stage.Clean()
+
+	managedFiles := make(map[string]bool)
+	managedFiles["stage_phylla.go"] = true
+	if stage.ClockStage != nil {
+		managedFiles[stage.ClockStage.GetDirStageFileName()] = true
+	}
+	if stage.ClocklegacyStage != nil {
+		managedFiles[stage.ClocklegacyStage.GetDirStageFileName()] = true
+	}
+	if stage.LowtableStage != nil {
+		managedFiles[stage.LowtableStage.GetDirStageFileName()] = true
+	}
+	if stage.MirrorStage != nil {
+		managedFiles[stage.MirrorStage.GetDirStageFileName()] = true
+	}
+	if stage.MusicStage != nil {
+		managedFiles[stage.MusicStage.GetDirStageFileName()] = true
+	}
+	if stage.StoolStage != nil {
+		managedFiles[stage.StoolStage.GetDirStageFileName()] = true
+	}
+
+	keepRefs := gong_runtime.CollectReferencedExportIdentsInFiles(existingFiles, managedFiles)
+	stage.GongCompactForSquash(make(map[any]bool), keepRefs)
+
+	stage.SetSuppressTombstones(true, keepRefs)
+	defer stage.SetSuppressTombstones(false, nil)
+	if stage.ClockStage != nil {
+		stage.ClockStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.ClockStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.ClocklegacyStage != nil {
+		stage.ClocklegacyStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.ClocklegacyStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.LowtableStage != nil {
+		stage.LowtableStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.LowtableStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.MirrorStage != nil {
+		stage.MirrorStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.MirrorStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.MusicStage != nil {
+		stage.MusicStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.MusicStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.StoolStage != nil {
+		stage.StoolStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.StoolStage.SetSuppressTombstones(false, nil)
+	}
+
+	stage.GongSquashSubStages(make(map[any]bool))
+	stage.StageCore.SquashCore()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+
+	var existingGoMod []byte
+	if existingFiles != nil {
+		existingGoMod = existingFiles["go.mod"]
+	}
+	outFiles, err := stage.MarshallDirectoryFiles(dirName, existingGoMod, skipGoMod...)
+	if err != nil {
+		return nil, err
+	}
+
+	merged := make(map[string][]byte)
+	for k, v := range existingFiles {
+		merged[k] = v
+	}
+	for k, v := range outFiles {
+		merged[k] = v
+	}
+	if err := gong_runtime.VerifyDirectoryFilesConsistency(merged); err != nil {
+		return nil, err
+	}
+	return outFiles, nil
 }
 
 // GetDirStageFileName returns the canonical stage file name for directory persistence.
@@ -2047,20 +2407,195 @@ func (stage *Stage) GetDirStageFileName() string {
 	return "stage_phylla.go"
 }
 
-// MarshallDirectoryFiles marshals the stage content in memory as directory files
-// (stage_phylla.go and optionally go.mod), suitable for both native and WASM bridges.
+// MarshallDirectoryFiles marshals the stage (and coordinated sub-stages) in memory as directory files
+// (stage_phylla.go, sub-stage files, and optionally go.mod), suitable for both native and WASM bridges.
 func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte, skipGoMod ...bool) (map[string][]byte, error) {
 	skip := stage.GetSkipGoMod()
 	if len(skipGoMod) > 0 {
 		skip = skipGoMod[0]
 	}
 
+	stage.SyncReverseInterfaces()
+
 	files := make(map[string][]byte)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
+	extraReplaces := make(map[string]string)
+	collectExtImportMod := func(impPath string, srcDir string) {
+		if impPath == "" {
+			return
+		}
+		if srcDir != "" {
+			if mDir, mPath := gong_runtime.FindNearestGoMod(srcDir); mPath != "" {
+				modPaths = append(modPaths, mPath)
+				if mDir != "" {
+					extraReplaces[mPath] = mDir
+				}
+				return
+			}
+		}
+		modPaths = append(modPaths, impPath)
+	}
+	_ = collectExtImportMod
+
+	forced_ClockStage := make(map[any]bool)
+	forced_ClocklegacyStage := make(map[any]bool)
+	forced_LowtableStage := make(map[any]bool)
+	forced_MirrorStage := make(map[any]bool)
+	forced_MusicStage := make(map[any]bool)
+	forced_StoolStage := make(map[any]bool)
+	if stage != nil && stage.StoolStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.StoolAbstract != nil && !stage.StoolStage.IsExternalInstance(inst.StoolAbstract) {
+				forced_StoolStage[inst.StoolAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.ClocklegacyStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.ClockLegacyAbstract != nil && !stage.ClocklegacyStage.IsExternalInstance(inst.ClockLegacyAbstract) {
+				forced_ClocklegacyStage[inst.ClockLegacyAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.ClockStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.ClockAbstract != nil && !stage.ClockStage.IsExternalInstance(inst.ClockAbstract) {
+				forced_ClockStage[inst.ClockAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.MirrorStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.MirrorAbstract != nil && !stage.MirrorStage.IsExternalInstance(inst.MirrorAbstract) {
+				forced_MirrorStage[inst.MirrorAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.LowtableStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.TableAbstract != nil && !stage.LowtableStage.IsExternalInstance(inst.TableAbstract) {
+				forced_LowtableStage[inst.TableAbstract] = true
+			}
+		}
+	}
+	if stage != nil && stage.MusicStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.MusicAbstract != nil && !stage.MusicStage.IsExternalInstance(inst.MusicAbstract) {
+				forced_MusicStage[inst.MusicAbstract] = true
+			}
+		}
+	}
+	if stage.ClockStage != nil {
+		stage.ClockStage.SetForcedExportInstances(forced_ClockStage)
+		defer stage.ClockStage.SetForcedExportInstances(nil)
+	}
+	if stage.ClocklegacyStage != nil {
+		stage.ClocklegacyStage.SetForcedExportInstances(forced_ClocklegacyStage)
+		defer stage.ClocklegacyStage.SetForcedExportInstances(nil)
+	}
+	if stage.LowtableStage != nil {
+		stage.LowtableStage.SetForcedExportInstances(forced_LowtableStage)
+		defer stage.LowtableStage.SetForcedExportInstances(nil)
+	}
+	if stage.MirrorStage != nil {
+		stage.MirrorStage.SetForcedExportInstances(forced_MirrorStage)
+		defer stage.MirrorStage.SetForcedExportInstances(nil)
+	}
+	if stage.MusicStage != nil {
+		stage.MusicStage.SetForcedExportInstances(forced_MusicStage)
+		defer stage.MusicStage.SetForcedExportInstances(nil)
+	}
+	if stage.StoolStage != nil {
+		stage.StoolStage.SetForcedExportInstances(forced_StoolStage)
+		defer stage.StoolStage.SetForcedExportInstances(nil)
+	}
+
+	if stage.ClockStage != nil {
+		if stage.ClockStage.HasLocalInstances() || len(stage.ClockStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.ClockStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.ClockStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		if stage.ClocklegacyStage.HasLocalInstances() || len(stage.ClocklegacyStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.ClocklegacyStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.ClocklegacyStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.LowtableStage != nil {
+		if stage.LowtableStage.HasLocalInstances() || len(stage.LowtableStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.LowtableStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.LowtableStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.MirrorStage != nil {
+		if stage.MirrorStage.HasLocalInstances() || len(stage.MirrorStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.MirrorStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.MirrorStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.MusicStage != nil {
+		if stage.MusicStage.HasLocalInstances() || len(stage.MusicStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.MusicStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.MusicStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.StoolStage != nil {
+		if stage.StoolStage.HasLocalInstances() || len(stage.StoolStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.StoolStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.StoolStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	code, ownImports, err := stage.MarshallOwnDirectoryCode("data", nil)
+	if err != nil {
+		return nil, err
+	}
+	files["stage_phylla.go"] = []byte(code)
+	for impP, srcD := range ownImports {
+		collectExtImportMod(impP, srcD)
+	}
+
 	if !skip {
 		if dirName == "" {
 			dirName = "gong_data"
 		}
-		formattedGoMod, _, err := gong_runtime.BuildDataGoMod(dirName, "github.com/fullstack-lang/gong", existingGoMod)
+		formattedGoMod, _, err := gong_runtime.BuildMultiDataGoMod(dirName, modPaths, extraReplaces, existingGoMod)
 		if err != nil {
 			return nil, err
 		}
@@ -2069,387 +2604,198 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 		}
 	}
 
-	code, err := stage.MarshallToDirectoryString("data")
-	if err != nil {
-		return nil, err
-	}
-	files["stage_phylla.go"] = []byte(code)
-
 	return files, nil
 }
 
-// MarshallToDirectoryString marshals the stage content into a Go source file string
+// MarshallToDirectoryString marshals this stage's own content into a Go source file string
 // suitable for directory-based module persistence (exposing StagePhylla).
 func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, err error) {
+	res, _, err = stage.MarshallOwnDirectoryCode(packageName, nil)
+	return res, err
+}
+
+// MarshallOwnDirectoryCode marshals this stage's own content and returns both the Go source code
+// and any external persistence data import paths -> sourceDirs referenced by pointers.
+func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileBytes []byte) (res string, extImportDirs map[string]string, err error) {
 	if packageName == "" {
 		packageName = "data"
 	}
+	if len(existingFileBytes) > 0 && !stage.IsSuppressingTombstones() {
+		for _, ev := range gong_runtime.ScanBytesExportedVars("stage_phylla.go", existingFileBytes) {
+			stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+		}
+	}
 
+	var exportedVars strings.Builder
 	var declarations strings.Builder
 	var values strings.Builder
 	var pointers strings.Builder
-	var lastStageDecl string
-	var lastStageVal string
-	var lastStagePtr string
-	_ = lastStageDecl
-	_ = lastStageVal
-	_ = lastStagePtr
+	var epilogue strings.Builder
+	activeExportIdents := make(map[string]bool)
+	extDataImports := make(map[string]string)
+	extDataImportDirs := make(map[string]string)
+	hasExportedStaged := false
+	_ = activeExportIdents
+	_ = extDataImports
+	_ = extDataImportDirs
+	_ = hasExportedStaged
 
-	if stage.ClockStage != nil {
-		for _, clockabstract := range __gong__sortStageSetInstances(stage.ClockStage.ClockAbstracts, stage.ClockStage.ClockAbstract_stagedOrder) {
-			if lastStageDecl != "ClockStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "ClockStage"
-			}
-			clockabstractIdent := clockabstract.GongGetIdentifier(stage.ClockStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&clock.ClockAbstract{Name: %s}).Stage(stage.ClockStage)", clockabstractIdent, __gong__toRawStringLiteral(clockabstract.Name)))
-			if lastStageVal != "ClockStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "ClockStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clockabstractIdent, __gong__toRawStringLiteral(clockabstract.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clockabstractIdent, clockabstract.RadialRepetitions))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", clockabstractIdent, clockabstract.IsReverseChirality))
-			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clockabstractIdent, clockabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.Hour = %f", clockabstractIdent, clockabstract.Hour))
-			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
-			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
-			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
-			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
-			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
-			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadialPos = %f", clockabstractIdent, clockabstract.MinuteHoleRadialPos))
-			values.WriteString(fmt.Sprintf("\n\t%s.MinuteHoleRadius = %f", clockabstractIdent, clockabstract.MinuteHoleRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShaftRadius = %f", clockabstractIdent, clockabstract.ShaftRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.PlateThickness = %f", clockabstractIdent, clockabstract.PlateThickness))
-			values.WriteString(fmt.Sprintf("\n\t%s.LayerSpacing = %f", clockabstractIdent, clockabstract.LayerSpacing))
-			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
-			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
-			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
-		}
-	}
-	if stage.ClocklegacyStage != nil {
-		for _, clocklegacyabstract := range __gong__sortStageSetInstances(stage.ClocklegacyStage.ClockLegacyAbstracts, stage.ClocklegacyStage.ClockLegacyAbstract_stagedOrder) {
-			if lastStageDecl != "ClocklegacyStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "ClocklegacyStage"
-			}
-			clocklegacyabstractIdent := clocklegacyabstract.GongGetIdentifier(stage.ClocklegacyStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&clocklegacy.ClockLegacyAbstract{Name: %s}).Stage(stage.ClocklegacyStage)", clocklegacyabstractIdent, __gong__toRawStringLiteral(clocklegacyabstract.Name)))
-			if lastStageVal != "ClocklegacyStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "ClocklegacyStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clocklegacyabstractIdent, __gong__toRawStringLiteral(clocklegacyabstract.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", clocklegacyabstractIdent, clocklegacyabstract.RadialRepetitions))
-			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", clocklegacyabstractIdent, clocklegacyabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeTubeDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeHeight3DTorus))
-			values.WriteString(fmt.Sprintf("\n\t%s.ClockTorusVerticalScale = %f", clocklegacyabstractIdent, clocklegacyabstract.ClockTorusVerticalScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", clocklegacyabstractIdent, clocklegacyabstract.RelativeHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", clocklegacyabstractIdent, clocklegacyabstract.ProjectionAngle))
-		}
-	}
-	if stage.LowtableStage != nil {
-		for _, tableabstract := range __gong__sortStageSetInstances(stage.LowtableStage.TableAbstracts, stage.LowtableStage.TableAbstract_stagedOrder) {
-			if lastStageDecl != "LowtableStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "LowtableStage"
-			}
-			tableabstractIdent := tableabstract.GongGetIdentifier(stage.LowtableStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&lowtable.TableAbstract{Name: %s}).Stage(stage.LowtableStage)", tableabstractIdent, __gong__toRawStringLiteral(tableabstract.Name)))
-			if lastStageVal != "LowtableStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "LowtableStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tableabstractIdent, __gong__toRawStringLiteral(tableabstract.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", tableabstractIdent, tableabstract.RadialRepetitions))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", tableabstractIdent, tableabstract.IsReverseChirality))
-			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", tableabstractIdent, tableabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.ExtensionCount = %d", tableabstractIdent, tableabstract.ExtensionCount))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsStackedMode = %t", tableabstractIdent, tableabstract.IsStackedMode))
-			values.WriteString(fmt.Sprintf("\n\t%s.ExplosionOffset = %f", tableabstractIdent, tableabstract.ExplosionOffset))
-			values.WriteString(fmt.Sprintf("\n\t%s.FirstCurveScale = %f", tableabstractIdent, tableabstract.FirstCurveScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.TipFilletRadius = %f", tableabstractIdent, tableabstract.TipFilletRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.GapOffset = %f", tableabstractIdent, tableabstract.GapOffset))
-			values.WriteString(fmt.Sprintf("\n\t%s.TableThickness = %f", tableabstractIdent, tableabstract.TableThickness))
-			values.WriteString(fmt.Sprintf("\n\t%s.LegsHeight = %f", tableabstractIdent, tableabstract.LegsHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.LegRadius = %f", tableabstractIdent, tableabstract.LegRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.InnerLegInset = %f", tableabstractIdent, tableabstract.InnerLegInset))
-			values.WriteString(fmt.Sprintf("\n\t%s.ExtLegInset = %f", tableabstractIdent, tableabstract.ExtLegInset))
-			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", tableabstractIdent, tableabstract.Scale))
-		}
-	}
-	if stage.MirrorStage != nil {
-		for _, mirrorabstract := range __gong__sortStageSetInstances(stage.MirrorStage.MirrorAbstracts, stage.MirrorStage.MirrorAbstract_stagedOrder) {
-			if lastStageDecl != "MirrorStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "MirrorStage"
-			}
-			mirrorabstractIdent := mirrorabstract.GongGetIdentifier(stage.MirrorStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&mirror.MirrorAbstract{Name: %s}).Stage(stage.MirrorStage)", mirrorabstractIdent, __gong__toRawStringLiteral(mirrorabstract.Name)))
-			if lastStageVal != "MirrorStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "MirrorStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirrorabstractIdent, __gong__toRawStringLiteral(mirrorabstract.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", mirrorabstractIdent, mirrorabstract.RadialRepetitions))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsReverseChirality = %t", mirrorabstractIdent, mirrorabstract.IsReverseChirality))
-			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", mirrorabstractIdent, mirrorabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.PetalCount = %d", mirrorabstractIdent, mirrorabstract.PetalCount))
-			values.WriteString(fmt.Sprintf("\n\t%s.LogScaleA = %f", mirrorabstractIdent, mirrorabstract.LogScaleA))
-			values.WriteString(fmt.Sprintf("\n\t%s.LogScaleB = %f", mirrorabstractIdent, mirrorabstract.LogScaleB))
-			values.WriteString(fmt.Sprintf("\n\t%s.FirstCurveScale = %f", mirrorabstractIdent, mirrorabstract.FirstCurveScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.TipFilletRadius = %f", mirrorabstractIdent, mirrorabstract.TipFilletRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.GapOffset = %f", mirrorabstractIdent, mirrorabstract.GapOffset))
-			values.WriteString(fmt.Sprintf("\n\t%s.Thickness = %f", mirrorabstractIdent, mirrorabstract.Thickness))
-			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", mirrorabstractIdent, mirrorabstract.Scale))
-			values.WriteString(fmt.Sprintf("\n\t%s.UseDistinctPetalColor = %t", mirrorabstractIdent, mirrorabstract.UseDistinctPetalColor))
-		}
-	}
-	if stage.MusicStage != nil {
-		for _, musicabstract := range __gong__sortStageSetInstances(stage.MusicStage.MusicAbstracts, stage.MusicStage.MusicAbstract_stagedOrder) {
-			if lastStageDecl != "MusicStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "MusicStage"
-			}
-			musicabstractIdent := musicabstract.GongGetIdentifier(stage.MusicStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&music.MusicAbstract{Name: %s}).Stage(stage.MusicStage)", musicabstractIdent, __gong__toRawStringLiteral(musicabstract.Name)))
-			if lastStageVal != "MusicStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "MusicStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", musicabstractIdent, __gong__toRawStringLiteral(musicabstract.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", musicabstractIdent, musicabstract.IsChecked))
-			values.WriteString(fmt.Sprintf("\n\t%s.PitchHeight = %f", musicabstractIdent, musicabstract.PitchHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.NbOfBeatsInTheme = %d", musicabstractIdent, musicabstract.NbOfBeatsInTheme))
-			values.WriteString(fmt.Sprintf("\n\t%s.BeatsPerSecond = %f", musicabstractIdent, musicabstract.BeatsPerSecond))
-			values.WriteString(fmt.Sprintf("\n\t%s.FirstVoiceShiftX = %f", musicabstractIdent, musicabstract.FirstVoiceShiftX))
-			values.WriteString(fmt.Sprintf("\n\t%s.FirstVoiceShiftY = %f", musicabstractIdent, musicabstract.FirstVoiceShiftY))
-			values.WriteString(fmt.Sprintf("\n\t%s.PitchDifference = %d", musicabstractIdent, musicabstract.PitchDifference))
-			values.WriteString(fmt.Sprintf("\n\t%s.Level = %f", musicabstractIdent, musicabstract.Level))
-			values.WriteString(fmt.Sprintf("\n\t%s.ActualBeatsTemporalShift = %d", musicabstractIdent, musicabstract.ActualBeatsTemporalShift))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsMinor = %t", musicabstractIdent, musicabstract.IsMinor))
-			values.WriteString(fmt.Sprintf("\n\t%s.ThemeBinaryEncoding = %d", musicabstractIdent, musicabstract.ThemeBinaryEncoding))
-			values.WriteString(fmt.Sprintf("\n\t%s.BezierControlLengthRatio = %f", musicabstractIdent, musicabstract.BezierControlLengthRatio))
-			values.WriteString(fmt.Sprintf("\n\t%s.NbPitchLines = %d", musicabstractIdent, musicabstract.NbPitchLines))
-			values.WriteString(fmt.Sprintf("\n\t%s.NbBeatLines = %d", musicabstractIdent, musicabstract.NbBeatLines))
-			values.WriteString(fmt.Sprintf("\n\t%s.OriginX = %f", musicabstractIdent, musicabstract.OriginX))
-			values.WriteString(fmt.Sprintf("\n\t%s.OriginY = %f", musicabstractIdent, musicabstract.OriginY))
-			values.WriteString(fmt.Sprintf("\n\t%s.ScoreScale = %f", musicabstractIdent, musicabstract.ScoreScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowFirstVoice = %t", musicabstractIdent, musicabstract.ShowFirstVoice))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowFirstVoiceShiftRight = %t", musicabstractIdent, musicabstract.ShowFirstVoiceShiftRight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowSecondVoice = %t", musicabstractIdent, musicabstract.ShowSecondVoice))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowSecondVoiceShiftRight = %t", musicabstractIdent, musicabstract.ShowSecondVoiceShiftRight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowFirstVoiceNotes = %t", musicabstractIdent, musicabstract.ShowFirstVoiceNotes))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowFirstVoiceNotesShiftRight = %t", musicabstractIdent, musicabstract.ShowFirstVoiceNotesShiftRight))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowSecondVoiceNotes = %t", musicabstractIdent, musicabstract.ShowSecondVoiceNotes))
-			values.WriteString(fmt.Sprintf("\n\t%s.ShowSecondVoiceNotesShiftRight = %t", musicabstractIdent, musicabstract.ShowSecondVoiceNotesShiftRight))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsComposerNodeExpanded = %t", musicabstractIdent, musicabstract.IsComposerNodeExpanded))
-		}
-	}
-	if stage.StoolStage != nil {
-		for _, stoolabstract := range __gong__sortStageSetInstances(stage.StoolStage.StoolAbstracts, stage.StoolStage.StoolAbstract_stagedOrder) {
-			if lastStageDecl != "StoolStage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "StoolStage"
-			}
-			stoolabstractIdent := stoolabstract.GongGetIdentifier(stage.StoolStage)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&stool.StoolAbstract{Name: %s}).Stage(stage.StoolStage)", stoolabstractIdent, __gong__toRawStringLiteral(stoolabstract.Name)))
-			if lastStageVal != "StoolStage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "StoolStage"
-			}
-			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", stoolabstractIdent, __gong__toRawStringLiteral(stoolabstract.Name)))
-			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", stoolabstractIdent, stoolabstract.RadialRepetitions))
-			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", stoolabstractIdent, stoolabstract.Transparency))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTubeDiameter = %f", stoolabstractIdent, stoolabstract.RelativeTubeDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight3DTorus = %f", stoolabstractIdent, stoolabstract.RelativeHeight3DTorus))
-			values.WriteString(fmt.Sprintf("\n\t%s.StoolTorusVerticalScale = %f", stoolabstractIdent, stoolabstract.StoolTorusVerticalScale))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeHeight = %f", stoolabstractIdent, stoolabstract.RelativeHeight))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeSeatThickness = %f", stoolabstractIdent, stoolabstract.RelativeSeatThickness))
-			values.WriteString(fmt.Sprintf("\n\t%s.ProjectionAngle = %f", stoolabstractIdent, stoolabstract.ProjectionAngle))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeEyeSeparationCriteria = %f", stoolabstractIdent, stoolabstract.RelativeEyeSeparationCriteria))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeEyeCornerControlVectorStrength = %f", stoolabstractIdent, stoolabstract.RelativeEyeCornerControlVectorStrength))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsGrasshopperMode = %t", stoolabstractIdent, stoolabstract.IsGrasshopperMode))
-			values.WriteString(fmt.Sprintf("\n\t%s.InnerLegOffset = %f", stoolabstractIdent, stoolabstract.InnerLegOffset))
-			values.WriteString(fmt.Sprintf("\n\t%s.LegFilletRadius = %f", stoolabstractIdent, stoolabstract.LegFilletRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.SeatTopFilletRadius = %f", stoolabstractIdent, stoolabstract.SeatTopFilletRadius))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsLegsReachTop = %t", stoolabstractIdent, stoolabstract.IsLegsReachTop))
-		}
-	}
 	if stage != nil {
 		for _, angle0shape := range __gong__sortStageSetInstances(stage.Angle0Shapes, stage.Angle0Shape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(angle0shape) {
+				continue
 			}
 			angle0shapeIdent := strings.Replace(angle0shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Angle0Shape{Name: %s}).Stage(stage)", angle0shapeIdent, __gong__toRawStringLiteral(angle0shape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(angle0shape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(angle0shape)
+				stage.RecordKnownExport(expIdent, "Angle0Shape", angle0shape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Angle0Shape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", angle0shapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Angle0Shape{Name: %s}).Stage(stage)", angle0shapeIdent, __gong__toRawStringLiteral(angle0shape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", angle0shapeIdent, __gong__toRawStringLiteral(angle0shape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, bottomcurveplane1shape := range __gong__sortStageSetInstances(stage.BottomCurvePlane1Shapes, stage.BottomCurvePlane1Shape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bottomcurveplane1shape) {
+				continue
 			}
 			bottomcurveplane1shapeIdent := strings.Replace(bottomcurveplane1shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.BottomCurvePlane1Shape{Name: %s}).Stage(stage)", bottomcurveplane1shapeIdent, __gong__toRawStringLiteral(bottomcurveplane1shape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bottomcurveplane1shape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bottomcurveplane1shape)
+				stage.RecordKnownExport(expIdent, "BottomCurvePlane1Shape", bottomcurveplane1shape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.BottomCurvePlane1Shape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bottomcurveplane1shapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.BottomCurvePlane1Shape{Name: %s}).Stage(stage)", bottomcurveplane1shapeIdent, __gong__toRawStringLiteral(bottomcurveplane1shape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bottomcurveplane1shapeIdent, __gong__toRawStringLiteral(bottomcurveplane1shape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, bottomcurveplane2shape := range __gong__sortStageSetInstances(stage.BottomCurvePlane2Shapes, stage.BottomCurvePlane2Shape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(bottomcurveplane2shape) {
+				continue
 			}
 			bottomcurveplane2shapeIdent := strings.Replace(bottomcurveplane2shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.BottomCurvePlane2Shape{Name: %s}).Stage(stage)", bottomcurveplane2shapeIdent, __gong__toRawStringLiteral(bottomcurveplane2shape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(bottomcurveplane2shape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(bottomcurveplane2shape)
+				stage.RecordKnownExport(expIdent, "BottomCurvePlane2Shape", bottomcurveplane2shape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.BottomCurvePlane2Shape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bottomcurveplane2shapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.BottomCurvePlane2Shape{Name: %s}).Stage(stage)", bottomcurveplane2shapeIdent, __gong__toRawStringLiteral(bottomcurveplane2shape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", bottomcurveplane2shapeIdent, __gong__toRawStringLiteral(bottomcurveplane2shape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, carvedoutbottomcurveplane1shape := range __gong__sortStageSetInstances(stage.CarvedOutBottomCurvePlane1Shapes, stage.CarvedOutBottomCurvePlane1Shape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(carvedoutbottomcurveplane1shape) {
+				continue
 			}
 			carvedoutbottomcurveplane1shapeIdent := strings.Replace(carvedoutbottomcurveplane1shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutBottomCurvePlane1Shape{Name: %s}).Stage(stage)", carvedoutbottomcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedoutbottomcurveplane1shape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(carvedoutbottomcurveplane1shape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(carvedoutbottomcurveplane1shape)
+				stage.RecordKnownExport(expIdent, "CarvedOutBottomCurvePlane1Shape", carvedoutbottomcurveplane1shape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutBottomCurvePlane1Shape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", carvedoutbottomcurveplane1shapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutBottomCurvePlane1Shape{Name: %s}).Stage(stage)", carvedoutbottomcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedoutbottomcurveplane1shape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", carvedoutbottomcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedoutbottomcurveplane1shape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, carvedouttopcurveplane1shape := range __gong__sortStageSetInstances(stage.CarvedOutTopCurvePlane1Shapes, stage.CarvedOutTopCurvePlane1Shape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(carvedouttopcurveplane1shape) {
+				continue
 			}
 			carvedouttopcurveplane1shapeIdent := strings.Replace(carvedouttopcurveplane1shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutTopCurvePlane1Shape{Name: %s}).Stage(stage)", carvedouttopcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedouttopcurveplane1shape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(carvedouttopcurveplane1shape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(carvedouttopcurveplane1shape)
+				stage.RecordKnownExport(expIdent, "CarvedOutTopCurvePlane1Shape", carvedouttopcurveplane1shape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutTopCurvePlane1Shape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", carvedouttopcurveplane1shapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutTopCurvePlane1Shape{Name: %s}).Stage(stage)", carvedouttopcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedouttopcurveplane1shape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", carvedouttopcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedouttopcurveplane1shape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, carvedoutvasetrapezeringshape := range __gong__sortStageSetInstances(stage.CarvedOutVaseTrapezeRingShapes, stage.CarvedOutVaseTrapezeRingShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(carvedoutvasetrapezeringshape) {
+				continue
 			}
 			carvedoutvasetrapezeringshapeIdent := strings.Replace(carvedoutvasetrapezeringshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutVaseTrapezeRingShape{Name: %s}).Stage(stage)", carvedoutvasetrapezeringshapeIdent, __gong__toRawStringLiteral(carvedoutvasetrapezeringshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(carvedoutvasetrapezeringshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(carvedoutvasetrapezeringshape)
+				stage.RecordKnownExport(expIdent, "CarvedOutVaseTrapezeRingShape", carvedoutvasetrapezeringshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutVaseTrapezeRingShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", carvedoutvasetrapezeringshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutVaseTrapezeRingShape{Name: %s}).Stage(stage)", carvedoutvasetrapezeringshapeIdent, __gong__toRawStringLiteral(carvedoutvasetrapezeringshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", carvedoutvasetrapezeringshapeIdent, __gong__toRawStringLiteral(carvedoutvasetrapezeringshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, circumference3dshape := range __gong__sortStageSetInstances(stage.Circumference3DShapes, stage.Circumference3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(circumference3dshape) {
+				continue
 			}
 			circumference3dshapeIdent := strings.Replace(circumference3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Circumference3DShape{Name: %s}).Stage(stage)", circumference3dshapeIdent, __gong__toRawStringLiteral(circumference3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(circumference3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(circumference3dshape)
+				stage.RecordKnownExport(expIdent, "Circumference3DShape", circumference3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Circumference3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", circumference3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Circumference3DShape{Name: %s}).Stage(stage)", circumference3dshapeIdent, __gong__toRawStringLiteral(circumference3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", circumference3dshapeIdent, __gong__toRawStringLiteral(circumference3dshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, clock2ddiagram := range __gong__sortStageSetInstances(stage.Clock2DDiagrams, stage.Clock2DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(clock2ddiagram) {
+				continue
 			}
 			clock2ddiagramIdent := strings.Replace(clock2ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Clock2DDiagram{Name: %s}).Stage(stage)", clock2ddiagramIdent, __gong__toRawStringLiteral(clock2ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(clock2ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(clock2ddiagram)
+				stage.RecordKnownExport(expIdent, "Clock2DDiagram", clock2ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Clock2DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clock2ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Clock2DDiagram{Name: %s}).Stage(stage)", clock2ddiagramIdent, __gong__toRawStringLiteral(clock2ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clock2ddiagramIdent, __gong__toRawStringLiteral(clock2ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Zoom = %f", clock2ddiagramIdent, clock2ddiagram.Zoom))
@@ -2461,19 +2807,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, clock3ddiagram := range __gong__sortStageSetInstances(stage.Clock3DDiagrams, stage.Clock3DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(clock3ddiagram) {
+				continue
 			}
 			clock3ddiagramIdent := strings.Replace(clock3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Clock3DDiagram{Name: %s}).Stage(stage)", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(clock3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(clock3ddiagram)
+				stage.RecordKnownExport(expIdent, "Clock3DDiagram", clock3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Clock3DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clock3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Clock3DDiagram{Name: %s}).Stage(stage)", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockOuterDisc3DShape = %t", clock3ddiagramIdent, clock3ddiagram.IsHiddenClockOuterDisc3DShape))
@@ -2484,32 +2831,34 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", clock3ddiagramIdent, clock3ddiagram.IsExpanded))
 			if clock3ddiagram.Rendered3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(clock3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(clock3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(clock3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(clock3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", clock3ddiagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, clocklegacy3ddiagram := range __gong__sortStageSetInstances(stage.ClockLegacy3DDiagrams, stage.ClockLegacy3DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(clocklegacy3ddiagram) {
+				continue
 			}
 			clocklegacy3ddiagramIdent := strings.Replace(clocklegacy3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ClockLegacy3DDiagram{Name: %s}).Stage(stage)", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(clocklegacy3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(clocklegacy3ddiagram)
+				stage.RecordKnownExport(expIdent, "ClockLegacy3DDiagram", clocklegacy3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ClockLegacy3DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clocklegacy3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ClockLegacy3DDiagram{Name: %s}).Stage(stage)", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenClockTopCurveShape = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsHiddenClockTopCurveShape))
@@ -2520,80 +2869,85 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", clocklegacy3ddiagramIdent, clocklegacy3ddiagram.IsExpanded))
 			if clocklegacy3ddiagram.SampledPoints3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(clocklegacy3ddiagram.SampledPoints3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(clocklegacy3ddiagram.SampledPoints3DShape)
+				} else {
+					targetIdent = strings.Replace(clocklegacy3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(clocklegacy3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SampledPoints3DShape = %s", clocklegacy3ddiagramIdent, targetIdent))
 			}
 			if clocklegacy3ddiagram.Rendered3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(clocklegacy3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(clocklegacy3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(clocklegacy3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(clocklegacy3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", clocklegacy3ddiagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, cutline3dshape := range __gong__sortStageSetInstances(stage.CutLine3DShapes, stage.CutLine3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(cutline3dshape) {
+				continue
 			}
 			cutline3dshapeIdent := strings.Replace(cutline3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CutLine3DShape{Name: %s}).Stage(stage)", cutline3dshapeIdent, __gong__toRawStringLiteral(cutline3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(cutline3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(cutline3dshape)
+				stage.RecordKnownExport(expIdent, "CutLine3DShape", cutline3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CutLine3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", cutline3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CutLine3DShape{Name: %s}).Stage(stage)", cutline3dshapeIdent, __gong__toRawStringLiteral(cutline3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", cutline3dshapeIdent, __gong__toRawStringLiteral(cutline3dshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, leaves3dshape := range __gong__sortStageSetInstances(stage.Leaves3DShapes, stage.Leaves3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(leaves3dshape) {
+				continue
 			}
 			leaves3dshapeIdent := strings.Replace(leaves3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Leaves3DShape{Name: %s}).Stage(stage)", leaves3dshapeIdent, __gong__toRawStringLiteral(leaves3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(leaves3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(leaves3dshape)
+				stage.RecordKnownExport(expIdent, "Leaves3DShape", leaves3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Leaves3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", leaves3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Leaves3DShape{Name: %s}).Stage(stage)", leaves3dshapeIdent, __gong__toRawStringLiteral(leaves3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", leaves3dshapeIdent, __gong__toRawStringLiteral(leaves3dshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, library := range __gong__sortStageSetInstances(stage.Librarys, stage.Library_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(library) {
+				continue
 			}
 			libraryIdent := strings.Replace(library.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(library)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(library)
+				stage.RecordKnownExport(expIdent, "Library", library.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Library{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NbPixPerCharacter = %f", libraryIdent, library.NbPixPerCharacter))
@@ -2602,42 +2956,51 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", libraryIdent, library.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsRootLibrary = %t", libraryIdent, library.IsRootLibrary))
 			for _, elem := range library.Plants {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Plants = append(%s.Plants, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.SubLibraries {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibraries = append(%s.SubLibraries, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, mirror3ddiagram := range __gong__sortStageSetInstances(stage.Mirror3DDiagrams, stage.Mirror3DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(mirror3ddiagram) {
+				continue
 			}
 			mirror3ddiagramIdent := strings.Replace(mirror3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Mirror3DDiagram{Name: %s}).Stage(stage)", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(mirror3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(mirror3ddiagram)
+				stage.RecordKnownExport(expIdent, "Mirror3DDiagram", mirror3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Mirror3DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", mirror3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Mirror3DDiagram{Name: %s}).Stage(stage)", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorCore3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorCore3DShape))
@@ -2647,89 +3010,94 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", mirror3ddiagramIdent, mirror3ddiagram.IsExpanded))
 			if mirror3ddiagram.Rendered3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(mirror3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(mirror3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(mirror3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(mirror3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", mirror3ddiagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, originalpoints3dshape := range __gong__sortStageSetInstances(stage.OriginalPoints3DShapes, stage.OriginalPoints3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(originalpoints3dshape) {
+				continue
 			}
 			originalpoints3dshapeIdent := strings.Replace(originalpoints3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.OriginalPoints3DShape{Name: %s}).Stage(stage)", originalpoints3dshapeIdent, __gong__toRawStringLiteral(originalpoints3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(originalpoints3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(originalpoints3dshape)
+				stage.RecordKnownExport(expIdent, "OriginalPoints3DShape", originalpoints3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.OriginalPoints3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", originalpoints3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.OriginalPoints3DShape{Name: %s}).Stage(stage)", originalpoints3dshapeIdent, __gong__toRawStringLiteral(originalpoints3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", originalpoints3dshapeIdent, __gong__toRawStringLiteral(originalpoints3dshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, parastichymcurves3dshape := range __gong__sortStageSetInstances(stage.ParastichyMCurves3DShapes, stage.ParastichyMCurves3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parastichymcurves3dshape) {
+				continue
 			}
 			parastichymcurves3dshapeIdent := strings.Replace(parastichymcurves3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ParastichyMCurves3DShape{Name: %s}).Stage(stage)", parastichymcurves3dshapeIdent, __gong__toRawStringLiteral(parastichymcurves3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parastichymcurves3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parastichymcurves3dshape)
+				stage.RecordKnownExport(expIdent, "ParastichyMCurves3DShape", parastichymcurves3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ParastichyMCurves3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parastichymcurves3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ParastichyMCurves3DShape{Name: %s}).Stage(stage)", parastichymcurves3dshapeIdent, __gong__toRawStringLiteral(parastichymcurves3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parastichymcurves3dshapeIdent, __gong__toRawStringLiteral(parastichymcurves3dshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, parastichyncurves3dshape := range __gong__sortStageSetInstances(stage.ParastichyNCurves3DShapes, stage.ParastichyNCurves3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(parastichyncurves3dshape) {
+				continue
 			}
 			parastichyncurves3dshapeIdent := strings.Replace(parastichyncurves3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ParastichyNCurves3DShape{Name: %s}).Stage(stage)", parastichyncurves3dshapeIdent, __gong__toRawStringLiteral(parastichyncurves3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(parastichyncurves3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(parastichyncurves3dshape)
+				stage.RecordKnownExport(expIdent, "ParastichyNCurves3DShape", parastichyncurves3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ParastichyNCurves3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parastichyncurves3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ParastichyNCurves3DShape{Name: %s}).Stage(stage)", parastichyncurves3dshapeIdent, __gong__toRawStringLiteral(parastichyncurves3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", parastichyncurves3dshapeIdent, __gong__toRawStringLiteral(parastichyncurves3dshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, plant2ddiagram := range __gong__sortStageSetInstances(stage.Plant2DDiagrams, stage.Plant2DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(plant2ddiagram) {
+				continue
 			}
 			plant2ddiagramIdent := strings.Replace(plant2ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Plant2DDiagram{Name: %s}).Stage(stage)", plant2ddiagramIdent, __gong__toRawStringLiteral(plant2ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(plant2ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(plant2ddiagram)
+				stage.RecordKnownExport(expIdent, "Plant2DDiagram", plant2ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Plant2DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", plant2ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Plant2DDiagram{Name: %s}).Stage(stage)", plant2ddiagramIdent, __gong__toRawStringLiteral(plant2ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", plant2ddiagramIdent, __gong__toRawStringLiteral(plant2ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.OriginX = %f", plant2ddiagramIdent, plant2ddiagram.OriginX))
@@ -2764,19 +3132,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, plant3ddiagram := range __gong__sortStageSetInstances(stage.Plant3DDiagrams, stage.Plant3DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(plant3ddiagram) {
+				continue
 			}
 			plant3ddiagramIdent := strings.Replace(plant3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Plant3DDiagram{Name: %s}).Stage(stage)", plant3ddiagramIdent, __gong__toRawStringLiteral(plant3ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(plant3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(plant3ddiagram)
+				stage.RecordKnownExport(expIdent, "Plant3DDiagram", plant3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Plant3DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", plant3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Plant3DDiagram{Name: %s}).Stage(stage)", plant3ddiagramIdent, __gong__toRawStringLiteral(plant3ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", plant3ddiagramIdent, __gong__toRawStringLiteral(plant3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStemCylinder3DShape = %t", plant3ddiagramIdent, plant3ddiagram.IsHiddenStemCylinder3DShape))
@@ -2790,92 +3159,100 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", plant3ddiagramIdent, __gong__toRawStringLiteral(plant3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", plant3ddiagramIdent, plant3ddiagram.IsExpanded))
 			if plant3ddiagram.StemCylinder3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plant3ddiagram.StemCylinder3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plant3ddiagram.StemCylinder3DShape)
+				} else {
+					targetIdent = strings.Replace(plant3ddiagram.StemCylinder3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plant3ddiagram.StemCylinder3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.StemCylinder3DShape = %s", plant3ddiagramIdent, targetIdent))
 			}
 			if plant3ddiagram.ParastichyNCurves3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plant3ddiagram.ParastichyNCurves3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plant3ddiagram.ParastichyNCurves3DShape)
+				} else {
+					targetIdent = strings.Replace(plant3ddiagram.ParastichyNCurves3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plant3ddiagram.ParastichyNCurves3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParastichyNCurves3DShape = %s", plant3ddiagramIdent, targetIdent))
 			}
 			if plant3ddiagram.ParastichyMCurves3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plant3ddiagram.ParastichyMCurves3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plant3ddiagram.ParastichyMCurves3DShape)
+				} else {
+					targetIdent = strings.Replace(plant3ddiagram.ParastichyMCurves3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plant3ddiagram.ParastichyMCurves3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ParastichyMCurves3DShape = %s", plant3ddiagramIdent, targetIdent))
 			}
 			if plant3ddiagram.CutLine3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plant3ddiagram.CutLine3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plant3ddiagram.CutLine3DShape)
+				} else {
+					targetIdent = strings.Replace(plant3ddiagram.CutLine3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plant3ddiagram.CutLine3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CutLine3DShape = %s", plant3ddiagramIdent, targetIdent))
 			}
 			if plant3ddiagram.Circumference3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plant3ddiagram.Circumference3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plant3ddiagram.Circumference3DShape)
+				} else {
+					targetIdent = strings.Replace(plant3ddiagram.Circumference3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plant3ddiagram.Circumference3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Circumference3DShape = %s", plant3ddiagramIdent, targetIdent))
 			}
 			if plant3ddiagram.Leaves3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plant3ddiagram.Leaves3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plant3ddiagram.Leaves3DShape)
+				} else {
+					targetIdent = strings.Replace(plant3ddiagram.Leaves3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plant3ddiagram.Leaves3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Leaves3DShape = %s", plant3ddiagramIdent, targetIdent))
 			}
 			if plant3ddiagram.Rendered3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plant3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plant3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(plant3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plant3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", plant3ddiagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, plantabstract := range __gong__sortStageSetInstances(stage.PlantAbstracts, stage.PlantAbstract_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(plantabstract) {
+				continue
 			}
 			plantabstractIdent := strings.Replace(plantabstract.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.PlantAbstract{Name: %s}).Stage(stage)", plantabstractIdent, __gong__toRawStringLiteral(plantabstract.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(plantabstract)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(plantabstract)
+				stage.RecordKnownExport(expIdent, "PlantAbstract", plantabstract.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.PlantAbstract{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", plantabstractIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.PlantAbstract{Name: %s}).Stage(stage)", plantabstractIdent, __gong__toRawStringLiteral(plantabstract.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", plantabstractIdent, __gong__toRawStringLiteral(plantabstract.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.N = %d", plantabstractIdent, plantabstract.N))
@@ -2908,202 +3285,248 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsMirror3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsMirror3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTable3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsTable3DDiagramsNodeExpanded))
 			if plantabstract.TubeVaseAbstract != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(plantabstract.TubeVaseAbstract); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(plantabstract.TubeVaseAbstract)
+				} else {
+					targetIdent = strings.Replace(plantabstract.TubeVaseAbstract.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(plantabstract.TubeVaseAbstract.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TubeVaseAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.StoolAbstract != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
+				if stage.StoolStage != nil {
+					if extRef, isExt := stage.StoolStage.GetExternalExport(plantabstract.StoolAbstract); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
 					}
-					lastStagePtr = "Stage"
+					targetIdent := stage.StoolStage.GongGetExportIdentifier(plantabstract.StoolAbstract)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.StoolAbstract = %s", plantabstractIdent, targetIdent))
 				}
-				targetIdent := plantabstract.StoolAbstract.GongGetIdentifier(stage.StoolStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.StoolAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.ClockLegacyAbstract != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
+				if stage.ClocklegacyStage != nil {
+					if extRef, isExt := stage.ClocklegacyStage.GetExternalExport(plantabstract.ClockLegacyAbstract); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
 					}
-					lastStagePtr = "Stage"
+					targetIdent := stage.ClocklegacyStage.GongGetExportIdentifier(plantabstract.ClockLegacyAbstract)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.ClockLegacyAbstract = %s", plantabstractIdent, targetIdent))
 				}
-				targetIdent := plantabstract.ClockLegacyAbstract.GongGetIdentifier(stage.ClocklegacyStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockLegacyAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.ClockAbstract != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
+				if stage.ClockStage != nil {
+					if extRef, isExt := stage.ClockStage.GetExternalExport(plantabstract.ClockAbstract); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
 					}
-					lastStagePtr = "Stage"
+					targetIdent := stage.ClockStage.GongGetExportIdentifier(plantabstract.ClockAbstract)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.ClockAbstract = %s", plantabstractIdent, targetIdent))
 				}
-				targetIdent := plantabstract.ClockAbstract.GongGetIdentifier(stage.ClockStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.MirrorAbstract != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
+				if stage.MirrorStage != nil {
+					if extRef, isExt := stage.MirrorStage.GetExternalExport(plantabstract.MirrorAbstract); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
 					}
-					lastStagePtr = "Stage"
+					targetIdent := stage.MirrorStage.GongGetExportIdentifier(plantabstract.MirrorAbstract)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.MirrorAbstract = %s", plantabstractIdent, targetIdent))
 				}
-				targetIdent := plantabstract.MirrorAbstract.GongGetIdentifier(stage.MirrorStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.MirrorAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.TableAbstract != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
+				if stage.LowtableStage != nil {
+					if extRef, isExt := stage.LowtableStage.GetExternalExport(plantabstract.TableAbstract); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
 					}
-					lastStagePtr = "Stage"
+					targetIdent := stage.LowtableStage.GongGetExportIdentifier(plantabstract.TableAbstract)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.TableAbstract = %s", plantabstractIdent, targetIdent))
 				}
-				targetIdent := plantabstract.TableAbstract.GongGetIdentifier(stage.LowtableStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.TableAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.MusicAbstract != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
+				if stage.MusicStage != nil {
+					if extRef, isExt := stage.MusicStage.GetExternalExport(plantabstract.MusicAbstract); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
 					}
-					lastStagePtr = "Stage"
+					targetIdent := stage.MusicStage.GongGetExportIdentifier(plantabstract.MusicAbstract)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.MusicAbstract = %s", plantabstractIdent, targetIdent))
 				}
-				targetIdent := plantabstract.MusicAbstract.GongGetIdentifier(stage.MusicStage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.MusicAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Plant2DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Plant2DDiagrams = append(%s.Plant2DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Plant3DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Plant3DDiagrams = append(%s.Plant3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Vase2DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Vase2DDiagrams = append(%s.Vase2DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.TubeVase3DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TubeVase3DDiagrams = append(%s.TubeVase3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Stool2DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stool2DDiagrams = append(%s.Stool2DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Stool3DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Stool3DDiagrams = append(%s.Stool3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.ClockLegacy3DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ClockLegacy3DDiagrams = append(%s.ClockLegacy3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Clock2DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Clock2DDiagrams = append(%s.Clock2DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Clock3DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Clock3DDiagrams = append(%s.Clock3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Mirror3DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Mirror3DDiagrams = append(%s.Mirror3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 			for _, elem := range plantabstract.Table3DDiagrams {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				if elem == nil {
+					continue
 				}
-				targetIdent := strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Table3DDiagrams = append(%s.Table3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, rendered3dshape := range __gong__sortStageSetInstances(stage.Rendered3DShapes, stage.Rendered3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(rendered3dshape) {
+				continue
 			}
 			rendered3dshapeIdent := strings.Replace(rendered3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Rendered3DShape{Name: %s}).Stage(stage)", rendered3dshapeIdent, __gong__toRawStringLiteral(rendered3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(rendered3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(rendered3dshape)
+				stage.RecordKnownExport(expIdent, "Rendered3DShape", rendered3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Rendered3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rendered3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Rendered3DShape{Name: %s}).Stage(stage)", rendered3dshapeIdent, __gong__toRawStringLiteral(rendered3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", rendered3dshapeIdent, __gong__toRawStringLiteral(rendered3dshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ViewX = %f", rendered3dshapeIdent, rendered3dshape.ViewX))
@@ -3117,57 +3540,60 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, sampledpoints3dshape := range __gong__sortStageSetInstances(stage.SampledPoints3DShapes, stage.SampledPoints3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(sampledpoints3dshape) {
+				continue
 			}
 			sampledpoints3dshapeIdent := strings.Replace(sampledpoints3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.SampledPoints3DShape{Name: %s}).Stage(stage)", sampledpoints3dshapeIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(sampledpoints3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(sampledpoints3dshape)
+				stage.RecordKnownExport(expIdent, "SampledPoints3DShape", sampledpoints3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.SampledPoints3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", sampledpoints3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.SampledPoints3DShape{Name: %s}).Stage(stage)", sampledpoints3dshapeIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", sampledpoints3dshapeIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, stackofrotatedcarvedoutvasetrapezeringsshape := range __gong__sortStageSetInstances(stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapes, stage.StackOfRotatedCarvedOutVaseTrapezeRingsShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(stackofrotatedcarvedoutvasetrapezeringsshape) {
+				continue
 			}
 			stackofrotatedcarvedoutvasetrapezeringsshapeIdent := strings.Replace(stackofrotatedcarvedoutvasetrapezeringsshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: %s}).Stage(stage)", stackofrotatedcarvedoutvasetrapezeringsshapeIdent, __gong__toRawStringLiteral(stackofrotatedcarvedoutvasetrapezeringsshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(stackofrotatedcarvedoutvasetrapezeringsshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(stackofrotatedcarvedoutvasetrapezeringsshape)
+				stage.RecordKnownExport(expIdent, "StackOfRotatedCarvedOutVaseTrapezeRingsShape", stackofrotatedcarvedoutvasetrapezeringsshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.StackOfRotatedCarvedOutVaseTrapezeRingsShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stackofrotatedcarvedoutvasetrapezeringsshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: %s}).Stage(stage)", stackofrotatedcarvedoutvasetrapezeringsshapeIdent, __gong__toRawStringLiteral(stackofrotatedcarvedoutvasetrapezeringsshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", stackofrotatedcarvedoutvasetrapezeringsshapeIdent, __gong__toRawStringLiteral(stackofrotatedcarvedoutvasetrapezeringsshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, stemcylinder3dshape := range __gong__sortStageSetInstances(stage.StemCylinder3DShapes, stage.StemCylinder3DShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(stemcylinder3dshape) {
+				continue
 			}
 			stemcylinder3dshapeIdent := strings.Replace(stemcylinder3dshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.StemCylinder3DShape{Name: %s}).Stage(stage)", stemcylinder3dshapeIdent, __gong__toRawStringLiteral(stemcylinder3dshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(stemcylinder3dshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(stemcylinder3dshape)
+				stage.RecordKnownExport(expIdent, "StemCylinder3DShape", stemcylinder3dshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.StemCylinder3DShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stemcylinder3dshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.StemCylinder3DShape{Name: %s}).Stage(stage)", stemcylinder3dshapeIdent, __gong__toRawStringLiteral(stemcylinder3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", stemcylinder3dshapeIdent, __gong__toRawStringLiteral(stemcylinder3dshape.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", stemcylinder3dshapeIdent, stemcylinder3dshape.Transparency))
@@ -3175,19 +3601,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, stool2ddiagram := range __gong__sortStageSetInstances(stage.Stool2DDiagrams, stage.Stool2DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(stool2ddiagram) {
+				continue
 			}
 			stool2ddiagramIdent := strings.Replace(stool2ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Stool2DDiagram{Name: %s}).Stage(stage)", stool2ddiagramIdent, __gong__toRawStringLiteral(stool2ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(stool2ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(stool2ddiagram)
+				stage.RecordKnownExport(expIdent, "Stool2DDiagram", stool2ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Stool2DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stool2ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Stool2DDiagram{Name: %s}).Stage(stage)", stool2ddiagramIdent, __gong__toRawStringLiteral(stool2ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", stool2ddiagramIdent, __gong__toRawStringLiteral(stool2ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Zoom = %f", stool2ddiagramIdent, stool2ddiagram.Zoom))
@@ -3199,19 +3626,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, stool3ddiagram := range __gong__sortStageSetInstances(stage.Stool3DDiagrams, stage.Stool3DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(stool3ddiagram) {
+				continue
 			}
 			stool3ddiagramIdent := strings.Replace(stool3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Stool3DDiagram{Name: %s}).Stage(stage)", stool3ddiagramIdent, __gong__toRawStringLiteral(stool3ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(stool3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(stool3ddiagram)
+				stage.RecordKnownExport(expIdent, "Stool3DDiagram", stool3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Stool3DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stool3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Stool3DDiagram{Name: %s}).Stage(stage)", stool3ddiagramIdent, __gong__toRawStringLiteral(stool3ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", stool3ddiagramIdent, __gong__toRawStringLiteral(stool3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSeatTopCurveShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenSeatTopCurveShape))
@@ -3236,42 +3664,45 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", stool3ddiagramIdent, __gong__toRawStringLiteral(stool3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", stool3ddiagramIdent, stool3ddiagram.IsExpanded))
 			if stool3ddiagram.SampledPoints3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(stool3ddiagram.SampledPoints3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(stool3ddiagram.SampledPoints3DShape)
+				} else {
+					targetIdent = strings.Replace(stool3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(stool3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SampledPoints3DShape = %s", stool3ddiagramIdent, targetIdent))
 			}
 			if stool3ddiagram.Rendered3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(stool3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(stool3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(stool3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(stool3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", stool3ddiagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, table3ddiagram := range __gong__sortStageSetInstances(stage.Table3DDiagrams, stage.Table3DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(table3ddiagram) {
+				continue
 			}
 			table3ddiagramIdent := strings.Replace(table3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Table3DDiagram{Name: %s}).Stage(stage)", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(table3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(table3ddiagram)
+				stage.RecordKnownExport(expIdent, "Table3DDiagram", table3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Table3DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", table3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Table3DDiagram{Name: %s}).Stage(stage)", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTableInner3DShape = %t", table3ddiagramIdent, table3ddiagram.IsHiddenTableInner3DShape))
@@ -3282,70 +3713,74 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", table3ddiagramIdent, table3ddiagram.IsExpanded))
 			if table3ddiagram.Rendered3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(table3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(table3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(table3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(table3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", table3ddiagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, topcurveplane1shape := range __gong__sortStageSetInstances(stage.TopCurvePlane1Shapes, stage.TopCurvePlane1Shape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(topcurveplane1shape) {
+				continue
 			}
 			topcurveplane1shapeIdent := strings.Replace(topcurveplane1shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TopCurvePlane1Shape{Name: %s}).Stage(stage)", topcurveplane1shapeIdent, __gong__toRawStringLiteral(topcurveplane1shape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(topcurveplane1shape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(topcurveplane1shape)
+				stage.RecordKnownExport(expIdent, "TopCurvePlane1Shape", topcurveplane1shape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TopCurvePlane1Shape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", topcurveplane1shapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TopCurvePlane1Shape{Name: %s}).Stage(stage)", topcurveplane1shapeIdent, __gong__toRawStringLiteral(topcurveplane1shape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", topcurveplane1shapeIdent, __gong__toRawStringLiteral(topcurveplane1shape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, topcurveplane2shape := range __gong__sortStageSetInstances(stage.TopCurvePlane2Shapes, stage.TopCurvePlane2Shape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(topcurveplane2shape) {
+				continue
 			}
 			topcurveplane2shapeIdent := strings.Replace(topcurveplane2shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TopCurvePlane2Shape{Name: %s}).Stage(stage)", topcurveplane2shapeIdent, __gong__toRawStringLiteral(topcurveplane2shape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(topcurveplane2shape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(topcurveplane2shape)
+				stage.RecordKnownExport(expIdent, "TopCurvePlane2Shape", topcurveplane2shape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TopCurvePlane2Shape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", topcurveplane2shapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TopCurvePlane2Shape{Name: %s}).Stage(stage)", topcurveplane2shapeIdent, __gong__toRawStringLiteral(topcurveplane2shape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", topcurveplane2shapeIdent, __gong__toRawStringLiteral(topcurveplane2shape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, tubevase3ddiagram := range __gong__sortStageSetInstances(stage.TubeVase3DDiagrams, stage.TubeVase3DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tubevase3ddiagram) {
+				continue
 			}
 			tubevase3ddiagramIdent := strings.Replace(tubevase3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TubeVase3DDiagram{Name: %s}).Stage(stage)", tubevase3ddiagramIdent, __gong__toRawStringLiteral(tubevase3ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tubevase3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tubevase3ddiagram)
+				stage.RecordKnownExport(expIdent, "TubeVase3DDiagram", tubevase3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TubeVase3DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tubevase3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TubeVase3DDiagram{Name: %s}).Stage(stage)", tubevase3ddiagramIdent, __gong__toRawStringLiteral(tubevase3ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tubevase3ddiagramIdent, __gong__toRawStringLiteral(tubevase3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStackOfPartiallyRotatedGrowthCurve2DRibbon = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenStackOfPartiallyRotatedGrowthCurve2DRibbon))
@@ -3372,6 +3807,7 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenCarvedOutVaseTrapezeRingShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenCarvedOutVaseTrapezeRingShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVaseTrapezeBasePlateShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVoidLamps3DShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVoidLamps3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.AmbientLightLevel = %f", tubevase3ddiagramIdent, tubevase3ddiagram.AmbientLightLevel))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffEnabled = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffEnabled))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffHelperVisible = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffHelperVisible))
@@ -3386,162 +3822,177 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", tubevase3ddiagramIdent, __gong__toRawStringLiteral(tubevase3ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsExpanded))
 			if tubevase3ddiagram.Rendered3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.SampledPoints3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.SampledPoints3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.SampledPoints3DShape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.SampledPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SampledPoints3DShape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.OriginalPoints3DShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.OriginalPoints3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.OriginalPoints3DShape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.OriginalPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.OriginalPoints3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.OriginalPoints3DShape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.Angle0Shape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.Angle0Shape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.Angle0Shape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.Angle0Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.Angle0Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Angle0Shape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.TopCurvePlane1Shape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.TopCurvePlane1Shape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.TopCurvePlane1Shape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.TopCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.TopCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TopCurvePlane1Shape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.BottomCurvePlane1Shape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.BottomCurvePlane1Shape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.BottomCurvePlane1Shape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.BottomCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.BottomCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BottomCurvePlane1Shape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.TopCurvePlane2Shape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.TopCurvePlane2Shape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.TopCurvePlane2Shape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.TopCurvePlane2Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.TopCurvePlane2Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TopCurvePlane2Shape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.BottomCurvePlane2Shape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.BottomCurvePlane2Shape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.BottomCurvePlane2Shape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.BottomCurvePlane2Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.BottomCurvePlane2Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BottomCurvePlane2Shape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.CarvedOutTopCurvePlane1Shape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.CarvedOutTopCurvePlane1Shape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.CarvedOutTopCurvePlane1Shape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.CarvedOutTopCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.CarvedOutTopCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CarvedOutTopCurvePlane1Shape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.CarvedOutBottomCurvePlane1Shape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.CarvedOutBottomCurvePlane1Shape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.CarvedOutBottomCurvePlane1Shape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.CarvedOutBottomCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.CarvedOutBottomCurvePlane1Shape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CarvedOutBottomCurvePlane1Shape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.VaseTrapezeRingShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.VaseTrapezeRingShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.VaseTrapezeRingShape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.VaseTrapezeRingShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.VaseTrapezeRingShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.VaseTrapezeRingShape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.CarvedOutVaseTrapezeRingShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.CarvedOutVaseTrapezeRingShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.CarvedOutVaseTrapezeRingShape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.CarvedOutVaseTrapezeRingShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.CarvedOutVaseTrapezeRingShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.CarvedOutVaseTrapezeRingShape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.StackOfRotatedCarvedOutVaseTrapezeRingsShape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 			if tubevase3ddiagram.VaseTrapezeBasePlateShape != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(tubevase3ddiagram.VaseTrapezeBasePlateShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(tubevase3ddiagram.VaseTrapezeBasePlateShape)
+				} else {
+					targetIdent = strings.Replace(tubevase3ddiagram.VaseTrapezeBasePlateShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				}
-				targetIdent := strings.Replace(tubevase3ddiagram.VaseTrapezeBasePlateShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.VaseTrapezeBasePlateShape = %s", tubevase3ddiagramIdent, targetIdent))
 			}
 		}
 	}
 	if stage != nil {
 		for _, tubevaseabstract := range __gong__sortStageSetInstances(stage.TubeVaseAbstracts, stage.TubeVaseAbstract_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(tubevaseabstract) {
+				continue
 			}
 			tubevaseabstractIdent := strings.Replace(tubevaseabstract.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TubeVaseAbstract{Name: %s}).Stage(stage)", tubevaseabstractIdent, __gong__toRawStringLiteral(tubevaseabstract.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(tubevaseabstract)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(tubevaseabstract)
+				stage.RecordKnownExport(expIdent, "TubeVaseAbstract", tubevaseabstract.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TubeVaseAbstract{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tubevaseabstractIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TubeVaseAbstract{Name: %s}).Stage(stage)", tubevaseabstractIdent, __gong__toRawStringLiteral(tubevaseabstract.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", tubevaseabstractIdent, __gong__toRawStringLiteral(tubevaseabstract.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Z_Ribbon = %f", tubevaseabstractIdent, tubevaseabstract.Z_Ribbon))
@@ -3576,6 +4027,7 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 			values.WriteString(fmt.Sprintf("\n\t%s.RadialRepetitions = %d", tubevaseabstractIdent, tubevaseabstract.RadialRepetitions))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", tubevaseabstractIdent, tubevaseabstract.Transparency))
 			values.WriteString(fmt.Sprintf("\n\t%s.ColorCombination = %d", tubevaseabstractIdent, tubevaseabstract.ColorCombination))
+			values.WriteString(fmt.Sprintf("\n\t%s.VoidLampIntensity = %f", tubevaseabstractIdent, tubevaseabstract.VoidLampIntensity))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetX = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetX))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetY = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetY))
 			values.WriteString(fmt.Sprintf("\n\t%s.NbStepP1P2 = %d", tubevaseabstractIdent, tubevaseabstract.NbStepP1P2))
@@ -3591,19 +4043,20 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, vase2ddiagram := range __gong__sortStageSetInstances(stage.Vase2DDiagrams, stage.Vase2DDiagram_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(vase2ddiagram) {
+				continue
 			}
 			vase2ddiagramIdent := strings.Replace(vase2ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Vase2DDiagram{Name: %s}).Stage(stage)", vase2ddiagramIdent, __gong__toRawStringLiteral(vase2ddiagram.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(vase2ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(vase2ddiagram)
+				stage.RecordKnownExport(expIdent, "Vase2DDiagram", vase2ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Vase2DDiagram{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vase2ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Vase2DDiagram{Name: %s}).Stage(stage)", vase2ddiagramIdent, __gong__toRawStringLiteral(vase2ddiagram.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", vase2ddiagramIdent, __gong__toRawStringLiteral(vase2ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Zoom = %f", vase2ddiagramIdent, vase2ddiagram.Zoom))
@@ -3648,41 +4101,87 @@ func (stage *Stage) MarshallToDirectoryString(packageName string) (res string, e
 	}
 	if stage != nil {
 		for _, vasetrapezebaseplateshape := range __gong__sortStageSetInstances(stage.VaseTrapezeBasePlateShapes, stage.VaseTrapezeBasePlateShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(vasetrapezebaseplateshape) {
+				continue
 			}
 			vasetrapezebaseplateshapeIdent := strings.Replace(vasetrapezebaseplateshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.VaseTrapezeBasePlateShape{Name: %s}).Stage(stage)", vasetrapezebaseplateshapeIdent, __gong__toRawStringLiteral(vasetrapezebaseplateshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(vasetrapezebaseplateshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(vasetrapezebaseplateshape)
+				stage.RecordKnownExport(expIdent, "VaseTrapezeBasePlateShape", vasetrapezebaseplateshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.VaseTrapezeBasePlateShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vasetrapezebaseplateshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.VaseTrapezeBasePlateShape{Name: %s}).Stage(stage)", vasetrapezebaseplateshapeIdent, __gong__toRawStringLiteral(vasetrapezebaseplateshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", vasetrapezebaseplateshapeIdent, __gong__toRawStringLiteral(vasetrapezebaseplateshape.Name)))
 		}
 	}
 	if stage != nil {
 		for _, vasetrapezeringshape := range __gong__sortStageSetInstances(stage.VaseTrapezeRingShapes, stage.VaseTrapezeRingShape_stagedOrder) {
-			if lastStageDecl != "Stage" {
-				if declarations.Len() > 0 {
-					declarations.WriteString("\n")
-				}
-				lastStageDecl = "Stage"
+			if stage.IsExternalInstance(vasetrapezeringshape) {
+				continue
 			}
 			vasetrapezeringshapeIdent := strings.Replace(vasetrapezeringshape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
-			declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.VaseTrapezeRingShape{Name: %s}).Stage(stage)", vasetrapezeringshapeIdent, __gong__toRawStringLiteral(vasetrapezeringshape.Name)))
-			if lastStageVal != "Stage" {
-				if values.Len() > 0 {
-					values.WriteString("\n")
-				}
-				lastStageVal = "Stage"
+			isInstExported := stage.IsForcedExportInstance(vasetrapezeringshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(vasetrapezeringshape)
+				stage.RecordKnownExport(expIdent, "VaseTrapezeRingShape", vasetrapezeringshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.VaseTrapezeRingShape{}", expIdent))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vasetrapezeringshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.VaseTrapezeRingShape{Name: %s}).Stage(stage)", vasetrapezeringshapeIdent, __gong__toRawStringLiteral(vasetrapezeringshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", vasetrapezeringshapeIdent, __gong__toRawStringLiteral(vasetrapezeringshape.Name)))
 		}
+	}
+	validLocalStructs := map[string]bool{"Angle0Shape": true, "BottomCurvePlane1Shape": true, "BottomCurvePlane2Shape": true, "CarvedOutBottomCurvePlane1Shape": true, "CarvedOutTopCurvePlane1Shape": true, "CarvedOutVaseTrapezeRingShape": true, "Circumference3DShape": true, "Clock2DDiagram": true, "Clock3DDiagram": true, "ClockLegacy3DDiagram": true, "CutLine3DShape": true, "Leaves3DShape": true, "Library": true, "Mirror3DDiagram": true, "OriginalPoints3DShape": true, "ParastichyMCurves3DShape": true, "ParastichyNCurves3DShape": true, "Plant2DDiagram": true, "Plant3DDiagram": true, "PlantAbstract": true, "Rendered3DShape": true, "SampledPoints3DShape": true, "StackOfRotatedCarvedOutVaseTrapezeRingsShape": true, "StemCylinder3DShape": true, "Stool2DDiagram": true, "Stool3DDiagram": true, "Table3DDiagram": true, "TopCurvePlane1Shape": true, "TopCurvePlane2Shape": true, "TubeVase3DDiagram": true, "TubeVaseAbstract": true, "Vase2DDiagram": true, "VaseTrapezeBasePlateShape": true, "VaseTrapezeRingShape": true}
+	if stage != nil {
+		var tombstones []gong_runtime.KnownExportInfo
+		for _, ke := range stage.GetKnownExportsMap() {
+			if !activeExportIdents[ke.ExportIdent] && validLocalStructs[ke.StructName] && stage.ShouldEmitTombstone(ke.ExportIdent) {
+				tombstones = append(tombstones, ke)
+			}
+		}
+		sort.Slice(tombstones, func(i, j int) bool {
+			if tombstones[i].StructName != tombstones[j].StructName {
+				return tombstones[i].StructName < tombstones[j].StructName
+			}
+			if tombstones[i].Order != tombstones[j].Order {
+				return tombstones[i].Order < tombstones[j].Order
+			}
+			return tombstones[i].ExportIdent < tombstones[j].ExportIdent
+		})
+		for _, ke := range tombstones {
+			exportedVars.WriteString(fmt.Sprintf("\n// Deprecated: unstaged\nvar %s *phylla.%s = nil", ke.ExportIdent, ke.StructName))
+		}
+	}
+	if hasExportedStaged {
+		epilogue.WriteString("\n\n\tstage.ResetMapStrings()")
+	}
+	var extImportsBlock strings.Builder
+	if len(extDataImports) > 0 {
+		var impPaths []string
+		for p := range extDataImports {
+			impPaths = append(impPaths, p)
+		}
+		sort.Strings(impPaths)
+		for _, p := range impPaths {
+			a := extDataImports[p]
+			if a != "" {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%s %q", a, p))
+			} else {
+				extImportsBlock.WriteString(fmt.Sprintf("\n\t%q", p))
+			}
+		}
+	}
+	exportedVarsSection := ""
+	if exportedVars.Len() > 0 {
+		exportedVarsSection = "\n" + exportedVars.String()
 	}
 
 	var goModuleVersion string
@@ -3716,7 +4215,7 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
-	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"%s
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clock"%s%s
 )
 
 var (
@@ -3730,7 +4229,7 @@ var (
 	_ *lowtable.Stage
 	_ *clocklegacy.Stage
 	_ *clock.Stage
-)%s
+)%s%s
 
 // StagePhylla stages objects into stage
 func StagePhylla(stage *phylla.Stage) {
@@ -3745,11 +4244,11 @@ func StagePhylla(stage *phylla.Stage) {
 
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
-	// ------------------------------------------------------------------------%s
+	// ------------------------------------------------------------------------%s%s
 }
-`, goModuleVersion, packageName, metaImports.String(), metaDummies.String(), declarations.String(), values.String(), pointers.String())
+`, goModuleVersion, packageName, extImportsBlock.String(), metaImports.String(), metaDummies.String(), exportedVarsSection, declarations.String(), values.String(), pointers.String(), epilogue.String())
 
-	return res, nil
+	return res, extDataImportDirs, nil
 }
 
 // insertion point for marshall field methods
@@ -7278,6 +7777,8 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongMarshallField(stage *Stage, fiel
 		res = __gong__marshallBool(ident, "IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape", tubevase3ddiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape)
 	case "IsHiddenVaseTrapezeBasePlateShape":
 		res = __gong__marshallBool(ident, "IsHiddenVaseTrapezeBasePlateShape", tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape)
+	case "IsHiddenVoidLamps3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenVoidLamps3DShape", tubevase3ddiagram.IsHiddenVoidLamps3DShape)
 	case "AmbientLightLevel":
 		res = __gong__marshallFloat(ident, "AmbientLightLevel", tubevase3ddiagram.AmbientLightLevel)
 	case "IsCutoffEnabled":
@@ -7457,6 +7958,8 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "Transparency", tubevaseabstract.Transparency)
 	case "ColorCombination":
 		res = __gong__marshallInt(ident, "ColorCombination", tubevaseabstract.ColorCombination)
+	case "VoidLampIntensity":
+		res = __gong__marshallFloat(ident, "VoidLampIntensity", tubevaseabstract.VoidLampIntensity)
 	case "RelativeTrajectoryOffsetX":
 		res = __gong__marshallFloat(ident, "RelativeTrajectoryOffsetX", tubevaseabstract.RelativeTrajectoryOffsetX)
 	case "RelativeTrajectoryOffsetY":
@@ -7610,6 +8113,19 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongMarshallField(stage 
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct VerticalTorusStackShape", fieldName)
+	}
+	return
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := voidlamps3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", voidlamps3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct VoidLamps3DShape", fieldName)
 	}
 	return
 }
@@ -10044,6 +10560,7 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongMarshallAllFields(stage *Stage) 
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenCarvedOutVaseTrapezeRingShape"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenVaseTrapezeBasePlateShape"))
+		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenVoidLamps3DShape"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "AmbientLightLevel"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsCutoffEnabled"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsCutoffHelperVisible"))
@@ -10110,6 +10627,7 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RadialRepetitions"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "Transparency"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "ColorCombination"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "VoidLampIntensity"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeTrajectoryOffsetX"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeTrajectoryOffsetY"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "NbStepP1P2"))
@@ -10203,6 +10721,17 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongMarshallAllFields(st
 	var pointersInitializesStatements strings.Builder
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(verticaltorusstackshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (voidlamps3dshape *VoidLamps3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(voidlamps3dshape.GongMarshallField(stage, "Name"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

@@ -151,20 +151,12 @@ func saveStageSet_Clock3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "IsHiddenClockOuterDisc3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenClockOuterDisc3DShape, formDiv)
-		case "ClockOuterDisc3DShape":
-			StageSetFormDivSelectFieldToField(&inst.ClockOuterDisc3DShape, probe.stageOfInterest.GetInstancesSet[*models.ClockOuterDisc3DShape](), formDiv)
 		case "IsHiddenClockHoursDisc3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenClockHoursDisc3DShape, formDiv)
-		case "ClockHoursDisc3DShape":
-			StageSetFormDivSelectFieldToField(&inst.ClockHoursDisc3DShape, probe.stageOfInterest.GetInstancesSet[*models.ClockHoursDisc3DShape](), formDiv)
 		case "IsHiddenClockMinutesDisc3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenClockMinutesDisc3DShape, formDiv)
-		case "ClockMinutesDisc3DShape":
-			StageSetFormDivSelectFieldToField(&inst.ClockMinutesDisc3DShape, probe.stageOfInterest.GetInstancesSet[*models.ClockMinutesDisc3DShape](), formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
-		case "TiledFloor3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
 		case "Rendered3DShape":
 			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
 		case "IsChecked":
@@ -188,20 +180,14 @@ func saveStageSet_ClockLegacy3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "IsHiddenClockTopCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenClockTopCurveShape, formDiv)
-		case "ClockTopCurveShape":
-			StageSetFormDivSelectFieldToField(&inst.ClockTopCurveShape, probe.stageOfInterest.GetInstancesSet[*models.ClockTopCurveShape](), formDiv)
 		case "IsHiddenTorus3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTorus3DShape, formDiv)
-		case "Torus3DShape":
-			StageSetFormDivSelectFieldToField(&inst.Torus3DShape, probe.stageOfInterest.GetInstancesSet[*models.Torus3DShape](), formDiv)
 		case "IsHiddenSampledPoints3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenSampledPoints3DShape, formDiv)
 		case "SampledPoints3DShape":
 			StageSetFormDivSelectFieldToField(&inst.SampledPoints3DShape, probe.stageOfInterest.GetInstancesSet[*models.SampledPoints3DShape](), formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
-		case "TiledFloor3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
 		case "Rendered3DShape":
 			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
 		case "IsChecked":
@@ -278,16 +264,10 @@ func saveStageSet_Mirror3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "IsHiddenMirrorCore3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenMirrorCore3DShape, formDiv)
-		case "MirrorCore3DShape":
-			StageSetFormDivSelectFieldToField(&inst.MirrorCore3DShape, probe.stageOfInterest.GetInstancesSet[*models.MirrorCore3DShape](), formDiv)
 		case "IsHiddenMirrorPetals3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenMirrorPetals3DShape, formDiv)
-		case "MirrorPetals3DShape":
-			StageSetFormDivSelectFieldToField(&inst.MirrorPetals3DShape, probe.stageOfInterest.GetInstancesSet[*models.MirrorPetals3DShape](), formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
-		case "TiledFloor3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
 		case "Rendered3DShape":
 			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
 		case "IsChecked":
@@ -439,8 +419,6 @@ func saveStageSet_Plant3DDiagram_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Circumference3DShape, probe.stageOfInterest.GetInstancesSet[*models.Circumference3DShape](), formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
-		case "TiledFloor3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
 		case "IsHiddenLeaves3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenLeaves3DShape, formDiv)
 		case "Leaves3DShape":
@@ -544,28 +522,6 @@ func saveStageSet_PlantAbstract_Stage(
 			FormDivBasicFieldToField(&inst.IsTable3DDiagramsNodeExpanded, formDiv)
 		case "Table3DDiagrams":
 			FormDivSliceOfPointersToField(inst, "Table3DDiagrams", &inst.Table3DDiagrams, formDiv, probe)
-		case "AxesShape":
-			StageSetFormDivSelectFieldToField(&inst.AxesShape, probe.stageOfInterest.GetInstancesSet[*models.AxesShape](), formDiv)
-		case "RhombusStuff":
-			StageSetFormDivSelectFieldToField(&inst.RhombusStuff, probe.stageOfInterest.GetInstancesSet[*models.RhombusStuff](), formDiv)
-		case "GrowthVectorShape":
-			StageSetFormDivSelectFieldToField(&inst.GrowthVectorShape, probe.stageOfInterest.GetInstancesSet[*models.GrowthVectorShape](), formDiv)
-		case "PerpendicularVectorGrid":
-			StageSetFormDivSelectFieldToField(&inst.PerpendicularVectorGrid, probe.stageOfInterest.GetInstancesSet[*models.PerpendicularVectorGrid](), formDiv)
-		case "BaseVectorShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.BaseVectorShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.BaseVectorShapeGrid](), formDiv)
-		case "ArcNormalVectorShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.ArcNormalVectorShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.ArcNormalVectorShapeGrid](), formDiv)
-		case "StartArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.StartArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.StartArcShapeGrid](), formDiv)
-		case "MidArcVectorShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.MidArcVectorShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.MidArcVectorShapeGrid](), formDiv)
-		case "EndArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.EndArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.EndArcShapeGrid](), formDiv)
-		case "GrowthCurve2D":
-			StageSetFormDivSelectFieldToField(&inst.GrowthCurve2D, probe.stageOfInterest.GetInstancesSet[*models.GrowthCurve2D](), formDiv)
-		case "StackOfGrowthCurve2DByGrowthVector":
-			StageSetFormDivSelectFieldToField(&inst.StackOfGrowthCurve2DByGrowthVector, probe.stageOfInterest.GetInstancesSet[*models.StackOfGrowthCurve2DByGrowthVector](), formDiv)
 		}
 	}
 }
@@ -672,76 +628,42 @@ func saveStageSet_Stool3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "IsHiddenSeatTopCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenSeatTopCurveShape, formDiv)
-		case "SeatTopCurveShape":
-			StageSetFormDivSelectFieldToField(&inst.SeatTopCurveShape, probe.stageOfInterest.GetInstancesSet[*models.SeatTopCurveShape](), formDiv)
 		case "IsHiddenRotatedSeatTopCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenRotatedSeatTopCurveShape, formDiv)
-		case "RotatedSeatTopCurveShape":
-			StageSetFormDivSelectFieldToField(&inst.RotatedSeatTopCurveShape, probe.stageOfInterest.GetInstancesSet[*models.PartiallyRotatedSeatTopCurveShape](), formDiv)
 		case "IsHiddenSeatBottomCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenSeatBottomCurveShape, formDiv)
-		case "SeatBottomCurveShape":
-			StageSetFormDivSelectFieldToField(&inst.SeatBottomCurveShape, probe.stageOfInterest.GetInstancesSet[*models.SeatBottomCurveShape](), formDiv)
 		case "IsHiddenRotatedSeatBottomCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenRotatedSeatBottomCurveShape, formDiv)
-		case "RotatedSeatBottomCurveShape":
-			StageSetFormDivSelectFieldToField(&inst.RotatedSeatBottomCurveShape, probe.stageOfInterest.GetInstancesSet[*models.PartiallyRotatedSeatBottomCurveShape](), formDiv)
 		case "IsHiddenTorus3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTorus3DShape, formDiv)
-		case "Torus3DShape":
-			StageSetFormDivSelectFieldToField(&inst.Torus3DShape, probe.stageOfInterest.GetInstancesSet[*models.Torus3DShape](), formDiv)
 		case "IsHiddenRotatedTorusShape":
 			FormDivBasicFieldToField(&inst.IsHiddenRotatedTorusShape, formDiv)
-		case "RotatedTorusShape":
-			StageSetFormDivSelectFieldToField(&inst.RotatedTorusShape, probe.stageOfInterest.GetInstancesSet[*models.PartiallyRotatedTorusShape](), formDiv)
 		case "IsHiddenSampledPoints3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenSampledPoints3DShape, formDiv)
 		case "SampledPoints3DShape":
 			StageSetFormDivSelectFieldToField(&inst.SampledPoints3DShape, probe.stageOfInterest.GetInstancesSet[*models.SampledPoints3DShape](), formDiv)
 		case "IsHiddenRotatedSampledPoints3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenRotatedSampledPoints3DShape, formDiv)
-		case "RotatedSampledPoints3DShape":
-			StageSetFormDivSelectFieldToField(&inst.RotatedSampledPoints3DShape, probe.stageOfInterest.GetInstancesSet[*models.RotatedSampledPoints3DShape](), formDiv)
 		case "IsHiddenEyeSampledPoints3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenEyeSampledPoints3DShape, formDiv)
-		case "EyeSampledPoints3DShape":
-			StageSetFormDivSelectFieldToField(&inst.EyeSampledPoints3DShape, probe.stageOfInterest.GetInstancesSet[*models.EyeSampledPoints3DShape](), formDiv)
 		case "IsHiddenEyeCornersSampledPoints3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenEyeCornersSampledPoints3DShape, formDiv)
-		case "EyeCornersSampledPoints3DShape":
-			StageSetFormDivSelectFieldToField(&inst.EyeCornersSampledPoints3DShape, probe.stageOfInterest.GetInstancesSet[*models.EyeCornersSampledPoints3DShape](), formDiv)
 		case "IsHiddenEye3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenEye3DShape, formDiv)
-		case "Eye3DShape":
-			StageSetFormDivSelectFieldToField(&inst.Eye3DShape, probe.stageOfInterest.GetInstancesSet[*models.Eye3DShape](), formDiv)
 		case "IsHiddenEyeSeatBottomCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenEyeSeatBottomCurveShape, formDiv)
-		case "EyeSeatBottomCurveShape":
-			StageSetFormDivSelectFieldToField(&inst.EyeSeatBottomCurveShape, probe.stageOfInterest.GetInstancesSet[*models.EyeSeatBottomCurveShape](), formDiv)
 		case "IsHiddenEyeStoolBottomCurveShape":
 			FormDivBasicFieldToField(&inst.IsHiddenEyeStoolBottomCurveShape, formDiv)
-		case "EyeStoolBottomCurveShape":
-			StageSetFormDivSelectFieldToField(&inst.EyeStoolBottomCurveShape, probe.stageOfInterest.GetInstancesSet[*models.EyeStoolBottomCurveShape](), formDiv)
 		case "IsHiddenSeat3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenSeat3DShape, formDiv)
-		case "Seat3DShape":
-			StageSetFormDivSelectFieldToField(&inst.Seat3DShape, probe.stageOfInterest.GetInstancesSet[*models.Seat3DShape](), formDiv)
 		case "IsHiddenEyeVolume3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenEyeVolume3DShape, formDiv)
-		case "EyeVolume3DShape":
-			StageSetFormDivSelectFieldToField(&inst.EyeVolume3DShape, probe.stageOfInterest.GetInstancesSet[*models.EyeVolume3DShape](), formDiv)
 		case "IsHiddenSeatAndLegs3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenSeatAndLegs3DShape, formDiv)
-		case "SeatAndLegs3DShape":
-			StageSetFormDivSelectFieldToField(&inst.SeatAndLegs3DShape, probe.stageOfInterest.GetInstancesSet[*models.SeatAndLegs3DShape](), formDiv)
 		case "IsHiddenRotatedSeatAndLegs3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenRotatedSeatAndLegs3DShape, formDiv)
-		case "RotatedSeatAndLegs3DShape":
-			StageSetFormDivSelectFieldToField(&inst.RotatedSeatAndLegs3DShape, probe.stageOfInterest.GetInstancesSet[*models.RotatedSeatAndLegs3DShape](), formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
-		case "TiledFloor3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
 		case "Rendered3DShape":
 			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
 		case "IsChecked":
@@ -765,20 +687,12 @@ func saveStageSet_Table3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "IsHiddenTableInner3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTableInner3DShape, formDiv)
-		case "TableInner3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TableInner3DShape, probe.stageOfInterest.GetInstancesSet[*models.TableInner3DShape](), formDiv)
 		case "IsHiddenTableExtensions3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTableExtensions3DShape, formDiv)
-		case "TableExtensions3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TableExtensions3DShape, probe.stageOfInterest.GetInstancesSet[*models.TableExtensions3DShape](), formDiv)
 		case "IsHiddenTableLegs3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTableLegs3DShape, formDiv)
-		case "TableLegs3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TableLegs3DShape, probe.stageOfInterest.GetInstancesSet[*models.TableLegs3DShape](), formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
-		case "TiledFloor3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
 		case "Rendered3DShape":
 			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
 		case "IsChecked":
@@ -874,6 +788,8 @@ func saveStageSet_TubeVase3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape, formDiv)
 		case "IsHiddenVaseTrapezeBasePlateShape":
 			FormDivBasicFieldToField(&inst.IsHiddenVaseTrapezeBasePlateShape, formDiv)
+		case "IsHiddenVoidLamps3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenVoidLamps3DShape, formDiv)
 		case "AmbientLightLevel":
 			FormDivBasicFieldToField(&inst.AmbientLightLevel, formDiv)
 		case "IsCutoffEnabled":
@@ -888,32 +804,12 @@ func saveStageSet_TubeVase3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.CutoffOffset, formDiv)
 		case "Rendered3DShape":
 			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
-		case "TorusStackShape":
-			StageSetFormDivSelectFieldToField(&inst.TorusStackShape, probe.stageOfInterest.GetInstancesSet[*models.TorusStackShape](), formDiv)
-		case "VerticalTorusStackShape":
-			StageSetFormDivSelectFieldToField(&inst.VerticalTorusStackShape, probe.stageOfInterest.GetInstancesSet[*models.VerticalTorusStackShape](), formDiv)
-		case "PartiallyRotatedTorusShape":
-			StageSetFormDivSelectFieldToField(&inst.PartiallyRotatedTorusShape, probe.stageOfInterest.GetInstancesSet[*models.PartiallyRotatedTorusShape](), formDiv)
-		case "StackOfPartiallyRotatedTorusShape":
-			StageSetFormDivSelectFieldToField(&inst.StackOfPartiallyRotatedTorusShape, probe.stageOfInterest.GetInstancesSet[*models.StackOfPartiallyRotatedTorusShape](), formDiv)
-		case "PointsAndLines3DShape":
-			StageSetFormDivSelectFieldToField(&inst.PointsAndLines3DShape, probe.stageOfInterest.GetInstancesSet[*models.PointsAndLines3DShape](), formDiv)
 		case "SampledPoints3DShape":
 			StageSetFormDivSelectFieldToField(&inst.SampledPoints3DShape, probe.stageOfInterest.GetInstancesSet[*models.SampledPoints3DShape](), formDiv)
 		case "OriginalPoints3DShape":
 			StageSetFormDivSelectFieldToField(&inst.OriginalPoints3DShape, probe.stageOfInterest.GetInstancesSet[*models.OriginalPoints3DShape](), formDiv)
 		case "Angle0Shape":
 			StageSetFormDivSelectFieldToField(&inst.Angle0Shape, probe.stageOfInterest.GetInstancesSet[*models.Angle0Shape](), formDiv)
-		case "KeyHole3DShape":
-			StageSetFormDivSelectFieldToField(&inst.KeyHole3DShape, probe.stageOfInterest.GetInstancesSet[*models.KeyHole3DShape](), formDiv)
-		case "Key3DShape":
-			StageSetFormDivSelectFieldToField(&inst.Key3DShape, probe.stageOfInterest.GetInstancesSet[*models.Key3DShape](), formDiv)
-		case "VolumeKey3DShape":
-			StageSetFormDivSelectFieldToField(&inst.VolumeKey3DShape, probe.stageOfInterest.GetInstancesSet[*models.VolumeKey3DShape](), formDiv)
-		case "TorusEdge3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TorusEdge3DShape, probe.stageOfInterest.GetInstancesSet[*models.TorusEdge3DShape](), formDiv)
-		case "TiledFloor3DShape":
-			StageSetFormDivSelectFieldToField(&inst.TiledFloor3DShape, probe.stageOfInterest.GetInstancesSet[*models.TiledFloor3DShape](), formDiv)
 		case "TopCurvePlane1Shape":
 			StageSetFormDivSelectFieldToField(&inst.TopCurvePlane1Shape, probe.stageOfInterest.GetInstancesSet[*models.TopCurvePlane1Shape](), formDiv)
 		case "BottomCurvePlane1Shape":
@@ -1017,6 +913,8 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.Transparency, formDiv)
 		case "ColorCombination":
 			FormDivBasicFieldToField(&inst.ColorCombination, formDiv)
+		case "VoidLampIntensity":
+			FormDivBasicFieldToField(&inst.VoidLampIntensity, formDiv)
 		case "RelativeTrajectoryOffsetX":
 			FormDivBasicFieldToField(&inst.RelativeTrajectoryOffsetX, formDiv)
 		case "RelativeTrajectoryOffsetY":
@@ -1039,58 +937,6 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.RelativeKeySize, formDiv)
 		case "MovieNbFrames":
 			FormDivBasicFieldToField(&inst.MovieNbFrames, formDiv)
-		case "PerpendicularVectorGridHalfway":
-			StageSetFormDivSelectFieldToField(&inst.PerpendicularVectorGridHalfway, probe.stageOfInterest.GetInstancesSet[*models.PerpendicularVectorGridHalfway](), formDiv)
-		case "TopStartArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.TopStartArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.TopStartArcShapeGrid](), formDiv)
-		case "TopEndArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.TopEndArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.TopEndArcShapeGrid](), formDiv)
-		case "ShiftedBottomTopStartArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.ShiftedBottomTopStartArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.ShiftedBottomTopStartArcShapeGrid](), formDiv)
-		case "TopMidArcVectorShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.TopMidArcVectorShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.TopMidArcVectorShapeGrid](), formDiv)
-		case "StartHalfwayArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.StartHalfwayArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.StartHalfwayArcShapeGrid](), formDiv)
-		case "TopStartHalfwayArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.TopStartHalfwayArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.TopStartHalfwayArcShapeGrid](), formDiv)
-		case "EndHalfwayArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.EndHalfwayArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.EndHalfwayArcShapeGrid](), formDiv)
-		case "TopEndHalfwayArcShapeGrid":
-			StageSetFormDivSelectFieldToField(&inst.TopEndHalfwayArcShapeGrid, probe.stageOfInterest.GetInstancesSet[*models.TopEndHalfwayArcShapeGrid](), formDiv)
-		case "StackOfRotatedGrowthCurve2D":
-			StageSetFormDivSelectFieldToField(&inst.StackOfRotatedGrowthCurve2D, probe.stageOfInterest.GetInstancesSet[*models.StackOfRotatedGrowthCurve2D](), formDiv)
-		case "TopStackOfRotatedGrowthCurve2D":
-			StageSetFormDivSelectFieldToField(&inst.TopStackOfRotatedGrowthCurve2D, probe.stageOfInterest.GetInstancesSet[*models.TopStackOfRotatedGrowthCurve2D](), formDiv)
-		case "TopGrowthCurve2D":
-			StageSetFormDivSelectFieldToField(&inst.TopGrowthCurve2D, probe.stageOfInterest.GetInstancesSet[*models.TopGrowthCurve2D](), formDiv)
-		case "StackOfGrowthCurve2D":
-			StageSetFormDivSelectFieldToField(&inst.StackOfGrowthCurve2D, probe.stageOfInterest.GetInstancesSet[*models.StackOfGrowthCurve2D](), formDiv)
-		case "TopStackOfGrowthCurve2D":
-			StageSetFormDivSelectFieldToField(&inst.TopStackOfGrowthCurve2D, probe.stageOfInterest.GetInstancesSet[*models.TopStackOfGrowthCurve2D](), formDiv)
-		case "StackOfGrowthCurve2DRibbon":
-			StageSetFormDivSelectFieldToField(&inst.StackOfGrowthCurve2DRibbon, probe.stageOfInterest.GetInstancesSet[*models.StackOfGrowthCurve2DRibbon](), formDiv)
-		case "StackOfRotatedGrowthCurve2DRibbon":
-			StageSetFormDivSelectFieldToField(&inst.StackOfRotatedGrowthCurve2DRibbon, probe.stageOfInterest.GetInstancesSet[*models.StackOfRotatedGrowthCurve2DRibbon](), formDiv)
-		case "GrowthCurve2DRibbon":
-			StageSetFormDivSelectFieldToField(&inst.GrowthCurve2DRibbon, probe.stageOfInterest.GetInstancesSet[*models.GrowthCurve2DRibbon](), formDiv)
-		case "ShiftedRightGrowthCurve2DRibbon":
-			StageSetFormDivSelectFieldToField(&inst.ShiftedRightGrowthCurve2DRibbon, probe.stageOfInterest.GetInstancesSet[*models.ShiftedRightGrowthCurve2DRibbon](), formDiv)
-		case "ShiftedLeftGrowthCurve2DRibbon":
-			StageSetFormDivSelectFieldToField(&inst.ShiftedLeftGrowthCurve2DRibbon, probe.stageOfInterest.GetInstancesSet[*models.ShiftedLeftGrowthCurve2DRibbon](), formDiv)
-		case "PartiallyGrowthCurve2DRibbon":
-			StageSetFormDivSelectFieldToField(&inst.PartiallyGrowthCurve2DRibbon, probe.stageOfInterest.GetInstancesSet[*models.PartiallyGrowthCurve2DRibbon](), formDiv)
-		case "ShiftedLeftPartiallyGrowthCurve2DRibbon":
-			StageSetFormDivSelectFieldToField(&inst.ShiftedLeftPartiallyGrowthCurve2DRibbon, probe.stageOfInterest.GetInstancesSet[*models.ShiftedLeftPartiallyGrowthCurve2DRibbon](), formDiv)
-		case "PartiallyGrowthCurve2DTrajectory":
-			StageSetFormDivSelectFieldToField(&inst.PartiallyGrowthCurve2DTrajectory, probe.stageOfInterest.GetInstancesSet[*models.PartiallyGrowthCurve2DTrajectory](), formDiv)
-		case "PartiallyGrowthCurve2DTrajectoryP1P2":
-			StageSetFormDivSelectFieldToField(&inst.PartiallyGrowthCurve2DTrajectoryP1P2, probe.stageOfInterest.GetInstancesSet[*models.PartiallyGrowthCurve2DTrajectoryP1P2](), formDiv)
-		case "PxShape":
-			StageSetFormDivSelectFieldToField(&inst.PxShape, probe.stageOfInterest.GetInstancesSet[*models.PxShape](), formDiv)
-		case "ChosenP1P2PairShape":
-			StageSetFormDivSelectFieldToField(&inst.ChosenP1P2PairShape, probe.stageOfInterest.GetInstancesSet[*models.ChosenP1P2PairShape](), formDiv)
-		case "KeyHoleShape":
-			StageSetFormDivSelectFieldToField(&inst.KeyHoleShape, probe.stageOfInterest.GetInstancesSet[*models.KeyHoleShape](), formDiv)
 		}
 	}
 }

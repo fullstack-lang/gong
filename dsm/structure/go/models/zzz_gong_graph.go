@@ -5168,3 +5168,427 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *AllocatedResourceShape:
+		if inst != nil {
+			return stage.AllocatedResourceShapes_reference[inst]
+		}
+	case *AllocatedSystemShape:
+		if inst != nil {
+			return stage.AllocatedSystemShapes_reference[inst]
+		}
+	case *ControlFlow:
+		if inst != nil {
+			return stage.ControlFlows_reference[inst]
+		}
+	case *ControlFlowShape:
+		if inst != nil {
+			return stage.ControlFlowShapes_reference[inst]
+		}
+	case *ControlPointShape:
+		if inst != nil {
+			return stage.ControlPointShapes_reference[inst]
+		}
+	case *Data:
+		if inst != nil {
+			return stage.Datas_reference[inst]
+		}
+	case *DataFlow:
+		if inst != nil {
+			return stage.DataFlows_reference[inst]
+		}
+	case *DataFlowShape:
+		if inst != nil {
+			return stage.DataFlowShapes_reference[inst]
+		}
+	case *DataShape:
+		if inst != nil {
+			return stage.DataShapes_reference[inst]
+		}
+	case *DiagramLayerState:
+		if inst != nil {
+			return stage.DiagramLayerStates_reference[inst]
+		}
+	case *DiagramStructure:
+		if inst != nil {
+			return stage.DiagramStructures_reference[inst]
+		}
+	case *ExternalPartShape:
+		if inst != nil {
+			return stage.ExternalPartShapes_reference[inst]
+		}
+	case *LayerDefinition:
+		if inst != nil {
+			return stage.LayerDefinitions_reference[inst]
+		}
+	case *Library:
+		if inst != nil {
+			return stage.Librarys_reference[inst]
+		}
+	case *Note:
+		if inst != nil {
+			return stage.Notes_reference[inst]
+		}
+	case *NoteDataFlowShape:
+		if inst != nil {
+			return stage.NoteDataFlowShapes_reference[inst]
+		}
+	case *NotePartShape:
+		if inst != nil {
+			return stage.NotePartShapes_reference[inst]
+		}
+	case *NotePortShape:
+		if inst != nil {
+			return stage.NotePortShapes_reference[inst]
+		}
+	case *NoteShape:
+		if inst != nil {
+			return stage.NoteShapes_reference[inst]
+		}
+	case *Part:
+		if inst != nil {
+			return stage.Parts_reference[inst]
+		}
+	case *PartAnchoredPath:
+		if inst != nil {
+			return stage.PartAnchoredPaths_reference[inst]
+		}
+	case *PartShape:
+		if inst != nil {
+			return stage.PartShapes_reference[inst]
+		}
+	case *Port:
+		if inst != nil {
+			return stage.Ports_reference[inst]
+		}
+	case *PortShape:
+		if inst != nil {
+			return stage.PortShapes_reference[inst]
+		}
+	case *Protocol:
+		if inst != nil {
+			return stage.Protocols_reference[inst]
+		}
+	case *ProtocolLayer:
+		if inst != nil {
+			return stage.ProtocolLayers_reference[inst]
+		}
+	case *ProtocolLayerShape:
+		if inst != nil {
+			return stage.ProtocolLayerShapes_reference[inst]
+		}
+	case *ProtocolShape:
+		if inst != nil {
+			return stage.ProtocolShapes_reference[inst]
+		}
+	case *Resource:
+		if inst != nil {
+			return stage.Resources_reference[inst]
+		}
+	case *SemanticTag:
+		if inst != nil {
+			return stage.SemanticTags_reference[inst]
+		}
+	case *System:
+		if inst != nil {
+			return stage.Systems_reference[inst]
+		}
+	case *SystemShape:
+		if inst != nil {
+			return stage.SystemShapes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *AllocatedResourceShape:
+		if ref != nil {
+			if inst, ok := stage.AllocatedResourceShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *AllocatedSystemShape:
+		if ref != nil {
+			if inst, ok := stage.AllocatedSystemShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ControlFlow:
+		if ref != nil {
+			if inst, ok := stage.ControlFlows_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ControlFlowShape:
+		if ref != nil {
+			if inst, ok := stage.ControlFlowShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ControlPointShape:
+		if ref != nil {
+			if inst, ok := stage.ControlPointShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Data:
+		if ref != nil {
+			if inst, ok := stage.Datas_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DataFlow:
+		if ref != nil {
+			if inst, ok := stage.DataFlows_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DataFlowShape:
+		if ref != nil {
+			if inst, ok := stage.DataFlowShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DataShape:
+		if ref != nil {
+			if inst, ok := stage.DataShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DiagramLayerState:
+		if ref != nil {
+			if inst, ok := stage.DiagramLayerStates_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DiagramStructure:
+		if ref != nil {
+			if inst, ok := stage.DiagramStructures_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ExternalPartShape:
+		if ref != nil {
+			if inst, ok := stage.ExternalPartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LayerDefinition:
+		if ref != nil {
+			if inst, ok := stage.LayerDefinitions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Library:
+		if ref != nil {
+			if inst, ok := stage.Librarys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Note:
+		if ref != nil {
+			if inst, ok := stage.Notes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteDataFlowShape:
+		if ref != nil {
+			if inst, ok := stage.NoteDataFlowShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NotePartShape:
+		if ref != nil {
+			if inst, ok := stage.NotePartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NotePortShape:
+		if ref != nil {
+			if inst, ok := stage.NotePortShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteShape:
+		if ref != nil {
+			if inst, ok := stage.NoteShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Part:
+		if ref != nil {
+			if inst, ok := stage.Parts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartAnchoredPath:
+		if ref != nil {
+			if inst, ok := stage.PartAnchoredPaths_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PartShape:
+		if ref != nil {
+			if inst, ok := stage.PartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Port:
+		if ref != nil {
+			if inst, ok := stage.Ports_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *PortShape:
+		if ref != nil {
+			if inst, ok := stage.PortShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Protocol:
+		if ref != nil {
+			if inst, ok := stage.Protocols_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ProtocolLayer:
+		if ref != nil {
+			if inst, ok := stage.ProtocolLayers_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ProtocolLayerShape:
+		if ref != nil {
+			if inst, ok := stage.ProtocolLayerShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ProtocolShape:
+		if ref != nil {
+			if inst, ok := stage.ProtocolShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Resource:
+		if ref != nil {
+			if inst, ok := stage.Resources_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SemanticTag:
+		if ref != nil {
+			if inst, ok := stage.SemanticTags_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *System:
+		if ref != nil {
+			if inst, ok := stage.Systems_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SystemShape:
+		if ref != nil {
+			if inst, ok := stage.SystemShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

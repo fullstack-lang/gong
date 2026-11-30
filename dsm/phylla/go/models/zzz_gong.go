@@ -2529,6 +2529,20 @@ type Stage struct {
 	OnAfterVerticalTorusStackShapeUpdateCallback GongOnAfterUpdateInterface[VerticalTorusStackShape]
 	OnAfterVerticalTorusStackShapeDeleteCallback GongOnAfterDeleteInterface[VerticalTorusStackShape]
 
+	VoidLamps3DShapes                map[*VoidLamps3DShape]struct{}
+	VoidLamps3DShapes_instance       map[*VoidLamps3DShape]*VoidLamps3DShape
+	VoidLamps3DShapes_mapString      map[string]*VoidLamps3DShape
+	VoidLamps3DShapeOrder            uint
+	VoidLamps3DShape_stagedOrder     map[*VoidLamps3DShape]uint
+	VoidLamps3DShape_orderStaged     map[uint]*VoidLamps3DShape
+	VoidLamps3DShapes_reference      map[*VoidLamps3DShape]*VoidLamps3DShape
+	VoidLamps3DShapes_referenceOrder map[*VoidLamps3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterVoidLamps3DShapeCreateCallback GongOnAfterCreateInterface[VoidLamps3DShape]
+	OnAfterVoidLamps3DShapeUpdateCallback GongOnAfterUpdateInterface[VoidLamps3DShape]
+	OnAfterVoidLamps3DShapeDeleteCallback GongOnAfterDeleteInterface[VoidLamps3DShape]
+
 	VolumeKey3DShapes                map[*VolumeKey3DShape]struct{}
 	VolumeKey3DShapes_instance       map[*VolumeKey3DShape]*VolumeKey3DShape
 	VolumeKey3DShapes_mapString      map[string]*VolumeKey3DShape
@@ -2627,6 +2641,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -2956,6 +2972,8 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.VerticalTorusStackShapes_reference, &stage.VerticalTorusStackShapes_instance, &stage.VerticalTorusStackShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.VoidLamps3DShapes_reference, &stage.VoidLamps3DShapes_instance, &stage.VoidLamps3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.VolumeKey3DShapes_reference, &stage.VolumeKey3DShapes_instance, &stage.VolumeKey3DShapes_referenceOrder)
 
 	stage.ComputeInstancesNb()
@@ -2975,339 +2993,1138 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.ClockStage != nil {
+		if cs, ok := any(stage.ClockStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.LowtableStage != nil {
+		if cs, ok := any(stage.LowtableStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.MirrorStage != nil {
+		if cs, ok := any(stage.MirrorStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.MusicStage != nil {
+		if cs, ok := any(stage.MusicStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.StoolStage != nil {
+		if cs, ok := any(stage.StoolStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.Angle0Shapes_reference, &stage.Angle0Shapes_instance, &stage.Angle0Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArcNormalVectorShapes_reference, &stage.ArcNormalVectorShapes_instance, &stage.ArcNormalVectorShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ArcNormalVectorShapeGrids_reference, &stage.ArcNormalVectorShapeGrids_instance, &stage.ArcNormalVectorShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.AxesShapes_reference, &stage.AxesShapes_instance, &stage.AxesShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.BaseVectorShapes_reference, &stage.BaseVectorShapes_instance, &stage.BaseVectorShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.BaseVectorShapeGrids_reference, &stage.BaseVectorShapeGrids_instance, &stage.BaseVectorShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.BottomCurvePlane1Shapes_reference, &stage.BottomCurvePlane1Shapes_instance, &stage.BottomCurvePlane1Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.BottomCurvePlane2Shapes_reference, &stage.BottomCurvePlane2Shapes_instance, &stage.BottomCurvePlane2Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.CarvedOutBottomCurvePlane1Shapes_reference, &stage.CarvedOutBottomCurvePlane1Shapes_instance, &stage.CarvedOutBottomCurvePlane1Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.CarvedOutTopCurvePlane1Shapes_reference, &stage.CarvedOutTopCurvePlane1Shapes_instance, &stage.CarvedOutTopCurvePlane1Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.CarvedOutVaseTrapezeRingShapes_reference, &stage.CarvedOutVaseTrapezeRingShapes_instance, &stage.CarvedOutVaseTrapezeRingShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ChosenP1P2PairShapes_reference, &stage.ChosenP1P2PairShapes_instance, &stage.ChosenP1P2PairShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.CircleGridShapes_reference, &stage.CircleGridShapes_instance, &stage.CircleGridShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Circumference3DShapes_reference, &stage.Circumference3DShapes_instance, &stage.Circumference3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Clock2DDiagrams_reference, &stage.Clock2DDiagrams_instance, &stage.Clock2DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.Clock3DDiagrams_reference, &stage.Clock3DDiagrams_instance, &stage.Clock3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.ClockHoursDisc3DShapes_reference, &stage.ClockHoursDisc3DShapes_instance, &stage.ClockHoursDisc3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ClockLegacy3DDiagrams_reference, &stage.ClockLegacy3DDiagrams_instance, &stage.ClockLegacy3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.ClockMinutesDisc3DShapes_reference, &stage.ClockMinutesDisc3DShapes_instance, &stage.ClockMinutesDisc3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ClockOuterDisc3DShapes_reference, &stage.ClockOuterDisc3DShapes_instance, &stage.ClockOuterDisc3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ClockTopCurveShapes_reference, &stage.ClockTopCurveShapes_instance, &stage.ClockTopCurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.CutLine3DShapes_reference, &stage.CutLine3DShapes_instance, &stage.CutLine3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EndArcShapes_reference, &stage.EndArcShapes_instance, &stage.EndArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EndArcShapeGrids_reference, &stage.EndArcShapeGrids_instance, &stage.EndArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.EndHalfwayArcShapes_reference, &stage.EndHalfwayArcShapes_instance, &stage.EndHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EndHalfwayArcShapeGrids_reference, &stage.EndHalfwayArcShapeGrids_instance, &stage.EndHalfwayArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.ExplanationTextShapes_reference, &stage.ExplanationTextShapes_instance, &stage.ExplanationTextShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Eye3DShapes_reference, &stage.Eye3DShapes_instance, &stage.Eye3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EyeCornersSampledPoints3DShapes_reference, &stage.EyeCornersSampledPoints3DShapes_instance, &stage.EyeCornersSampledPoints3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EyeSampledPoints3DShapes_reference, &stage.EyeSampledPoints3DShapes_instance, &stage.EyeSampledPoints3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EyeSeatBottomCurveShapes_reference, &stage.EyeSeatBottomCurveShapes_instance, &stage.EyeSeatBottomCurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EyeStoolBottomCurveShapes_reference, &stage.EyeStoolBottomCurveShapes_instance, &stage.EyeStoolBottomCurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.EyeVolume3DShapes_reference, &stage.EyeVolume3DShapes_instance, &stage.EyeVolume3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.GridPathShapes_reference, &stage.GridPathShapes_instance, &stage.GridPathShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.GrowthCurve2Ds_reference, &stage.GrowthCurve2Ds_instance, &stage.GrowthCurve2Ds_referenceOrder)
+
+	__gong__clearReferences(&stage.GrowthCurve2DRibbons_reference, &stage.GrowthCurve2DRibbons_instance, &stage.GrowthCurve2DRibbons_referenceOrder)
+
+	__gong__clearReferences(&stage.GrowthCurve2DRibbonEndShapes_reference, &stage.GrowthCurve2DRibbonEndShapes_instance, &stage.GrowthCurve2DRibbonEndShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.GrowthCurve2DRibbonStartShapes_reference, &stage.GrowthCurve2DRibbonStartShapes_instance, &stage.GrowthCurve2DRibbonStartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.GrowthCurveRhombusGridShapes_reference, &stage.GrowthCurveRhombusGridShapes_instance, &stage.GrowthCurveRhombusGridShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.GrowthCurveRhombusShapes_reference, &stage.GrowthCurveRhombusShapes_instance, &stage.GrowthCurveRhombusShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.GrowthVectorShapes_reference, &stage.GrowthVectorShapes_instance, &stage.GrowthVectorShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.InitialRhombusGridShapes_reference, &stage.InitialRhombusGridShapes_instance, &stage.InitialRhombusGridShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.InitialRhombusShapes_reference, &stage.InitialRhombusShapes_instance, &stage.InitialRhombusShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Key3DShapes_reference, &stage.Key3DShapes_instance, &stage.Key3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.KeyHole3DShapes_reference, &stage.KeyHole3DShapes_instance, &stage.KeyHole3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.KeyHoleShapes_reference, &stage.KeyHoleShapes_instance, &stage.KeyHoleShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Leaves3DShapes_reference, &stage.Leaves3DShapes_instance, &stage.Leaves3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Librarys_reference, &stage.Librarys_instance, &stage.Librarys_referenceOrder)
+
+	__gong__clearReferences(&stage.MidArcVectorShapes_reference, &stage.MidArcVectorShapes_instance, &stage.MidArcVectorShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.MidArcVectorShapeGrids_reference, &stage.MidArcVectorShapeGrids_instance, &stage.MidArcVectorShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.Mirror3DDiagrams_reference, &stage.Mirror3DDiagrams_instance, &stage.Mirror3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.MirrorCore3DShapes_reference, &stage.MirrorCore3DShapes_instance, &stage.MirrorCore3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.MirrorPetals3DShapes_reference, &stage.MirrorPetals3DShapes_instance, &stage.MirrorPetals3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.OriginalPoints3DShapes_reference, &stage.OriginalPoints3DShapes_instance, &stage.OriginalPoints3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ParastichyMCurves3DShapes_reference, &stage.ParastichyMCurves3DShapes_instance, &stage.ParastichyMCurves3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ParastichyNCurves3DShapes_reference, &stage.ParastichyNCurves3DShapes_instance, &stage.ParastichyNCurves3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DRibbons_reference, &stage.PartiallyGrowthCurve2DRibbons_instance, &stage.PartiallyGrowthCurve2DRibbons_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DRibbonEndShapes_reference, &stage.PartiallyGrowthCurve2DRibbonEndShapes_instance, &stage.PartiallyGrowthCurve2DRibbonEndShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DRibbonStartShapes_reference, &stage.PartiallyGrowthCurve2DRibbonStartShapes_instance, &stage.PartiallyGrowthCurve2DRibbonStartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectorys_reference, &stage.PartiallyGrowthCurve2DTrajectorys_instance, &stage.PartiallyGrowthCurve2DTrajectorys_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapes_reference, &stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapes_instance, &stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectoryP1P2s_reference, &stage.PartiallyGrowthCurve2DTrajectoryP1P2s_instance, &stage.PartiallyGrowthCurve2DTrajectoryP1P2s_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapes_reference, &stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapes_instance, &stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectoryP1PointShapes_reference, &stage.PartiallyGrowthCurve2DTrajectoryP1PointShapes_instance, &stage.PartiallyGrowthCurve2DTrajectoryP1PointShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapes_reference, &stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapes_instance, &stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectoryP2PointShapes_reference, &stage.PartiallyGrowthCurve2DTrajectoryP2PointShapes_instance, &stage.PartiallyGrowthCurve2DTrajectoryP2PointShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyGrowthCurve2DTrajectoryShapes_reference, &stage.PartiallyGrowthCurve2DTrajectoryShapes_instance, &stage.PartiallyGrowthCurve2DTrajectoryShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyRotatedSeatBottomCurveShapes_reference, &stage.PartiallyRotatedSeatBottomCurveShapes_instance, &stage.PartiallyRotatedSeatBottomCurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyRotatedSeatTopCurveShapes_reference, &stage.PartiallyRotatedSeatTopCurveShapes_instance, &stage.PartiallyRotatedSeatTopCurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PartiallyRotatedTorusShapes_reference, &stage.PartiallyRotatedTorusShapes_instance, &stage.PartiallyRotatedTorusShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PerpendicularVectors_reference, &stage.PerpendicularVectors_instance, &stage.PerpendicularVectors_referenceOrder)
+
+	__gong__clearReferences(&stage.PerpendicularVectorGrids_reference, &stage.PerpendicularVectorGrids_instance, &stage.PerpendicularVectorGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.PerpendicularVectorGridHalfways_reference, &stage.PerpendicularVectorGridHalfways_instance, &stage.PerpendicularVectorGridHalfways_referenceOrder)
+
+	__gong__clearReferences(&stage.PerpendicularVectorHalfways_reference, &stage.PerpendicularVectorHalfways_instance, &stage.PerpendicularVectorHalfways_referenceOrder)
+
+	__gong__clearReferences(&stage.Plant2DDiagrams_reference, &stage.Plant2DDiagrams_instance, &stage.Plant2DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.Plant3DDiagrams_reference, &stage.Plant3DDiagrams_instance, &stage.Plant3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.PlantAbstracts_reference, &stage.PlantAbstracts_instance, &stage.PlantAbstracts_referenceOrder)
+
+	__gong__clearReferences(&stage.PlantCircumferenceShapes_reference, &stage.PlantCircumferenceShapes_instance, &stage.PlantCircumferenceShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PointsAndLines3DShapes_reference, &stage.PointsAndLines3DShapes_instance, &stage.PointsAndLines3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.PxShapes_reference, &stage.PxShapes_instance, &stage.PxShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Rendered3DShapes_reference, &stage.Rendered3DShapes_instance, &stage.Rendered3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.RhombusShapes_reference, &stage.RhombusShapes_instance, &stage.RhombusShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.RhombusStuffs_reference, &stage.RhombusStuffs_instance, &stage.RhombusStuffs_referenceOrder)
+
+	__gong__clearReferences(&stage.RotatedRhombusGridShapes_reference, &stage.RotatedRhombusGridShapes_instance, &stage.RotatedRhombusGridShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.RotatedRhombusShapes_reference, &stage.RotatedRhombusShapes_instance, &stage.RotatedRhombusShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.RotatedSampledPoints3DShapes_reference, &stage.RotatedSampledPoints3DShapes_instance, &stage.RotatedSampledPoints3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.RotatedSeatAndLegs3DShapes_reference, &stage.RotatedSeatAndLegs3DShapes_instance, &stage.RotatedSeatAndLegs3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SampledPoints3DShapes_reference, &stage.SampledPoints3DShapes_instance, &stage.SampledPoints3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Seat3DShapes_reference, &stage.Seat3DShapes_instance, &stage.Seat3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SeatAndLegs3DShapes_reference, &stage.SeatAndLegs3DShapes_instance, &stage.SeatAndLegs3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SeatBottomCurveShapes_reference, &stage.SeatBottomCurveShapes_instance, &stage.SeatBottomCurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SeatTopCurveShapes_reference, &stage.SeatTopCurveShapes_instance, &stage.SeatTopCurveShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedBottomTopStartArcShapes_reference, &stage.ShiftedBottomTopStartArcShapes_instance, &stage.ShiftedBottomTopStartArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedBottomTopStartArcShapeGrids_reference, &stage.ShiftedBottomTopStartArcShapeGrids_instance, &stage.ShiftedBottomTopStartArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftGrowthCurve2DRibbons_reference, &stage.ShiftedLeftGrowthCurve2DRibbons_instance, &stage.ShiftedLeftGrowthCurve2DRibbons_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftGrowthCurve2DRibbonEndShapes_reference, &stage.ShiftedLeftGrowthCurve2DRibbonEndShapes_instance, &stage.ShiftedLeftGrowthCurve2DRibbonEndShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftGrowthCurve2DRibbonStartShapes_reference, &stage.ShiftedLeftGrowthCurve2DRibbonStartShapes_instance, &stage.ShiftedLeftGrowthCurve2DRibbonStartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftPartiallyGrowthCurve2DRibbons_reference, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbons_instance, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbons_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapes_reference, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapes_instance, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapes_reference, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapes_instance, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftStackGrowthCurveEndArcShapes_reference, &stage.ShiftedLeftStackGrowthCurveEndArcShapes_instance, &stage.ShiftedLeftStackGrowthCurveEndArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftStackGrowthCurveStartArcShapes_reference, &stage.ShiftedLeftStackGrowthCurveStartArcShapes_instance, &stage.ShiftedLeftStackGrowthCurveStartArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftStackNormalVectors_reference, &stage.ShiftedLeftStackNormalVectors_instance, &stage.ShiftedLeftStackNormalVectors_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftStackOfGrowthCurves_reference, &stage.ShiftedLeftStackOfGrowthCurves_instance, &stage.ShiftedLeftStackOfGrowthCurves_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedLeftStackOfNormalVectors_reference, &stage.ShiftedLeftStackOfNormalVectors_instance, &stage.ShiftedLeftStackOfNormalVectors_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedRightGrowthCurve2DRibbons_reference, &stage.ShiftedRightGrowthCurve2DRibbons_instance, &stage.ShiftedRightGrowthCurve2DRibbons_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedRightGrowthCurve2DRibbonEndShapes_reference, &stage.ShiftedRightGrowthCurve2DRibbonEndShapes_instance, &stage.ShiftedRightGrowthCurve2DRibbonEndShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ShiftedRightGrowthCurve2DRibbonStartShapes_reference, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_instance, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackGrowthCurve2DEndHalfwayArcShapes_reference, &stage.StackGrowthCurve2DEndHalfwayArcShapes_instance, &stage.StackGrowthCurve2DEndHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackGrowthCurve2DRibbonEndShapes_reference, &stage.StackGrowthCurve2DRibbonEndShapes_instance, &stage.StackGrowthCurve2DRibbonEndShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackGrowthCurve2DRibbonStartShapes_reference, &stage.StackGrowthCurve2DRibbonStartShapes_instance, &stage.StackGrowthCurve2DRibbonStartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackGrowthCurve2DStartHalfwayArcShapes_reference, &stage.StackGrowthCurve2DStartHalfwayArcShapes_instance, &stage.StackGrowthCurve2DStartHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackOfGrowthCurve2Ds_reference, &stage.StackOfGrowthCurve2Ds_instance, &stage.StackOfGrowthCurve2Ds_referenceOrder)
+
+	__gong__clearReferences(&stage.StackOfGrowthCurve2DByGrowthVectors_reference, &stage.StackOfGrowthCurve2DByGrowthVectors_instance, &stage.StackOfGrowthCurve2DByGrowthVectors_referenceOrder)
+
+	__gong__clearReferences(&stage.StackOfGrowthCurve2DRibbons_reference, &stage.StackOfGrowthCurve2DRibbons_instance, &stage.StackOfGrowthCurve2DRibbons_referenceOrder)
+
+	__gong__clearReferences(&stage.StackOfPartiallyRotatedTorusShapes_reference, &stage.StackOfPartiallyRotatedTorusShapes_instance, &stage.StackOfPartiallyRotatedTorusShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapes_reference, &stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapes_instance, &stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackOfRotatedGrowthCurve2Ds_reference, &stage.StackOfRotatedGrowthCurve2Ds_instance, &stage.StackOfRotatedGrowthCurve2Ds_referenceOrder)
+
+	__gong__clearReferences(&stage.StackOfRotatedGrowthCurve2DRibbons_reference, &stage.StackOfRotatedGrowthCurve2DRibbons_instance, &stage.StackOfRotatedGrowthCurve2DRibbons_referenceOrder)
+
+	__gong__clearReferences(&stage.StackRotatedGrowthCurve2DEndArcShapes_reference, &stage.StackRotatedGrowthCurve2DEndArcShapes_instance, &stage.StackRotatedGrowthCurve2DEndArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackRotatedGrowthCurve2DRibbonEndShapes_reference, &stage.StackRotatedGrowthCurve2DRibbonEndShapes_instance, &stage.StackRotatedGrowthCurve2DRibbonEndShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackRotatedGrowthCurve2DRibbonStartShapes_reference, &stage.StackRotatedGrowthCurve2DRibbonStartShapes_instance, &stage.StackRotatedGrowthCurve2DRibbonStartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StackRotatedGrowthCurve2DStartArcShapes_reference, &stage.StackRotatedGrowthCurve2DStartArcShapes_instance, &stage.StackRotatedGrowthCurve2DStartArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StartArcShapes_reference, &stage.StartArcShapes_instance, &stage.StartArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StartArcShapeGrids_reference, &stage.StartArcShapeGrids_instance, &stage.StartArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.StartHalfwayArcShapes_reference, &stage.StartHalfwayArcShapes_instance, &stage.StartHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StartHalfwayArcShapeGrids_reference, &stage.StartHalfwayArcShapeGrids_instance, &stage.StartHalfwayArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.StemCylinder3DShapes_reference, &stage.StemCylinder3DShapes_instance, &stage.StemCylinder3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Stool2DDiagrams_reference, &stage.Stool2DDiagrams_instance, &stage.Stool2DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.Stool3DDiagrams_reference, &stage.Stool3DDiagrams_instance, &stage.Stool3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.Table3DDiagrams_reference, &stage.Table3DDiagrams_instance, &stage.Table3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.TableExtensions3DShapes_reference, &stage.TableExtensions3DShapes_instance, &stage.TableExtensions3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TableInner3DShapes_reference, &stage.TableInner3DShapes_instance, &stage.TableInner3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TableLegs3DShapes_reference, &stage.TableLegs3DShapes_instance, &stage.TableLegs3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TiledFloor3DShapes_reference, &stage.TiledFloor3DShapes_instance, &stage.TiledFloor3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopCurvePlane1Shapes_reference, &stage.TopCurvePlane1Shapes_instance, &stage.TopCurvePlane1Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopCurvePlane2Shapes_reference, &stage.TopCurvePlane2Shapes_instance, &stage.TopCurvePlane2Shapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopEndArcShapes_reference, &stage.TopEndArcShapes_instance, &stage.TopEndArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopEndArcShapeGrids_reference, &stage.TopEndArcShapeGrids_instance, &stage.TopEndArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.TopEndHalfwayArcShapes_reference, &stage.TopEndHalfwayArcShapes_instance, &stage.TopEndHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopEndHalfwayArcShapeGrids_reference, &stage.TopEndHalfwayArcShapeGrids_instance, &stage.TopEndHalfwayArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.TopGrowthCurve2Ds_reference, &stage.TopGrowthCurve2Ds_instance, &stage.TopGrowthCurve2Ds_referenceOrder)
+
+	__gong__clearReferences(&stage.TopMidArcVectorShapes_reference, &stage.TopMidArcVectorShapes_instance, &stage.TopMidArcVectorShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopMidArcVectorShapeGrids_reference, &stage.TopMidArcVectorShapeGrids_instance, &stage.TopMidArcVectorShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStackGrowthCurve2DEndHalfwayArcShapes_reference, &stage.TopStackGrowthCurve2DEndHalfwayArcShapes_instance, &stage.TopStackGrowthCurve2DEndHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStackGrowthCurve2DStartHalfwayArcShapes_reference, &stage.TopStackGrowthCurve2DStartHalfwayArcShapes_instance, &stage.TopStackGrowthCurve2DStartHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStackOfGrowthCurve2Ds_reference, &stage.TopStackOfGrowthCurve2Ds_instance, &stage.TopStackOfGrowthCurve2Ds_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStackOfRotatedGrowthCurve2Ds_reference, &stage.TopStackOfRotatedGrowthCurve2Ds_instance, &stage.TopStackOfRotatedGrowthCurve2Ds_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStackOfRotatedGrowthCurve2DEndArcShapes_reference, &stage.TopStackOfRotatedGrowthCurve2DEndArcShapes_instance, &stage.TopStackOfRotatedGrowthCurve2DEndArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStackOfRotatedGrowthCurve2DStartArcShapes_reference, &stage.TopStackOfRotatedGrowthCurve2DStartArcShapes_instance, &stage.TopStackOfRotatedGrowthCurve2DStartArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStartArcShapes_reference, &stage.TopStartArcShapes_instance, &stage.TopStartArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStartArcShapeGrids_reference, &stage.TopStartArcShapeGrids_instance, &stage.TopStartArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStartHalfwayArcShapes_reference, &stage.TopStartHalfwayArcShapes_instance, &stage.TopStartHalfwayArcShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TopStartHalfwayArcShapeGrids_reference, &stage.TopStartHalfwayArcShapeGrids_instance, &stage.TopStartHalfwayArcShapeGrids_referenceOrder)
+
+	__gong__clearReferences(&stage.Torus3DShapes_reference, &stage.Torus3DShapes_instance, &stage.Torus3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TorusEdge3DShapes_reference, &stage.TorusEdge3DShapes_instance, &stage.TorusEdge3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TorusStackShapes_reference, &stage.TorusStackShapes_instance, &stage.TorusStackShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TubeVase3DDiagrams_reference, &stage.TubeVase3DDiagrams_instance, &stage.TubeVase3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.TubeVaseAbstracts_reference, &stage.TubeVaseAbstracts_instance, &stage.TubeVaseAbstracts_referenceOrder)
+
+	__gong__clearReferences(&stage.Vase2DDiagrams_reference, &stage.Vase2DDiagrams_instance, &stage.Vase2DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.VaseTrapezeBasePlateShapes_reference, &stage.VaseTrapezeBasePlateShapes_instance, &stage.VaseTrapezeBasePlateShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.VaseTrapezeRingShapes_reference, &stage.VaseTrapezeRingShapes_instance, &stage.VaseTrapezeRingShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.VerticalTorusStackShapes_reference, &stage.VerticalTorusStackShapes_instance, &stage.VerticalTorusStackShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.VoidLamps3DShapes_reference, &stage.VoidLamps3DShapes_instance, &stage.VoidLamps3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.VolumeKey3DShapes_reference, &stage.VolumeKey3DShapes_instance, &stage.VolumeKey3DShapes_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.ClockStage != nil {
+		if cs, ok := any(stage.ClockStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.LowtableStage != nil {
+		if cs, ok := any(stage.LowtableStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.MirrorStage != nil {
+		if cs, ok := any(stage.MirrorStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.MusicStage != nil {
+		if cs, ok := any(stage.MusicStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.StoolStage != nil {
+		if cs, ok := any(stage.StoolStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.Angle0Shapes, stage.Angle0Shape_stagedOrder, stage.Angle0Shape_orderStaged, &stage.Angle0ShapeOrder, "phylla", "Angle0Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArcNormalVectorShapes, stage.ArcNormalVectorShape_stagedOrder, stage.ArcNormalVectorShape_orderStaged, &stage.ArcNormalVectorShapeOrder, "phylla", "ArcNormalVectorShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ArcNormalVectorShapeGrids, stage.ArcNormalVectorShapeGrid_stagedOrder, stage.ArcNormalVectorShapeGrid_orderStaged, &stage.ArcNormalVectorShapeGridOrder, "phylla", "ArcNormalVectorShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.AxesShapes, stage.AxesShape_stagedOrder, stage.AxesShape_orderStaged, &stage.AxesShapeOrder, "phylla", "AxesShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.BaseVectorShapes, stage.BaseVectorShape_stagedOrder, stage.BaseVectorShape_orderStaged, &stage.BaseVectorShapeOrder, "phylla", "BaseVectorShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.BaseVectorShapeGrids, stage.BaseVectorShapeGrid_stagedOrder, stage.BaseVectorShapeGrid_orderStaged, &stage.BaseVectorShapeGridOrder, "phylla", "BaseVectorShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.BottomCurvePlane1Shapes, stage.BottomCurvePlane1Shape_stagedOrder, stage.BottomCurvePlane1Shape_orderStaged, &stage.BottomCurvePlane1ShapeOrder, "phylla", "BottomCurvePlane1Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.BottomCurvePlane2Shapes, stage.BottomCurvePlane2Shape_stagedOrder, stage.BottomCurvePlane2Shape_orderStaged, &stage.BottomCurvePlane2ShapeOrder, "phylla", "BottomCurvePlane2Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CarvedOutBottomCurvePlane1Shapes, stage.CarvedOutBottomCurvePlane1Shape_stagedOrder, stage.CarvedOutBottomCurvePlane1Shape_orderStaged, &stage.CarvedOutBottomCurvePlane1ShapeOrder, "phylla", "CarvedOutBottomCurvePlane1Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CarvedOutTopCurvePlane1Shapes, stage.CarvedOutTopCurvePlane1Shape_stagedOrder, stage.CarvedOutTopCurvePlane1Shape_orderStaged, &stage.CarvedOutTopCurvePlane1ShapeOrder, "phylla", "CarvedOutTopCurvePlane1Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CarvedOutVaseTrapezeRingShapes, stage.CarvedOutVaseTrapezeRingShape_stagedOrder, stage.CarvedOutVaseTrapezeRingShape_orderStaged, &stage.CarvedOutVaseTrapezeRingShapeOrder, "phylla", "CarvedOutVaseTrapezeRingShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ChosenP1P2PairShapes, stage.ChosenP1P2PairShape_stagedOrder, stage.ChosenP1P2PairShape_orderStaged, &stage.ChosenP1P2PairShapeOrder, "phylla", "ChosenP1P2PairShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CircleGridShapes, stage.CircleGridShape_stagedOrder, stage.CircleGridShape_orderStaged, &stage.CircleGridShapeOrder, "phylla", "CircleGridShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Circumference3DShapes, stage.Circumference3DShape_stagedOrder, stage.Circumference3DShape_orderStaged, &stage.Circumference3DShapeOrder, "phylla", "Circumference3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Clock2DDiagrams, stage.Clock2DDiagram_stagedOrder, stage.Clock2DDiagram_orderStaged, &stage.Clock2DDiagramOrder, "phylla", "Clock2DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Clock3DDiagrams, stage.Clock3DDiagram_stagedOrder, stage.Clock3DDiagram_orderStaged, &stage.Clock3DDiagramOrder, "phylla", "Clock3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ClockHoursDisc3DShapes, stage.ClockHoursDisc3DShape_stagedOrder, stage.ClockHoursDisc3DShape_orderStaged, &stage.ClockHoursDisc3DShapeOrder, "phylla", "ClockHoursDisc3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ClockLegacy3DDiagrams, stage.ClockLegacy3DDiagram_stagedOrder, stage.ClockLegacy3DDiagram_orderStaged, &stage.ClockLegacy3DDiagramOrder, "phylla", "ClockLegacy3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ClockMinutesDisc3DShapes, stage.ClockMinutesDisc3DShape_stagedOrder, stage.ClockMinutesDisc3DShape_orderStaged, &stage.ClockMinutesDisc3DShapeOrder, "phylla", "ClockMinutesDisc3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ClockOuterDisc3DShapes, stage.ClockOuterDisc3DShape_stagedOrder, stage.ClockOuterDisc3DShape_orderStaged, &stage.ClockOuterDisc3DShapeOrder, "phylla", "ClockOuterDisc3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ClockTopCurveShapes, stage.ClockTopCurveShape_stagedOrder, stage.ClockTopCurveShape_orderStaged, &stage.ClockTopCurveShapeOrder, "phylla", "ClockTopCurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CutLine3DShapes, stage.CutLine3DShape_stagedOrder, stage.CutLine3DShape_orderStaged, &stage.CutLine3DShapeOrder, "phylla", "CutLine3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EndArcShapes, stage.EndArcShape_stagedOrder, stage.EndArcShape_orderStaged, &stage.EndArcShapeOrder, "phylla", "EndArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EndArcShapeGrids, stage.EndArcShapeGrid_stagedOrder, stage.EndArcShapeGrid_orderStaged, &stage.EndArcShapeGridOrder, "phylla", "EndArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EndHalfwayArcShapes, stage.EndHalfwayArcShape_stagedOrder, stage.EndHalfwayArcShape_orderStaged, &stage.EndHalfwayArcShapeOrder, "phylla", "EndHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EndHalfwayArcShapeGrids, stage.EndHalfwayArcShapeGrid_stagedOrder, stage.EndHalfwayArcShapeGrid_orderStaged, &stage.EndHalfwayArcShapeGridOrder, "phylla", "EndHalfwayArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ExplanationTextShapes, stage.ExplanationTextShape_stagedOrder, stage.ExplanationTextShape_orderStaged, &stage.ExplanationTextShapeOrder, "phylla", "ExplanationTextShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Eye3DShapes, stage.Eye3DShape_stagedOrder, stage.Eye3DShape_orderStaged, &stage.Eye3DShapeOrder, "phylla", "Eye3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EyeCornersSampledPoints3DShapes, stage.EyeCornersSampledPoints3DShape_stagedOrder, stage.EyeCornersSampledPoints3DShape_orderStaged, &stage.EyeCornersSampledPoints3DShapeOrder, "phylla", "EyeCornersSampledPoints3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EyeSampledPoints3DShapes, stage.EyeSampledPoints3DShape_stagedOrder, stage.EyeSampledPoints3DShape_orderStaged, &stage.EyeSampledPoints3DShapeOrder, "phylla", "EyeSampledPoints3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EyeSeatBottomCurveShapes, stage.EyeSeatBottomCurveShape_stagedOrder, stage.EyeSeatBottomCurveShape_orderStaged, &stage.EyeSeatBottomCurveShapeOrder, "phylla", "EyeSeatBottomCurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EyeStoolBottomCurveShapes, stage.EyeStoolBottomCurveShape_stagedOrder, stage.EyeStoolBottomCurveShape_orderStaged, &stage.EyeStoolBottomCurveShapeOrder, "phylla", "EyeStoolBottomCurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.EyeVolume3DShapes, stage.EyeVolume3DShape_stagedOrder, stage.EyeVolume3DShape_orderStaged, &stage.EyeVolume3DShapeOrder, "phylla", "EyeVolume3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GridPathShapes, stage.GridPathShape_stagedOrder, stage.GridPathShape_orderStaged, &stage.GridPathShapeOrder, "phylla", "GridPathShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GrowthCurve2Ds, stage.GrowthCurve2D_stagedOrder, stage.GrowthCurve2D_orderStaged, &stage.GrowthCurve2DOrder, "phylla", "GrowthCurve2D", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GrowthCurve2DRibbons, stage.GrowthCurve2DRibbon_stagedOrder, stage.GrowthCurve2DRibbon_orderStaged, &stage.GrowthCurve2DRibbonOrder, "phylla", "GrowthCurve2DRibbon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GrowthCurve2DRibbonEndShapes, stage.GrowthCurve2DRibbonEndShape_stagedOrder, stage.GrowthCurve2DRibbonEndShape_orderStaged, &stage.GrowthCurve2DRibbonEndShapeOrder, "phylla", "GrowthCurve2DRibbonEndShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GrowthCurve2DRibbonStartShapes, stage.GrowthCurve2DRibbonStartShape_stagedOrder, stage.GrowthCurve2DRibbonStartShape_orderStaged, &stage.GrowthCurve2DRibbonStartShapeOrder, "phylla", "GrowthCurve2DRibbonStartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GrowthCurveRhombusGridShapes, stage.GrowthCurveRhombusGridShape_stagedOrder, stage.GrowthCurveRhombusGridShape_orderStaged, &stage.GrowthCurveRhombusGridShapeOrder, "phylla", "GrowthCurveRhombusGridShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GrowthCurveRhombusShapes, stage.GrowthCurveRhombusShape_stagedOrder, stage.GrowthCurveRhombusShape_orderStaged, &stage.GrowthCurveRhombusShapeOrder, "phylla", "GrowthCurveRhombusShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.GrowthVectorShapes, stage.GrowthVectorShape_stagedOrder, stage.GrowthVectorShape_orderStaged, &stage.GrowthVectorShapeOrder, "phylla", "GrowthVectorShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InitialRhombusGridShapes, stage.InitialRhombusGridShape_stagedOrder, stage.InitialRhombusGridShape_orderStaged, &stage.InitialRhombusGridShapeOrder, "phylla", "InitialRhombusGridShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.InitialRhombusShapes, stage.InitialRhombusShape_stagedOrder, stage.InitialRhombusShape_orderStaged, &stage.InitialRhombusShapeOrder, "phylla", "InitialRhombusShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Key3DShapes, stage.Key3DShape_stagedOrder, stage.Key3DShape_orderStaged, &stage.Key3DShapeOrder, "phylla", "Key3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.KeyHole3DShapes, stage.KeyHole3DShape_stagedOrder, stage.KeyHole3DShape_orderStaged, &stage.KeyHole3DShapeOrder, "phylla", "KeyHole3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.KeyHoleShapes, stage.KeyHoleShape_stagedOrder, stage.KeyHoleShape_orderStaged, &stage.KeyHoleShapeOrder, "phylla", "KeyHoleShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Leaves3DShapes, stage.Leaves3DShape_stagedOrder, stage.Leaves3DShape_orderStaged, &stage.Leaves3DShapeOrder, "phylla", "Leaves3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Librarys, stage.Library_stagedOrder, stage.Library_orderStaged, &stage.LibraryOrder, "phylla", "Library", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MidArcVectorShapes, stage.MidArcVectorShape_stagedOrder, stage.MidArcVectorShape_orderStaged, &stage.MidArcVectorShapeOrder, "phylla", "MidArcVectorShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MidArcVectorShapeGrids, stage.MidArcVectorShapeGrid_stagedOrder, stage.MidArcVectorShapeGrid_orderStaged, &stage.MidArcVectorShapeGridOrder, "phylla", "MidArcVectorShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Mirror3DDiagrams, stage.Mirror3DDiagram_stagedOrder, stage.Mirror3DDiagram_orderStaged, &stage.Mirror3DDiagramOrder, "phylla", "Mirror3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MirrorCore3DShapes, stage.MirrorCore3DShape_stagedOrder, stage.MirrorCore3DShape_orderStaged, &stage.MirrorCore3DShapeOrder, "phylla", "MirrorCore3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MirrorPetals3DShapes, stage.MirrorPetals3DShape_stagedOrder, stage.MirrorPetals3DShape_orderStaged, &stage.MirrorPetals3DShapeOrder, "phylla", "MirrorPetals3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.OriginalPoints3DShapes, stage.OriginalPoints3DShape_stagedOrder, stage.OriginalPoints3DShape_orderStaged, &stage.OriginalPoints3DShapeOrder, "phylla", "OriginalPoints3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ParastichyMCurves3DShapes, stage.ParastichyMCurves3DShape_stagedOrder, stage.ParastichyMCurves3DShape_orderStaged, &stage.ParastichyMCurves3DShapeOrder, "phylla", "ParastichyMCurves3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ParastichyNCurves3DShapes, stage.ParastichyNCurves3DShape_stagedOrder, stage.ParastichyNCurves3DShape_orderStaged, &stage.ParastichyNCurves3DShapeOrder, "phylla", "ParastichyNCurves3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DRibbons, stage.PartiallyGrowthCurve2DRibbon_stagedOrder, stage.PartiallyGrowthCurve2DRibbon_orderStaged, &stage.PartiallyGrowthCurve2DRibbonOrder, "phylla", "PartiallyGrowthCurve2DRibbon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DRibbonEndShapes, stage.PartiallyGrowthCurve2DRibbonEndShape_stagedOrder, stage.PartiallyGrowthCurve2DRibbonEndShape_orderStaged, &stage.PartiallyGrowthCurve2DRibbonEndShapeOrder, "phylla", "PartiallyGrowthCurve2DRibbonEndShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DRibbonStartShapes, stage.PartiallyGrowthCurve2DRibbonStartShape_stagedOrder, stage.PartiallyGrowthCurve2DRibbonStartShape_orderStaged, &stage.PartiallyGrowthCurve2DRibbonStartShapeOrder, "phylla", "PartiallyGrowthCurve2DRibbonStartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectorys, stage.PartiallyGrowthCurve2DTrajectory_stagedOrder, stage.PartiallyGrowthCurve2DTrajectory_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryOrder, "phylla", "PartiallyGrowthCurve2DTrajectory", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapes, stage.PartiallyGrowthCurve2DTrajectoryP1CurveShape_stagedOrder, stage.PartiallyGrowthCurve2DTrajectoryP1CurveShape_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapeOrder, "phylla", "PartiallyGrowthCurve2DTrajectoryP1CurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectoryP1P2s, stage.PartiallyGrowthCurve2DTrajectoryP1P2_stagedOrder, stage.PartiallyGrowthCurve2DTrajectoryP1P2_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryP1P2Order, "phylla", "PartiallyGrowthCurve2DTrajectoryP1P2", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapes, stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape_stagedOrder, stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapeOrder, "phylla", "PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectoryP1PointShapes, stage.PartiallyGrowthCurve2DTrajectoryP1PointShape_stagedOrder, stage.PartiallyGrowthCurve2DTrajectoryP1PointShape_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryP1PointShapeOrder, "phylla", "PartiallyGrowthCurve2DTrajectoryP1PointShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapes, stage.PartiallyGrowthCurve2DTrajectoryP2CurveShape_stagedOrder, stage.PartiallyGrowthCurve2DTrajectoryP2CurveShape_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapeOrder, "phylla", "PartiallyGrowthCurve2DTrajectoryP2CurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectoryP2PointShapes, stage.PartiallyGrowthCurve2DTrajectoryP2PointShape_stagedOrder, stage.PartiallyGrowthCurve2DTrajectoryP2PointShape_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryP2PointShapeOrder, "phylla", "PartiallyGrowthCurve2DTrajectoryP2PointShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyGrowthCurve2DTrajectoryShapes, stage.PartiallyGrowthCurve2DTrajectoryShape_stagedOrder, stage.PartiallyGrowthCurve2DTrajectoryShape_orderStaged, &stage.PartiallyGrowthCurve2DTrajectoryShapeOrder, "phylla", "PartiallyGrowthCurve2DTrajectoryShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyRotatedSeatBottomCurveShapes, stage.PartiallyRotatedSeatBottomCurveShape_stagedOrder, stage.PartiallyRotatedSeatBottomCurveShape_orderStaged, &stage.PartiallyRotatedSeatBottomCurveShapeOrder, "phylla", "PartiallyRotatedSeatBottomCurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyRotatedSeatTopCurveShapes, stage.PartiallyRotatedSeatTopCurveShape_stagedOrder, stage.PartiallyRotatedSeatTopCurveShape_orderStaged, &stage.PartiallyRotatedSeatTopCurveShapeOrder, "phylla", "PartiallyRotatedSeatTopCurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PartiallyRotatedTorusShapes, stage.PartiallyRotatedTorusShape_stagedOrder, stage.PartiallyRotatedTorusShape_orderStaged, &stage.PartiallyRotatedTorusShapeOrder, "phylla", "PartiallyRotatedTorusShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PerpendicularVectors, stage.PerpendicularVector_stagedOrder, stage.PerpendicularVector_orderStaged, &stage.PerpendicularVectorOrder, "phylla", "PerpendicularVector", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PerpendicularVectorGrids, stage.PerpendicularVectorGrid_stagedOrder, stage.PerpendicularVectorGrid_orderStaged, &stage.PerpendicularVectorGridOrder, "phylla", "PerpendicularVectorGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PerpendicularVectorGridHalfways, stage.PerpendicularVectorGridHalfway_stagedOrder, stage.PerpendicularVectorGridHalfway_orderStaged, &stage.PerpendicularVectorGridHalfwayOrder, "phylla", "PerpendicularVectorGridHalfway", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PerpendicularVectorHalfways, stage.PerpendicularVectorHalfway_stagedOrder, stage.PerpendicularVectorHalfway_orderStaged, &stage.PerpendicularVectorHalfwayOrder, "phylla", "PerpendicularVectorHalfway", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Plant2DDiagrams, stage.Plant2DDiagram_stagedOrder, stage.Plant2DDiagram_orderStaged, &stage.Plant2DDiagramOrder, "phylla", "Plant2DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Plant3DDiagrams, stage.Plant3DDiagram_stagedOrder, stage.Plant3DDiagram_orderStaged, &stage.Plant3DDiagramOrder, "phylla", "Plant3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PlantAbstracts, stage.PlantAbstract_stagedOrder, stage.PlantAbstract_orderStaged, &stage.PlantAbstractOrder, "phylla", "PlantAbstract", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PlantCircumferenceShapes, stage.PlantCircumferenceShape_stagedOrder, stage.PlantCircumferenceShape_orderStaged, &stage.PlantCircumferenceShapeOrder, "phylla", "PlantCircumferenceShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PointsAndLines3DShapes, stage.PointsAndLines3DShape_stagedOrder, stage.PointsAndLines3DShape_orderStaged, &stage.PointsAndLines3DShapeOrder, "phylla", "PointsAndLines3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.PxShapes, stage.PxShape_stagedOrder, stage.PxShape_orderStaged, &stage.PxShapeOrder, "phylla", "PxShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Rendered3DShapes, stage.Rendered3DShape_stagedOrder, stage.Rendered3DShape_orderStaged, &stage.Rendered3DShapeOrder, "phylla", "Rendered3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RhombusShapes, stage.RhombusShape_stagedOrder, stage.RhombusShape_orderStaged, &stage.RhombusShapeOrder, "phylla", "RhombusShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RhombusStuffs, stage.RhombusStuff_stagedOrder, stage.RhombusStuff_orderStaged, &stage.RhombusStuffOrder, "phylla", "RhombusStuff", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RotatedRhombusGridShapes, stage.RotatedRhombusGridShape_stagedOrder, stage.RotatedRhombusGridShape_orderStaged, &stage.RotatedRhombusGridShapeOrder, "phylla", "RotatedRhombusGridShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RotatedRhombusShapes, stage.RotatedRhombusShape_stagedOrder, stage.RotatedRhombusShape_orderStaged, &stage.RotatedRhombusShapeOrder, "phylla", "RotatedRhombusShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RotatedSampledPoints3DShapes, stage.RotatedSampledPoints3DShape_stagedOrder, stage.RotatedSampledPoints3DShape_orderStaged, &stage.RotatedSampledPoints3DShapeOrder, "phylla", "RotatedSampledPoints3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.RotatedSeatAndLegs3DShapes, stage.RotatedSeatAndLegs3DShape_stagedOrder, stage.RotatedSeatAndLegs3DShape_orderStaged, &stage.RotatedSeatAndLegs3DShapeOrder, "phylla", "RotatedSeatAndLegs3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SampledPoints3DShapes, stage.SampledPoints3DShape_stagedOrder, stage.SampledPoints3DShape_orderStaged, &stage.SampledPoints3DShapeOrder, "phylla", "SampledPoints3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Seat3DShapes, stage.Seat3DShape_stagedOrder, stage.Seat3DShape_orderStaged, &stage.Seat3DShapeOrder, "phylla", "Seat3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SeatAndLegs3DShapes, stage.SeatAndLegs3DShape_stagedOrder, stage.SeatAndLegs3DShape_orderStaged, &stage.SeatAndLegs3DShapeOrder, "phylla", "SeatAndLegs3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SeatBottomCurveShapes, stage.SeatBottomCurveShape_stagedOrder, stage.SeatBottomCurveShape_orderStaged, &stage.SeatBottomCurveShapeOrder, "phylla", "SeatBottomCurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SeatTopCurveShapes, stage.SeatTopCurveShape_stagedOrder, stage.SeatTopCurveShape_orderStaged, &stage.SeatTopCurveShapeOrder, "phylla", "SeatTopCurveShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedBottomTopStartArcShapes, stage.ShiftedBottomTopStartArcShape_stagedOrder, stage.ShiftedBottomTopStartArcShape_orderStaged, &stage.ShiftedBottomTopStartArcShapeOrder, "phylla", "ShiftedBottomTopStartArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedBottomTopStartArcShapeGrids, stage.ShiftedBottomTopStartArcShapeGrid_stagedOrder, stage.ShiftedBottomTopStartArcShapeGrid_orderStaged, &stage.ShiftedBottomTopStartArcShapeGridOrder, "phylla", "ShiftedBottomTopStartArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftGrowthCurve2DRibbons, stage.ShiftedLeftGrowthCurve2DRibbon_stagedOrder, stage.ShiftedLeftGrowthCurve2DRibbon_orderStaged, &stage.ShiftedLeftGrowthCurve2DRibbonOrder, "phylla", "ShiftedLeftGrowthCurve2DRibbon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftGrowthCurve2DRibbonEndShapes, stage.ShiftedLeftGrowthCurve2DRibbonEndShape_stagedOrder, stage.ShiftedLeftGrowthCurve2DRibbonEndShape_orderStaged, &stage.ShiftedLeftGrowthCurve2DRibbonEndShapeOrder, "phylla", "ShiftedLeftGrowthCurve2DRibbonEndShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftGrowthCurve2DRibbonStartShapes, stage.ShiftedLeftGrowthCurve2DRibbonStartShape_stagedOrder, stage.ShiftedLeftGrowthCurve2DRibbonStartShape_orderStaged, &stage.ShiftedLeftGrowthCurve2DRibbonStartShapeOrder, "phylla", "ShiftedLeftGrowthCurve2DRibbonStartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftPartiallyGrowthCurve2DRibbons, stage.ShiftedLeftPartiallyGrowthCurve2DRibbon_stagedOrder, stage.ShiftedLeftPartiallyGrowthCurve2DRibbon_orderStaged, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbonOrder, "phylla", "ShiftedLeftPartiallyGrowthCurve2DRibbon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapes, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape_stagedOrder, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape_orderStaged, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapeOrder, "phylla", "ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapes, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape_stagedOrder, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape_orderStaged, &stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapeOrder, "phylla", "ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftStackGrowthCurveEndArcShapes, stage.ShiftedLeftStackGrowthCurveEndArcShape_stagedOrder, stage.ShiftedLeftStackGrowthCurveEndArcShape_orderStaged, &stage.ShiftedLeftStackGrowthCurveEndArcShapeOrder, "phylla", "ShiftedLeftStackGrowthCurveEndArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftStackGrowthCurveStartArcShapes, stage.ShiftedLeftStackGrowthCurveStartArcShape_stagedOrder, stage.ShiftedLeftStackGrowthCurveStartArcShape_orderStaged, &stage.ShiftedLeftStackGrowthCurveStartArcShapeOrder, "phylla", "ShiftedLeftStackGrowthCurveStartArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftStackNormalVectors, stage.ShiftedLeftStackNormalVector_stagedOrder, stage.ShiftedLeftStackNormalVector_orderStaged, &stage.ShiftedLeftStackNormalVectorOrder, "phylla", "ShiftedLeftStackNormalVector", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftStackOfGrowthCurves, stage.ShiftedLeftStackOfGrowthCurve_stagedOrder, stage.ShiftedLeftStackOfGrowthCurve_orderStaged, &stage.ShiftedLeftStackOfGrowthCurveOrder, "phylla", "ShiftedLeftStackOfGrowthCurve", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedLeftStackOfNormalVectors, stage.ShiftedLeftStackOfNormalVector_stagedOrder, stage.ShiftedLeftStackOfNormalVector_orderStaged, &stage.ShiftedLeftStackOfNormalVectorOrder, "phylla", "ShiftedLeftStackOfNormalVector", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedRightGrowthCurve2DRibbons, stage.ShiftedRightGrowthCurve2DRibbon_stagedOrder, stage.ShiftedRightGrowthCurve2DRibbon_orderStaged, &stage.ShiftedRightGrowthCurve2DRibbonOrder, "phylla", "ShiftedRightGrowthCurve2DRibbon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedRightGrowthCurve2DRibbonEndShapes, stage.ShiftedRightGrowthCurve2DRibbonEndShape_stagedOrder, stage.ShiftedRightGrowthCurve2DRibbonEndShape_orderStaged, &stage.ShiftedRightGrowthCurve2DRibbonEndShapeOrder, "phylla", "ShiftedRightGrowthCurve2DRibbonEndShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ShiftedRightGrowthCurve2DRibbonStartShapes, stage.ShiftedRightGrowthCurve2DRibbonStartShape_stagedOrder, stage.ShiftedRightGrowthCurve2DRibbonStartShape_orderStaged, &stage.ShiftedRightGrowthCurve2DRibbonStartShapeOrder, "phylla", "ShiftedRightGrowthCurve2DRibbonStartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackGrowthCurve2DEndHalfwayArcShapes, stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder, stage.StackGrowthCurve2DEndHalfwayArcShape_orderStaged, &stage.StackGrowthCurve2DEndHalfwayArcShapeOrder, "phylla", "StackGrowthCurve2DEndHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackGrowthCurve2DRibbonEndShapes, stage.StackGrowthCurve2DRibbonEndShape_stagedOrder, stage.StackGrowthCurve2DRibbonEndShape_orderStaged, &stage.StackGrowthCurve2DRibbonEndShapeOrder, "phylla", "StackGrowthCurve2DRibbonEndShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackGrowthCurve2DRibbonStartShapes, stage.StackGrowthCurve2DRibbonStartShape_stagedOrder, stage.StackGrowthCurve2DRibbonStartShape_orderStaged, &stage.StackGrowthCurve2DRibbonStartShapeOrder, "phylla", "StackGrowthCurve2DRibbonStartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackGrowthCurve2DStartHalfwayArcShapes, stage.StackGrowthCurve2DStartHalfwayArcShape_stagedOrder, stage.StackGrowthCurve2DStartHalfwayArcShape_orderStaged, &stage.StackGrowthCurve2DStartHalfwayArcShapeOrder, "phylla", "StackGrowthCurve2DStartHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackOfGrowthCurve2Ds, stage.StackOfGrowthCurve2D_stagedOrder, stage.StackOfGrowthCurve2D_orderStaged, &stage.StackOfGrowthCurve2DOrder, "phylla", "StackOfGrowthCurve2D", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackOfGrowthCurve2DByGrowthVectors, stage.StackOfGrowthCurve2DByGrowthVector_stagedOrder, stage.StackOfGrowthCurve2DByGrowthVector_orderStaged, &stage.StackOfGrowthCurve2DByGrowthVectorOrder, "phylla", "StackOfGrowthCurve2DByGrowthVector", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackOfGrowthCurve2DRibbons, stage.StackOfGrowthCurve2DRibbon_stagedOrder, stage.StackOfGrowthCurve2DRibbon_orderStaged, &stage.StackOfGrowthCurve2DRibbonOrder, "phylla", "StackOfGrowthCurve2DRibbon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackOfPartiallyRotatedTorusShapes, stage.StackOfPartiallyRotatedTorusShape_stagedOrder, stage.StackOfPartiallyRotatedTorusShape_orderStaged, &stage.StackOfPartiallyRotatedTorusShapeOrder, "phylla", "StackOfPartiallyRotatedTorusShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapes, stage.StackOfRotatedCarvedOutVaseTrapezeRingsShape_stagedOrder, stage.StackOfRotatedCarvedOutVaseTrapezeRingsShape_orderStaged, &stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapeOrder, "phylla", "StackOfRotatedCarvedOutVaseTrapezeRingsShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackOfRotatedGrowthCurve2Ds, stage.StackOfRotatedGrowthCurve2D_stagedOrder, stage.StackOfRotatedGrowthCurve2D_orderStaged, &stage.StackOfRotatedGrowthCurve2DOrder, "phylla", "StackOfRotatedGrowthCurve2D", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackOfRotatedGrowthCurve2DRibbons, stage.StackOfRotatedGrowthCurve2DRibbon_stagedOrder, stage.StackOfRotatedGrowthCurve2DRibbon_orderStaged, &stage.StackOfRotatedGrowthCurve2DRibbonOrder, "phylla", "StackOfRotatedGrowthCurve2DRibbon", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackRotatedGrowthCurve2DEndArcShapes, stage.StackRotatedGrowthCurve2DEndArcShape_stagedOrder, stage.StackRotatedGrowthCurve2DEndArcShape_orderStaged, &stage.StackRotatedGrowthCurve2DEndArcShapeOrder, "phylla", "StackRotatedGrowthCurve2DEndArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackRotatedGrowthCurve2DRibbonEndShapes, stage.StackRotatedGrowthCurve2DRibbonEndShape_stagedOrder, stage.StackRotatedGrowthCurve2DRibbonEndShape_orderStaged, &stage.StackRotatedGrowthCurve2DRibbonEndShapeOrder, "phylla", "StackRotatedGrowthCurve2DRibbonEndShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackRotatedGrowthCurve2DRibbonStartShapes, stage.StackRotatedGrowthCurve2DRibbonStartShape_stagedOrder, stage.StackRotatedGrowthCurve2DRibbonStartShape_orderStaged, &stage.StackRotatedGrowthCurve2DRibbonStartShapeOrder, "phylla", "StackRotatedGrowthCurve2DRibbonStartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StackRotatedGrowthCurve2DStartArcShapes, stage.StackRotatedGrowthCurve2DStartArcShape_stagedOrder, stage.StackRotatedGrowthCurve2DStartArcShape_orderStaged, &stage.StackRotatedGrowthCurve2DStartArcShapeOrder, "phylla", "StackRotatedGrowthCurve2DStartArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StartArcShapes, stage.StartArcShape_stagedOrder, stage.StartArcShape_orderStaged, &stage.StartArcShapeOrder, "phylla", "StartArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StartArcShapeGrids, stage.StartArcShapeGrid_stagedOrder, stage.StartArcShapeGrid_orderStaged, &stage.StartArcShapeGridOrder, "phylla", "StartArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StartHalfwayArcShapes, stage.StartHalfwayArcShape_stagedOrder, stage.StartHalfwayArcShape_orderStaged, &stage.StartHalfwayArcShapeOrder, "phylla", "StartHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StartHalfwayArcShapeGrids, stage.StartHalfwayArcShapeGrid_stagedOrder, stage.StartHalfwayArcShapeGrid_orderStaged, &stage.StartHalfwayArcShapeGridOrder, "phylla", "StartHalfwayArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StemCylinder3DShapes, stage.StemCylinder3DShape_stagedOrder, stage.StemCylinder3DShape_orderStaged, &stage.StemCylinder3DShapeOrder, "phylla", "StemCylinder3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Stool2DDiagrams, stage.Stool2DDiagram_stagedOrder, stage.Stool2DDiagram_orderStaged, &stage.Stool2DDiagramOrder, "phylla", "Stool2DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Stool3DDiagrams, stage.Stool3DDiagram_stagedOrder, stage.Stool3DDiagram_orderStaged, &stage.Stool3DDiagramOrder, "phylla", "Stool3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Table3DDiagrams, stage.Table3DDiagram_stagedOrder, stage.Table3DDiagram_orderStaged, &stage.Table3DDiagramOrder, "phylla", "Table3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TableExtensions3DShapes, stage.TableExtensions3DShape_stagedOrder, stage.TableExtensions3DShape_orderStaged, &stage.TableExtensions3DShapeOrder, "phylla", "TableExtensions3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TableInner3DShapes, stage.TableInner3DShape_stagedOrder, stage.TableInner3DShape_orderStaged, &stage.TableInner3DShapeOrder, "phylla", "TableInner3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TableLegs3DShapes, stage.TableLegs3DShape_stagedOrder, stage.TableLegs3DShape_orderStaged, &stage.TableLegs3DShapeOrder, "phylla", "TableLegs3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TiledFloor3DShapes, stage.TiledFloor3DShape_stagedOrder, stage.TiledFloor3DShape_orderStaged, &stage.TiledFloor3DShapeOrder, "phylla", "TiledFloor3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopCurvePlane1Shapes, stage.TopCurvePlane1Shape_stagedOrder, stage.TopCurvePlane1Shape_orderStaged, &stage.TopCurvePlane1ShapeOrder, "phylla", "TopCurvePlane1Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopCurvePlane2Shapes, stage.TopCurvePlane2Shape_stagedOrder, stage.TopCurvePlane2Shape_orderStaged, &stage.TopCurvePlane2ShapeOrder, "phylla", "TopCurvePlane2Shape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopEndArcShapes, stage.TopEndArcShape_stagedOrder, stage.TopEndArcShape_orderStaged, &stage.TopEndArcShapeOrder, "phylla", "TopEndArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopEndArcShapeGrids, stage.TopEndArcShapeGrid_stagedOrder, stage.TopEndArcShapeGrid_orderStaged, &stage.TopEndArcShapeGridOrder, "phylla", "TopEndArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopEndHalfwayArcShapes, stage.TopEndHalfwayArcShape_stagedOrder, stage.TopEndHalfwayArcShape_orderStaged, &stage.TopEndHalfwayArcShapeOrder, "phylla", "TopEndHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopEndHalfwayArcShapeGrids, stage.TopEndHalfwayArcShapeGrid_stagedOrder, stage.TopEndHalfwayArcShapeGrid_orderStaged, &stage.TopEndHalfwayArcShapeGridOrder, "phylla", "TopEndHalfwayArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopGrowthCurve2Ds, stage.TopGrowthCurve2D_stagedOrder, stage.TopGrowthCurve2D_orderStaged, &stage.TopGrowthCurve2DOrder, "phylla", "TopGrowthCurve2D", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopMidArcVectorShapes, stage.TopMidArcVectorShape_stagedOrder, stage.TopMidArcVectorShape_orderStaged, &stage.TopMidArcVectorShapeOrder, "phylla", "TopMidArcVectorShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopMidArcVectorShapeGrids, stage.TopMidArcVectorShapeGrid_stagedOrder, stage.TopMidArcVectorShapeGrid_orderStaged, &stage.TopMidArcVectorShapeGridOrder, "phylla", "TopMidArcVectorShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStackGrowthCurve2DEndHalfwayArcShapes, stage.TopStackGrowthCurve2DEndHalfwayArcShape_stagedOrder, stage.TopStackGrowthCurve2DEndHalfwayArcShape_orderStaged, &stage.TopStackGrowthCurve2DEndHalfwayArcShapeOrder, "phylla", "TopStackGrowthCurve2DEndHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStackGrowthCurve2DStartHalfwayArcShapes, stage.TopStackGrowthCurve2DStartHalfwayArcShape_stagedOrder, stage.TopStackGrowthCurve2DStartHalfwayArcShape_orderStaged, &stage.TopStackGrowthCurve2DStartHalfwayArcShapeOrder, "phylla", "TopStackGrowthCurve2DStartHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStackOfGrowthCurve2Ds, stage.TopStackOfGrowthCurve2D_stagedOrder, stage.TopStackOfGrowthCurve2D_orderStaged, &stage.TopStackOfGrowthCurve2DOrder, "phylla", "TopStackOfGrowthCurve2D", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStackOfRotatedGrowthCurve2Ds, stage.TopStackOfRotatedGrowthCurve2D_stagedOrder, stage.TopStackOfRotatedGrowthCurve2D_orderStaged, &stage.TopStackOfRotatedGrowthCurve2DOrder, "phylla", "TopStackOfRotatedGrowthCurve2D", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStackOfRotatedGrowthCurve2DEndArcShapes, stage.TopStackOfRotatedGrowthCurve2DEndArcShape_stagedOrder, stage.TopStackOfRotatedGrowthCurve2DEndArcShape_orderStaged, &stage.TopStackOfRotatedGrowthCurve2DEndArcShapeOrder, "phylla", "TopStackOfRotatedGrowthCurve2DEndArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStackOfRotatedGrowthCurve2DStartArcShapes, stage.TopStackOfRotatedGrowthCurve2DStartArcShape_stagedOrder, stage.TopStackOfRotatedGrowthCurve2DStartArcShape_orderStaged, &stage.TopStackOfRotatedGrowthCurve2DStartArcShapeOrder, "phylla", "TopStackOfRotatedGrowthCurve2DStartArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStartArcShapes, stage.TopStartArcShape_stagedOrder, stage.TopStartArcShape_orderStaged, &stage.TopStartArcShapeOrder, "phylla", "TopStartArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStartArcShapeGrids, stage.TopStartArcShapeGrid_stagedOrder, stage.TopStartArcShapeGrid_orderStaged, &stage.TopStartArcShapeGridOrder, "phylla", "TopStartArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStartHalfwayArcShapes, stage.TopStartHalfwayArcShape_stagedOrder, stage.TopStartHalfwayArcShape_orderStaged, &stage.TopStartHalfwayArcShapeOrder, "phylla", "TopStartHalfwayArcShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TopStartHalfwayArcShapeGrids, stage.TopStartHalfwayArcShapeGrid_stagedOrder, stage.TopStartHalfwayArcShapeGrid_orderStaged, &stage.TopStartHalfwayArcShapeGridOrder, "phylla", "TopStartHalfwayArcShapeGrid", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Torus3DShapes, stage.Torus3DShape_stagedOrder, stage.Torus3DShape_orderStaged, &stage.Torus3DShapeOrder, "phylla", "Torus3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TorusEdge3DShapes, stage.TorusEdge3DShape_stagedOrder, stage.TorusEdge3DShape_orderStaged, &stage.TorusEdge3DShapeOrder, "phylla", "TorusEdge3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TorusStackShapes, stage.TorusStackShape_stagedOrder, stage.TorusStackShape_orderStaged, &stage.TorusStackShapeOrder, "phylla", "TorusStackShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TubeVase3DDiagrams, stage.TubeVase3DDiagram_stagedOrder, stage.TubeVase3DDiagram_orderStaged, &stage.TubeVase3DDiagramOrder, "phylla", "TubeVase3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TubeVaseAbstracts, stage.TubeVaseAbstract_stagedOrder, stage.TubeVaseAbstract_orderStaged, &stage.TubeVaseAbstractOrder, "phylla", "TubeVaseAbstract", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Vase2DDiagrams, stage.Vase2DDiagram_stagedOrder, stage.Vase2DDiagram_orderStaged, &stage.Vase2DDiagramOrder, "phylla", "Vase2DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.VaseTrapezeBasePlateShapes, stage.VaseTrapezeBasePlateShape_stagedOrder, stage.VaseTrapezeBasePlateShape_orderStaged, &stage.VaseTrapezeBasePlateShapeOrder, "phylla", "VaseTrapezeBasePlateShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.VaseTrapezeRingShapes, stage.VaseTrapezeRingShape_stagedOrder, stage.VaseTrapezeRingShape_orderStaged, &stage.VaseTrapezeRingShapeOrder, "phylla", "VaseTrapezeRingShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.VerticalTorusStackShapes, stage.VerticalTorusStackShape_stagedOrder, stage.VerticalTorusStackShape_orderStaged, &stage.VerticalTorusStackShapeOrder, "phylla", "VerticalTorusStackShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.VoidLamps3DShapes, stage.VoidLamps3DShape_stagedOrder, stage.VoidLamps3DShape_orderStaged, &stage.VoidLamps3DShapeOrder, "phylla", "VoidLamps3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.VolumeKey3DShapes, stage.VolumeKey3DShape_stagedOrder, stage.VolumeKey3DShape_orderStaged, &stage.VolumeKey3DShapeOrder, "phylla", "VolumeKey3DShape", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.ClockStage != nil {
+		if cs, ok := any(stage.ClockStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.LowtableStage != nil {
+		if cs, ok := any(stage.LowtableStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.MirrorStage != nil {
+		if cs, ok := any(stage.MirrorStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.MusicStage != nil {
+		if cs, ok := any(stage.MusicStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.StoolStage != nil {
+		if cs, ok := any(stage.StoolStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.Angle0ShapeOrder = __gong__recomputeOrder(stage.Angle0Shape_stagedOrder)
+	stage.Angle0ShapeOrder = __gong__recomputeOrder(stage, stage.Angle0Shape_stagedOrder)
 
-	stage.ArcNormalVectorShapeOrder = __gong__recomputeOrder(stage.ArcNormalVectorShape_stagedOrder)
+	stage.ArcNormalVectorShapeOrder = __gong__recomputeOrder(stage, stage.ArcNormalVectorShape_stagedOrder)
 
-	stage.ArcNormalVectorShapeGridOrder = __gong__recomputeOrder(stage.ArcNormalVectorShapeGrid_stagedOrder)
+	stage.ArcNormalVectorShapeGridOrder = __gong__recomputeOrder(stage, stage.ArcNormalVectorShapeGrid_stagedOrder)
 
-	stage.AxesShapeOrder = __gong__recomputeOrder(stage.AxesShape_stagedOrder)
+	stage.AxesShapeOrder = __gong__recomputeOrder(stage, stage.AxesShape_stagedOrder)
 
-	stage.BaseVectorShapeOrder = __gong__recomputeOrder(stage.BaseVectorShape_stagedOrder)
+	stage.BaseVectorShapeOrder = __gong__recomputeOrder(stage, stage.BaseVectorShape_stagedOrder)
 
-	stage.BaseVectorShapeGridOrder = __gong__recomputeOrder(stage.BaseVectorShapeGrid_stagedOrder)
+	stage.BaseVectorShapeGridOrder = __gong__recomputeOrder(stage, stage.BaseVectorShapeGrid_stagedOrder)
 
-	stage.BottomCurvePlane1ShapeOrder = __gong__recomputeOrder(stage.BottomCurvePlane1Shape_stagedOrder)
+	stage.BottomCurvePlane1ShapeOrder = __gong__recomputeOrder(stage, stage.BottomCurvePlane1Shape_stagedOrder)
 
-	stage.BottomCurvePlane2ShapeOrder = __gong__recomputeOrder(stage.BottomCurvePlane2Shape_stagedOrder)
+	stage.BottomCurvePlane2ShapeOrder = __gong__recomputeOrder(stage, stage.BottomCurvePlane2Shape_stagedOrder)
 
-	stage.CarvedOutBottomCurvePlane1ShapeOrder = __gong__recomputeOrder(stage.CarvedOutBottomCurvePlane1Shape_stagedOrder)
+	stage.CarvedOutBottomCurvePlane1ShapeOrder = __gong__recomputeOrder(stage, stage.CarvedOutBottomCurvePlane1Shape_stagedOrder)
 
-	stage.CarvedOutTopCurvePlane1ShapeOrder = __gong__recomputeOrder(stage.CarvedOutTopCurvePlane1Shape_stagedOrder)
+	stage.CarvedOutTopCurvePlane1ShapeOrder = __gong__recomputeOrder(stage, stage.CarvedOutTopCurvePlane1Shape_stagedOrder)
 
-	stage.CarvedOutVaseTrapezeRingShapeOrder = __gong__recomputeOrder(stage.CarvedOutVaseTrapezeRingShape_stagedOrder)
+	stage.CarvedOutVaseTrapezeRingShapeOrder = __gong__recomputeOrder(stage, stage.CarvedOutVaseTrapezeRingShape_stagedOrder)
 
-	stage.ChosenP1P2PairShapeOrder = __gong__recomputeOrder(stage.ChosenP1P2PairShape_stagedOrder)
+	stage.ChosenP1P2PairShapeOrder = __gong__recomputeOrder(stage, stage.ChosenP1P2PairShape_stagedOrder)
 
-	stage.CircleGridShapeOrder = __gong__recomputeOrder(stage.CircleGridShape_stagedOrder)
+	stage.CircleGridShapeOrder = __gong__recomputeOrder(stage, stage.CircleGridShape_stagedOrder)
 
-	stage.Circumference3DShapeOrder = __gong__recomputeOrder(stage.Circumference3DShape_stagedOrder)
+	stage.Circumference3DShapeOrder = __gong__recomputeOrder(stage, stage.Circumference3DShape_stagedOrder)
 
-	stage.Clock2DDiagramOrder = __gong__recomputeOrder(stage.Clock2DDiagram_stagedOrder)
+	stage.Clock2DDiagramOrder = __gong__recomputeOrder(stage, stage.Clock2DDiagram_stagedOrder)
 
-	stage.Clock3DDiagramOrder = __gong__recomputeOrder(stage.Clock3DDiagram_stagedOrder)
+	stage.Clock3DDiagramOrder = __gong__recomputeOrder(stage, stage.Clock3DDiagram_stagedOrder)
 
-	stage.ClockHoursDisc3DShapeOrder = __gong__recomputeOrder(stage.ClockHoursDisc3DShape_stagedOrder)
+	stage.ClockHoursDisc3DShapeOrder = __gong__recomputeOrder(stage, stage.ClockHoursDisc3DShape_stagedOrder)
 
-	stage.ClockLegacy3DDiagramOrder = __gong__recomputeOrder(stage.ClockLegacy3DDiagram_stagedOrder)
+	stage.ClockLegacy3DDiagramOrder = __gong__recomputeOrder(stage, stage.ClockLegacy3DDiagram_stagedOrder)
 
-	stage.ClockMinutesDisc3DShapeOrder = __gong__recomputeOrder(stage.ClockMinutesDisc3DShape_stagedOrder)
+	stage.ClockMinutesDisc3DShapeOrder = __gong__recomputeOrder(stage, stage.ClockMinutesDisc3DShape_stagedOrder)
 
-	stage.ClockOuterDisc3DShapeOrder = __gong__recomputeOrder(stage.ClockOuterDisc3DShape_stagedOrder)
+	stage.ClockOuterDisc3DShapeOrder = __gong__recomputeOrder(stage, stage.ClockOuterDisc3DShape_stagedOrder)
 
-	stage.ClockTopCurveShapeOrder = __gong__recomputeOrder(stage.ClockTopCurveShape_stagedOrder)
+	stage.ClockTopCurveShapeOrder = __gong__recomputeOrder(stage, stage.ClockTopCurveShape_stagedOrder)
 
-	stage.CutLine3DShapeOrder = __gong__recomputeOrder(stage.CutLine3DShape_stagedOrder)
+	stage.CutLine3DShapeOrder = __gong__recomputeOrder(stage, stage.CutLine3DShape_stagedOrder)
 
-	stage.EndArcShapeOrder = __gong__recomputeOrder(stage.EndArcShape_stagedOrder)
+	stage.EndArcShapeOrder = __gong__recomputeOrder(stage, stage.EndArcShape_stagedOrder)
 
-	stage.EndArcShapeGridOrder = __gong__recomputeOrder(stage.EndArcShapeGrid_stagedOrder)
+	stage.EndArcShapeGridOrder = __gong__recomputeOrder(stage, stage.EndArcShapeGrid_stagedOrder)
 
-	stage.EndHalfwayArcShapeOrder = __gong__recomputeOrder(stage.EndHalfwayArcShape_stagedOrder)
+	stage.EndHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.EndHalfwayArcShape_stagedOrder)
 
-	stage.EndHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage.EndHalfwayArcShapeGrid_stagedOrder)
+	stage.EndHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage, stage.EndHalfwayArcShapeGrid_stagedOrder)
 
-	stage.ExplanationTextShapeOrder = __gong__recomputeOrder(stage.ExplanationTextShape_stagedOrder)
+	stage.ExplanationTextShapeOrder = __gong__recomputeOrder(stage, stage.ExplanationTextShape_stagedOrder)
 
-	stage.Eye3DShapeOrder = __gong__recomputeOrder(stage.Eye3DShape_stagedOrder)
+	stage.Eye3DShapeOrder = __gong__recomputeOrder(stage, stage.Eye3DShape_stagedOrder)
 
-	stage.EyeCornersSampledPoints3DShapeOrder = __gong__recomputeOrder(stage.EyeCornersSampledPoints3DShape_stagedOrder)
+	stage.EyeCornersSampledPoints3DShapeOrder = __gong__recomputeOrder(stage, stage.EyeCornersSampledPoints3DShape_stagedOrder)
 
-	stage.EyeSampledPoints3DShapeOrder = __gong__recomputeOrder(stage.EyeSampledPoints3DShape_stagedOrder)
+	stage.EyeSampledPoints3DShapeOrder = __gong__recomputeOrder(stage, stage.EyeSampledPoints3DShape_stagedOrder)
 
-	stage.EyeSeatBottomCurveShapeOrder = __gong__recomputeOrder(stage.EyeSeatBottomCurveShape_stagedOrder)
+	stage.EyeSeatBottomCurveShapeOrder = __gong__recomputeOrder(stage, stage.EyeSeatBottomCurveShape_stagedOrder)
 
-	stage.EyeStoolBottomCurveShapeOrder = __gong__recomputeOrder(stage.EyeStoolBottomCurveShape_stagedOrder)
+	stage.EyeStoolBottomCurveShapeOrder = __gong__recomputeOrder(stage, stage.EyeStoolBottomCurveShape_stagedOrder)
 
-	stage.EyeVolume3DShapeOrder = __gong__recomputeOrder(stage.EyeVolume3DShape_stagedOrder)
+	stage.EyeVolume3DShapeOrder = __gong__recomputeOrder(stage, stage.EyeVolume3DShape_stagedOrder)
 
-	stage.GridPathShapeOrder = __gong__recomputeOrder(stage.GridPathShape_stagedOrder)
+	stage.GridPathShapeOrder = __gong__recomputeOrder(stage, stage.GridPathShape_stagedOrder)
 
-	stage.GrowthCurve2DOrder = __gong__recomputeOrder(stage.GrowthCurve2D_stagedOrder)
+	stage.GrowthCurve2DOrder = __gong__recomputeOrder(stage, stage.GrowthCurve2D_stagedOrder)
 
-	stage.GrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage.GrowthCurve2DRibbon_stagedOrder)
+	stage.GrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage, stage.GrowthCurve2DRibbon_stagedOrder)
 
-	stage.GrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage.GrowthCurve2DRibbonEndShape_stagedOrder)
+	stage.GrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.GrowthCurve2DRibbonEndShape_stagedOrder)
 
-	stage.GrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage.GrowthCurve2DRibbonStartShape_stagedOrder)
+	stage.GrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.GrowthCurve2DRibbonStartShape_stagedOrder)
 
-	stage.GrowthCurveRhombusGridShapeOrder = __gong__recomputeOrder(stage.GrowthCurveRhombusGridShape_stagedOrder)
+	stage.GrowthCurveRhombusGridShapeOrder = __gong__recomputeOrder(stage, stage.GrowthCurveRhombusGridShape_stagedOrder)
 
-	stage.GrowthCurveRhombusShapeOrder = __gong__recomputeOrder(stage.GrowthCurveRhombusShape_stagedOrder)
+	stage.GrowthCurveRhombusShapeOrder = __gong__recomputeOrder(stage, stage.GrowthCurveRhombusShape_stagedOrder)
 
-	stage.GrowthVectorShapeOrder = __gong__recomputeOrder(stage.GrowthVectorShape_stagedOrder)
+	stage.GrowthVectorShapeOrder = __gong__recomputeOrder(stage, stage.GrowthVectorShape_stagedOrder)
 
-	stage.InitialRhombusGridShapeOrder = __gong__recomputeOrder(stage.InitialRhombusGridShape_stagedOrder)
+	stage.InitialRhombusGridShapeOrder = __gong__recomputeOrder(stage, stage.InitialRhombusGridShape_stagedOrder)
 
-	stage.InitialRhombusShapeOrder = __gong__recomputeOrder(stage.InitialRhombusShape_stagedOrder)
+	stage.InitialRhombusShapeOrder = __gong__recomputeOrder(stage, stage.InitialRhombusShape_stagedOrder)
 
-	stage.Key3DShapeOrder = __gong__recomputeOrder(stage.Key3DShape_stagedOrder)
+	stage.Key3DShapeOrder = __gong__recomputeOrder(stage, stage.Key3DShape_stagedOrder)
 
-	stage.KeyHole3DShapeOrder = __gong__recomputeOrder(stage.KeyHole3DShape_stagedOrder)
+	stage.KeyHole3DShapeOrder = __gong__recomputeOrder(stage, stage.KeyHole3DShape_stagedOrder)
 
-	stage.KeyHoleShapeOrder = __gong__recomputeOrder(stage.KeyHoleShape_stagedOrder)
+	stage.KeyHoleShapeOrder = __gong__recomputeOrder(stage, stage.KeyHoleShape_stagedOrder)
 
-	stage.Leaves3DShapeOrder = __gong__recomputeOrder(stage.Leaves3DShape_stagedOrder)
+	stage.Leaves3DShapeOrder = __gong__recomputeOrder(stage, stage.Leaves3DShape_stagedOrder)
 
-	stage.LibraryOrder = __gong__recomputeOrder(stage.Library_stagedOrder)
+	stage.LibraryOrder = __gong__recomputeOrder(stage, stage.Library_stagedOrder)
 
-	stage.MidArcVectorShapeOrder = __gong__recomputeOrder(stage.MidArcVectorShape_stagedOrder)
+	stage.MidArcVectorShapeOrder = __gong__recomputeOrder(stage, stage.MidArcVectorShape_stagedOrder)
 
-	stage.MidArcVectorShapeGridOrder = __gong__recomputeOrder(stage.MidArcVectorShapeGrid_stagedOrder)
+	stage.MidArcVectorShapeGridOrder = __gong__recomputeOrder(stage, stage.MidArcVectorShapeGrid_stagedOrder)
 
-	stage.Mirror3DDiagramOrder = __gong__recomputeOrder(stage.Mirror3DDiagram_stagedOrder)
+	stage.Mirror3DDiagramOrder = __gong__recomputeOrder(stage, stage.Mirror3DDiagram_stagedOrder)
 
-	stage.MirrorCore3DShapeOrder = __gong__recomputeOrder(stage.MirrorCore3DShape_stagedOrder)
+	stage.MirrorCore3DShapeOrder = __gong__recomputeOrder(stage, stage.MirrorCore3DShape_stagedOrder)
 
-	stage.MirrorPetals3DShapeOrder = __gong__recomputeOrder(stage.MirrorPetals3DShape_stagedOrder)
+	stage.MirrorPetals3DShapeOrder = __gong__recomputeOrder(stage, stage.MirrorPetals3DShape_stagedOrder)
 
-	stage.OriginalPoints3DShapeOrder = __gong__recomputeOrder(stage.OriginalPoints3DShape_stagedOrder)
+	stage.OriginalPoints3DShapeOrder = __gong__recomputeOrder(stage, stage.OriginalPoints3DShape_stagedOrder)
 
-	stage.ParastichyMCurves3DShapeOrder = __gong__recomputeOrder(stage.ParastichyMCurves3DShape_stagedOrder)
+	stage.ParastichyMCurves3DShapeOrder = __gong__recomputeOrder(stage, stage.ParastichyMCurves3DShape_stagedOrder)
 
-	stage.ParastichyNCurves3DShapeOrder = __gong__recomputeOrder(stage.ParastichyNCurves3DShape_stagedOrder)
+	stage.ParastichyNCurves3DShapeOrder = __gong__recomputeOrder(stage, stage.ParastichyNCurves3DShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DRibbon_stagedOrder)
+	stage.PartiallyGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DRibbon_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DRibbonEndShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DRibbonEndShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DRibbonStartShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DRibbonStartShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectory_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectory_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectoryP1CurveShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryP1CurveShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectoryP1CurveShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryP1P2Order = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectoryP1P2_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryP1P2Order = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectoryP1P2_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryP1PointShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectoryP1PointShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryP1PointShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectoryP1PointShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectoryP2CurveShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryP2CurveShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectoryP2CurveShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryP2PointShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectoryP2PointShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryP2PointShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectoryP2PointShape_stagedOrder)
 
-	stage.PartiallyGrowthCurve2DTrajectoryShapeOrder = __gong__recomputeOrder(stage.PartiallyGrowthCurve2DTrajectoryShape_stagedOrder)
+	stage.PartiallyGrowthCurve2DTrajectoryShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyGrowthCurve2DTrajectoryShape_stagedOrder)
 
-	stage.PartiallyRotatedSeatBottomCurveShapeOrder = __gong__recomputeOrder(stage.PartiallyRotatedSeatBottomCurveShape_stagedOrder)
+	stage.PartiallyRotatedSeatBottomCurveShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyRotatedSeatBottomCurveShape_stagedOrder)
 
-	stage.PartiallyRotatedSeatTopCurveShapeOrder = __gong__recomputeOrder(stage.PartiallyRotatedSeatTopCurveShape_stagedOrder)
+	stage.PartiallyRotatedSeatTopCurveShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyRotatedSeatTopCurveShape_stagedOrder)
 
-	stage.PartiallyRotatedTorusShapeOrder = __gong__recomputeOrder(stage.PartiallyRotatedTorusShape_stagedOrder)
+	stage.PartiallyRotatedTorusShapeOrder = __gong__recomputeOrder(stage, stage.PartiallyRotatedTorusShape_stagedOrder)
 
-	stage.PerpendicularVectorOrder = __gong__recomputeOrder(stage.PerpendicularVector_stagedOrder)
+	stage.PerpendicularVectorOrder = __gong__recomputeOrder(stage, stage.PerpendicularVector_stagedOrder)
 
-	stage.PerpendicularVectorGridOrder = __gong__recomputeOrder(stage.PerpendicularVectorGrid_stagedOrder)
+	stage.PerpendicularVectorGridOrder = __gong__recomputeOrder(stage, stage.PerpendicularVectorGrid_stagedOrder)
 
-	stage.PerpendicularVectorGridHalfwayOrder = __gong__recomputeOrder(stage.PerpendicularVectorGridHalfway_stagedOrder)
+	stage.PerpendicularVectorGridHalfwayOrder = __gong__recomputeOrder(stage, stage.PerpendicularVectorGridHalfway_stagedOrder)
 
-	stage.PerpendicularVectorHalfwayOrder = __gong__recomputeOrder(stage.PerpendicularVectorHalfway_stagedOrder)
+	stage.PerpendicularVectorHalfwayOrder = __gong__recomputeOrder(stage, stage.PerpendicularVectorHalfway_stagedOrder)
 
-	stage.Plant2DDiagramOrder = __gong__recomputeOrder(stage.Plant2DDiagram_stagedOrder)
+	stage.Plant2DDiagramOrder = __gong__recomputeOrder(stage, stage.Plant2DDiagram_stagedOrder)
 
-	stage.Plant3DDiagramOrder = __gong__recomputeOrder(stage.Plant3DDiagram_stagedOrder)
+	stage.Plant3DDiagramOrder = __gong__recomputeOrder(stage, stage.Plant3DDiagram_stagedOrder)
 
-	stage.PlantAbstractOrder = __gong__recomputeOrder(stage.PlantAbstract_stagedOrder)
+	stage.PlantAbstractOrder = __gong__recomputeOrder(stage, stage.PlantAbstract_stagedOrder)
 
-	stage.PlantCircumferenceShapeOrder = __gong__recomputeOrder(stage.PlantCircumferenceShape_stagedOrder)
+	stage.PlantCircumferenceShapeOrder = __gong__recomputeOrder(stage, stage.PlantCircumferenceShape_stagedOrder)
 
-	stage.PointsAndLines3DShapeOrder = __gong__recomputeOrder(stage.PointsAndLines3DShape_stagedOrder)
+	stage.PointsAndLines3DShapeOrder = __gong__recomputeOrder(stage, stage.PointsAndLines3DShape_stagedOrder)
 
-	stage.PxShapeOrder = __gong__recomputeOrder(stage.PxShape_stagedOrder)
+	stage.PxShapeOrder = __gong__recomputeOrder(stage, stage.PxShape_stagedOrder)
 
-	stage.Rendered3DShapeOrder = __gong__recomputeOrder(stage.Rendered3DShape_stagedOrder)
+	stage.Rendered3DShapeOrder = __gong__recomputeOrder(stage, stage.Rendered3DShape_stagedOrder)
 
-	stage.RhombusShapeOrder = __gong__recomputeOrder(stage.RhombusShape_stagedOrder)
+	stage.RhombusShapeOrder = __gong__recomputeOrder(stage, stage.RhombusShape_stagedOrder)
 
-	stage.RhombusStuffOrder = __gong__recomputeOrder(stage.RhombusStuff_stagedOrder)
+	stage.RhombusStuffOrder = __gong__recomputeOrder(stage, stage.RhombusStuff_stagedOrder)
 
-	stage.RotatedRhombusGridShapeOrder = __gong__recomputeOrder(stage.RotatedRhombusGridShape_stagedOrder)
+	stage.RotatedRhombusGridShapeOrder = __gong__recomputeOrder(stage, stage.RotatedRhombusGridShape_stagedOrder)
 
-	stage.RotatedRhombusShapeOrder = __gong__recomputeOrder(stage.RotatedRhombusShape_stagedOrder)
+	stage.RotatedRhombusShapeOrder = __gong__recomputeOrder(stage, stage.RotatedRhombusShape_stagedOrder)
 
-	stage.RotatedSampledPoints3DShapeOrder = __gong__recomputeOrder(stage.RotatedSampledPoints3DShape_stagedOrder)
+	stage.RotatedSampledPoints3DShapeOrder = __gong__recomputeOrder(stage, stage.RotatedSampledPoints3DShape_stagedOrder)
 
-	stage.RotatedSeatAndLegs3DShapeOrder = __gong__recomputeOrder(stage.RotatedSeatAndLegs3DShape_stagedOrder)
+	stage.RotatedSeatAndLegs3DShapeOrder = __gong__recomputeOrder(stage, stage.RotatedSeatAndLegs3DShape_stagedOrder)
 
-	stage.SampledPoints3DShapeOrder = __gong__recomputeOrder(stage.SampledPoints3DShape_stagedOrder)
+	stage.SampledPoints3DShapeOrder = __gong__recomputeOrder(stage, stage.SampledPoints3DShape_stagedOrder)
 
-	stage.Seat3DShapeOrder = __gong__recomputeOrder(stage.Seat3DShape_stagedOrder)
+	stage.Seat3DShapeOrder = __gong__recomputeOrder(stage, stage.Seat3DShape_stagedOrder)
 
-	stage.SeatAndLegs3DShapeOrder = __gong__recomputeOrder(stage.SeatAndLegs3DShape_stagedOrder)
+	stage.SeatAndLegs3DShapeOrder = __gong__recomputeOrder(stage, stage.SeatAndLegs3DShape_stagedOrder)
 
-	stage.SeatBottomCurveShapeOrder = __gong__recomputeOrder(stage.SeatBottomCurveShape_stagedOrder)
+	stage.SeatBottomCurveShapeOrder = __gong__recomputeOrder(stage, stage.SeatBottomCurveShape_stagedOrder)
 
-	stage.SeatTopCurveShapeOrder = __gong__recomputeOrder(stage.SeatTopCurveShape_stagedOrder)
+	stage.SeatTopCurveShapeOrder = __gong__recomputeOrder(stage, stage.SeatTopCurveShape_stagedOrder)
 
-	stage.ShiftedBottomTopStartArcShapeOrder = __gong__recomputeOrder(stage.ShiftedBottomTopStartArcShape_stagedOrder)
+	stage.ShiftedBottomTopStartArcShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedBottomTopStartArcShape_stagedOrder)
 
-	stage.ShiftedBottomTopStartArcShapeGridOrder = __gong__recomputeOrder(stage.ShiftedBottomTopStartArcShapeGrid_stagedOrder)
+	stage.ShiftedBottomTopStartArcShapeGridOrder = __gong__recomputeOrder(stage, stage.ShiftedBottomTopStartArcShapeGrid_stagedOrder)
 
-	stage.ShiftedLeftGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage.ShiftedLeftGrowthCurve2DRibbon_stagedOrder)
+	stage.ShiftedLeftGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftGrowthCurve2DRibbon_stagedOrder)
 
-	stage.ShiftedLeftGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage.ShiftedLeftGrowthCurve2DRibbonEndShape_stagedOrder)
+	stage.ShiftedLeftGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftGrowthCurve2DRibbonEndShape_stagedOrder)
 
-	stage.ShiftedLeftGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage.ShiftedLeftGrowthCurve2DRibbonStartShape_stagedOrder)
+	stage.ShiftedLeftGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftGrowthCurve2DRibbonStartShape_stagedOrder)
 
-	stage.ShiftedLeftPartiallyGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage.ShiftedLeftPartiallyGrowthCurve2DRibbon_stagedOrder)
+	stage.ShiftedLeftPartiallyGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftPartiallyGrowthCurve2DRibbon_stagedOrder)
 
-	stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape_stagedOrder)
+	stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape_stagedOrder)
 
-	stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape_stagedOrder)
+	stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape_stagedOrder)
 
-	stage.ShiftedLeftStackGrowthCurveEndArcShapeOrder = __gong__recomputeOrder(stage.ShiftedLeftStackGrowthCurveEndArcShape_stagedOrder)
+	stage.ShiftedLeftStackGrowthCurveEndArcShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftStackGrowthCurveEndArcShape_stagedOrder)
 
-	stage.ShiftedLeftStackGrowthCurveStartArcShapeOrder = __gong__recomputeOrder(stage.ShiftedLeftStackGrowthCurveStartArcShape_stagedOrder)
+	stage.ShiftedLeftStackGrowthCurveStartArcShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftStackGrowthCurveStartArcShape_stagedOrder)
 
-	stage.ShiftedLeftStackNormalVectorOrder = __gong__recomputeOrder(stage.ShiftedLeftStackNormalVector_stagedOrder)
+	stage.ShiftedLeftStackNormalVectorOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftStackNormalVector_stagedOrder)
 
-	stage.ShiftedLeftStackOfGrowthCurveOrder = __gong__recomputeOrder(stage.ShiftedLeftStackOfGrowthCurve_stagedOrder)
+	stage.ShiftedLeftStackOfGrowthCurveOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftStackOfGrowthCurve_stagedOrder)
 
-	stage.ShiftedLeftStackOfNormalVectorOrder = __gong__recomputeOrder(stage.ShiftedLeftStackOfNormalVector_stagedOrder)
+	stage.ShiftedLeftStackOfNormalVectorOrder = __gong__recomputeOrder(stage, stage.ShiftedLeftStackOfNormalVector_stagedOrder)
 
-	stage.ShiftedRightGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage.ShiftedRightGrowthCurve2DRibbon_stagedOrder)
+	stage.ShiftedRightGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage, stage.ShiftedRightGrowthCurve2DRibbon_stagedOrder)
 
-	stage.ShiftedRightGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage.ShiftedRightGrowthCurve2DRibbonEndShape_stagedOrder)
+	stage.ShiftedRightGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedRightGrowthCurve2DRibbonEndShape_stagedOrder)
 
-	stage.ShiftedRightGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage.ShiftedRightGrowthCurve2DRibbonStartShape_stagedOrder)
+	stage.ShiftedRightGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedRightGrowthCurve2DRibbonStartShape_stagedOrder)
 
-	stage.StackGrowthCurve2DEndHalfwayArcShapeOrder = __gong__recomputeOrder(stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder)
+	stage.StackGrowthCurve2DEndHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder)
 
-	stage.StackGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage.StackGrowthCurve2DRibbonEndShape_stagedOrder)
+	stage.StackGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.StackGrowthCurve2DRibbonEndShape_stagedOrder)
 
-	stage.StackGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage.StackGrowthCurve2DRibbonStartShape_stagedOrder)
+	stage.StackGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.StackGrowthCurve2DRibbonStartShape_stagedOrder)
 
-	stage.StackGrowthCurve2DStartHalfwayArcShapeOrder = __gong__recomputeOrder(stage.StackGrowthCurve2DStartHalfwayArcShape_stagedOrder)
+	stage.StackGrowthCurve2DStartHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.StackGrowthCurve2DStartHalfwayArcShape_stagedOrder)
 
-	stage.StackOfGrowthCurve2DOrder = __gong__recomputeOrder(stage.StackOfGrowthCurve2D_stagedOrder)
+	stage.StackOfGrowthCurve2DOrder = __gong__recomputeOrder(stage, stage.StackOfGrowthCurve2D_stagedOrder)
 
-	stage.StackOfGrowthCurve2DByGrowthVectorOrder = __gong__recomputeOrder(stage.StackOfGrowthCurve2DByGrowthVector_stagedOrder)
+	stage.StackOfGrowthCurve2DByGrowthVectorOrder = __gong__recomputeOrder(stage, stage.StackOfGrowthCurve2DByGrowthVector_stagedOrder)
 
-	stage.StackOfGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage.StackOfGrowthCurve2DRibbon_stagedOrder)
+	stage.StackOfGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage, stage.StackOfGrowthCurve2DRibbon_stagedOrder)
 
-	stage.StackOfPartiallyRotatedTorusShapeOrder = __gong__recomputeOrder(stage.StackOfPartiallyRotatedTorusShape_stagedOrder)
+	stage.StackOfPartiallyRotatedTorusShapeOrder = __gong__recomputeOrder(stage, stage.StackOfPartiallyRotatedTorusShape_stagedOrder)
 
-	stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapeOrder = __gong__recomputeOrder(stage.StackOfRotatedCarvedOutVaseTrapezeRingsShape_stagedOrder)
+	stage.StackOfRotatedCarvedOutVaseTrapezeRingsShapeOrder = __gong__recomputeOrder(stage, stage.StackOfRotatedCarvedOutVaseTrapezeRingsShape_stagedOrder)
 
-	stage.StackOfRotatedGrowthCurve2DOrder = __gong__recomputeOrder(stage.StackOfRotatedGrowthCurve2D_stagedOrder)
+	stage.StackOfRotatedGrowthCurve2DOrder = __gong__recomputeOrder(stage, stage.StackOfRotatedGrowthCurve2D_stagedOrder)
 
-	stage.StackOfRotatedGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage.StackOfRotatedGrowthCurve2DRibbon_stagedOrder)
+	stage.StackOfRotatedGrowthCurve2DRibbonOrder = __gong__recomputeOrder(stage, stage.StackOfRotatedGrowthCurve2DRibbon_stagedOrder)
 
-	stage.StackRotatedGrowthCurve2DEndArcShapeOrder = __gong__recomputeOrder(stage.StackRotatedGrowthCurve2DEndArcShape_stagedOrder)
+	stage.StackRotatedGrowthCurve2DEndArcShapeOrder = __gong__recomputeOrder(stage, stage.StackRotatedGrowthCurve2DEndArcShape_stagedOrder)
 
-	stage.StackRotatedGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage.StackRotatedGrowthCurve2DRibbonEndShape_stagedOrder)
+	stage.StackRotatedGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.StackRotatedGrowthCurve2DRibbonEndShape_stagedOrder)
 
-	stage.StackRotatedGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage.StackRotatedGrowthCurve2DRibbonStartShape_stagedOrder)
+	stage.StackRotatedGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.StackRotatedGrowthCurve2DRibbonStartShape_stagedOrder)
 
-	stage.StackRotatedGrowthCurve2DStartArcShapeOrder = __gong__recomputeOrder(stage.StackRotatedGrowthCurve2DStartArcShape_stagedOrder)
+	stage.StackRotatedGrowthCurve2DStartArcShapeOrder = __gong__recomputeOrder(stage, stage.StackRotatedGrowthCurve2DStartArcShape_stagedOrder)
 
-	stage.StartArcShapeOrder = __gong__recomputeOrder(stage.StartArcShape_stagedOrder)
+	stage.StartArcShapeOrder = __gong__recomputeOrder(stage, stage.StartArcShape_stagedOrder)
 
-	stage.StartArcShapeGridOrder = __gong__recomputeOrder(stage.StartArcShapeGrid_stagedOrder)
+	stage.StartArcShapeGridOrder = __gong__recomputeOrder(stage, stage.StartArcShapeGrid_stagedOrder)
 
-	stage.StartHalfwayArcShapeOrder = __gong__recomputeOrder(stage.StartHalfwayArcShape_stagedOrder)
+	stage.StartHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.StartHalfwayArcShape_stagedOrder)
 
-	stage.StartHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage.StartHalfwayArcShapeGrid_stagedOrder)
+	stage.StartHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage, stage.StartHalfwayArcShapeGrid_stagedOrder)
 
-	stage.StemCylinder3DShapeOrder = __gong__recomputeOrder(stage.StemCylinder3DShape_stagedOrder)
+	stage.StemCylinder3DShapeOrder = __gong__recomputeOrder(stage, stage.StemCylinder3DShape_stagedOrder)
 
-	stage.Stool2DDiagramOrder = __gong__recomputeOrder(stage.Stool2DDiagram_stagedOrder)
+	stage.Stool2DDiagramOrder = __gong__recomputeOrder(stage, stage.Stool2DDiagram_stagedOrder)
 
-	stage.Stool3DDiagramOrder = __gong__recomputeOrder(stage.Stool3DDiagram_stagedOrder)
+	stage.Stool3DDiagramOrder = __gong__recomputeOrder(stage, stage.Stool3DDiagram_stagedOrder)
 
-	stage.Table3DDiagramOrder = __gong__recomputeOrder(stage.Table3DDiagram_stagedOrder)
+	stage.Table3DDiagramOrder = __gong__recomputeOrder(stage, stage.Table3DDiagram_stagedOrder)
 
-	stage.TableExtensions3DShapeOrder = __gong__recomputeOrder(stage.TableExtensions3DShape_stagedOrder)
+	stage.TableExtensions3DShapeOrder = __gong__recomputeOrder(stage, stage.TableExtensions3DShape_stagedOrder)
 
-	stage.TableInner3DShapeOrder = __gong__recomputeOrder(stage.TableInner3DShape_stagedOrder)
+	stage.TableInner3DShapeOrder = __gong__recomputeOrder(stage, stage.TableInner3DShape_stagedOrder)
 
-	stage.TableLegs3DShapeOrder = __gong__recomputeOrder(stage.TableLegs3DShape_stagedOrder)
+	stage.TableLegs3DShapeOrder = __gong__recomputeOrder(stage, stage.TableLegs3DShape_stagedOrder)
 
-	stage.TiledFloor3DShapeOrder = __gong__recomputeOrder(stage.TiledFloor3DShape_stagedOrder)
+	stage.TiledFloor3DShapeOrder = __gong__recomputeOrder(stage, stage.TiledFloor3DShape_stagedOrder)
 
-	stage.TopCurvePlane1ShapeOrder = __gong__recomputeOrder(stage.TopCurvePlane1Shape_stagedOrder)
+	stage.TopCurvePlane1ShapeOrder = __gong__recomputeOrder(stage, stage.TopCurvePlane1Shape_stagedOrder)
 
-	stage.TopCurvePlane2ShapeOrder = __gong__recomputeOrder(stage.TopCurvePlane2Shape_stagedOrder)
+	stage.TopCurvePlane2ShapeOrder = __gong__recomputeOrder(stage, stage.TopCurvePlane2Shape_stagedOrder)
 
-	stage.TopEndArcShapeOrder = __gong__recomputeOrder(stage.TopEndArcShape_stagedOrder)
+	stage.TopEndArcShapeOrder = __gong__recomputeOrder(stage, stage.TopEndArcShape_stagedOrder)
 
-	stage.TopEndArcShapeGridOrder = __gong__recomputeOrder(stage.TopEndArcShapeGrid_stagedOrder)
+	stage.TopEndArcShapeGridOrder = __gong__recomputeOrder(stage, stage.TopEndArcShapeGrid_stagedOrder)
 
-	stage.TopEndHalfwayArcShapeOrder = __gong__recomputeOrder(stage.TopEndHalfwayArcShape_stagedOrder)
+	stage.TopEndHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.TopEndHalfwayArcShape_stagedOrder)
 
-	stage.TopEndHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage.TopEndHalfwayArcShapeGrid_stagedOrder)
+	stage.TopEndHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage, stage.TopEndHalfwayArcShapeGrid_stagedOrder)
 
-	stage.TopGrowthCurve2DOrder = __gong__recomputeOrder(stage.TopGrowthCurve2D_stagedOrder)
+	stage.TopGrowthCurve2DOrder = __gong__recomputeOrder(stage, stage.TopGrowthCurve2D_stagedOrder)
 
-	stage.TopMidArcVectorShapeOrder = __gong__recomputeOrder(stage.TopMidArcVectorShape_stagedOrder)
+	stage.TopMidArcVectorShapeOrder = __gong__recomputeOrder(stage, stage.TopMidArcVectorShape_stagedOrder)
 
-	stage.TopMidArcVectorShapeGridOrder = __gong__recomputeOrder(stage.TopMidArcVectorShapeGrid_stagedOrder)
+	stage.TopMidArcVectorShapeGridOrder = __gong__recomputeOrder(stage, stage.TopMidArcVectorShapeGrid_stagedOrder)
 
-	stage.TopStackGrowthCurve2DEndHalfwayArcShapeOrder = __gong__recomputeOrder(stage.TopStackGrowthCurve2DEndHalfwayArcShape_stagedOrder)
+	stage.TopStackGrowthCurve2DEndHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.TopStackGrowthCurve2DEndHalfwayArcShape_stagedOrder)
 
-	stage.TopStackGrowthCurve2DStartHalfwayArcShapeOrder = __gong__recomputeOrder(stage.TopStackGrowthCurve2DStartHalfwayArcShape_stagedOrder)
+	stage.TopStackGrowthCurve2DStartHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.TopStackGrowthCurve2DStartHalfwayArcShape_stagedOrder)
 
-	stage.TopStackOfGrowthCurve2DOrder = __gong__recomputeOrder(stage.TopStackOfGrowthCurve2D_stagedOrder)
+	stage.TopStackOfGrowthCurve2DOrder = __gong__recomputeOrder(stage, stage.TopStackOfGrowthCurve2D_stagedOrder)
 
-	stage.TopStackOfRotatedGrowthCurve2DOrder = __gong__recomputeOrder(stage.TopStackOfRotatedGrowthCurve2D_stagedOrder)
+	stage.TopStackOfRotatedGrowthCurve2DOrder = __gong__recomputeOrder(stage, stage.TopStackOfRotatedGrowthCurve2D_stagedOrder)
 
-	stage.TopStackOfRotatedGrowthCurve2DEndArcShapeOrder = __gong__recomputeOrder(stage.TopStackOfRotatedGrowthCurve2DEndArcShape_stagedOrder)
+	stage.TopStackOfRotatedGrowthCurve2DEndArcShapeOrder = __gong__recomputeOrder(stage, stage.TopStackOfRotatedGrowthCurve2DEndArcShape_stagedOrder)
 
-	stage.TopStackOfRotatedGrowthCurve2DStartArcShapeOrder = __gong__recomputeOrder(stage.TopStackOfRotatedGrowthCurve2DStartArcShape_stagedOrder)
+	stage.TopStackOfRotatedGrowthCurve2DStartArcShapeOrder = __gong__recomputeOrder(stage, stage.TopStackOfRotatedGrowthCurve2DStartArcShape_stagedOrder)
 
-	stage.TopStartArcShapeOrder = __gong__recomputeOrder(stage.TopStartArcShape_stagedOrder)
+	stage.TopStartArcShapeOrder = __gong__recomputeOrder(stage, stage.TopStartArcShape_stagedOrder)
 
-	stage.TopStartArcShapeGridOrder = __gong__recomputeOrder(stage.TopStartArcShapeGrid_stagedOrder)
+	stage.TopStartArcShapeGridOrder = __gong__recomputeOrder(stage, stage.TopStartArcShapeGrid_stagedOrder)
 
-	stage.TopStartHalfwayArcShapeOrder = __gong__recomputeOrder(stage.TopStartHalfwayArcShape_stagedOrder)
+	stage.TopStartHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.TopStartHalfwayArcShape_stagedOrder)
 
-	stage.TopStartHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage.TopStartHalfwayArcShapeGrid_stagedOrder)
+	stage.TopStartHalfwayArcShapeGridOrder = __gong__recomputeOrder(stage, stage.TopStartHalfwayArcShapeGrid_stagedOrder)
 
-	stage.Torus3DShapeOrder = __gong__recomputeOrder(stage.Torus3DShape_stagedOrder)
+	stage.Torus3DShapeOrder = __gong__recomputeOrder(stage, stage.Torus3DShape_stagedOrder)
 
-	stage.TorusEdge3DShapeOrder = __gong__recomputeOrder(stage.TorusEdge3DShape_stagedOrder)
+	stage.TorusEdge3DShapeOrder = __gong__recomputeOrder(stage, stage.TorusEdge3DShape_stagedOrder)
 
-	stage.TorusStackShapeOrder = __gong__recomputeOrder(stage.TorusStackShape_stagedOrder)
+	stage.TorusStackShapeOrder = __gong__recomputeOrder(stage, stage.TorusStackShape_stagedOrder)
 
-	stage.TubeVase3DDiagramOrder = __gong__recomputeOrder(stage.TubeVase3DDiagram_stagedOrder)
+	stage.TubeVase3DDiagramOrder = __gong__recomputeOrder(stage, stage.TubeVase3DDiagram_stagedOrder)
 
-	stage.TubeVaseAbstractOrder = __gong__recomputeOrder(stage.TubeVaseAbstract_stagedOrder)
+	stage.TubeVaseAbstractOrder = __gong__recomputeOrder(stage, stage.TubeVaseAbstract_stagedOrder)
 
-	stage.Vase2DDiagramOrder = __gong__recomputeOrder(stage.Vase2DDiagram_stagedOrder)
+	stage.Vase2DDiagramOrder = __gong__recomputeOrder(stage, stage.Vase2DDiagram_stagedOrder)
 
-	stage.VaseTrapezeBasePlateShapeOrder = __gong__recomputeOrder(stage.VaseTrapezeBasePlateShape_stagedOrder)
+	stage.VaseTrapezeBasePlateShapeOrder = __gong__recomputeOrder(stage, stage.VaseTrapezeBasePlateShape_stagedOrder)
 
-	stage.VaseTrapezeRingShapeOrder = __gong__recomputeOrder(stage.VaseTrapezeRingShape_stagedOrder)
+	stage.VaseTrapezeRingShapeOrder = __gong__recomputeOrder(stage, stage.VaseTrapezeRingShape_stagedOrder)
 
-	stage.VerticalTorusStackShapeOrder = __gong__recomputeOrder(stage.VerticalTorusStackShape_stagedOrder)
+	stage.VerticalTorusStackShapeOrder = __gong__recomputeOrder(stage, stage.VerticalTorusStackShape_stagedOrder)
 
-	stage.VolumeKey3DShapeOrder = __gong__recomputeOrder(stage.VolumeKey3DShape_stagedOrder)
+	stage.VoidLamps3DShapeOrder = __gong__recomputeOrder(stage, stage.VoidLamps3DShape_stagedOrder)
+
+	stage.VolumeKey3DShapeOrder = __gong__recomputeOrder(stage, stage.VolumeKey3DShape_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -6585,6 +7402,26 @@ func (*VerticalTorusStackShape) GongNewInstance() any {
 	return new(VerticalTorusStackShape)
 }
 
+func (*VoidLamps3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.VoidLamps3DShapes, stage.VoidLamps3DShape_stagedOrder)
+}
+
+func (*VoidLamps3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.VoidLamps3DShape_orderStaged[order]
+}
+
+func (*VoidLamps3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.VoidLamps3DShapes_mapString
+}
+
+func (*VoidLamps3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.VoidLamps3DShapes
+}
+
+func (*VoidLamps3DShape) GongNewInstance() any {
+	return new(VoidLamps3DShape)
+}
+
 func (*VolumeKey3DShape) GongGetInstancesByOrder(stage *Stage) any {
 	return __gong__getStructInstancesByOrder(stage.VolumeKey3DShapes, stage.VolumeKey3DShape_stagedOrder)
 }
@@ -6695,10 +7532,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -6708,6 +7548,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -6724,6 +7569,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -7274,6 +8212,9 @@ func NewStage(name string) (stage *Stage) {
 
 		VerticalTorusStackShapes:           make(map[*VerticalTorusStackShape]struct{}),
 		VerticalTorusStackShapes_mapString: make(map[string]*VerticalTorusStackShape),
+
+		VoidLamps3DShapes:           make(map[*VoidLamps3DShape]struct{}),
+		VoidLamps3DShapes_mapString: make(map[string]*VoidLamps3DShape),
 
 		VolumeKey3DShapes:           make(map[*VolumeKey3DShape]struct{}),
 		VolumeKey3DShapes_mapString: make(map[string]*VolumeKey3DShape),
@@ -7938,6 +8879,10 @@ func NewStage(name string) (stage *Stage) {
 		VerticalTorusStackShape_orderStaged: make(map[uint]*VerticalTorusStackShape),
 		VerticalTorusStackShapes_reference:  make(map[*VerticalTorusStackShape]*VerticalTorusStackShape),
 
+		VoidLamps3DShape_stagedOrder: make(map[*VoidLamps3DShape]uint),
+		VoidLamps3DShape_orderStaged: make(map[uint]*VoidLamps3DShape),
+		VoidLamps3DShapes_reference:  make(map[*VoidLamps3DShape]*VoidLamps3DShape),
+
 		VolumeKey3DShape_stagedOrder: make(map[*VolumeKey3DShape]uint),
 		VolumeKey3DShape_orderStaged: make(map[uint]*VolumeKey3DShape),
 		VolumeKey3DShapes_reference:  make(map[*VolumeKey3DShape]*VolumeKey3DShape),
@@ -8270,6 +9215,8 @@ func NewStage(name string) (stage *Stage) {
 
 			"VerticalTorusStackShape": &VerticalTorusStackShapeUnmarshaller{},
 
+			"VoidLamps3DShape": &VoidLamps3DShapeUnmarshaller{},
+
 			"VolumeKey3DShape": &VolumeKey3DShapeUnmarshaller{},
 
 			// end of insertion point
@@ -8277,36 +9224,36 @@ func NewStage(name string) (stage *Stage) {
 	}
 	stage.StageCore.SetName(name)
 	stage.StageCore.SetNavigationMode(GongNavigationModeNormal)
-	subPath_StoolStage := "stool"
-	if name != "" {
-		subPath_StoolStage = name + "_stool"
-	}
-	stage.StoolStage = stool.NewStage(subPath_StoolStage)
-	subPath_MusicStage := "music"
-	if name != "" {
-		subPath_MusicStage = name + "_music"
-	}
-	stage.MusicStage = music.NewStage(subPath_MusicStage)
-	subPath_MirrorStage := "mirror"
-	if name != "" {
-		subPath_MirrorStage = name + "_mirror"
-	}
-	stage.MirrorStage = mirror.NewStage(subPath_MirrorStage)
-	subPath_LowtableStage := "lowtable"
-	if name != "" {
-		subPath_LowtableStage = name + "_lowtable"
-	}
-	stage.LowtableStage = lowtable.NewStage(subPath_LowtableStage)
-	subPath_ClocklegacyStage := "clocklegacy"
-	if name != "" {
-		subPath_ClocklegacyStage = name + "_clocklegacy"
-	}
-	stage.ClocklegacyStage = clocklegacy.NewStage(subPath_ClocklegacyStage)
 	subPath_ClockStage := "clock"
 	if name != "" {
 		subPath_ClockStage = name + "_clock"
 	}
 	stage.ClockStage = clock.NewStage(subPath_ClockStage)
+	subPath_ClocklegacyStage := "clocklegacy"
+	if name != "" {
+		subPath_ClocklegacyStage = name + "_clocklegacy"
+	}
+	stage.ClocklegacyStage = clocklegacy.NewStage(subPath_ClocklegacyStage)
+	subPath_LowtableStage := "lowtable"
+	if name != "" {
+		subPath_LowtableStage = name + "_lowtable"
+	}
+	stage.LowtableStage = lowtable.NewStage(subPath_LowtableStage)
+	subPath_MirrorStage := "mirror"
+	if name != "" {
+		subPath_MirrorStage = name + "_mirror"
+	}
+	stage.MirrorStage = mirror.NewStage(subPath_MirrorStage)
+	subPath_MusicStage := "music"
+	if name != "" {
+		subPath_MusicStage = name + "_music"
+	}
+	stage.MusicStage = music.NewStage(subPath_MusicStage)
+	subPath_StoolStage := "stool"
+	if name != "" {
+		subPath_StoolStage = name + "_stool"
+	}
+	stage.StoolStage = stool.NewStage(subPath_StoolStage)
 
 	return
 }
@@ -8339,31 +9286,65 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.ClockStage != nil {
-		stage.ClockStage.Commit()
+		if cs, ok := any(stage.ClockStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.ClockStage.Commit()
+		}
 	}
 	if stage.ClocklegacyStage != nil {
-		stage.ClocklegacyStage.Commit()
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.ClocklegacyStage.Commit()
+		}
 	}
 	if stage.LowtableStage != nil {
-		stage.LowtableStage.Commit()
+		if cs, ok := any(stage.LowtableStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.LowtableStage.Commit()
+		}
 	}
 	if stage.MirrorStage != nil {
-		stage.MirrorStage.Commit()
+		if cs, ok := any(stage.MirrorStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.MirrorStage.Commit()
+		}
 	}
 	if stage.MusicStage != nil {
-		stage.MusicStage.Commit()
+		if cs, ok := any(stage.MusicStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.MusicStage.Commit()
+		}
 	}
 	if stage.StoolStage != nil {
-		stage.StoolStage.Commit()
+		if cs, ok := any(stage.StoolStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.StoolStage.Commit()
+		}
 	}
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -8375,6 +9356,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -8395,7 +9377,43 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	if stage.ClockStage != nil {
+		if cs, ok := any(stage.ClockStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.ClocklegacyStage != nil {
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.LowtableStage != nil {
+		if cs, ok := any(stage.LowtableStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.MirrorStage != nil {
+		if cs, ok := any(stage.MirrorStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.MusicStage != nil {
+		if cs, ok := any(stage.MusicStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
+	if stage.StoolStage != nil {
+		if cs, ok := any(stage.StoolStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -8583,27 +9601,60 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["VaseTrapezeBasePlateShape"] = len(stage.VaseTrapezeBasePlateShapes)
 	stage.Map_GongStructName_InstancesNb["VaseTrapezeRingShape"] = len(stage.VaseTrapezeRingShapes)
 	stage.Map_GongStructName_InstancesNb["VerticalTorusStackShape"] = len(stage.VerticalTorusStackShapes)
+	stage.Map_GongStructName_InstancesNb["VoidLamps3DShape"] = len(stage.VoidLamps3DShapes)
 	stage.Map_GongStructName_InstancesNb["VolumeKey3DShape"] = len(stage.VolumeKey3DShapes)
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.ClockStage != nil {
-		stage.ClockStage.Checkout()
+		if cs, ok := any(stage.ClockStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.ClockStage.Checkout()
+		}
 	}
 	if stage.ClocklegacyStage != nil {
-		stage.ClocklegacyStage.Checkout()
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.ClocklegacyStage.Checkout()
+		}
 	}
 	if stage.LowtableStage != nil {
-		stage.LowtableStage.Checkout()
+		if cs, ok := any(stage.LowtableStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.LowtableStage.Checkout()
+		}
 	}
 	if stage.MirrorStage != nil {
-		stage.MirrorStage.Checkout()
+		if cs, ok := any(stage.MirrorStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.MirrorStage.Checkout()
+		}
 	}
 	if stage.MusicStage != nil {
-		stage.MusicStage.Checkout()
+		if cs, ok := any(stage.MusicStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.MusicStage.Checkout()
+		}
 	}
 	if stage.StoolStage != nil {
-		stage.StoolStage.Checkout()
+		if cs, ok := any(stage.StoolStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.StoolStage.Checkout()
+		}
 	}
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
@@ -8674,6 +9725,9 @@ func (angle0shape *Angle0Shape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (angle0shape *Angle0Shape) GetName() (res string) {
+	if angle0shape == nil {
+		return ""
+	}
 	return angle0shape.Name
 }
 
@@ -8714,6 +9768,9 @@ func (arcnormalvectorshape *ArcNormalVectorShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (arcnormalvectorshape *ArcNormalVectorShape) GetName() (res string) {
+	if arcnormalvectorshape == nil {
+		return ""
+	}
 	return arcnormalvectorshape.Name
 }
 
@@ -8754,6 +9811,9 @@ func (arcnormalvectorshapegrid *ArcNormalVectorShapeGrid) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (arcnormalvectorshapegrid *ArcNormalVectorShapeGrid) GetName() (res string) {
+	if arcnormalvectorshapegrid == nil {
+		return ""
+	}
 	return arcnormalvectorshapegrid.Name
 }
 
@@ -8794,6 +9854,9 @@ func (axesshape *AxesShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (axesshape *AxesShape) GetName() (res string) {
+	if axesshape == nil {
+		return ""
+	}
 	return axesshape.Name
 }
 
@@ -8834,6 +9897,9 @@ func (basevectorshape *BaseVectorShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (basevectorshape *BaseVectorShape) GetName() (res string) {
+	if basevectorshape == nil {
+		return ""
+	}
 	return basevectorshape.Name
 }
 
@@ -8874,6 +9940,9 @@ func (basevectorshapegrid *BaseVectorShapeGrid) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (basevectorshapegrid *BaseVectorShapeGrid) GetName() (res string) {
+	if basevectorshapegrid == nil {
+		return ""
+	}
 	return basevectorshapegrid.Name
 }
 
@@ -8914,6 +9983,9 @@ func (bottomcurveplane1shape *BottomCurvePlane1Shape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bottomcurveplane1shape *BottomCurvePlane1Shape) GetName() (res string) {
+	if bottomcurveplane1shape == nil {
+		return ""
+	}
 	return bottomcurveplane1shape.Name
 }
 
@@ -8954,6 +10026,9 @@ func (bottomcurveplane2shape *BottomCurvePlane2Shape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (bottomcurveplane2shape *BottomCurvePlane2Shape) GetName() (res string) {
+	if bottomcurveplane2shape == nil {
+		return ""
+	}
 	return bottomcurveplane2shape.Name
 }
 
@@ -8994,6 +10069,9 @@ func (carvedoutbottomcurveplane1shape *CarvedOutBottomCurvePlane1Shape) StageVoi
 
 // for satisfaction of GongStruct interface
 func (carvedoutbottomcurveplane1shape *CarvedOutBottomCurvePlane1Shape) GetName() (res string) {
+	if carvedoutbottomcurveplane1shape == nil {
+		return ""
+	}
 	return carvedoutbottomcurveplane1shape.Name
 }
 
@@ -9034,6 +10112,9 @@ func (carvedouttopcurveplane1shape *CarvedOutTopCurvePlane1Shape) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (carvedouttopcurveplane1shape *CarvedOutTopCurvePlane1Shape) GetName() (res string) {
+	if carvedouttopcurveplane1shape == nil {
+		return ""
+	}
 	return carvedouttopcurveplane1shape.Name
 }
 
@@ -9074,6 +10155,9 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GetName() (res string) {
+	if carvedoutvasetrapezeringshape == nil {
+		return ""
+	}
 	return carvedoutvasetrapezeringshape.Name
 }
 
@@ -9114,6 +10198,9 @@ func (chosenp1p2pairshape *ChosenP1P2PairShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GetName() (res string) {
+	if chosenp1p2pairshape == nil {
+		return ""
+	}
 	return chosenp1p2pairshape.Name
 }
 
@@ -9154,6 +10241,9 @@ func (circlegridshape *CircleGridShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (circlegridshape *CircleGridShape) GetName() (res string) {
+	if circlegridshape == nil {
+		return ""
+	}
 	return circlegridshape.Name
 }
 
@@ -9194,6 +10284,9 @@ func (circumference3dshape *Circumference3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (circumference3dshape *Circumference3DShape) GetName() (res string) {
+	if circumference3dshape == nil {
+		return ""
+	}
 	return circumference3dshape.Name
 }
 
@@ -9234,6 +10327,9 @@ func (clock2ddiagram *Clock2DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clock2ddiagram *Clock2DDiagram) GetName() (res string) {
+	if clock2ddiagram == nil {
+		return ""
+	}
 	return clock2ddiagram.Name
 }
 
@@ -9274,6 +10370,9 @@ func (clock3ddiagram *Clock3DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clock3ddiagram *Clock3DDiagram) GetName() (res string) {
+	if clock3ddiagram == nil {
+		return ""
+	}
 	return clock3ddiagram.Name
 }
 
@@ -9314,6 +10413,9 @@ func (clockhoursdisc3dshape *ClockHoursDisc3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clockhoursdisc3dshape *ClockHoursDisc3DShape) GetName() (res string) {
+	if clockhoursdisc3dshape == nil {
+		return ""
+	}
 	return clockhoursdisc3dshape.Name
 }
 
@@ -9354,6 +10456,9 @@ func (clocklegacy3ddiagram *ClockLegacy3DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clocklegacy3ddiagram *ClockLegacy3DDiagram) GetName() (res string) {
+	if clocklegacy3ddiagram == nil {
+		return ""
+	}
 	return clocklegacy3ddiagram.Name
 }
 
@@ -9394,6 +10499,9 @@ func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (clockminutesdisc3dshape *ClockMinutesDisc3DShape) GetName() (res string) {
+	if clockminutesdisc3dshape == nil {
+		return ""
+	}
 	return clockminutesdisc3dshape.Name
 }
 
@@ -9434,6 +10542,9 @@ func (clockouterdisc3dshape *ClockOuterDisc3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clockouterdisc3dshape *ClockOuterDisc3DShape) GetName() (res string) {
+	if clockouterdisc3dshape == nil {
+		return ""
+	}
 	return clockouterdisc3dshape.Name
 }
 
@@ -9474,6 +10585,9 @@ func (clocktopcurveshape *ClockTopCurveShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (clocktopcurveshape *ClockTopCurveShape) GetName() (res string) {
+	if clocktopcurveshape == nil {
+		return ""
+	}
 	return clocktopcurveshape.Name
 }
 
@@ -9514,6 +10628,9 @@ func (cutline3dshape *CutLine3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (cutline3dshape *CutLine3DShape) GetName() (res string) {
+	if cutline3dshape == nil {
+		return ""
+	}
 	return cutline3dshape.Name
 }
 
@@ -9554,6 +10671,9 @@ func (endarcshape *EndArcShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (endarcshape *EndArcShape) GetName() (res string) {
+	if endarcshape == nil {
+		return ""
+	}
 	return endarcshape.Name
 }
 
@@ -9594,6 +10714,9 @@ func (endarcshapegrid *EndArcShapeGrid) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (endarcshapegrid *EndArcShapeGrid) GetName() (res string) {
+	if endarcshapegrid == nil {
+		return ""
+	}
 	return endarcshapegrid.Name
 }
 
@@ -9634,6 +10757,9 @@ func (endhalfwayarcshape *EndHalfwayArcShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (endhalfwayarcshape *EndHalfwayArcShape) GetName() (res string) {
+	if endhalfwayarcshape == nil {
+		return ""
+	}
 	return endhalfwayarcshape.Name
 }
 
@@ -9674,6 +10800,9 @@ func (endhalfwayarcshapegrid *EndHalfwayArcShapeGrid) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (endhalfwayarcshapegrid *EndHalfwayArcShapeGrid) GetName() (res string) {
+	if endhalfwayarcshapegrid == nil {
+		return ""
+	}
 	return endhalfwayarcshapegrid.Name
 }
 
@@ -9714,6 +10843,9 @@ func (explanationtextshape *ExplanationTextShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (explanationtextshape *ExplanationTextShape) GetName() (res string) {
+	if explanationtextshape == nil {
+		return ""
+	}
 	return explanationtextshape.Name
 }
 
@@ -9754,6 +10886,9 @@ func (eye3dshape *Eye3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (eye3dshape *Eye3DShape) GetName() (res string) {
+	if eye3dshape == nil {
+		return ""
+	}
 	return eye3dshape.Name
 }
 
@@ -9794,6 +10929,9 @@ func (eyecornerssampledpoints3dshape *EyeCornersSampledPoints3DShape) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (eyecornerssampledpoints3dshape *EyeCornersSampledPoints3DShape) GetName() (res string) {
+	if eyecornerssampledpoints3dshape == nil {
+		return ""
+	}
 	return eyecornerssampledpoints3dshape.Name
 }
 
@@ -9834,6 +10972,9 @@ func (eyesampledpoints3dshape *EyeSampledPoints3DShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (eyesampledpoints3dshape *EyeSampledPoints3DShape) GetName() (res string) {
+	if eyesampledpoints3dshape == nil {
+		return ""
+	}
 	return eyesampledpoints3dshape.Name
 }
 
@@ -9874,6 +11015,9 @@ func (eyeseatbottomcurveshape *EyeSeatBottomCurveShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (eyeseatbottomcurveshape *EyeSeatBottomCurveShape) GetName() (res string) {
+	if eyeseatbottomcurveshape == nil {
+		return ""
+	}
 	return eyeseatbottomcurveshape.Name
 }
 
@@ -9914,6 +11058,9 @@ func (eyestoolbottomcurveshape *EyeStoolBottomCurveShape) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (eyestoolbottomcurveshape *EyeStoolBottomCurveShape) GetName() (res string) {
+	if eyestoolbottomcurveshape == nil {
+		return ""
+	}
 	return eyestoolbottomcurveshape.Name
 }
 
@@ -9954,6 +11101,9 @@ func (eyevolume3dshape *EyeVolume3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (eyevolume3dshape *EyeVolume3DShape) GetName() (res string) {
+	if eyevolume3dshape == nil {
+		return ""
+	}
 	return eyevolume3dshape.Name
 }
 
@@ -9994,6 +11144,9 @@ func (gridpathshape *GridPathShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (gridpathshape *GridPathShape) GetName() (res string) {
+	if gridpathshape == nil {
+		return ""
+	}
 	return gridpathshape.Name
 }
 
@@ -10034,6 +11187,9 @@ func (growthcurve2d *GrowthCurve2D) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (growthcurve2d *GrowthCurve2D) GetName() (res string) {
+	if growthcurve2d == nil {
+		return ""
+	}
 	return growthcurve2d.Name
 }
 
@@ -10074,6 +11230,9 @@ func (growthcurve2dribbon *GrowthCurve2DRibbon) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (growthcurve2dribbon *GrowthCurve2DRibbon) GetName() (res string) {
+	if growthcurve2dribbon == nil {
+		return ""
+	}
 	return growthcurve2dribbon.Name
 }
 
@@ -10114,6 +11273,9 @@ func (growthcurve2dribbonendshape *GrowthCurve2DRibbonEndShape) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (growthcurve2dribbonendshape *GrowthCurve2DRibbonEndShape) GetName() (res string) {
+	if growthcurve2dribbonendshape == nil {
+		return ""
+	}
 	return growthcurve2dribbonendshape.Name
 }
 
@@ -10154,6 +11316,9 @@ func (growthcurve2dribbonstartshape *GrowthCurve2DRibbonStartShape) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (growthcurve2dribbonstartshape *GrowthCurve2DRibbonStartShape) GetName() (res string) {
+	if growthcurve2dribbonstartshape == nil {
+		return ""
+	}
 	return growthcurve2dribbonstartshape.Name
 }
 
@@ -10194,6 +11359,9 @@ func (growthcurverhombusgridshape *GrowthCurveRhombusGridShape) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (growthcurverhombusgridshape *GrowthCurveRhombusGridShape) GetName() (res string) {
+	if growthcurverhombusgridshape == nil {
+		return ""
+	}
 	return growthcurverhombusgridshape.Name
 }
 
@@ -10234,6 +11402,9 @@ func (growthcurverhombusshape *GrowthCurveRhombusShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (growthcurverhombusshape *GrowthCurveRhombusShape) GetName() (res string) {
+	if growthcurverhombusshape == nil {
+		return ""
+	}
 	return growthcurverhombusshape.Name
 }
 
@@ -10274,6 +11445,9 @@ func (growthvectorshape *GrowthVectorShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (growthvectorshape *GrowthVectorShape) GetName() (res string) {
+	if growthvectorshape == nil {
+		return ""
+	}
 	return growthvectorshape.Name
 }
 
@@ -10314,6 +11488,9 @@ func (initialrhombusgridshape *InitialRhombusGridShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (initialrhombusgridshape *InitialRhombusGridShape) GetName() (res string) {
+	if initialrhombusgridshape == nil {
+		return ""
+	}
 	return initialrhombusgridshape.Name
 }
 
@@ -10354,6 +11531,9 @@ func (initialrhombusshape *InitialRhombusShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (initialrhombusshape *InitialRhombusShape) GetName() (res string) {
+	if initialrhombusshape == nil {
+		return ""
+	}
 	return initialrhombusshape.Name
 }
 
@@ -10394,6 +11574,9 @@ func (key3dshape *Key3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (key3dshape *Key3DShape) GetName() (res string) {
+	if key3dshape == nil {
+		return ""
+	}
 	return key3dshape.Name
 }
 
@@ -10434,6 +11617,9 @@ func (keyhole3dshape *KeyHole3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (keyhole3dshape *KeyHole3DShape) GetName() (res string) {
+	if keyhole3dshape == nil {
+		return ""
+	}
 	return keyhole3dshape.Name
 }
 
@@ -10474,6 +11660,9 @@ func (keyholeshape *KeyHoleShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (keyholeshape *KeyHoleShape) GetName() (res string) {
+	if keyholeshape == nil {
+		return ""
+	}
 	return keyholeshape.Name
 }
 
@@ -10514,6 +11703,9 @@ func (leaves3dshape *Leaves3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (leaves3dshape *Leaves3DShape) GetName() (res string) {
+	if leaves3dshape == nil {
+		return ""
+	}
 	return leaves3dshape.Name
 }
 
@@ -10554,6 +11746,9 @@ func (library *Library) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (library *Library) GetName() (res string) {
+	if library == nil {
+		return ""
+	}
 	return library.Name
 }
 
@@ -10594,6 +11789,9 @@ func (midarcvectorshape *MidArcVectorShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (midarcvectorshape *MidArcVectorShape) GetName() (res string) {
+	if midarcvectorshape == nil {
+		return ""
+	}
 	return midarcvectorshape.Name
 }
 
@@ -10634,6 +11832,9 @@ func (midarcvectorshapegrid *MidArcVectorShapeGrid) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (midarcvectorshapegrid *MidArcVectorShapeGrid) GetName() (res string) {
+	if midarcvectorshapegrid == nil {
+		return ""
+	}
 	return midarcvectorshapegrid.Name
 }
 
@@ -10674,6 +11875,9 @@ func (mirror3ddiagram *Mirror3DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (mirror3ddiagram *Mirror3DDiagram) GetName() (res string) {
+	if mirror3ddiagram == nil {
+		return ""
+	}
 	return mirror3ddiagram.Name
 }
 
@@ -10714,6 +11918,9 @@ func (mirrorcore3dshape *MirrorCore3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (mirrorcore3dshape *MirrorCore3DShape) GetName() (res string) {
+	if mirrorcore3dshape == nil {
+		return ""
+	}
 	return mirrorcore3dshape.Name
 }
 
@@ -10754,6 +11961,9 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (mirrorpetals3dshape *MirrorPetals3DShape) GetName() (res string) {
+	if mirrorpetals3dshape == nil {
+		return ""
+	}
 	return mirrorpetals3dshape.Name
 }
 
@@ -10794,6 +12004,9 @@ func (originalpoints3dshape *OriginalPoints3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (originalpoints3dshape *OriginalPoints3DShape) GetName() (res string) {
+	if originalpoints3dshape == nil {
+		return ""
+	}
 	return originalpoints3dshape.Name
 }
 
@@ -10834,6 +12047,9 @@ func (parastichymcurves3dshape *ParastichyMCurves3DShape) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (parastichymcurves3dshape *ParastichyMCurves3DShape) GetName() (res string) {
+	if parastichymcurves3dshape == nil {
+		return ""
+	}
 	return parastichymcurves3dshape.Name
 }
 
@@ -10874,6 +12090,9 @@ func (parastichyncurves3dshape *ParastichyNCurves3DShape) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (parastichyncurves3dshape *ParastichyNCurves3DShape) GetName() (res string) {
+	if parastichyncurves3dshape == nil {
+		return ""
+	}
 	return parastichyncurves3dshape.Name
 }
 
@@ -10914,6 +12133,9 @@ func (partiallygrowthcurve2dribbon *PartiallyGrowthCurve2DRibbon) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dribbon *PartiallyGrowthCurve2DRibbon) GetName() (res string) {
+	if partiallygrowthcurve2dribbon == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dribbon.Name
 }
 
@@ -10954,6 +12176,9 @@ func (partiallygrowthcurve2dribbonendshape *PartiallyGrowthCurve2DRibbonEndShape
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dribbonendshape *PartiallyGrowthCurve2DRibbonEndShape) GetName() (res string) {
+	if partiallygrowthcurve2dribbonendshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dribbonendshape.Name
 }
 
@@ -10994,6 +12219,9 @@ func (partiallygrowthcurve2dribbonstartshape *PartiallyGrowthCurve2DRibbonStartS
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dribbonstartshape *PartiallyGrowthCurve2DRibbonStartShape) GetName() (res string) {
+	if partiallygrowthcurve2dribbonstartshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dribbonstartshape.Name
 }
 
@@ -11034,6 +12262,9 @@ func (partiallygrowthcurve2dtrajectory *PartiallyGrowthCurve2DTrajectory) StageV
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectory *PartiallyGrowthCurve2DTrajectory) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectory == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectory.Name
 }
 
@@ -11074,6 +12305,9 @@ func (partiallygrowthcurve2dtrajectoryp1curveshape *PartiallyGrowthCurve2DTrajec
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectoryp1curveshape *PartiallyGrowthCurve2DTrajectoryP1CurveShape) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectoryp1curveshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectoryp1curveshape.Name
 }
 
@@ -11114,6 +12348,9 @@ func (partiallygrowthcurve2dtrajectoryp1p2 *PartiallyGrowthCurve2DTrajectoryP1P2
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectoryp1p2 *PartiallyGrowthCurve2DTrajectoryP1P2) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectoryp1p2 == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectoryp1p2.Name
 }
 
@@ -11154,6 +12391,9 @@ func (partiallygrowthcurve2dtrajectoryp1p2pairlineshape *PartiallyGrowthCurve2DT
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectoryp1p2pairlineshape *PartiallyGrowthCurve2DTrajectoryP1P2PairLineShape) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectoryp1p2pairlineshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectoryp1p2pairlineshape.Name
 }
 
@@ -11194,6 +12434,9 @@ func (partiallygrowthcurve2dtrajectoryp1pointshape *PartiallyGrowthCurve2DTrajec
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectoryp1pointshape *PartiallyGrowthCurve2DTrajectoryP1PointShape) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectoryp1pointshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectoryp1pointshape.Name
 }
 
@@ -11234,6 +12477,9 @@ func (partiallygrowthcurve2dtrajectoryp2curveshape *PartiallyGrowthCurve2DTrajec
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectoryp2curveshape *PartiallyGrowthCurve2DTrajectoryP2CurveShape) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectoryp2curveshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectoryp2curveshape.Name
 }
 
@@ -11274,6 +12520,9 @@ func (partiallygrowthcurve2dtrajectoryp2pointshape *PartiallyGrowthCurve2DTrajec
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectoryp2pointshape *PartiallyGrowthCurve2DTrajectoryP2PointShape) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectoryp2pointshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectoryp2pointshape.Name
 }
 
@@ -11314,6 +12563,9 @@ func (partiallygrowthcurve2dtrajectoryshape *PartiallyGrowthCurve2DTrajectorySha
 
 // for satisfaction of GongStruct interface
 func (partiallygrowthcurve2dtrajectoryshape *PartiallyGrowthCurve2DTrajectoryShape) GetName() (res string) {
+	if partiallygrowthcurve2dtrajectoryshape == nil {
+		return ""
+	}
 	return partiallygrowthcurve2dtrajectoryshape.Name
 }
 
@@ -11354,6 +12606,9 @@ func (partiallyrotatedseatbottomcurveshape *PartiallyRotatedSeatBottomCurveShape
 
 // for satisfaction of GongStruct interface
 func (partiallyrotatedseatbottomcurveshape *PartiallyRotatedSeatBottomCurveShape) GetName() (res string) {
+	if partiallyrotatedseatbottomcurveshape == nil {
+		return ""
+	}
 	return partiallyrotatedseatbottomcurveshape.Name
 }
 
@@ -11394,6 +12649,9 @@ func (partiallyrotatedseattopcurveshape *PartiallyRotatedSeatTopCurveShape) Stag
 
 // for satisfaction of GongStruct interface
 func (partiallyrotatedseattopcurveshape *PartiallyRotatedSeatTopCurveShape) GetName() (res string) {
+	if partiallyrotatedseattopcurveshape == nil {
+		return ""
+	}
 	return partiallyrotatedseattopcurveshape.Name
 }
 
@@ -11434,6 +12692,9 @@ func (partiallyrotatedtorusshape *PartiallyRotatedTorusShape) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (partiallyrotatedtorusshape *PartiallyRotatedTorusShape) GetName() (res string) {
+	if partiallyrotatedtorusshape == nil {
+		return ""
+	}
 	return partiallyrotatedtorusshape.Name
 }
 
@@ -11474,6 +12735,9 @@ func (perpendicularvector *PerpendicularVector) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (perpendicularvector *PerpendicularVector) GetName() (res string) {
+	if perpendicularvector == nil {
+		return ""
+	}
 	return perpendicularvector.Name
 }
 
@@ -11514,6 +12778,9 @@ func (perpendicularvectorgrid *PerpendicularVectorGrid) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (perpendicularvectorgrid *PerpendicularVectorGrid) GetName() (res string) {
+	if perpendicularvectorgrid == nil {
+		return ""
+	}
 	return perpendicularvectorgrid.Name
 }
 
@@ -11554,6 +12821,9 @@ func (perpendicularvectorgridhalfway *PerpendicularVectorGridHalfway) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (perpendicularvectorgridhalfway *PerpendicularVectorGridHalfway) GetName() (res string) {
+	if perpendicularvectorgridhalfway == nil {
+		return ""
+	}
 	return perpendicularvectorgridhalfway.Name
 }
 
@@ -11594,6 +12864,9 @@ func (perpendicularvectorhalfway *PerpendicularVectorHalfway) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (perpendicularvectorhalfway *PerpendicularVectorHalfway) GetName() (res string) {
+	if perpendicularvectorhalfway == nil {
+		return ""
+	}
 	return perpendicularvectorhalfway.Name
 }
 
@@ -11634,6 +12907,9 @@ func (plant2ddiagram *Plant2DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (plant2ddiagram *Plant2DDiagram) GetName() (res string) {
+	if plant2ddiagram == nil {
+		return ""
+	}
 	return plant2ddiagram.Name
 }
 
@@ -11674,6 +12950,9 @@ func (plant3ddiagram *Plant3DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (plant3ddiagram *Plant3DDiagram) GetName() (res string) {
+	if plant3ddiagram == nil {
+		return ""
+	}
 	return plant3ddiagram.Name
 }
 
@@ -11714,6 +12993,9 @@ func (plantabstract *PlantAbstract) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (plantabstract *PlantAbstract) GetName() (res string) {
+	if plantabstract == nil {
+		return ""
+	}
 	return plantabstract.Name
 }
 
@@ -11754,6 +13036,9 @@ func (plantcircumferenceshape *PlantCircumferenceShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (plantcircumferenceshape *PlantCircumferenceShape) GetName() (res string) {
+	if plantcircumferenceshape == nil {
+		return ""
+	}
 	return plantcircumferenceshape.Name
 }
 
@@ -11794,6 +13079,9 @@ func (pointsandlines3dshape *PointsAndLines3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pointsandlines3dshape *PointsAndLines3DShape) GetName() (res string) {
+	if pointsandlines3dshape == nil {
+		return ""
+	}
 	return pointsandlines3dshape.Name
 }
 
@@ -11834,6 +13122,9 @@ func (pxshape *PxShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (pxshape *PxShape) GetName() (res string) {
+	if pxshape == nil {
+		return ""
+	}
 	return pxshape.Name
 }
 
@@ -11874,6 +13165,9 @@ func (rendered3dshape *Rendered3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rendered3dshape *Rendered3DShape) GetName() (res string) {
+	if rendered3dshape == nil {
+		return ""
+	}
 	return rendered3dshape.Name
 }
 
@@ -11914,6 +13208,9 @@ func (rhombusshape *RhombusShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rhombusshape *RhombusShape) GetName() (res string) {
+	if rhombusshape == nil {
+		return ""
+	}
 	return rhombusshape.Name
 }
 
@@ -11954,6 +13251,9 @@ func (rhombusstuff *RhombusStuff) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rhombusstuff *RhombusStuff) GetName() (res string) {
+	if rhombusstuff == nil {
+		return ""
+	}
 	return rhombusstuff.Name
 }
 
@@ -11994,6 +13294,9 @@ func (rotatedrhombusgridshape *RotatedRhombusGridShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (rotatedrhombusgridshape *RotatedRhombusGridShape) GetName() (res string) {
+	if rotatedrhombusgridshape == nil {
+		return ""
+	}
 	return rotatedrhombusgridshape.Name
 }
 
@@ -12034,6 +13337,9 @@ func (rotatedrhombusshape *RotatedRhombusShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (rotatedrhombusshape *RotatedRhombusShape) GetName() (res string) {
+	if rotatedrhombusshape == nil {
+		return ""
+	}
 	return rotatedrhombusshape.Name
 }
 
@@ -12074,6 +13380,9 @@ func (rotatedsampledpoints3dshape *RotatedSampledPoints3DShape) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (rotatedsampledpoints3dshape *RotatedSampledPoints3DShape) GetName() (res string) {
+	if rotatedsampledpoints3dshape == nil {
+		return ""
+	}
 	return rotatedsampledpoints3dshape.Name
 }
 
@@ -12114,6 +13423,9 @@ func (rotatedseatandlegs3dshape *RotatedSeatAndLegs3DShape) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (rotatedseatandlegs3dshape *RotatedSeatAndLegs3DShape) GetName() (res string) {
+	if rotatedseatandlegs3dshape == nil {
+		return ""
+	}
 	return rotatedseatandlegs3dshape.Name
 }
 
@@ -12154,6 +13466,9 @@ func (sampledpoints3dshape *SampledPoints3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (sampledpoints3dshape *SampledPoints3DShape) GetName() (res string) {
+	if sampledpoints3dshape == nil {
+		return ""
+	}
 	return sampledpoints3dshape.Name
 }
 
@@ -12194,6 +13509,9 @@ func (seat3dshape *Seat3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (seat3dshape *Seat3DShape) GetName() (res string) {
+	if seat3dshape == nil {
+		return ""
+	}
 	return seat3dshape.Name
 }
 
@@ -12234,6 +13552,9 @@ func (seatandlegs3dshape *SeatAndLegs3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (seatandlegs3dshape *SeatAndLegs3DShape) GetName() (res string) {
+	if seatandlegs3dshape == nil {
+		return ""
+	}
 	return seatandlegs3dshape.Name
 }
 
@@ -12274,6 +13595,9 @@ func (seatbottomcurveshape *SeatBottomCurveShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (seatbottomcurveshape *SeatBottomCurveShape) GetName() (res string) {
+	if seatbottomcurveshape == nil {
+		return ""
+	}
 	return seatbottomcurveshape.Name
 }
 
@@ -12314,6 +13638,9 @@ func (seattopcurveshape *SeatTopCurveShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (seattopcurveshape *SeatTopCurveShape) GetName() (res string) {
+	if seattopcurveshape == nil {
+		return ""
+	}
 	return seattopcurveshape.Name
 }
 
@@ -12354,6 +13681,9 @@ func (shiftedbottomtopstartarcshape *ShiftedBottomTopStartArcShape) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (shiftedbottomtopstartarcshape *ShiftedBottomTopStartArcShape) GetName() (res string) {
+	if shiftedbottomtopstartarcshape == nil {
+		return ""
+	}
 	return shiftedbottomtopstartarcshape.Name
 }
 
@@ -12394,6 +13724,9 @@ func (shiftedbottomtopstartarcshapegrid *ShiftedBottomTopStartArcShapeGrid) Stag
 
 // for satisfaction of GongStruct interface
 func (shiftedbottomtopstartarcshapegrid *ShiftedBottomTopStartArcShapeGrid) GetName() (res string) {
+	if shiftedbottomtopstartarcshapegrid == nil {
+		return ""
+	}
 	return shiftedbottomtopstartarcshapegrid.Name
 }
 
@@ -12434,6 +13767,9 @@ func (shiftedleftgrowthcurve2dribbon *ShiftedLeftGrowthCurve2DRibbon) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (shiftedleftgrowthcurve2dribbon *ShiftedLeftGrowthCurve2DRibbon) GetName() (res string) {
+	if shiftedleftgrowthcurve2dribbon == nil {
+		return ""
+	}
 	return shiftedleftgrowthcurve2dribbon.Name
 }
 
@@ -12474,6 +13810,9 @@ func (shiftedleftgrowthcurve2dribbonendshape *ShiftedLeftGrowthCurve2DRibbonEndS
 
 // for satisfaction of GongStruct interface
 func (shiftedleftgrowthcurve2dribbonendshape *ShiftedLeftGrowthCurve2DRibbonEndShape) GetName() (res string) {
+	if shiftedleftgrowthcurve2dribbonendshape == nil {
+		return ""
+	}
 	return shiftedleftgrowthcurve2dribbonendshape.Name
 }
 
@@ -12514,6 +13853,9 @@ func (shiftedleftgrowthcurve2dribbonstartshape *ShiftedLeftGrowthCurve2DRibbonSt
 
 // for satisfaction of GongStruct interface
 func (shiftedleftgrowthcurve2dribbonstartshape *ShiftedLeftGrowthCurve2DRibbonStartShape) GetName() (res string) {
+	if shiftedleftgrowthcurve2dribbonstartshape == nil {
+		return ""
+	}
 	return shiftedleftgrowthcurve2dribbonstartshape.Name
 }
 
@@ -12554,6 +13896,9 @@ func (shiftedleftpartiallygrowthcurve2dribbon *ShiftedLeftPartiallyGrowthCurve2D
 
 // for satisfaction of GongStruct interface
 func (shiftedleftpartiallygrowthcurve2dribbon *ShiftedLeftPartiallyGrowthCurve2DRibbon) GetName() (res string) {
+	if shiftedleftpartiallygrowthcurve2dribbon == nil {
+		return ""
+	}
 	return shiftedleftpartiallygrowthcurve2dribbon.Name
 }
 
@@ -12594,6 +13939,9 @@ func (shiftedleftpartiallygrowthcurve2dribbonendshape *ShiftedLeftPartiallyGrowt
 
 // for satisfaction of GongStruct interface
 func (shiftedleftpartiallygrowthcurve2dribbonendshape *ShiftedLeftPartiallyGrowthCurve2DRibbonEndShape) GetName() (res string) {
+	if shiftedleftpartiallygrowthcurve2dribbonendshape == nil {
+		return ""
+	}
 	return shiftedleftpartiallygrowthcurve2dribbonendshape.Name
 }
 
@@ -12634,6 +13982,9 @@ func (shiftedleftpartiallygrowthcurve2dribbonstartshape *ShiftedLeftPartiallyGro
 
 // for satisfaction of GongStruct interface
 func (shiftedleftpartiallygrowthcurve2dribbonstartshape *ShiftedLeftPartiallyGrowthCurve2DRibbonStartShape) GetName() (res string) {
+	if shiftedleftpartiallygrowthcurve2dribbonstartshape == nil {
+		return ""
+	}
 	return shiftedleftpartiallygrowthcurve2dribbonstartshape.Name
 }
 
@@ -12674,6 +14025,9 @@ func (shiftedleftstackgrowthcurveendarcshape *ShiftedLeftStackGrowthCurveEndArcS
 
 // for satisfaction of GongStruct interface
 func (shiftedleftstackgrowthcurveendarcshape *ShiftedLeftStackGrowthCurveEndArcShape) GetName() (res string) {
+	if shiftedleftstackgrowthcurveendarcshape == nil {
+		return ""
+	}
 	return shiftedleftstackgrowthcurveendarcshape.Name
 }
 
@@ -12714,6 +14068,9 @@ func (shiftedleftstackgrowthcurvestartarcshape *ShiftedLeftStackGrowthCurveStart
 
 // for satisfaction of GongStruct interface
 func (shiftedleftstackgrowthcurvestartarcshape *ShiftedLeftStackGrowthCurveStartArcShape) GetName() (res string) {
+	if shiftedleftstackgrowthcurvestartarcshape == nil {
+		return ""
+	}
 	return shiftedleftstackgrowthcurvestartarcshape.Name
 }
 
@@ -12754,6 +14111,9 @@ func (shiftedleftstacknormalvector *ShiftedLeftStackNormalVector) StageVoid(stag
 
 // for satisfaction of GongStruct interface
 func (shiftedleftstacknormalvector *ShiftedLeftStackNormalVector) GetName() (res string) {
+	if shiftedleftstacknormalvector == nil {
+		return ""
+	}
 	return shiftedleftstacknormalvector.Name
 }
 
@@ -12794,6 +14154,9 @@ func (shiftedleftstackofgrowthcurve *ShiftedLeftStackOfGrowthCurve) StageVoid(st
 
 // for satisfaction of GongStruct interface
 func (shiftedleftstackofgrowthcurve *ShiftedLeftStackOfGrowthCurve) GetName() (res string) {
+	if shiftedleftstackofgrowthcurve == nil {
+		return ""
+	}
 	return shiftedleftstackofgrowthcurve.Name
 }
 
@@ -12834,6 +14197,9 @@ func (shiftedleftstackofnormalvector *ShiftedLeftStackOfNormalVector) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (shiftedleftstackofnormalvector *ShiftedLeftStackOfNormalVector) GetName() (res string) {
+	if shiftedleftstackofnormalvector == nil {
+		return ""
+	}
 	return shiftedleftstackofnormalvector.Name
 }
 
@@ -12874,6 +14240,9 @@ func (shiftedrightgrowthcurve2dribbon *ShiftedRightGrowthCurve2DRibbon) StageVoi
 
 // for satisfaction of GongStruct interface
 func (shiftedrightgrowthcurve2dribbon *ShiftedRightGrowthCurve2DRibbon) GetName() (res string) {
+	if shiftedrightgrowthcurve2dribbon == nil {
+		return ""
+	}
 	return shiftedrightgrowthcurve2dribbon.Name
 }
 
@@ -12914,6 +14283,9 @@ func (shiftedrightgrowthcurve2dribbonendshape *ShiftedRightGrowthCurve2DRibbonEn
 
 // for satisfaction of GongStruct interface
 func (shiftedrightgrowthcurve2dribbonendshape *ShiftedRightGrowthCurve2DRibbonEndShape) GetName() (res string) {
+	if shiftedrightgrowthcurve2dribbonendshape == nil {
+		return ""
+	}
 	return shiftedrightgrowthcurve2dribbonendshape.Name
 }
 
@@ -12954,6 +14326,9 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 
 // for satisfaction of GongStruct interface
 func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbonStartShape) GetName() (res string) {
+	if shiftedrightgrowthcurve2dribbonstartshape == nil {
+		return ""
+	}
 	return shiftedrightgrowthcurve2dribbonstartshape.Name
 }
 
@@ -12994,6 +14369,9 @@ func (stackgrowthcurve2dendhalfwayarcshape *StackGrowthCurve2DEndHalfwayArcShape
 
 // for satisfaction of GongStruct interface
 func (stackgrowthcurve2dendhalfwayarcshape *StackGrowthCurve2DEndHalfwayArcShape) GetName() (res string) {
+	if stackgrowthcurve2dendhalfwayarcshape == nil {
+		return ""
+	}
 	return stackgrowthcurve2dendhalfwayarcshape.Name
 }
 
@@ -13034,6 +14412,9 @@ func (stackgrowthcurve2dribbonendshape *StackGrowthCurve2DRibbonEndShape) StageV
 
 // for satisfaction of GongStruct interface
 func (stackgrowthcurve2dribbonendshape *StackGrowthCurve2DRibbonEndShape) GetName() (res string) {
+	if stackgrowthcurve2dribbonendshape == nil {
+		return ""
+	}
 	return stackgrowthcurve2dribbonendshape.Name
 }
 
@@ -13074,6 +14455,9 @@ func (stackgrowthcurve2dribbonstartshape *StackGrowthCurve2DRibbonStartShape) St
 
 // for satisfaction of GongStruct interface
 func (stackgrowthcurve2dribbonstartshape *StackGrowthCurve2DRibbonStartShape) GetName() (res string) {
+	if stackgrowthcurve2dribbonstartshape == nil {
+		return ""
+	}
 	return stackgrowthcurve2dribbonstartshape.Name
 }
 
@@ -13114,6 +14498,9 @@ func (stackgrowthcurve2dstarthalfwayarcshape *StackGrowthCurve2DStartHalfwayArcS
 
 // for satisfaction of GongStruct interface
 func (stackgrowthcurve2dstarthalfwayarcshape *StackGrowthCurve2DStartHalfwayArcShape) GetName() (res string) {
+	if stackgrowthcurve2dstarthalfwayarcshape == nil {
+		return ""
+	}
 	return stackgrowthcurve2dstarthalfwayarcshape.Name
 }
 
@@ -13154,6 +14541,9 @@ func (stackofgrowthcurve2d *StackOfGrowthCurve2D) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (stackofgrowthcurve2d *StackOfGrowthCurve2D) GetName() (res string) {
+	if stackofgrowthcurve2d == nil {
+		return ""
+	}
 	return stackofgrowthcurve2d.Name
 }
 
@@ -13194,6 +14584,9 @@ func (stackofgrowthcurve2dbygrowthvector *StackOfGrowthCurve2DByGrowthVector) St
 
 // for satisfaction of GongStruct interface
 func (stackofgrowthcurve2dbygrowthvector *StackOfGrowthCurve2DByGrowthVector) GetName() (res string) {
+	if stackofgrowthcurve2dbygrowthvector == nil {
+		return ""
+	}
 	return stackofgrowthcurve2dbygrowthvector.Name
 }
 
@@ -13234,6 +14627,9 @@ func (stackofgrowthcurve2dribbon *StackOfGrowthCurve2DRibbon) StageVoid(stage *S
 
 // for satisfaction of GongStruct interface
 func (stackofgrowthcurve2dribbon *StackOfGrowthCurve2DRibbon) GetName() (res string) {
+	if stackofgrowthcurve2dribbon == nil {
+		return ""
+	}
 	return stackofgrowthcurve2dribbon.Name
 }
 
@@ -13274,6 +14670,9 @@ func (stackofpartiallyrotatedtorusshape *StackOfPartiallyRotatedTorusShape) Stag
 
 // for satisfaction of GongStruct interface
 func (stackofpartiallyrotatedtorusshape *StackOfPartiallyRotatedTorusShape) GetName() (res string) {
+	if stackofpartiallyrotatedtorusshape == nil {
+		return ""
+	}
 	return stackofpartiallyrotatedtorusshape.Name
 }
 
@@ -13314,6 +14713,9 @@ func (stackofrotatedcarvedoutvasetrapezeringsshape *StackOfRotatedCarvedOutVaseT
 
 // for satisfaction of GongStruct interface
 func (stackofrotatedcarvedoutvasetrapezeringsshape *StackOfRotatedCarvedOutVaseTrapezeRingsShape) GetName() (res string) {
+	if stackofrotatedcarvedoutvasetrapezeringsshape == nil {
+		return ""
+	}
 	return stackofrotatedcarvedoutvasetrapezeringsshape.Name
 }
 
@@ -13354,6 +14756,9 @@ func (stackofrotatedgrowthcurve2d *StackOfRotatedGrowthCurve2D) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (stackofrotatedgrowthcurve2d *StackOfRotatedGrowthCurve2D) GetName() (res string) {
+	if stackofrotatedgrowthcurve2d == nil {
+		return ""
+	}
 	return stackofrotatedgrowthcurve2d.Name
 }
 
@@ -13394,6 +14799,9 @@ func (stackofrotatedgrowthcurve2dribbon *StackOfRotatedGrowthCurve2DRibbon) Stag
 
 // for satisfaction of GongStruct interface
 func (stackofrotatedgrowthcurve2dribbon *StackOfRotatedGrowthCurve2DRibbon) GetName() (res string) {
+	if stackofrotatedgrowthcurve2dribbon == nil {
+		return ""
+	}
 	return stackofrotatedgrowthcurve2dribbon.Name
 }
 
@@ -13434,6 +14842,9 @@ func (stackrotatedgrowthcurve2dendarcshape *StackRotatedGrowthCurve2DEndArcShape
 
 // for satisfaction of GongStruct interface
 func (stackrotatedgrowthcurve2dendarcshape *StackRotatedGrowthCurve2DEndArcShape) GetName() (res string) {
+	if stackrotatedgrowthcurve2dendarcshape == nil {
+		return ""
+	}
 	return stackrotatedgrowthcurve2dendarcshape.Name
 }
 
@@ -13474,6 +14885,9 @@ func (stackrotatedgrowthcurve2dribbonendshape *StackRotatedGrowthCurve2DRibbonEn
 
 // for satisfaction of GongStruct interface
 func (stackrotatedgrowthcurve2dribbonendshape *StackRotatedGrowthCurve2DRibbonEndShape) GetName() (res string) {
+	if stackrotatedgrowthcurve2dribbonendshape == nil {
+		return ""
+	}
 	return stackrotatedgrowthcurve2dribbonendshape.Name
 }
 
@@ -13514,6 +14928,9 @@ func (stackrotatedgrowthcurve2dribbonstartshape *StackRotatedGrowthCurve2DRibbon
 
 // for satisfaction of GongStruct interface
 func (stackrotatedgrowthcurve2dribbonstartshape *StackRotatedGrowthCurve2DRibbonStartShape) GetName() (res string) {
+	if stackrotatedgrowthcurve2dribbonstartshape == nil {
+		return ""
+	}
 	return stackrotatedgrowthcurve2dribbonstartshape.Name
 }
 
@@ -13554,6 +14971,9 @@ func (stackrotatedgrowthcurve2dstartarcshape *StackRotatedGrowthCurve2DStartArcS
 
 // for satisfaction of GongStruct interface
 func (stackrotatedgrowthcurve2dstartarcshape *StackRotatedGrowthCurve2DStartArcShape) GetName() (res string) {
+	if stackrotatedgrowthcurve2dstartarcshape == nil {
+		return ""
+	}
 	return stackrotatedgrowthcurve2dstartarcshape.Name
 }
 
@@ -13594,6 +15014,9 @@ func (startarcshape *StartArcShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (startarcshape *StartArcShape) GetName() (res string) {
+	if startarcshape == nil {
+		return ""
+	}
 	return startarcshape.Name
 }
 
@@ -13634,6 +15057,9 @@ func (startarcshapegrid *StartArcShapeGrid) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (startarcshapegrid *StartArcShapeGrid) GetName() (res string) {
+	if startarcshapegrid == nil {
+		return ""
+	}
 	return startarcshapegrid.Name
 }
 
@@ -13674,6 +15100,9 @@ func (starthalfwayarcshape *StartHalfwayArcShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (starthalfwayarcshape *StartHalfwayArcShape) GetName() (res string) {
+	if starthalfwayarcshape == nil {
+		return ""
+	}
 	return starthalfwayarcshape.Name
 }
 
@@ -13714,6 +15143,9 @@ func (starthalfwayarcshapegrid *StartHalfwayArcShapeGrid) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (starthalfwayarcshapegrid *StartHalfwayArcShapeGrid) GetName() (res string) {
+	if starthalfwayarcshapegrid == nil {
+		return ""
+	}
 	return starthalfwayarcshapegrid.Name
 }
 
@@ -13754,6 +15186,9 @@ func (stemcylinder3dshape *StemCylinder3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (stemcylinder3dshape *StemCylinder3DShape) GetName() (res string) {
+	if stemcylinder3dshape == nil {
+		return ""
+	}
 	return stemcylinder3dshape.Name
 }
 
@@ -13794,6 +15229,9 @@ func (stool2ddiagram *Stool2DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (stool2ddiagram *Stool2DDiagram) GetName() (res string) {
+	if stool2ddiagram == nil {
+		return ""
+	}
 	return stool2ddiagram.Name
 }
 
@@ -13834,6 +15272,9 @@ func (stool3ddiagram *Stool3DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (stool3ddiagram *Stool3DDiagram) GetName() (res string) {
+	if stool3ddiagram == nil {
+		return ""
+	}
 	return stool3ddiagram.Name
 }
 
@@ -13874,6 +15315,9 @@ func (table3ddiagram *Table3DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (table3ddiagram *Table3DDiagram) GetName() (res string) {
+	if table3ddiagram == nil {
+		return ""
+	}
 	return table3ddiagram.Name
 }
 
@@ -13914,6 +15358,9 @@ func (tableextensions3dshape *TableExtensions3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tableextensions3dshape *TableExtensions3DShape) GetName() (res string) {
+	if tableextensions3dshape == nil {
+		return ""
+	}
 	return tableextensions3dshape.Name
 }
 
@@ -13954,6 +15401,9 @@ func (tableinner3dshape *TableInner3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tableinner3dshape *TableInner3DShape) GetName() (res string) {
+	if tableinner3dshape == nil {
+		return ""
+	}
 	return tableinner3dshape.Name
 }
 
@@ -13994,6 +15444,9 @@ func (tablelegs3dshape *TableLegs3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tablelegs3dshape *TableLegs3DShape) GetName() (res string) {
+	if tablelegs3dshape == nil {
+		return ""
+	}
 	return tablelegs3dshape.Name
 }
 
@@ -14034,6 +15487,9 @@ func (tiledfloor3dshape *TiledFloor3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tiledfloor3dshape *TiledFloor3DShape) GetName() (res string) {
+	if tiledfloor3dshape == nil {
+		return ""
+	}
 	return tiledfloor3dshape.Name
 }
 
@@ -14074,6 +15530,9 @@ func (topcurveplane1shape *TopCurvePlane1Shape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topcurveplane1shape *TopCurvePlane1Shape) GetName() (res string) {
+	if topcurveplane1shape == nil {
+		return ""
+	}
 	return topcurveplane1shape.Name
 }
 
@@ -14114,6 +15573,9 @@ func (topcurveplane2shape *TopCurvePlane2Shape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topcurveplane2shape *TopCurvePlane2Shape) GetName() (res string) {
+	if topcurveplane2shape == nil {
+		return ""
+	}
 	return topcurveplane2shape.Name
 }
 
@@ -14154,6 +15616,9 @@ func (topendarcshape *TopEndArcShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topendarcshape *TopEndArcShape) GetName() (res string) {
+	if topendarcshape == nil {
+		return ""
+	}
 	return topendarcshape.Name
 }
 
@@ -14194,6 +15659,9 @@ func (topendarcshapegrid *TopEndArcShapeGrid) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topendarcshapegrid *TopEndArcShapeGrid) GetName() (res string) {
+	if topendarcshapegrid == nil {
+		return ""
+	}
 	return topendarcshapegrid.Name
 }
 
@@ -14234,6 +15702,9 @@ func (topendhalfwayarcshape *TopEndHalfwayArcShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topendhalfwayarcshape *TopEndHalfwayArcShape) GetName() (res string) {
+	if topendhalfwayarcshape == nil {
+		return ""
+	}
 	return topendhalfwayarcshape.Name
 }
 
@@ -14274,6 +15745,9 @@ func (topendhalfwayarcshapegrid *TopEndHalfwayArcShapeGrid) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (topendhalfwayarcshapegrid *TopEndHalfwayArcShapeGrid) GetName() (res string) {
+	if topendhalfwayarcshapegrid == nil {
+		return ""
+	}
 	return topendhalfwayarcshapegrid.Name
 }
 
@@ -14314,6 +15788,9 @@ func (topgrowthcurve2d *TopGrowthCurve2D) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topgrowthcurve2d *TopGrowthCurve2D) GetName() (res string) {
+	if topgrowthcurve2d == nil {
+		return ""
+	}
 	return topgrowthcurve2d.Name
 }
 
@@ -14354,6 +15831,9 @@ func (topmidarcvectorshape *TopMidArcVectorShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topmidarcvectorshape *TopMidArcVectorShape) GetName() (res string) {
+	if topmidarcvectorshape == nil {
+		return ""
+	}
 	return topmidarcvectorshape.Name
 }
 
@@ -14394,6 +15874,9 @@ func (topmidarcvectorshapegrid *TopMidArcVectorShapeGrid) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (topmidarcvectorshapegrid *TopMidArcVectorShapeGrid) GetName() (res string) {
+	if topmidarcvectorshapegrid == nil {
+		return ""
+	}
 	return topmidarcvectorshapegrid.Name
 }
 
@@ -14434,6 +15917,9 @@ func (topstackgrowthcurve2dendhalfwayarcshape *TopStackGrowthCurve2DEndHalfwayAr
 
 // for satisfaction of GongStruct interface
 func (topstackgrowthcurve2dendhalfwayarcshape *TopStackGrowthCurve2DEndHalfwayArcShape) GetName() (res string) {
+	if topstackgrowthcurve2dendhalfwayarcshape == nil {
+		return ""
+	}
 	return topstackgrowthcurve2dendhalfwayarcshape.Name
 }
 
@@ -14474,6 +15960,9 @@ func (topstackgrowthcurve2dstarthalfwayarcshape *TopStackGrowthCurve2DStartHalfw
 
 // for satisfaction of GongStruct interface
 func (topstackgrowthcurve2dstarthalfwayarcshape *TopStackGrowthCurve2DStartHalfwayArcShape) GetName() (res string) {
+	if topstackgrowthcurve2dstarthalfwayarcshape == nil {
+		return ""
+	}
 	return topstackgrowthcurve2dstarthalfwayarcshape.Name
 }
 
@@ -14514,6 +16003,9 @@ func (topstackofgrowthcurve2d *TopStackOfGrowthCurve2D) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (topstackofgrowthcurve2d *TopStackOfGrowthCurve2D) GetName() (res string) {
+	if topstackofgrowthcurve2d == nil {
+		return ""
+	}
 	return topstackofgrowthcurve2d.Name
 }
 
@@ -14554,6 +16046,9 @@ func (topstackofrotatedgrowthcurve2d *TopStackOfRotatedGrowthCurve2D) StageVoid(
 
 // for satisfaction of GongStruct interface
 func (topstackofrotatedgrowthcurve2d *TopStackOfRotatedGrowthCurve2D) GetName() (res string) {
+	if topstackofrotatedgrowthcurve2d == nil {
+		return ""
+	}
 	return topstackofrotatedgrowthcurve2d.Name
 }
 
@@ -14594,6 +16089,9 @@ func (topstackofrotatedgrowthcurve2dendarcshape *TopStackOfRotatedGrowthCurve2DE
 
 // for satisfaction of GongStruct interface
 func (topstackofrotatedgrowthcurve2dendarcshape *TopStackOfRotatedGrowthCurve2DEndArcShape) GetName() (res string) {
+	if topstackofrotatedgrowthcurve2dendarcshape == nil {
+		return ""
+	}
 	return topstackofrotatedgrowthcurve2dendarcshape.Name
 }
 
@@ -14634,6 +16132,9 @@ func (topstackofrotatedgrowthcurve2dstartarcshape *TopStackOfRotatedGrowthCurve2
 
 // for satisfaction of GongStruct interface
 func (topstackofrotatedgrowthcurve2dstartarcshape *TopStackOfRotatedGrowthCurve2DStartArcShape) GetName() (res string) {
+	if topstackofrotatedgrowthcurve2dstartarcshape == nil {
+		return ""
+	}
 	return topstackofrotatedgrowthcurve2dstartarcshape.Name
 }
 
@@ -14674,6 +16175,9 @@ func (topstartarcshape *TopStartArcShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topstartarcshape *TopStartArcShape) GetName() (res string) {
+	if topstartarcshape == nil {
+		return ""
+	}
 	return topstartarcshape.Name
 }
 
@@ -14714,6 +16218,9 @@ func (topstartarcshapegrid *TopStartArcShapeGrid) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (topstartarcshapegrid *TopStartArcShapeGrid) GetName() (res string) {
+	if topstartarcshapegrid == nil {
+		return ""
+	}
 	return topstartarcshapegrid.Name
 }
 
@@ -14754,6 +16261,9 @@ func (topstarthalfwayarcshape *TopStartHalfwayArcShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (topstarthalfwayarcshape *TopStartHalfwayArcShape) GetName() (res string) {
+	if topstarthalfwayarcshape == nil {
+		return ""
+	}
 	return topstarthalfwayarcshape.Name
 }
 
@@ -14794,6 +16304,9 @@ func (topstarthalfwayarcshapegrid *TopStartHalfwayArcShapeGrid) StageVoid(stage 
 
 // for satisfaction of GongStruct interface
 func (topstarthalfwayarcshapegrid *TopStartHalfwayArcShapeGrid) GetName() (res string) {
+	if topstarthalfwayarcshapegrid == nil {
+		return ""
+	}
 	return topstarthalfwayarcshapegrid.Name
 }
 
@@ -14834,6 +16347,9 @@ func (torus3dshape *Torus3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (torus3dshape *Torus3DShape) GetName() (res string) {
+	if torus3dshape == nil {
+		return ""
+	}
 	return torus3dshape.Name
 }
 
@@ -14874,6 +16390,9 @@ func (torusedge3dshape *TorusEdge3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (torusedge3dshape *TorusEdge3DShape) GetName() (res string) {
+	if torusedge3dshape == nil {
+		return ""
+	}
 	return torusedge3dshape.Name
 }
 
@@ -14914,6 +16433,9 @@ func (torusstackshape *TorusStackShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (torusstackshape *TorusStackShape) GetName() (res string) {
+	if torusstackshape == nil {
+		return ""
+	}
 	return torusstackshape.Name
 }
 
@@ -14954,6 +16476,9 @@ func (tubevase3ddiagram *TubeVase3DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tubevase3ddiagram *TubeVase3DDiagram) GetName() (res string) {
+	if tubevase3ddiagram == nil {
+		return ""
+	}
 	return tubevase3ddiagram.Name
 }
 
@@ -14994,6 +16519,9 @@ func (tubevaseabstract *TubeVaseAbstract) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (tubevaseabstract *TubeVaseAbstract) GetName() (res string) {
+	if tubevaseabstract == nil {
+		return ""
+	}
 	return tubevaseabstract.Name
 }
 
@@ -15034,6 +16562,9 @@ func (vase2ddiagram *Vase2DDiagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (vase2ddiagram *Vase2DDiagram) GetName() (res string) {
+	if vase2ddiagram == nil {
+		return ""
+	}
 	return vase2ddiagram.Name
 }
 
@@ -15074,6 +16605,9 @@ func (vasetrapezebaseplateshape *VaseTrapezeBasePlateShape) StageVoid(stage *Sta
 
 // for satisfaction of GongStruct interface
 func (vasetrapezebaseplateshape *VaseTrapezeBasePlateShape) GetName() (res string) {
+	if vasetrapezebaseplateshape == nil {
+		return ""
+	}
 	return vasetrapezebaseplateshape.Name
 }
 
@@ -15114,6 +16648,9 @@ func (vasetrapezeringshape *VaseTrapezeRingShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (vasetrapezeringshape *VaseTrapezeRingShape) GetName() (res string) {
+	if vasetrapezeringshape == nil {
+		return ""
+	}
 	return vasetrapezeringshape.Name
 }
 
@@ -15154,12 +16691,58 @@ func (verticaltorusstackshape *VerticalTorusStackShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (verticaltorusstackshape *VerticalTorusStackShape) GetName() (res string) {
+	if verticaltorusstackshape == nil {
+		return ""
+	}
 	return verticaltorusstackshape.Name
 }
 
 // for satisfaction of GongStruct interface
 func (verticaltorusstackshape *VerticalTorusStackShape) SetName(name string) {
 	verticaltorusstackshape.Name = name
+}
+
+// Stage puts voidlamps3dshape to the model stage
+func (voidlamps3dshape *VoidLamps3DShape) Stage(stage *Stage) *VoidLamps3DShape {
+	__gong__stage(stage.VoidLamps3DShapes, stage.VoidLamps3DShape_stagedOrder, stage.VoidLamps3DShape_orderStaged, &stage.VoidLamps3DShapeOrder, stage.VoidLamps3DShapes_mapString, voidlamps3dshape, voidlamps3dshape.Name)
+	return voidlamps3dshape
+}
+
+// StagePreserveOrder puts voidlamps3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.VoidLamps3DShapeOrder
+// - update stage.VoidLamps3DShapeOrder accordingly
+func (voidlamps3dshape *VoidLamps3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.VoidLamps3DShapes, stage.VoidLamps3DShape_stagedOrder, stage.VoidLamps3DShape_orderStaged, &stage.VoidLamps3DShapeOrder, stage.VoidLamps3DShapes_mapString, voidlamps3dshape, order, voidlamps3dshape.Name)
+}
+
+// Unstage removes voidlamps3dshape off the model stage
+func (voidlamps3dshape *VoidLamps3DShape) Unstage(stage *Stage) *VoidLamps3DShape {
+	__gong__unstage(stage.VoidLamps3DShapes, stage.VoidLamps3DShapes_mapString, voidlamps3dshape, voidlamps3dshape.Name)
+	return voidlamps3dshape
+}
+
+// UnstageVoid removes voidlamps3dshape off the model stage
+func (voidlamps3dshape *VoidLamps3DShape) UnstageVoid(stage *Stage) {
+	voidlamps3dshape.Unstage(stage)
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) StageVoid(stage *Stage) {
+	voidlamps3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (voidlamps3dshape *VoidLamps3DShape) GetName() (res string) {
+	if voidlamps3dshape == nil {
+		return ""
+	}
+	return voidlamps3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (voidlamps3dshape *VoidLamps3DShape) SetName(name string) {
+	voidlamps3dshape.Name = name
 }
 
 // Stage puts volumekey3dshape to the model stage
@@ -15194,6 +16777,9 @@ func (volumekey3dshape *VolumeKey3DShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (volumekey3dshape *VolumeKey3DShape) GetName() (res string) {
+	if volumekey3dshape == nil {
+		return ""
+	}
 	return volumekey3dshape.Name
 }
 
@@ -15202,7 +16788,11 @@ func (volumekey3dshape *VolumeKey3DShape) SetName(name string) {
 	volumekey3dshape.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.Angle0Shapes, &stage.Angle0Shapes_mapString, &stage.Angle0Shape_stagedOrder, &stage.Angle0ShapeOrder)
 
 	__gong__resetStageType(&stage.ArcNormalVectorShapes, &stage.ArcNormalVectorShapes_mapString, &stage.ArcNormalVectorShape_stagedOrder, &stage.ArcNormalVectorShapeOrder)
@@ -15529,25 +17119,56 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.VerticalTorusStackShapes, &stage.VerticalTorusStackShapes_mapString, &stage.VerticalTorusStackShape_stagedOrder, &stage.VerticalTorusStackShapeOrder)
 
+	__gong__resetStageType(&stage.VoidLamps3DShapes, &stage.VoidLamps3DShapes_mapString, &stage.VoidLamps3DShape_stagedOrder, &stage.VoidLamps3DShapeOrder)
+
 	__gong__resetStageType(&stage.VolumeKey3DShapes, &stage.VolumeKey3DShapes_mapString, &stage.VolumeKey3DShape_stagedOrder, &stage.VolumeKey3DShapeOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.ClockStage != nil {
-		stage.ClockStage.Reset()
+		if cs, ok := any(stage.ClockStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.ClockStage.Reset()
+		}
 	}
 	if stage.ClocklegacyStage != nil {
-		stage.ClocklegacyStage.Reset()
+		if cs, ok := any(stage.ClocklegacyStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.ClocklegacyStage.Reset()
+		}
 	}
 	if stage.LowtableStage != nil {
-		stage.LowtableStage.Reset()
+		if cs, ok := any(stage.LowtableStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.LowtableStage.Reset()
+		}
 	}
 	if stage.MirrorStage != nil {
-		stage.MirrorStage.Reset()
+		if cs, ok := any(stage.MirrorStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.MirrorStage.Reset()
+		}
 	}
 	if stage.MusicStage != nil {
-		stage.MusicStage.Reset()
+		if cs, ok := any(stage.MusicStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.MusicStage.Reset()
+		}
 	}
 	if stage.StoolStage != nil {
-		stage.StoolStage.Reset()
+		if cs, ok := any(stage.StoolStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.StoolStage.Reset()
+		}
 	}
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
@@ -16428,6 +18049,11 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *VerticalTorusStackShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *VoidLamps3DShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -17445,6 +19071,7 @@ func (TubeVase3DDiagram) GongGetAssociationName() any {
 			CarvedOutVaseTrapezeRingShape: &CarvedOutVaseTrapezeRingShape{Name: "CarvedOutVaseTrapezeRingShape"},
 			StackOfRotatedCarvedOutVaseTrapezeRingsShape: &StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: "StackOfRotatedCarvedOutVaseTrapezeRingsShape"},
 			VaseTrapezeBasePlateShape: &VaseTrapezeBasePlateShape{Name: "VaseTrapezeBasePlateShape"},
+			VoidLamps3DShape: &VoidLamps3DShape{Name: "VoidLamps3DShape"},
 	}
 }
 
@@ -17496,6 +19123,11 @@ func (VaseTrapezeRingShape) GongGetAssociationName() any {
 
 func (VerticalTorusStackShape) GongGetAssociationName() any {
 	return &VerticalTorusStackShape{
+	}
+}
+
+func (VoidLamps3DShape) GongGetAssociationName() any {
+	return &VoidLamps3DShape{
 	}
 }
 
@@ -19948,6 +21580,23 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "VoidLamps3DShape":
+			res := make(map[*VoidLamps3DShape][]*TubeVase3DDiagram)
+			for tubevase3ddiagram := range stage.TubeVase3DDiagrams {
+				if tubevase3ddiagram.VoidLamps3DShape != nil {
+					voidlamps3dshape_ := tubevase3ddiagram.VoidLamps3DShape
+					var tubevase3ddiagrams []*TubeVase3DDiagram
+					_, ok := res[voidlamps3dshape_]
+					if ok {
+						tubevase3ddiagrams = res[voidlamps3dshape_]
+					} else {
+						tubevase3ddiagrams = make([]*TubeVase3DDiagram, 0)
+					}
+					tubevase3ddiagrams = append(tubevase3ddiagrams, tubevase3ddiagram)
+					res[voidlamps3dshape_] = tubevase3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of TubeVaseAbstract
 	case TubeVaseAbstract:
@@ -20413,6 +22062,11 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 		}
 	// reverse maps of direct associations of VerticalTorusStackShape
 	case VerticalTorusStackShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of VoidLamps3DShape
+	case VoidLamps3DShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -21742,6 +23396,11 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		switch fieldname {
 		// insertion point for per direct association field
 		}
+	// reverse maps of direct associations of VoidLamps3DShape
+	case VoidLamps3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of VolumeKey3DShape
 	case VolumeKey3DShape:
 		switch fieldname {
@@ -22855,6 +24514,11 @@ func (*VaseTrapezeRingShape) GongGetReverseFields() []GongReverseField {
 }
 
 func (*VerticalTorusStackShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
+func (*VoidLamps3DShape) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 	}
 }
@@ -27905,6 +29569,10 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldHeaders() (res []GongFie
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "IsHiddenVoidLamps3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "AmbientLightLevel",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -28048,6 +29716,11 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldHeaders() (res []GongFie
 			Name:                 "VaseTrapezeBasePlateShape",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "VaseTrapezeBasePlateShape",
+		},
+		{
+			Name:                 "VoidLamps3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "VoidLamps3DShape",
 		},
 		{
 			Name:               "IsChecked",
@@ -28199,6 +29872,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 		{
 			Name:               "ColorCombination",
 			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
+			Name:               "VoidLampIntensity",
+			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
 			Name:               "RelativeTrajectoryOffsetX",
@@ -28564,6 +30241,17 @@ func (vasetrapezeringshape *VaseTrapezeRingShape) GongGetFieldHeaders() (res []G
 }
 
 func (verticaltorusstackshape *VerticalTorusStackShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
 	// insertion point for list of field headers
 	res = []GongFieldHeader{
 		{
@@ -33708,6 +35396,10 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldValue(fieldName string, 
 		res.valueString = fmt.Sprintf("%t", tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape)
 		res.valueBool = tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsHiddenVoidLamps3DShape":
+		res.valueString = fmt.Sprintf("%t", tubevase3ddiagram.IsHiddenVoidLamps3DShape)
+		res.valueBool = tubevase3ddiagram.IsHiddenVoidLamps3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "AmbientLightLevel":
 		res.valueString = fmt.Sprintf("%f", tubevase3ddiagram.AmbientLightLevel)
 		res.valueFloat = tubevase3ddiagram.AmbientLightLevel
@@ -33875,6 +35567,12 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldValue(fieldName string, 
 			res.valueString = tubevase3ddiagram.VaseTrapezeBasePlateShape.Name
 			res.ids = tubevase3ddiagram.VaseTrapezeBasePlateShape.GongGetUUID(stage)
 		}
+	case "VoidLamps3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if tubevase3ddiagram.VoidLamps3DShape != nil {
+			res.valueString = tubevase3ddiagram.VoidLamps3DShape.Name
+			res.ids = tubevase3ddiagram.VoidLamps3DShape.GongGetUUID(stage)
+		}
 	case "IsChecked":
 		res.valueString = fmt.Sprintf("%t", tubevase3ddiagram.IsChecked)
 		res.valueBool = tubevase3ddiagram.IsChecked
@@ -34022,6 +35720,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%d", tubevaseabstract.ColorCombination)
 		res.valueInt = tubevaseabstract.ColorCombination
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "VoidLampIntensity":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.VoidLampIntensity)
+		res.valueFloat = tubevaseabstract.VoidLampIntensity
+		res.GongFieldValueType = GongFieldValueTypeFloat
 	case "RelativeTrajectoryOffsetX":
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeTrajectoryOffsetX)
 		res.valueFloat = tubevaseabstract.RelativeTrajectoryOffsetX
@@ -34408,6 +36110,15 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongGetFieldValue(fieldN
 	// string value of fields
 	case "Name":
 		res.valueString = verticaltorusstackshape.Name
+	}
+	return
+}
+
+func (voidlamps3dshape *VoidLamps3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = voidlamps3dshape.Name
 	}
 	return
 }
@@ -35083,6 +36794,10 @@ func (verticaltorusstackshape *VerticalTorusStackShape) GongGetGongstructName() 
 	return "VerticalTorusStackShape"
 }
 
+func (voidlamps3dshape *VoidLamps3DShape) GongGetGongstructName() string {
+	return "VoidLamps3DShape"
+}
+
 func (volumekey3dshape *VolumeKey3DShape) GongGetGongstructName() string {
 	return "VolumeKey3DShape"
 }
@@ -35423,6 +37138,8 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.VaseTrapezeRingShapes, &stage.VaseTrapezeRingShapes_mapString)
 
 	__gong__rebuildMapString(stage.VerticalTorusStackShapes, &stage.VerticalTorusStackShapes_mapString)
+
+	__gong__rebuildMapString(stage.VoidLamps3DShapes, &stage.VoidLamps3DShapes_mapString)
 
 	__gong__rebuildMapString(stage.VolumeKey3DShapes, &stage.VolumeKey3DShapes_mapString)
 

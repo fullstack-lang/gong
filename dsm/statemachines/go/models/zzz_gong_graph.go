@@ -2381,3 +2381,287 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *Action:
+		if inst != nil {
+			return stage.Actions_reference[inst]
+		}
+	case *Activities:
+		if inst != nil {
+			return stage.Activitiess_reference[inst]
+		}
+	case *Diagram:
+		if inst != nil {
+			return stage.Diagrams_reference[inst]
+		}
+	case *Guard:
+		if inst != nil {
+			return stage.Guards_reference[inst]
+		}
+	case *Kill:
+		if inst != nil {
+			return stage.Kills_reference[inst]
+		}
+	case *Library:
+		if inst != nil {
+			return stage.Librarys_reference[inst]
+		}
+	case *Message:
+		if inst != nil {
+			return stage.Messages_reference[inst]
+		}
+	case *MessageType:
+		if inst != nil {
+			return stage.MessageTypes_reference[inst]
+		}
+	case *Note:
+		if inst != nil {
+			return stage.Notes_reference[inst]
+		}
+	case *NoteShape:
+		if inst != nil {
+			return stage.NoteShapes_reference[inst]
+		}
+	case *NoteStateShape:
+		if inst != nil {
+			return stage.NoteStateShapes_reference[inst]
+		}
+	case *Object:
+		if inst != nil {
+			return stage.Objects_reference[inst]
+		}
+	case *Role:
+		if inst != nil {
+			return stage.Roles_reference[inst]
+		}
+	case *State:
+		if inst != nil {
+			return stage.States_reference[inst]
+		}
+	case *StateMachine:
+		if inst != nil {
+			return stage.StateMachines_reference[inst]
+		}
+	case *StateShape:
+		if inst != nil {
+			return stage.StateShapes_reference[inst]
+		}
+	case *Transition:
+		if inst != nil {
+			return stage.Transitions_reference[inst]
+		}
+	case *Transition_Shape:
+		if inst != nil {
+			return stage.Transition_Shapes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *Action:
+		if ref != nil {
+			if inst, ok := stage.Actions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Activities:
+		if ref != nil {
+			if inst, ok := stage.Activitiess_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Diagram:
+		if ref != nil {
+			if inst, ok := stage.Diagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Guard:
+		if ref != nil {
+			if inst, ok := stage.Guards_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Kill:
+		if ref != nil {
+			if inst, ok := stage.Kills_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Library:
+		if ref != nil {
+			if inst, ok := stage.Librarys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Message:
+		if ref != nil {
+			if inst, ok := stage.Messages_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MessageType:
+		if ref != nil {
+			if inst, ok := stage.MessageTypes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Note:
+		if ref != nil {
+			if inst, ok := stage.Notes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteShape:
+		if ref != nil {
+			if inst, ok := stage.NoteShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteStateShape:
+		if ref != nil {
+			if inst, ok := stage.NoteStateShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Object:
+		if ref != nil {
+			if inst, ok := stage.Objects_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Role:
+		if ref != nil {
+			if inst, ok := stage.Roles_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *State:
+		if ref != nil {
+			if inst, ok := stage.States_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StateMachine:
+		if ref != nil {
+			if inst, ok := stage.StateMachines_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StateShape:
+		if ref != nil {
+			if inst, ok := stage.StateShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Transition:
+		if ref != nil {
+			if inst, ok := stage.Transitions_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Transition_Shape:
+		if ref != nil {
+			if inst, ok := stage.Transition_Shapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

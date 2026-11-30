@@ -131,13 +131,13 @@ func (probe *Probe) ux_table() {
 func (probe *Probe) UpdateAndCommitNotificationTable() {
 	probe.notificationTableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = TableName
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
-	table.HasCheckableRows = false
-	table.HasSaveButton = false
+	tbl := new(table_models.Table)
+	tbl.Name = TableName
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+	tbl.HasCheckableRows = false
+	tbl.HasSaveButton = false
 
 	notificationsResetButton := &table_models.Button{
 		Name:            "NotificationsResetButton",
@@ -149,7 +149,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.ResetNotifications()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsResetButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsResetButton)
 
 	notificationsDownloadCSVButton := &table_models.Button{
 		Name:            "NotificationsDownloadCSVButton",
@@ -161,15 +161,15 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 			probe.DownloadNotificationsCSV()
 		},
 	}
-	table.Buttons = append(table.Buttons, notificationsDownloadCSVButton)
+	tbl.Buttons = append(tbl.Buttons, notificationsDownloadCSVButton)
 
 	column := new(table_models.DisplayedColumn)
 	column.Name = "Date"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	column = new(table_models.DisplayedColumn)
 	column.Name = "Message"
-	table.DisplayedColumns = append(table.DisplayedColumns, column)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, column)
 
 	sort.Slice(probe.notification, func(i, j int) bool {
 		return probe.notification[i].Date.After(probe.notification[j].Date)
@@ -177,7 +177,7 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 
 	for _, notification := range probe.notification {
 		row := new(table_models.Row)
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 
 		{
 			cell := new(table_models.Cell)
@@ -196,36 +196,36 @@ func (probe *Probe) UpdateAndCommitNotificationTable() {
 		}
 	}
 
-	probe.notificationTableStage.StageBranch(table)
+	probe.notificationTableStage.StageBranch(tbl)
 	probe.notificationTableStage.Commit()
 }
 
 func updateStageSetTable_Angle0Shape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Angle0Shape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Angle0Shape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> Angle0Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Angle0Shape]()
@@ -289,39 +289,39 @@ func updateStageSetTable_Angle0Shape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_BottomCurvePlane1Shape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.BottomCurvePlane1Shape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.BottomCurvePlane1Shape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> BottomCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.BottomCurvePlane1Shape]()
@@ -385,39 +385,39 @@ func updateStageSetTable_BottomCurvePlane1Shape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_BottomCurvePlane2Shape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.BottomCurvePlane2Shape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.BottomCurvePlane2Shape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> BottomCurvePlane2Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.BottomCurvePlane2Shape]()
@@ -481,39 +481,39 @@ func updateStageSetTable_BottomCurvePlane2Shape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_CarvedOutBottomCurvePlane1Shape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.CarvedOutBottomCurvePlane1Shape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.CarvedOutBottomCurvePlane1Shape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> CarvedOutBottomCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.CarvedOutBottomCurvePlane1Shape]()
@@ -577,39 +577,39 @@ func updateStageSetTable_CarvedOutBottomCurvePlane1Shape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_CarvedOutTopCurvePlane1Shape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.CarvedOutTopCurvePlane1Shape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.CarvedOutTopCurvePlane1Shape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> CarvedOutTopCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.CarvedOutTopCurvePlane1Shape]()
@@ -673,39 +673,39 @@ func updateStageSetTable_CarvedOutTopCurvePlane1Shape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_CarvedOutVaseTrapezeRingShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.CarvedOutVaseTrapezeRingShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.CarvedOutVaseTrapezeRingShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> CarvedOutVaseTrapezeRingShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.CarvedOutVaseTrapezeRingShape]()
@@ -769,39 +769,39 @@ func updateStageSetTable_CarvedOutVaseTrapezeRingShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Circumference3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Circumference3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Circumference3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> Circumference3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Circumference3DShape]()
@@ -865,64 +865,64 @@ func updateStageSetTable_Circumference3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Clock2DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Clock2DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Clock2DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Zoom"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenAxesShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Clock2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Clock2DDiagram]()
@@ -1019,99 +1019,79 @@ func updateStageSetTable_Clock2DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Clock3DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Clock3DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Clock3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenClockOuterDisc3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ClockOuterDisc3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenClockHoursDisc3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ClockHoursDisc3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenClockMinutesDisc3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ClockMinutesDisc3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Clock3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Clock3DDiagram]()
@@ -1169,28 +1149,8 @@ func updateStageSetTable_Clock3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "ClockOuterDisc3DShape"}
-			val := ""
-			if structInstance.ClockOuterDisc3DShape != nil {
-				val = structInstance.ClockOuterDisc3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenClockHoursDisc3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenClockHoursDisc3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "ClockHoursDisc3DShape"}
-			val := ""
-			if structInstance.ClockHoursDisc3DShape != nil {
-				val = structInstance.ClockHoursDisc3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -1201,28 +1161,8 @@ func updateStageSetTable_Clock3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "ClockMinutesDisc3DShape"}
-			val := ""
-			if structInstance.ClockMinutesDisc3DShape != nil {
-				val = structInstance.ClockMinutesDisc3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
-			val := ""
-			if structInstance.TiledFloor3DShape != nil {
-				val = structInstance.TiledFloor3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -1270,99 +1210,84 @@ func updateStageSetTable_Clock3DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ClockLegacy3DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ClockLegacy3DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ClockLegacy3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenClockTopCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ClockTopCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTorus3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "Torus3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> ClockLegacy3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ClockLegacy3DDiagram]()
@@ -1420,28 +1345,8 @@ func updateStageSetTable_ClockLegacy3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "ClockTopCurveShape"}
-			val := ""
-			if structInstance.ClockTopCurveShape != nil {
-				val = structInstance.ClockTopCurveShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenTorus3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTorus3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "Torus3DShape"}
-			val := ""
-			if structInstance.Torus3DShape != nil {
-				val = structInstance.Torus3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -1464,16 +1369,6 @@ func updateStageSetTable_ClockLegacy3DDiagram_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
-			val := ""
-			if structInstance.TiledFloor3DShape != nil {
-				val = structInstance.TiledFloor3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -1521,39 +1416,39 @@ func updateStageSetTable_ClockLegacy3DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_CutLine3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.CutLine3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.CutLine3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> CutLine3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.CutLine3DShape]()
@@ -1617,39 +1512,39 @@ func updateStageSetTable_CutLine3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Leaves3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Leaves3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Leaves3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> Leaves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Leaves3DShape]()
@@ -1713,74 +1608,74 @@ func updateStageSetTable_Leaves3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Library_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Library"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Library"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Plants"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SubLibraries"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NbPixPerCharacter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LogoSVGFile"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsRootLibrary"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Library) -> SubLibraries"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Library]()
@@ -1901,89 +1796,74 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Mirror3DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Mirror3DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Mirror3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenMirrorCore3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "MirrorCore3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenMirrorPetals3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "MirrorPetals3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Mirror3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Mirror3DDiagram]()
@@ -2041,44 +1921,14 @@ func updateStageSetTable_Mirror3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "MirrorCore3DShape"}
-			val := ""
-			if structInstance.MirrorCore3DShape != nil {
-				val = structInstance.MirrorCore3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenMirrorPetals3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenMirrorPetals3DShape}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "MirrorPetals3DShape"}
-			val := ""
-			if structInstance.MirrorPetals3DShape != nil {
-				val = structInstance.MirrorPetals3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
-			val := ""
-			if structInstance.TiledFloor3DShape != nil {
-				val = structInstance.TiledFloor3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -2126,39 +1976,39 @@ func updateStageSetTable_Mirror3DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_OriginalPoints3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.OriginalPoints3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.OriginalPoints3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> OriginalPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.OriginalPoints3DShape]()
@@ -2222,39 +2072,39 @@ func updateStageSetTable_OriginalPoints3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ParastichyMCurves3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ParastichyMCurves3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ParastichyMCurves3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> ParastichyMCurves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ParastichyMCurves3DShape]()
@@ -2318,39 +2168,39 @@ func updateStageSetTable_ParastichyMCurves3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ParastichyNCurves3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.ParastichyNCurves3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ParastichyNCurves3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> ParastichyNCurves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ParastichyNCurves3DShape]()
@@ -2414,179 +2264,179 @@ func updateStageSetTable_ParastichyNCurves3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Plant2DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Plant2DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Plant2DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OriginX"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OriginY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Zoom"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsRhombusNodesExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsArcNodesExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenAxesShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenReferenceRhombus"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPlantCircumferenceShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenGridPathShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRhombusGridShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenExplanationTextShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedReferenceRhombus"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedPlantCircumferenceShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedGridPathShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedRhombusGridShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenGrowthPathRhombusGridShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenGrowthVectorShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPerpendicularVectorGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenBaseVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenArcNormalVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStartArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenMidArcVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEndArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfGrowthCurve2DByGrowthVector"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Plant2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Plant2DDiagram]()
@@ -2821,129 +2671,124 @@ func updateStageSetTable_Plant2DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Plant3DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Plant3DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Plant3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStemCylinder3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "StemCylinder3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenParastichyNCurves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ParastichyNCurves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenParastichyMCurves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ParastichyMCurves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenCutLine3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CutLine3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenCircumference3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Circumference3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenLeaves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Leaves3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Plant3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Plant3DDiagram]()
@@ -3081,16 +2926,6 @@ func updateStageSetTable_Plant3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
-			val := ""
-			if structInstance.TiledFloor3DShape != nil {
-				val = structInstance.TiledFloor3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenLeaves3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenLeaves3DShape}
 			row.Cells = append(row.Cells, cell)
@@ -3150,289 +2985,234 @@ func updateStageSetTable_Plant3DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.PlantAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.PlantAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "N"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "M"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "StackHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RhombusInsideAngle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RhombusSideLength"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "PlantType"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TubeVaseAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "StoolAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ClockLegacyAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ClockAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MirrorAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TableAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MusicAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CurrentView"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsSelected"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsPlant2DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Plant2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsPlant3DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Plant3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsVase2DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Vase2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsTubeVase3DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TubeVase3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsStool2DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stool2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsStool3DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Stool3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsClockLegacy3DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ClockLegacy3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsClock2DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Clock2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsClock3DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Clock3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsMirror3DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Mirror3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsTable3DDiagramsNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Table3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "AxesShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "RhombusStuff"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "GrowthVectorShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PerpendicularVectorGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "BaseVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ArcNormalVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StartArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "MidArcVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "EndArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "GrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StackOfGrowthCurve2DByGrowthVector"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Library) -> Plants"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]()
@@ -3812,116 +3592,6 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "AxesShape"}
-			val := ""
-			if structInstance.AxesShape != nil {
-				val = structInstance.AxesShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "RhombusStuff"}
-			val := ""
-			if structInstance.RhombusStuff != nil {
-				val = structInstance.RhombusStuff.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "GrowthVectorShape"}
-			val := ""
-			if structInstance.GrowthVectorShape != nil {
-				val = structInstance.GrowthVectorShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "PerpendicularVectorGrid"}
-			val := ""
-			if structInstance.PerpendicularVectorGrid != nil {
-				val = structInstance.PerpendicularVectorGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "BaseVectorShapeGrid"}
-			val := ""
-			if structInstance.BaseVectorShapeGrid != nil {
-				val = structInstance.BaseVectorShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "ArcNormalVectorShapeGrid"}
-			val := ""
-			if structInstance.ArcNormalVectorShapeGrid != nil {
-				val = structInstance.ArcNormalVectorShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StartArcShapeGrid"}
-			val := ""
-			if structInstance.StartArcShapeGrid != nil {
-				val = structInstance.StartArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "MidArcVectorShapeGrid"}
-			val := ""
-			if structInstance.MidArcVectorShapeGrid != nil {
-				val = structInstance.MidArcVectorShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "EndArcShapeGrid"}
-			val := ""
-			if structInstance.EndArcShapeGrid != nil {
-				val = structInstance.EndArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "GrowthCurve2D"}
-			val := ""
-			if structInstance.GrowthCurve2D != nil {
-				val = structInstance.GrowthCurve2D.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StackOfGrowthCurve2DByGrowthVector"}
-			val := ""
-			if structInstance.StackOfGrowthCurve2DByGrowthVector != nil {
-				val = structInstance.StackOfGrowthCurve2DByGrowthVector.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "(models.Library) -> Plants"}
 			var refNames []string
 			for src := range probe.stageOfInterest.Librarys {
@@ -3937,104 +3607,104 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Rendered3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Rendered3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Rendered3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ViewX"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ViewY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ViewZ"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TargetX"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TargetY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TargetZ"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Fov"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Clock3DDiagram) -> Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ClockLegacy3DDiagram) -> Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Mirror3DDiagram) -> Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Stool3DDiagram) -> Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Table3DDiagram) -> Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Rendered3DShape]()
@@ -4218,49 +3888,49 @@ func updateStageSetTable_Rendered3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_SampledPoints3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.SampledPoints3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.SampledPoints3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ClockLegacy3DDiagram) -> SampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Stool3DDiagram) -> SampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> SampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.SampledPoints3DShape]()
@@ -4350,39 +4020,39 @@ func updateStageSetTable_SampledPoints3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.StackOfRotatedCarvedOutVaseTrapezeRingsShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.StackOfRotatedCarvedOutVaseTrapezeRingsShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> StackOfRotatedCarvedOutVaseTrapezeRingsShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.StackOfRotatedCarvedOutVaseTrapezeRingsShape]()
@@ -4446,44 +4116,44 @@ func updateStageSetTable_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(prob
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_StemCylinder3DShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.StemCylinder3DShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.StemCylinder3DShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transparency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> StemCylinder3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.StemCylinder3DShape]()
@@ -4553,64 +4223,64 @@ func updateStageSetTable_StemCylinder3DShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Stool2DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Stool2DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Stool2DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Zoom"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenAxesShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Stool2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Stool2DDiagram]()
@@ -4707,239 +4377,154 @@ func updateStageSetTable_Stool2DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Stool3DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Stool3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenSeatTopCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "SeatTopCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedSeatTopCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "RotatedSeatTopCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenSeatBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "SeatBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedSeatBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "RotatedSeatBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTorus3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "Torus3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedTorusShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "RotatedTorusShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "RotatedSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEyeSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "EyeSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEyeCornersSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "EyeCornersSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEye3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "Eye3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEyeSeatBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "EyeSeatBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEyeStoolBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "EyeStoolBottomCurveShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenSeat3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "Seat3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEyeVolume3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "EyeVolume3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenSeatAndLegs3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "SeatAndLegs3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenRotatedSeatAndLegs3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "RotatedSeatAndLegs3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Stool3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Stool3DDiagram]()
@@ -4997,28 +4582,8 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "SeatTopCurveShape"}
-			val := ""
-			if structInstance.SeatTopCurveShape != nil {
-				val = structInstance.SeatTopCurveShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenRotatedSeatTopCurveShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenRotatedSeatTopCurveShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "RotatedSeatTopCurveShape"}
-			val := ""
-			if structInstance.RotatedSeatTopCurveShape != nil {
-				val = structInstance.RotatedSeatTopCurveShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5029,28 +4594,8 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "SeatBottomCurveShape"}
-			val := ""
-			if structInstance.SeatBottomCurveShape != nil {
-				val = structInstance.SeatBottomCurveShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenRotatedSeatBottomCurveShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenRotatedSeatBottomCurveShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "RotatedSeatBottomCurveShape"}
-			val := ""
-			if structInstance.RotatedSeatBottomCurveShape != nil {
-				val = structInstance.RotatedSeatBottomCurveShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5061,28 +4606,8 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "Torus3DShape"}
-			val := ""
-			if structInstance.Torus3DShape != nil {
-				val = structInstance.Torus3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenRotatedTorusShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenRotatedTorusShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "RotatedTorusShape"}
-			val := ""
-			if structInstance.RotatedTorusShape != nil {
-				val = structInstance.RotatedTorusShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5109,28 +4634,8 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "RotatedSampledPoints3DShape"}
-			val := ""
-			if structInstance.RotatedSampledPoints3DShape != nil {
-				val = structInstance.RotatedSampledPoints3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenEyeSampledPoints3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenEyeSampledPoints3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "EyeSampledPoints3DShape"}
-			val := ""
-			if structInstance.EyeSampledPoints3DShape != nil {
-				val = structInstance.EyeSampledPoints3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5141,28 +4646,8 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "EyeCornersSampledPoints3DShape"}
-			val := ""
-			if structInstance.EyeCornersSampledPoints3DShape != nil {
-				val = structInstance.EyeCornersSampledPoints3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenEye3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenEye3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "Eye3DShape"}
-			val := ""
-			if structInstance.Eye3DShape != nil {
-				val = structInstance.Eye3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5173,28 +4658,8 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "EyeSeatBottomCurveShape"}
-			val := ""
-			if structInstance.EyeSeatBottomCurveShape != nil {
-				val = structInstance.EyeSeatBottomCurveShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenEyeStoolBottomCurveShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenEyeStoolBottomCurveShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "EyeStoolBottomCurveShape"}
-			val := ""
-			if structInstance.EyeStoolBottomCurveShape != nil {
-				val = structInstance.EyeStoolBottomCurveShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5205,28 +4670,8 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "Seat3DShape"}
-			val := ""
-			if structInstance.Seat3DShape != nil {
-				val = structInstance.Seat3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenEyeVolume3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenEyeVolume3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "EyeVolume3DShape"}
-			val := ""
-			if structInstance.EyeVolume3DShape != nil {
-				val = structInstance.EyeVolume3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5237,44 +4682,14 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "SeatAndLegs3DShape"}
-			val := ""
-			if structInstance.SeatAndLegs3DShape != nil {
-				val = structInstance.SeatAndLegs3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenRotatedSeatAndLegs3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenRotatedSeatAndLegs3DShape}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "RotatedSeatAndLegs3DShape"}
-			val := ""
-			if structInstance.RotatedSeatAndLegs3DShape != nil {
-				val = structInstance.RotatedSeatAndLegs3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
-			val := ""
-			if structInstance.TiledFloor3DShape != nil {
-				val = structInstance.TiledFloor3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5322,99 +4737,79 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Table3DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Table3DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Table3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTableInner3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TableInner3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTableExtensions3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TableExtensions3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTableLegs3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TableLegs3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Table3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Table3DDiagram]()
@@ -5472,28 +4867,8 @@ func updateStageSetTable_Table3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "TableInner3DShape"}
-			val := ""
-			if structInstance.TableInner3DShape != nil {
-				val = structInstance.TableInner3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenTableExtensions3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTableExtensions3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TableExtensions3DShape"}
-			val := ""
-			if structInstance.TableExtensions3DShape != nil {
-				val = structInstance.TableExtensions3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5504,28 +4879,8 @@ func updateStageSetTable_Table3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "TableLegs3DShape"}
-			val := ""
-			if structInstance.TableLegs3DShape != nil {
-				val = structInstance.TableLegs3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
-			val := ""
-			if structInstance.TiledFloor3DShape != nil {
-				val = structInstance.TiledFloor3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5573,39 +4928,39 @@ func updateStageSetTable_Table3DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_TopCurvePlane1Shape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.TopCurvePlane1Shape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.TopCurvePlane1Shape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> TopCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.TopCurvePlane1Shape]()
@@ -5669,39 +5024,39 @@ func updateStageSetTable_TopCurvePlane1Shape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_TopCurvePlane2Shape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.TopCurvePlane2Shape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.TopCurvePlane2Shape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> TopCurvePlane2Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.TopCurvePlane2Shape]()
@@ -5765,324 +5120,279 @@ func updateStageSetTable_TopCurvePlane2Shape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_TubeVase3DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.TubeVase3DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.TubeVase3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfPartiallyRotatedGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTorusStackShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenVerticalTorusStackShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPartiallyRotatedTorusShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfPartiallyRotatedTorusShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPointsAndLines3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenKeyHole3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenKey3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenVolumeKey3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTorusEdge3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenSampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenOriginalPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenAngle0Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenBottomCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopCurvePlane2Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenBottomCurvePlane2Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenCarvedOutTopCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenCarvedOutBottomCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenVaseTrapezeRingShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenCarvedOutVaseTrapezeRingShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenVaseTrapezeBasePlateShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenVoidLamps3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "AmbientLightLevel"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsCutoffEnabled"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsCutoffHelperVisible"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsCutoffFlipped"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CutoffAxis"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CutoffOffset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Rendered3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TorusStackShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "VerticalTorusStackShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PartiallyRotatedTorusShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StackOfPartiallyRotatedTorusShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PointsAndLines3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SampledPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OriginalPoints3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Angle0Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "KeyHole3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "Key3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "VolumeKey3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TorusEdge3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TiledFloor3DShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TopCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BottomCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TopCurvePlane2Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BottomCurvePlane2Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CarvedOutTopCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CarvedOutBottomCurvePlane1Shape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "VaseTrapezeRingShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CarvedOutVaseTrapezeRingShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "StackOfRotatedCarvedOutVaseTrapezeRingsShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "VaseTrapezeBasePlateShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> TubeVase3DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.TubeVase3DDiagram]()
@@ -6278,6 +5588,12 @@ func updateStageSetTable_TubeVase3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsHiddenVoidLamps3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenVoidLamps3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "AmbientLightLevel"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.AmbientLightLevel)}
 			row.Cells = append(row.Cells, cell)
@@ -6324,56 +5640,6 @@ func updateStageSetTable_TubeVase3DDiagram_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "TorusStackShape"}
-			val := ""
-			if structInstance.TorusStackShape != nil {
-				val = structInstance.TorusStackShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "VerticalTorusStackShape"}
-			val := ""
-			if structInstance.VerticalTorusStackShape != nil {
-				val = structInstance.VerticalTorusStackShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "PartiallyRotatedTorusShape"}
-			val := ""
-			if structInstance.PartiallyRotatedTorusShape != nil {
-				val = structInstance.PartiallyRotatedTorusShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StackOfPartiallyRotatedTorusShape"}
-			val := ""
-			if structInstance.StackOfPartiallyRotatedTorusShape != nil {
-				val = structInstance.StackOfPartiallyRotatedTorusShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "PointsAndLines3DShape"}
-			val := ""
-			if structInstance.PointsAndLines3DShape != nil {
-				val = structInstance.PointsAndLines3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "SampledPoints3DShape"}
 			val := ""
 			if structInstance.SampledPoints3DShape != nil {
@@ -6398,56 +5664,6 @@ func updateStageSetTable_TubeVase3DDiagram_Stage(probe *Probe) {
 			val := ""
 			if structInstance.Angle0Shape != nil {
 				val = structInstance.Angle0Shape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "KeyHole3DShape"}
-			val := ""
-			if structInstance.KeyHole3DShape != nil {
-				val = structInstance.KeyHole3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "Key3DShape"}
-			val := ""
-			if structInstance.Key3DShape != nil {
-				val = structInstance.Key3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "VolumeKey3DShape"}
-			val := ""
-			if structInstance.VolumeKey3DShape != nil {
-				val = structInstance.VolumeKey3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TorusEdge3DShape"}
-			val := ""
-			if structInstance.TorusEdge3DShape != nil {
-				val = structInstance.TorusEdge3DShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TiledFloor3DShape"}
-			val := ""
-			if structInstance.TiledFloor3DShape != nil {
-				val = structInstance.TiledFloor3DShape.GetName()
 			}
 			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
@@ -6587,384 +5803,259 @@ func updateStageSetTable_TubeVase3DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.TubeVaseAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.TubeVaseAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Z_Ribbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RibbonVerticalScale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TopPlaneHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BottomPlaneHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BaseRingBottomPlaneHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ProjectionAngle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BasePlateHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "CarvedOutTopRingsParameter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BulbousStartTangentMagnitude"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BulbousEndAngle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BulbousEndTangentMagnitude"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasConstantThickness"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasRingBottom"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasCurvedWall"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "WallCurvature"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasLip"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LipHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LipWidth"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasFillLevelLine"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasDrainageHole"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DrainageHoleRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasFootRim"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "FootRimHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "FootRimWidth"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeVerticalThickness"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeRadialThickness"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeCuttedStackFloorHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeRotatedTorusSeparation"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RotationRatio"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RadialRepetitions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transparency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ColorCombination"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "VoidLampIntensity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeTrajectoryOffsetX"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeTrajectoryOffsetY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NbStepP1P2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ChosenStep"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeHorizontalRingsHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OffsetKeyX"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OffsetKeyY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HeightKey"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "WidthKey"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeKeySize"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MovieNbFrames"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PerpendicularVectorGridHalfway"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopStartArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopEndArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ShiftedBottomTopStartArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopMidArcVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StartHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopStartHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "EndHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopEndHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StackOfRotatedGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopStackOfRotatedGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StackOfGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "TopStackOfGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StackOfGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "StackOfRotatedGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "GrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ShiftedRightGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ShiftedLeftGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PartiallyGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ShiftedLeftPartiallyGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PartiallyGrowthCurve2DTrajectory"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PartiallyGrowthCurve2DTrajectoryP1P2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "PxShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "ChosenP1P2PairShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
-		col.Name = "KeyHoleShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> TubeVaseAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.TubeVaseAbstract]()
@@ -7208,6 +6299,12 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "VoidLampIntensity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.VoidLampIntensity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "RelativeTrajectoryOffsetX"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeTrajectoryOffsetX)}
 			row.Cells = append(row.Cells, cell)
@@ -7274,266 +6371,6 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "PerpendicularVectorGridHalfway"}
-			val := ""
-			if structInstance.PerpendicularVectorGridHalfway != nil {
-				val = structInstance.PerpendicularVectorGridHalfway.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopStartArcShapeGrid"}
-			val := ""
-			if structInstance.TopStartArcShapeGrid != nil {
-				val = structInstance.TopStartArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopEndArcShapeGrid"}
-			val := ""
-			if structInstance.TopEndArcShapeGrid != nil {
-				val = structInstance.TopEndArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "ShiftedBottomTopStartArcShapeGrid"}
-			val := ""
-			if structInstance.ShiftedBottomTopStartArcShapeGrid != nil {
-				val = structInstance.ShiftedBottomTopStartArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopMidArcVectorShapeGrid"}
-			val := ""
-			if structInstance.TopMidArcVectorShapeGrid != nil {
-				val = structInstance.TopMidArcVectorShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StartHalfwayArcShapeGrid"}
-			val := ""
-			if structInstance.StartHalfwayArcShapeGrid != nil {
-				val = structInstance.StartHalfwayArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopStartHalfwayArcShapeGrid"}
-			val := ""
-			if structInstance.TopStartHalfwayArcShapeGrid != nil {
-				val = structInstance.TopStartHalfwayArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "EndHalfwayArcShapeGrid"}
-			val := ""
-			if structInstance.EndHalfwayArcShapeGrid != nil {
-				val = structInstance.EndHalfwayArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopEndHalfwayArcShapeGrid"}
-			val := ""
-			if structInstance.TopEndHalfwayArcShapeGrid != nil {
-				val = structInstance.TopEndHalfwayArcShapeGrid.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StackOfRotatedGrowthCurve2D"}
-			val := ""
-			if structInstance.StackOfRotatedGrowthCurve2D != nil {
-				val = structInstance.StackOfRotatedGrowthCurve2D.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopStackOfRotatedGrowthCurve2D"}
-			val := ""
-			if structInstance.TopStackOfRotatedGrowthCurve2D != nil {
-				val = structInstance.TopStackOfRotatedGrowthCurve2D.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopGrowthCurve2D"}
-			val := ""
-			if structInstance.TopGrowthCurve2D != nil {
-				val = structInstance.TopGrowthCurve2D.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StackOfGrowthCurve2D"}
-			val := ""
-			if structInstance.StackOfGrowthCurve2D != nil {
-				val = structInstance.StackOfGrowthCurve2D.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "TopStackOfGrowthCurve2D"}
-			val := ""
-			if structInstance.TopStackOfGrowthCurve2D != nil {
-				val = structInstance.TopStackOfGrowthCurve2D.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StackOfGrowthCurve2DRibbon"}
-			val := ""
-			if structInstance.StackOfGrowthCurve2DRibbon != nil {
-				val = structInstance.StackOfGrowthCurve2DRibbon.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "StackOfRotatedGrowthCurve2DRibbon"}
-			val := ""
-			if structInstance.StackOfRotatedGrowthCurve2DRibbon != nil {
-				val = structInstance.StackOfRotatedGrowthCurve2DRibbon.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "GrowthCurve2DRibbon"}
-			val := ""
-			if structInstance.GrowthCurve2DRibbon != nil {
-				val = structInstance.GrowthCurve2DRibbon.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "ShiftedRightGrowthCurve2DRibbon"}
-			val := ""
-			if structInstance.ShiftedRightGrowthCurve2DRibbon != nil {
-				val = structInstance.ShiftedRightGrowthCurve2DRibbon.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "ShiftedLeftGrowthCurve2DRibbon"}
-			val := ""
-			if structInstance.ShiftedLeftGrowthCurve2DRibbon != nil {
-				val = structInstance.ShiftedLeftGrowthCurve2DRibbon.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "PartiallyGrowthCurve2DRibbon"}
-			val := ""
-			if structInstance.PartiallyGrowthCurve2DRibbon != nil {
-				val = structInstance.PartiallyGrowthCurve2DRibbon.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "ShiftedLeftPartiallyGrowthCurve2DRibbon"}
-			val := ""
-			if structInstance.ShiftedLeftPartiallyGrowthCurve2DRibbon != nil {
-				val = structInstance.ShiftedLeftPartiallyGrowthCurve2DRibbon.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "PartiallyGrowthCurve2DTrajectory"}
-			val := ""
-			if structInstance.PartiallyGrowthCurve2DTrajectory != nil {
-				val = structInstance.PartiallyGrowthCurve2DTrajectory.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "PartiallyGrowthCurve2DTrajectoryP1P2"}
-			val := ""
-			if structInstance.PartiallyGrowthCurve2DTrajectoryP1P2 != nil {
-				val = structInstance.PartiallyGrowthCurve2DTrajectoryP1P2.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "PxShape"}
-			val := ""
-			if structInstance.PxShape != nil {
-				val = structInstance.PxShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "ChosenP1P2PairShape"}
-			val := ""
-			if structInstance.ChosenP1P2PairShape != nil {
-				val = structInstance.ChosenP1P2PairShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "KeyHoleShape"}
-			val := ""
-			if structInstance.KeyHoleShape != nil {
-				val = structInstance.KeyHoleShape.GetName()
-			}
-			cell.CellString = &table_models.CellString{Value: val}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
 			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> TubeVaseAbstract"}
 			var refNames []string
 			for src := range probe.stageOfInterest.PlantAbstracts {
@@ -7546,229 +6383,229 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_Vase2DDiagram_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.Vase2DDiagram"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Vase2DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Zoom"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsVaseArcNodesExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsVaseClampingNodesExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenAxesShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenBottomStartArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenBottomEndArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenBottomStackOfGrowthCurve"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenShiftedLeftStackOfGrowthCurve"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenShiftedLeftStackOfNormalVector"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPerpendicularVectorGridHalfway"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopStartArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenShiftedBottomTopStartArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopMidArcVectorShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStartHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopStartHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenEndHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopEndHalfwayArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopEndArcShapeGrid"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfGrowthCurve"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopStackOfGrowthCurve"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTopStackOfGrowthCurve2D"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenShiftedRightGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenShiftedLeftGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenStackOfRotatedGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPartiallyGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenShiftedLeftPartiallyGrowthCurve2DRibbon"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPartiallyGrowthCurve2DTrajectory"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPartiallyGrowthCurve2DTrajectoryP1P2"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenPxShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenChosenP1P2PairShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenKeyHoleShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> Vase2DDiagrams"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Vase2DDiagram]()
@@ -8063,39 +6900,39 @@ func updateStageSetTable_Vase2DDiagram_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_VaseTrapezeBasePlateShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.VaseTrapezeBasePlateShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.VaseTrapezeBasePlateShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> VaseTrapezeBasePlateShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.VaseTrapezeBasePlateShape]()
@@ -8159,39 +6996,39 @@ func updateStageSetTable_VaseTrapezeBasePlateShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_VaseTrapezeRingShape_Stage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "models.VaseTrapezeRingShape"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "models.VaseTrapezeRingShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.TubeVase3DDiagram) -> VaseTrapezeRingShape"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.GetInstancesByOrder[*models.VaseTrapezeRingShape]()
@@ -8255,114 +7092,114 @@ func updateStageSetTable_VaseTrapezeRingShape_Stage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_StoolAbstract_StoolStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "stool.StoolAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "stool.StoolAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RadialRepetitions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transparency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeTubeDiameter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeHeight3DTorus"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "StoolTorusVerticalScale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeSeatThickness"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ProjectionAngle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeEyeSeparationCriteria"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeEyeCornerControlVectorStrength"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsGrasshopperMode"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "InnerLegOffset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LegFilletRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SeatTopFilletRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsLegsReachTop"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> StoolAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.StoolStage.GetInstancesByOrder[*stool.StoolAbstract]()
@@ -8516,169 +7353,169 @@ func updateStageSetTable_StoolAbstract_StoolStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_MusicAbstract_MusicStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "music.MusicAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "music.MusicAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsChecked"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "PitchHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NbOfBeatsInTheme"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BeatsPerSecond"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "FirstVoiceShiftX"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "FirstVoiceShiftY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "PitchDifference"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Level"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ActualBeatsTemporalShift"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsMinor"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ThemeBinaryEncoding"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BezierControlLengthRatio"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NbPitchLines"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "NbBeatLines"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OriginX"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "OriginY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ScoreScale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowFirstVoice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowFirstVoiceShiftRight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowSecondVoice"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowSecondVoiceShiftRight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowFirstVoiceNotes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowFirstVoiceNotesShiftRight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowSecondVoiceNotes"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShowSecondVoiceNotesShiftRight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsComposerNodeExpanded"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> MusicAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.MusicStage.GetInstancesByOrder[*music.MusicAbstract]()
@@ -8898,99 +7735,99 @@ func updateStageSetTable_MusicAbstract_MusicStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_MirrorAbstract_MirrorStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "mirror.MirrorAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "mirror.MirrorAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RadialRepetitions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsReverseChirality"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transparency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "PetalCount"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LogScaleA"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LogScaleB"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "FirstCurveScale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TipFilletRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "GapOffset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Thickness"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Scale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "UseDistinctPetalColor"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> MirrorAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.MirrorStage.GetInstancesByOrder[*mirror.MirrorAbstract]()
@@ -9126,114 +7963,114 @@ func updateStageSetTable_MirrorAbstract_MirrorStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_TableAbstract_LowtableStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "lowtable.TableAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "lowtable.TableAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RadialRepetitions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsReverseChirality"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transparency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ExtensionCount"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsStackedMode"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ExplosionOffset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "FirstCurveScale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TipFilletRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "GapOffset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "TableThickness"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LegsHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LegRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "InnerLegInset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ExtLegInset"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Scale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> TableAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.LowtableStage.GetInstancesByOrder[*lowtable.TableAbstract]()
@@ -9387,74 +8224,74 @@ func updateStageSetTable_TableAbstract_LowtableStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "clocklegacy.ClockLegacyAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "clocklegacy.ClockLegacyAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RadialRepetitions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transparency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeTubeDiameter"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeHeight3DTorus"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ClockTorusVerticalScale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeHeight"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ProjectionAngle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> ClockLegacyAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.ClocklegacyStage.GetInstancesByOrder[*clocklegacy.ClockLegacyAbstract]()
@@ -9560,129 +8397,129 @@ func updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 
 func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 	probe.tableStage.Reset()
 
-	table := new(table_models.Table)
-	table.Name = "clock.ClockAbstract"
-	table.HasColumnSorting = true
-	table.HasFiltering = true
-	table.HasPaginator = true
+	tbl := new(table_models.Table)
+	tbl.Name = "clock.ClockAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
 
 	colID := new(table_models.DisplayedColumn)
 	colID.Name = "ID"
-	table.DisplayedColumns = append(table.DisplayedColumns, colID)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
 
 	colDel := new(table_models.DisplayedColumn)
 	colDel.Name = "Delete"
-	table.DisplayedColumns = append(table.DisplayedColumns, colDel)
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
 
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Name"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "RadialRepetitions"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsReverseChirality"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Transparency"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Hour"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Minute"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ZeroHourAngle"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Scale"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ExtentExtraSpace"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HourHoleRadialPos"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HourHoleRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MinuteHoleRadialPos"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MinuteHoleRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "ShaftRadius"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "PlateThickness"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "LayerSpacing"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HasHangingKeyhole"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HangingBumpTipY"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "HangingBumpDiamMM"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> ClockAbstract"
-		table.DisplayedColumns = append(table.DisplayedColumns, col)
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
 	instances := probe.stageOfInterest.ClockStage.GetInstancesByOrder[*clock.ClockAbstract]()
@@ -9854,10 +8691,10 @@ func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 			row.Cells = append(row.Cells, cell)
 		}
 
-		table.Rows = append(table.Rows, row)
+		tbl.Rows = append(tbl.Rows, row)
 	}
 
-	probe.tableStage.StageBranch(table)
+	probe.tableStage.StageBranch(tbl)
 	probe.tableStage.Commit()
 }
 

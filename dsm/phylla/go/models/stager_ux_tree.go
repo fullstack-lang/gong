@@ -25,9 +25,11 @@ func (stager *Stager) ux_tree() {
 		Name:       "Library Tree",
 		HaveSearch: true,
 	}
-	stager.probeForm.AddCommitNavigationNode(func(gni GongNodeIF) {
-		treeInstance.RootNodes = append(treeInstance.RootNodes, gni.(*tree.Node))
-	})
+	if stager.probeForm != nil && !stager.IsEmbedded() {
+		stager.probeForm.AddCommitNavigationNode(func(gni GongNodeIF) {
+			treeInstance.RootNodes = append(treeInstance.RootNodes, gni.(*tree.Node))
+		})
+	}
 	stager.treeLibrary(treeInstance, rootLibrary, &treeInstance.RootNodes, currentView)
 	stager.treeStage2D.StageBranch(treeInstance)
 	stager.treeStage2D.Commit()

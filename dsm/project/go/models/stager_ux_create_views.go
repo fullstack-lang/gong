@@ -13,14 +13,65 @@ func getPersistanceFile(stager *Stager) string {
 	}
 }
 
+func (stager *Stager) BuildMainEditSplitArea() *split.AsSplitArea {
+	return &split.AsSplitArea{
+		Name:             stager.SubStackName("main-edit"),
+		ShowNameInHeader: false,
+		IsAny:            true,
+		Size:             100,
+		AsSplit: &split.AsSplit{
+			Name:          "main edit split",
+			Direction:     split.Horizontal,
+			IsSizeInPixel: true,
+			AsSplitAreas: []*split.AsSplitArea{
+				{
+					Name:             "Sidebar with both trees",
+					ShowNameInHeader: false,
+					IsAny:            true,
+					AsSplit: &split.AsSplit{
+						Name:          "as split",
+						IsSizeInPixel: true,
+						Direction:     split.Horizontal,
+						AsSplitAreas: []*split.AsSplitArea{
+							{
+								Size: 525,
+								AsSplit: &split.AsSplit{
+									Direction:    split.Vertical,
+									AsSplitAreas: stager.buildSidebarAreas(stager.treeStage.GetName(), 78, 11, 11),
+								},
+							},
+							{
+								IsAny: true,
+								Svg: &split.Svg{
+									StackName: stager.svgStage.GetName(),
+								},
+							},
+						},
+					},
+				},
+				{
+					Size:    525,
+					AsSplit: stager.buildFormsAsSplit(),
+				},
+			},
+		},
+	}
+}
+
+func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
+	return stager.buildStandardDiagramAndTreeSplitArea(stager.svgStage.GetName(), 30)
+}
+
 func (stager *Stager) createViews() {
 	stage := stager.stage
 	stager.splitStage.Reset()
 
-	tabTitle := &split.Title{
-		Name: "Project (" + getPersistanceFile(stager) + ")",
+	if !stager.IsEmbedded() {
+		tabTitle := &split.Title{
+			Name: "Project (" + getPersistanceFile(stager) + ")",
+		}
+		tabTitle.Stage(stager.splitStage)
 	}
-	tabTitle.Stage(stager.splitStage)
 
 	stager.splitStage.StageBranch(&split.View{
 		Name:           "Edit PBS/WBS (" + getPersistanceFile(stager) + ")",
@@ -28,59 +79,7 @@ func (stager *Stager) createViews() {
 		IsSizeInPixel:  true,
 		IsSelectedView: true,
 		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				Name:             "Sidebar with both trees",
-				ShowNameInHeader: false,
-				IsAny:            true,
-				AsSplit: &split.AsSplit{
-					Name:          "as split",
-					IsSizeInPixel: true,
-					Direction:     split.Horizontal,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Size: 525,
-							AsSplit: &split.AsSplit{
-								Direction: split.Vertical,
-								AsSplitAreas: []*split.AsSplitArea{
-									{
-										Name:             "Libraries",
-										Size:             78,
-										ShowNameInHeader: false,
-										Tree: &split.Tree{
-											StackName: stager.treeStage.GetName(),
-										},
-									},
-									{
-										Size: 11,
-										Load: &split.Load{
-											StackName: stager.loadStage.GetName(),
-										},
-									},
-									{
-										Size: 11,
-										Button: &split.Button{
-											StackName: stager.buttonStage.GetName(),
-										},
-									},
-								},
-							},
-						},
-						{
-							IsAny: true,
-							Svg: &split.Svg{
-								StackName: stager.svgStage.GetName(),
-							},
-						},
-					},
-				},
-			},
-			{
-				Size: 525,
-				AsSplit: gongprobe.CreateFormsLayout(
-					stager.probeForm.GetFormStage().GetName(),
-					stager.shapeFormStage.GetName(),
-				),
-			},
+			stager.BuildMainEditSplitArea(),
 		},
 	})
 

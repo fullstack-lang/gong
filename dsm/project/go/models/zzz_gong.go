@@ -605,6 +605,8 @@ func (stage *Stage) ResetHard() {
 
 // Squash removes all commits and marshals the stage as a single commit
 func (stage *Stage) Squash() {
+	stage.Clean()
+	stage.GongSquashSubStages(make(map[any]bool))
 	stage.StageCore.SquashCore()
 
 	// insertion point for clear references
@@ -671,57 +673,196 @@ func (stage *Stage) Squash() {
 	stage.StageCore.RunAfterCommitHooks()
 }
 
+// GongSquashSubStages clears history and references across coordinated sub-stages
+func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
+// GongSquashSubStage clears history and references on this stage as a sub-stage of a parent Squash
+func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	stage.GongSquashSubStages(visited)
+	stage.StageCore.SquashCore()
+	// insertion point for clear references
+	__gong__clearReferences(&stage.Diagrams_reference, &stage.Diagrams_instance, &stage.Diagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.Librarys_reference, &stage.Librarys_instance, &stage.Librarys_referenceOrder)
+
+	__gong__clearReferences(&stage.Notes_reference, &stage.Notes_instance, &stage.Notes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoteProductShapes_reference, &stage.NoteProductShapes_instance, &stage.NoteProductShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoteResourceShapes_reference, &stage.NoteResourceShapes_instance, &stage.NoteResourceShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoteShapes_reference, &stage.NoteShapes_instance, &stage.NoteShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoteTaskShapes_reference, &stage.NoteTaskShapes_instance, &stage.NoteTaskShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Products_reference, &stage.Products_instance, &stage.Products_referenceOrder)
+
+	__gong__clearReferences(&stage.ProductCompositionShapes_reference, &stage.ProductCompositionShapes_instance, &stage.ProductCompositionShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProductReferenceShapes_reference, &stage.ProductReferenceShapes_instance, &stage.ProductReferenceShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProductShapes_reference, &stage.ProductShapes_instance, &stage.ProductShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Resources_reference, &stage.Resources_instance, &stage.Resources_referenceOrder)
+
+	__gong__clearReferences(&stage.ResourceCompositionShapes_reference, &stage.ResourceCompositionShapes_instance, &stage.ResourceCompositionShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ResourceShapes_reference, &stage.ResourceShapes_instance, &stage.ResourceShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ResourceTaskShapes_reference, &stage.ResourceTaskShapes_instance, &stage.ResourceTaskShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Tasks_reference, &stage.Tasks_instance, &stage.Tasks_referenceOrder)
+
+	__gong__clearReferences(&stage.TaskCompositionShapes_reference, &stage.TaskCompositionShapes_instance, &stage.TaskCompositionShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TaskGroups_reference, &stage.TaskGroups_instance, &stage.TaskGroups_referenceOrder)
+
+	__gong__clearReferences(&stage.TaskGroupShapes_reference, &stage.TaskGroupShapes_instance, &stage.TaskGroupShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TaskInputShapes_reference, &stage.TaskInputShapes_instance, &stage.TaskInputShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TaskOutputShapes_reference, &stage.TaskOutputShapes_instance, &stage.TaskOutputShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TaskPredecessorShapes_reference, &stage.TaskPredecessorShapes_instance, &stage.TaskPredecessorShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.TaskShapes_reference, &stage.TaskShapes_instance, &stage.TaskShapes_referenceOrder)
+
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+	stage.StageCore.EndSquash()
+}
+
+// GongCompactForSquash compacts local instance orders and prunes unreferenced tombstones
+func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents map[string]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.PruneKnownExports(keepExportIdents)
+	// insertion point for compacting orders
+	__gong__compactStructOrders(stage, stage.Diagrams, stage.Diagram_stagedOrder, stage.Diagram_orderStaged, &stage.DiagramOrder, "project", "Diagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Librarys, stage.Library_stagedOrder, stage.Library_orderStaged, &stage.LibraryOrder, "project", "Library", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Notes, stage.Note_stagedOrder, stage.Note_orderStaged, &stage.NoteOrder, "project", "Note", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoteProductShapes, stage.NoteProductShape_stagedOrder, stage.NoteProductShape_orderStaged, &stage.NoteProductShapeOrder, "project", "NoteProductShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoteResourceShapes, stage.NoteResourceShape_stagedOrder, stage.NoteResourceShape_orderStaged, &stage.NoteResourceShapeOrder, "project", "NoteResourceShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoteShapes, stage.NoteShape_stagedOrder, stage.NoteShape_orderStaged, &stage.NoteShapeOrder, "project", "NoteShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoteTaskShapes, stage.NoteTaskShape_stagedOrder, stage.NoteTaskShape_orderStaged, &stage.NoteTaskShapeOrder, "project", "NoteTaskShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Products, stage.Product_stagedOrder, stage.Product_orderStaged, &stage.ProductOrder, "project", "Product", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProductCompositionShapes, stage.ProductCompositionShape_stagedOrder, stage.ProductCompositionShape_orderStaged, &stage.ProductCompositionShapeOrder, "project", "ProductCompositionShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProductReferenceShapes, stage.ProductReferenceShape_stagedOrder, stage.ProductReferenceShape_orderStaged, &stage.ProductReferenceShapeOrder, "project", "ProductReferenceShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProductShapes, stage.ProductShape_stagedOrder, stage.ProductShape_orderStaged, &stage.ProductShapeOrder, "project", "ProductShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Resources, stage.Resource_stagedOrder, stage.Resource_orderStaged, &stage.ResourceOrder, "project", "Resource", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ResourceCompositionShapes, stage.ResourceCompositionShape_stagedOrder, stage.ResourceCompositionShape_orderStaged, &stage.ResourceCompositionShapeOrder, "project", "ResourceCompositionShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ResourceShapes, stage.ResourceShape_stagedOrder, stage.ResourceShape_orderStaged, &stage.ResourceShapeOrder, "project", "ResourceShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ResourceTaskShapes, stage.ResourceTaskShape_stagedOrder, stage.ResourceTaskShape_orderStaged, &stage.ResourceTaskShapeOrder, "project", "ResourceTaskShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Tasks, stage.Task_stagedOrder, stage.Task_orderStaged, &stage.TaskOrder, "project", "Task", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TaskCompositionShapes, stage.TaskCompositionShape_stagedOrder, stage.TaskCompositionShape_orderStaged, &stage.TaskCompositionShapeOrder, "project", "TaskCompositionShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TaskGroups, stage.TaskGroup_stagedOrder, stage.TaskGroup_orderStaged, &stage.TaskGroupOrder, "project", "TaskGroup", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TaskGroupShapes, stage.TaskGroupShape_stagedOrder, stage.TaskGroupShape_orderStaged, &stage.TaskGroupShapeOrder, "project", "TaskGroupShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TaskInputShapes, stage.TaskInputShape_stagedOrder, stage.TaskInputShape_orderStaged, &stage.TaskInputShapeOrder, "project", "TaskInputShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TaskOutputShapes, stage.TaskOutputShape_stagedOrder, stage.TaskOutputShape_orderStaged, &stage.TaskOutputShapeOrder, "project", "TaskOutputShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TaskPredecessorShapes, stage.TaskPredecessorShape_stagedOrder, stage.TaskPredecessorShape_orderStaged, &stage.TaskPredecessorShapeOrder, "project", "TaskPredecessorShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.TaskShapes, stage.TaskShape_stagedOrder, stage.TaskShape_orderStaged, &stage.TaskShapeOrder, "project", "TaskShape", keepExportIdents)
+
+	stage.ResetMapStrings()
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+}
+
+// SyncReverseInterfaces wires reverse Multi-DSM interface fields on imported stage instances
+func (stage *Stage) SyncReverseInterfaces() {
+	stage.GongSyncReverseInterfacesOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+}
+
 // recomputeOrders recomputes the next order for each struct
 // this is necessary because the order might have been incremented
 // during the commits that have been discarded
 // insertion point for max order recomputation
 func (stage *Stage) recomputeOrders() {
 	// insertion point for max order recomputation
-	stage.DiagramOrder = __gong__recomputeOrder(stage.Diagram_stagedOrder)
+	stage.DiagramOrder = __gong__recomputeOrder(stage, stage.Diagram_stagedOrder)
 
-	stage.LibraryOrder = __gong__recomputeOrder(stage.Library_stagedOrder)
+	stage.LibraryOrder = __gong__recomputeOrder(stage, stage.Library_stagedOrder)
 
-	stage.NoteOrder = __gong__recomputeOrder(stage.Note_stagedOrder)
+	stage.NoteOrder = __gong__recomputeOrder(stage, stage.Note_stagedOrder)
 
-	stage.NoteProductShapeOrder = __gong__recomputeOrder(stage.NoteProductShape_stagedOrder)
+	stage.NoteProductShapeOrder = __gong__recomputeOrder(stage, stage.NoteProductShape_stagedOrder)
 
-	stage.NoteResourceShapeOrder = __gong__recomputeOrder(stage.NoteResourceShape_stagedOrder)
+	stage.NoteResourceShapeOrder = __gong__recomputeOrder(stage, stage.NoteResourceShape_stagedOrder)
 
-	stage.NoteShapeOrder = __gong__recomputeOrder(stage.NoteShape_stagedOrder)
+	stage.NoteShapeOrder = __gong__recomputeOrder(stage, stage.NoteShape_stagedOrder)
 
-	stage.NoteTaskShapeOrder = __gong__recomputeOrder(stage.NoteTaskShape_stagedOrder)
+	stage.NoteTaskShapeOrder = __gong__recomputeOrder(stage, stage.NoteTaskShape_stagedOrder)
 
-	stage.ProductOrder = __gong__recomputeOrder(stage.Product_stagedOrder)
+	stage.ProductOrder = __gong__recomputeOrder(stage, stage.Product_stagedOrder)
 
-	stage.ProductCompositionShapeOrder = __gong__recomputeOrder(stage.ProductCompositionShape_stagedOrder)
+	stage.ProductCompositionShapeOrder = __gong__recomputeOrder(stage, stage.ProductCompositionShape_stagedOrder)
 
-	stage.ProductReferenceShapeOrder = __gong__recomputeOrder(stage.ProductReferenceShape_stagedOrder)
+	stage.ProductReferenceShapeOrder = __gong__recomputeOrder(stage, stage.ProductReferenceShape_stagedOrder)
 
-	stage.ProductShapeOrder = __gong__recomputeOrder(stage.ProductShape_stagedOrder)
+	stage.ProductShapeOrder = __gong__recomputeOrder(stage, stage.ProductShape_stagedOrder)
 
-	stage.ResourceOrder = __gong__recomputeOrder(stage.Resource_stagedOrder)
+	stage.ResourceOrder = __gong__recomputeOrder(stage, stage.Resource_stagedOrder)
 
-	stage.ResourceCompositionShapeOrder = __gong__recomputeOrder(stage.ResourceCompositionShape_stagedOrder)
+	stage.ResourceCompositionShapeOrder = __gong__recomputeOrder(stage, stage.ResourceCompositionShape_stagedOrder)
 
-	stage.ResourceShapeOrder = __gong__recomputeOrder(stage.ResourceShape_stagedOrder)
+	stage.ResourceShapeOrder = __gong__recomputeOrder(stage, stage.ResourceShape_stagedOrder)
 
-	stage.ResourceTaskShapeOrder = __gong__recomputeOrder(stage.ResourceTaskShape_stagedOrder)
+	stage.ResourceTaskShapeOrder = __gong__recomputeOrder(stage, stage.ResourceTaskShape_stagedOrder)
 
-	stage.TaskOrder = __gong__recomputeOrder(stage.Task_stagedOrder)
+	stage.TaskOrder = __gong__recomputeOrder(stage, stage.Task_stagedOrder)
 
-	stage.TaskCompositionShapeOrder = __gong__recomputeOrder(stage.TaskCompositionShape_stagedOrder)
+	stage.TaskCompositionShapeOrder = __gong__recomputeOrder(stage, stage.TaskCompositionShape_stagedOrder)
 
-	stage.TaskGroupOrder = __gong__recomputeOrder(stage.TaskGroup_stagedOrder)
+	stage.TaskGroupOrder = __gong__recomputeOrder(stage, stage.TaskGroup_stagedOrder)
 
-	stage.TaskGroupShapeOrder = __gong__recomputeOrder(stage.TaskGroupShape_stagedOrder)
+	stage.TaskGroupShapeOrder = __gong__recomputeOrder(stage, stage.TaskGroupShape_stagedOrder)
 
-	stage.TaskInputShapeOrder = __gong__recomputeOrder(stage.TaskInputShape_stagedOrder)
+	stage.TaskInputShapeOrder = __gong__recomputeOrder(stage, stage.TaskInputShape_stagedOrder)
 
-	stage.TaskOutputShapeOrder = __gong__recomputeOrder(stage.TaskOutputShape_stagedOrder)
+	stage.TaskOutputShapeOrder = __gong__recomputeOrder(stage, stage.TaskOutputShape_stagedOrder)
 
-	stage.TaskPredecessorShapeOrder = __gong__recomputeOrder(stage.TaskPredecessorShape_stagedOrder)
+	stage.TaskPredecessorShapeOrder = __gong__recomputeOrder(stage, stage.TaskPredecessorShape_stagedOrder)
 
-	stage.TaskShapeOrder = __gong__recomputeOrder(stage.TaskShape_stagedOrder)
+	stage.TaskShapeOrder = __gong__recomputeOrder(stage, stage.TaskShape_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -1289,10 +1430,13 @@ func __gong__unstage[T comparable](
 	delete(mapString, name)
 }
 
-func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
+func __gong__recomputeOrder[T comparable](stage *Stage, stagedOrder map[T]uint) uint {
 	var maxOrder uint
 	var found bool
-	for _, order := range stagedOrder {
+	for inst, order := range stagedOrder {
+		if stage != nil && stage.IsExternalInstance(inst) {
+			continue
+		}
 		if !found || order > maxOrder {
 			maxOrder = order
 			found = true
@@ -1302,6 +1446,11 @@ func __gong__recomputeOrder[T comparable](stagedOrder map[T]uint) uint {
 		return maxOrder + 1
 	}
 	return 0
+}
+
+// RecomputeOrders recomputes the next order counters for all GongStructs on stage
+func (stage *Stage) RecomputeOrders() {
+	stage.recomputeOrders()
 }
 
 func __gong__rebuildMapString[T interface {
@@ -1318,6 +1467,99 @@ func __gong__clearReferences[T comparable](ref *map[T]T, inst *map[T]T, refOrder
 	*ref = make(map[T]T)
 	*inst = make(map[T]T)
 	*refOrder = make(map[T]uint)
+}
+
+func __gong__compactStructOrders[T comparable](
+	stage *Stage,
+	instances map[T]struct{},
+	stagedOrder map[T]uint,
+	orderStaged map[uint]T,
+	nextOrder *uint,
+	dirAlias string,
+	structName string,
+	keepExportIdents map[string]bool,
+) {
+	ordered := make([]T, 0, len(instances))
+	for inst := range instances {
+		ordered = append(ordered, inst)
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		return stagedOrder[ordered[i]] < stagedOrder[ordered[j]]
+	})
+	clear(stagedOrder)
+	clear(orderStaged)
+	usedOrders := make(map[uint]bool)
+
+	defaultPrefix := "E__" + dirAlias + "__" + structName + "_"
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if exp := stage.GetInstanceExportIdent(inst); exp != "" {
+			if keepExportIdents != nil && keepExportIdents[exp] {
+				if ord, err := gong_runtime.ExtractMiddleUint(exp); err == nil {
+					stagedOrder[inst] = ord
+					orderStaged[ord] = inst
+					usedOrders[ord] = true
+				}
+				continue
+			}
+			if strings.HasPrefix(exp, defaultPrefix) {
+				stage.SetInstanceExportIdent(inst, "")
+			}
+		}
+	}
+
+	var cursor uint
+	for _, inst := range ordered {
+		if stage.IsExternalInstance(inst) {
+			continue
+		}
+		if _, already := stagedOrder[inst]; already {
+			continue
+		}
+		for usedOrders[cursor] {
+			cursor++
+		}
+		stagedOrder[inst] = cursor
+		orderStaged[cursor] = inst
+		usedOrders[cursor] = true
+		cursor++
+	}
+
+	var maxOrd uint
+	var hasAny bool
+	for _, ord := range stagedOrder {
+		if !hasAny || ord > maxOrd {
+			maxOrd = ord
+			hasAny = true
+		}
+	}
+	if hasAny {
+		*nextOrder = maxOrd + 1
+	} else {
+		*nextOrder = 0
+	}
+
+	extCursor := *nextOrder + 1000000
+	for _, inst := range ordered {
+		if !stage.IsExternalInstance(inst) {
+			continue
+		}
+		stagedOrder[inst] = extCursor
+		orderStaged[extCursor] = inst
+		extCursor++
+	}
+}
+
+// HasLocalInstances reports whether stage contains at least one non-external staged instance
+func (stage *Stage) HasLocalInstances() bool {
+	for _, inst := range stage.GetInstances() {
+		if !stage.IsExternalInstance(inst) {
+			return true
+		}
+	}
+	return false
 }
 
 func __gong__resetStageType[T comparable](staged *map[T]struct{}, mapString *map[string]T, stagedOrder *map[T]uint, order *uint) {
@@ -1634,13 +1876,23 @@ func (stage *Stage) CommitWithSuspendedCallbacks() {
 	stage.StageCore.ClearBeforeCommitHooks()
 	tmp3 := stage.StageCore.GetAfterCommitHooks()
 	stage.StageCore.ClearAfterCommitHooks()
-	stage.Commit()
+	stage.GongCommitOnce(make(map[any]bool))
 	stage.OnInitCommitFromBackCallback = tmp
 	stage.StageCore.SetBeforeCommitHooks(tmp2)
 	stage.StageCore.SetAfterCommitHooks(tmp3)
 }
 
 func (stage *Stage) Commit() {
+	stage.GongCommitOnce(make(map[any]bool))
+	stage.GongAfterCommitOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.SyncReverseInterfaces()
 	stage.ComputeReverseMaps()
 
 	if stage.OnInitCommitCallback != nil {
@@ -1652,6 +1904,7 @@ func (stage *Stage) Commit() {
 
 	// 1. Run all Before Commit hooks
 	stage.StageCore.RunBeforeCommitHooks()
+	stage.SyncReverseInterfaces()
 
 	if stage.BackRepo != nil {
 		stage.BackRepo.Commit(stage)
@@ -1672,7 +1925,13 @@ func (stage *Stage) Commit() {
 			stage.probeIF.RefreshNavigationTree()
 		}
 	}
+}
 
+func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	// 2. Run all After Commit hooks
 	stage.StageCore.RunAfterCommitHooks()
 }
@@ -1705,6 +1964,14 @@ func (stage *Stage) ComputeInstancesNb() {
 }
 
 func (stage *Stage) Checkout() {
+	stage.GongCheckoutOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
 	if stage.BackRepo != nil {
 		stage.BackRepo.Checkout(stage)
 	}
@@ -1774,6 +2041,9 @@ func (diagram *Diagram) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (diagram *Diagram) GetName() (res string) {
+	if diagram == nil {
+		return ""
+	}
 	return diagram.Name
 }
 
@@ -1814,6 +2084,9 @@ func (library *Library) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (library *Library) GetName() (res string) {
+	if library == nil {
+		return ""
+	}
 	return library.Name
 }
 
@@ -1854,6 +2127,9 @@ func (note *Note) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (note *Note) GetName() (res string) {
+	if note == nil {
+		return ""
+	}
 	return note.Name
 }
 
@@ -1894,6 +2170,9 @@ func (noteproductshape *NoteProductShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (noteproductshape *NoteProductShape) GetName() (res string) {
+	if noteproductshape == nil {
+		return ""
+	}
 	return noteproductshape.Name
 }
 
@@ -1934,6 +2213,9 @@ func (noteresourceshape *NoteResourceShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (noteresourceshape *NoteResourceShape) GetName() (res string) {
+	if noteresourceshape == nil {
+		return ""
+	}
 	return noteresourceshape.Name
 }
 
@@ -1974,6 +2256,9 @@ func (noteshape *NoteShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (noteshape *NoteShape) GetName() (res string) {
+	if noteshape == nil {
+		return ""
+	}
 	return noteshape.Name
 }
 
@@ -2014,6 +2299,9 @@ func (notetaskshape *NoteTaskShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (notetaskshape *NoteTaskShape) GetName() (res string) {
+	if notetaskshape == nil {
+		return ""
+	}
 	return notetaskshape.Name
 }
 
@@ -2054,6 +2342,9 @@ func (product *Product) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (product *Product) GetName() (res string) {
+	if product == nil {
+		return ""
+	}
 	return product.Name
 }
 
@@ -2094,6 +2385,9 @@ func (productcompositionshape *ProductCompositionShape) StageVoid(stage *Stage) 
 
 // for satisfaction of GongStruct interface
 func (productcompositionshape *ProductCompositionShape) GetName() (res string) {
+	if productcompositionshape == nil {
+		return ""
+	}
 	return productcompositionshape.Name
 }
 
@@ -2134,6 +2428,9 @@ func (productreferenceshape *ProductReferenceShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (productreferenceshape *ProductReferenceShape) GetName() (res string) {
+	if productreferenceshape == nil {
+		return ""
+	}
 	return productreferenceshape.Name
 }
 
@@ -2174,6 +2471,9 @@ func (productshape *ProductShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (productshape *ProductShape) GetName() (res string) {
+	if productshape == nil {
+		return ""
+	}
 	return productshape.Name
 }
 
@@ -2214,6 +2514,9 @@ func (resource *Resource) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (resource *Resource) GetName() (res string) {
+	if resource == nil {
+		return ""
+	}
 	return resource.Name
 }
 
@@ -2254,6 +2557,9 @@ func (resourcecompositionshape *ResourceCompositionShape) StageVoid(stage *Stage
 
 // for satisfaction of GongStruct interface
 func (resourcecompositionshape *ResourceCompositionShape) GetName() (res string) {
+	if resourcecompositionshape == nil {
+		return ""
+	}
 	return resourcecompositionshape.Name
 }
 
@@ -2294,6 +2600,9 @@ func (resourceshape *ResourceShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (resourceshape *ResourceShape) GetName() (res string) {
+	if resourceshape == nil {
+		return ""
+	}
 	return resourceshape.Name
 }
 
@@ -2334,6 +2643,9 @@ func (resourcetaskshape *ResourceTaskShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (resourcetaskshape *ResourceTaskShape) GetName() (res string) {
+	if resourcetaskshape == nil {
+		return ""
+	}
 	return resourcetaskshape.Name
 }
 
@@ -2374,6 +2686,9 @@ func (task *Task) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (task *Task) GetName() (res string) {
+	if task == nil {
+		return ""
+	}
 	return task.Name
 }
 
@@ -2414,6 +2729,9 @@ func (taskcompositionshape *TaskCompositionShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (taskcompositionshape *TaskCompositionShape) GetName() (res string) {
+	if taskcompositionshape == nil {
+		return ""
+	}
 	return taskcompositionshape.Name
 }
 
@@ -2454,6 +2772,9 @@ func (taskgroup *TaskGroup) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (taskgroup *TaskGroup) GetName() (res string) {
+	if taskgroup == nil {
+		return ""
+	}
 	return taskgroup.Name
 }
 
@@ -2494,6 +2815,9 @@ func (taskgroupshape *TaskGroupShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (taskgroupshape *TaskGroupShape) GetName() (res string) {
+	if taskgroupshape == nil {
+		return ""
+	}
 	return taskgroupshape.Name
 }
 
@@ -2534,6 +2858,9 @@ func (taskinputshape *TaskInputShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (taskinputshape *TaskInputShape) GetName() (res string) {
+	if taskinputshape == nil {
+		return ""
+	}
 	return taskinputshape.Name
 }
 
@@ -2574,6 +2901,9 @@ func (taskoutputshape *TaskOutputShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (taskoutputshape *TaskOutputShape) GetName() (res string) {
+	if taskoutputshape == nil {
+		return ""
+	}
 	return taskoutputshape.Name
 }
 
@@ -2614,6 +2944,9 @@ func (taskpredecessorshape *TaskPredecessorShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (taskpredecessorshape *TaskPredecessorShape) GetName() (res string) {
+	if taskpredecessorshape == nil {
+		return ""
+	}
 	return taskpredecessorshape.Name
 }
 
@@ -2654,6 +2987,9 @@ func (taskshape *TaskShape) StageVoid(stage *Stage) {
 
 // for satisfaction of GongStruct interface
 func (taskshape *TaskShape) GetName() (res string) {
+	if taskshape == nil {
+		return ""
+	}
 	return taskshape.Name
 }
 
@@ -2662,7 +2998,11 @@ func (taskshape *TaskShape) SetName(name string) {
 	taskshape.Name = name
 }
 
-func (stage *Stage) Reset() { // insertion point for array reset
+func (stage *Stage) Reset() {
+	stage.GongResetOnce(make(map[any]bool))
+}
+
+func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for array reset
 	__gong__resetStageType(&stage.Diagrams, &stage.Diagrams_mapString, &stage.Diagram_stagedOrder, &stage.DiagramOrder)
 
 	__gong__resetStageType(&stage.Librarys, &stage.Librarys_mapString, &stage.Library_stagedOrder, &stage.LibraryOrder)
@@ -2709,6 +3049,11 @@ func (stage *Stage) Reset() { // insertion point for array reset
 
 	__gong__resetStageType(&stage.TaskShapes, &stage.TaskShapes_mapString, &stage.TaskShape_stagedOrder, &stage.TaskShapeOrder)
 
+	if visited[stage] {
+		return
+	}
+	visited[stage] = true
+	stage.StageCore.ResetExportState()
 	if stage.GetProbeIF() != nil {
 		stage.GetProbeIF().ResetNotifications()
 	}
@@ -2769,6 +3114,148 @@ type GongstructPtr interface {
 }
 
 type PointerToGongstruct = GongstructPtr
+
+// GongUnwrapInterface extracts a non-nil GongstructIF from an interface value
+// without using reflect, guarding against typed-nil concrete pointers.
+func GongUnwrapInterface(v any) (GongstructIF, bool) {
+	if v == nil {
+		return nil, false
+	}
+	switch inst := v.(type) { // insertion point for interface unwrap
+	case *Diagram:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Library:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Note:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoteProductShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoteResourceShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoteShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoteTaskShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Product:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProductCompositionShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProductReferenceShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProductShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Resource:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ResourceCompositionShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ResourceShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ResourceTaskShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Task:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TaskCompositionShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TaskGroup:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TaskGroupShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TaskInputShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TaskOutputShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TaskPredecessorShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *TaskShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	default:
+		_ = inst
+	}
+	return nil, false
+}
+
+// GongEqualInterface compares two interface values by their underlying staged pointer identity,
+// treating both untyped nil and typed-nil concrete pointers as equal.
+func GongEqualInterface(a, b any) bool {
+	ia, oka := GongUnwrapInterface(a)
+	ib, okb := GongUnwrapInterface(b)
+	if !oka && !okb {
+		return true
+	}
+	if oka != okb {
+		return false
+	}
+	return any(ia) == any(ib)
+}
 
 func GongCompareGongstructByName[T GongstructPtr](a, b T) int {
 	return cmp.Compare(a.GetName(), b.GetName())

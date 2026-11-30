@@ -464,6 +464,7 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 			appendDiagramNode(stager, node, "Vertical 3D Torus Stack", diagram.VerticalTorusStackShape, &diagram.IsHiddenVerticalTorusStackShape)
 			appendDiagramNode(stager, node, "Partially Rotated 3D Torus", diagram.PartiallyRotatedTorusShape, &diagram.IsHiddenPartiallyRotatedTorusShape)
 			appendDiagramNode(stager, node, "Stack Of Partially Rotated 3D Torus", diagram.StackOfPartiallyRotatedTorusShape, &diagram.IsHiddenStackOfPartiallyRotatedTorusShape)
+			appendDiagramNode(stager, node, "3D Void Lamps", diagram.VoidLamps3DShape, &diagram.IsHiddenVoidLamps3DShape)
 			appendDiagramNode(stager, node, "3D Key Hole", diagram.KeyHole3DShape, &diagram.IsHiddenKeyHole3DShape)
 			appendDiagramNode(stager, node, "3D Key", diagram.Key3DShape, &diagram.IsHiddenKey3DShape)
 			appendDiagramNode(stager, node, "3D Volume Key", diagram.VolumeKey3DShape, &diagram.IsHiddenVolumeKey3DShape)

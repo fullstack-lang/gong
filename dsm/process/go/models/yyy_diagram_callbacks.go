@@ -201,7 +201,9 @@ func setCallbacksElementInDiagram[
 		element.SetName(newName)
 		element.SetIsInRenameMode(false)
 		stager.stage.Commit()
-		stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		}
 	}
 
 	node.OnIsSecondCheckboxCheckedChanged = func(isChecked bool) {
@@ -223,7 +225,9 @@ func setCallbacksElementInDiagram[
 	}
 
 	node.OnClick = func(frontNode *tree.Node) {
-		stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		}
 		shape := shapesMap[element]
 		fillUpShapeAppearanceForm(stager, shape)
 		stager.stage.CommitWithSuspendedCallbacks()
@@ -299,11 +303,15 @@ func setCallbacksElementInDiagramWithoutLink[
 		element.SetName(newName)
 		element.SetIsInRenameMode(false)
 		stager.stage.Commit()
-		stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		}
 	}
 
 	node.OnClick = func(frontNode *tree.Node) {
-		stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		}
 		shape := shapesMap[element]
 		fillUpShapeAppearanceForm(stager, shape)
 		stager.stage.CommitWithSuspendedCallbacks()
@@ -336,7 +344,9 @@ func setCallbacksExpandableNode[
 	}
 
 	node.OnClick = func(frontNode *tree.Node) {
-		stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+		}
 		clearShapeAppearanceForm(stager)
 		stager.stage.CommitWithSuspendedCallbacks()
 	}
@@ -360,12 +370,15 @@ func newShapeToDiagram[AT AbstractType, CT interface {
 	shape.SetHeight(diagram.GetDefaultBoxHeigth())
 	shape.SetWidth(diagram.GetDefaultBoxWidth())
 
-	zoom := stager.GetSvgObject().Zoom
-	if zoom == 0 {
-		zoom = 1.0
+	zoom := 1.0
+	var panX, panY float64
+	if svgObj := stager.GetSvgObject(); svgObj != nil {
+		if svgObj.Zoom != 0 {
+			zoom = svgObj.Zoom
+		}
+		panX = svgObj.PanX
+		panY = svgObj.PanY
 	}
-	panX := stager.GetSvgObject().PanX
-	panY := stager.GetSvgObject().PanY
 
 	shape.SetX((100+panX)/zoom + rand.Float64()*100.0)
 
@@ -615,7 +628,9 @@ func onSelectRectElement[AT AbstractType](
 		if any(abstractElement) != nil {
 			formName = abstractElement.GongGetGongstructName()
 		}
-		stager.probeForm.FillUpFormFromGongstruct(abstractElement, formName)
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(abstractElement, formName)
+		}
 		clearShapeAppearanceForm(stager)
 		// update the tree because it contains the undo/redo calls
 		stager.ux_tree()
@@ -637,7 +652,9 @@ func onSelectRectShape[AT AbstractType, CT interface {
 		if any(abstractElement) != nil {
 			formName = abstractElement.GongGetGongstructName()
 		}
-		stager.probeForm.FillUpFormFromGongstruct(abstractElement, formName)
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(abstractElement, formName)
+		}
 		fillUpShapeAppearanceForm(stager, shape)
 		// update the tree because it contains the undo/redo calls
 		stager.ux_tree()
@@ -742,7 +759,9 @@ func svgAssociationLink[AT AbstractType,
 		if any(productOfInterest) != nil {
 			formName = productOfInterest.GongGetGongstructName()
 		}
-		stager.probeForm.FillUpFormFromGongstruct(productOfInterest, formName)
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(productOfInterest, formName)
+		}
 		fillUpShapeAppearanceForm(stager, shape)
 	}
 
@@ -866,7 +885,9 @@ func svgAssociationLinkAsCT[AT AbstractType,
 		if elem != nil {
 			formName = elem.GongGetGongstructName()
 		}
-		stager.probeForm.FillUpFormFromGongstruct(elem.(AT), formName)
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(elem.(AT), formName)
+		}
 		fillUpShapeAppearanceForm(stager, shape)
 	}
 

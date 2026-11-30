@@ -216,10 +216,12 @@ func reattachToLibraryRoots[T interface {
 				attachDirectlyToLibraryRoot(object)
 				// object.UnstageVoid(stager.stage)
 				needCommit = true
-				stager.probeForm.AddNotification(time.Now(),
-					fmt.Sprintf("Orphan \"%s\" of type \"%s\" was reattached to root library",
-						object.GetName(), object.GongGetGongstructName()),
-				)
+				if stager.probeForm != nil {
+					stager.probeForm.AddNotification(time.Now(),
+						fmt.Sprintf("Orphan \"%s\" of type \"%s\" was reattached to root library",
+							object.GetName(), object.GongGetGongstructName()),
+					)
+				}
 			}
 		}
 	}

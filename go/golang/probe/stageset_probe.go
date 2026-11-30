@@ -837,17 +837,30 @@ type Probe struct {
 	commitMode                     bool
 	bulkDeleteMode                 bool
 
-	updateSliceOfPointersCallback func(instance any, fieldName string, slicePtr any)
+	updateSliceOfPointersCallback  func(instance any, fieldName string, slicePtr any)
+	keyedUpdateSliceOfPointersCbs map[any]func(instance any, fieldName string, slicePtr any)
 }
 
 func (probe *Probe) UpdateSliceOfPointersCallback(instance any, fieldName string, slicePtr any) {
 	if probe.updateSliceOfPointersCallback != nil {
 		probe.updateSliceOfPointersCallback(instance, fieldName, slicePtr)
 	}
+	for _, cb := range probe.keyedUpdateSliceOfPointersCbs {
+		if cb != nil {
+			cb(instance, fieldName, slicePtr)
+		}
+	}
 }
 
 func (probe *Probe) SetUpdateSliceOfPointersCallback(cb func(instance any, fieldName string, slicePtr any)) {
 	probe.updateSliceOfPointersCallback = cb
+}
+
+func (probe *Probe) RegisterUpdateSliceOfPointersCallback(key any, cb func(instance any, fieldName string, slicePtr any)) {
+	if probe.keyedUpdateSliceOfPointersCbs == nil {
+		probe.keyedUpdateSliceOfPointersCbs = make(map[any]func(instance any, fieldName string, slicePtr any))
+	}
+	probe.keyedUpdateSliceOfPointersCbs[key] = cb
 }
 
 func (probe *Probe) SetCommitMode(commitMode bool) {

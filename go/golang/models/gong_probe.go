@@ -34,6 +34,6 @@ type GongProbeIF interface {
 
 type ProbeIF = GongProbeIF
 
-type GongNodeIF any
+type GongNodeIF = any
 `
 

@@ -5791,3 +5791,467 @@ func __gong__diffSliceOfPointers[T interface {
 		},
 	)
 }
+
+func (stage *Stage) __gong__lookupReference(v any) any {
+	switch inst := v.(type) { // insertion point for reference lookup
+	case *AnalysisNeed:
+		if inst != nil {
+			return stage.AnalysisNeeds_reference[inst]
+		}
+	case *Concept:
+		if inst != nil {
+			return stage.Concepts_reference[inst]
+		}
+	case *ConceptShape:
+		if inst != nil {
+			return stage.ConceptShapes_reference[inst]
+		}
+	case *Concern:
+		if inst != nil {
+			return stage.Concerns_reference[inst]
+		}
+	case *ConcernCompositionShape:
+		if inst != nil {
+			return stage.ConcernCompositionShapes_reference[inst]
+		}
+	case *ConcernInputShape:
+		if inst != nil {
+			return stage.ConcernInputShapes_reference[inst]
+		}
+	case *ConcernOutputShape:
+		if inst != nil {
+			return stage.ConcernOutputShapes_reference[inst]
+		}
+	case *ConcernShape:
+		if inst != nil {
+			return stage.ConcernShapes_reference[inst]
+		}
+	case *ControlPointShape:
+		if inst != nil {
+			return stage.ControlPointShapes_reference[inst]
+		}
+	case *Deliverable:
+		if inst != nil {
+			return stage.Deliverables_reference[inst]
+		}
+	case *DeliverableCompositionShape:
+		if inst != nil {
+			return stage.DeliverableCompositionShapes_reference[inst]
+		}
+	case *DeliverableConceptShape:
+		if inst != nil {
+			return stage.DeliverableConceptShapes_reference[inst]
+		}
+	case *DeliverableShape:
+		if inst != nil {
+			return stage.DeliverableShapes_reference[inst]
+		}
+	case *DeliverableViewShape:
+		if inst != nil {
+			return stage.DeliverableViewShapes_reference[inst]
+		}
+	case *Diagram:
+		if inst != nil {
+			return stage.Diagrams_reference[inst]
+		}
+	case *Library:
+		if inst != nil {
+			return stage.Librarys_reference[inst]
+		}
+	case *LibraryShape:
+		if inst != nil {
+			return stage.LibraryShapes_reference[inst]
+		}
+	case *Note:
+		if inst != nil {
+			return stage.Notes_reference[inst]
+		}
+	case *NoteDeliverableShape:
+		if inst != nil {
+			return stage.NoteDeliverableShapes_reference[inst]
+		}
+	case *NoteShape:
+		if inst != nil {
+			return stage.NoteShapes_reference[inst]
+		}
+	case *NoteStakeholderShape:
+		if inst != nil {
+			return stage.NoteStakeholderShapes_reference[inst]
+		}
+	case *NoteTaskShape:
+		if inst != nil {
+			return stage.NoteTaskShapes_reference[inst]
+		}
+	case *Requirement:
+		if inst != nil {
+			return stage.Requirements_reference[inst]
+		}
+	case *RequirementConceptShape:
+		if inst != nil {
+			return stage.RequirementConceptShapes_reference[inst]
+		}
+	case *RequirementConcernShape:
+		if inst != nil {
+			return stage.RequirementConcernShapes_reference[inst]
+		}
+	case *RequirementShape:
+		if inst != nil {
+			return stage.RequirementShapes_reference[inst]
+		}
+	case *RequirementViewShape:
+		if inst != nil {
+			return stage.RequirementViewShapes_reference[inst]
+		}
+	case *Stakeholder:
+		if inst != nil {
+			return stage.Stakeholders_reference[inst]
+		}
+	case *StakeholderCompositionShape:
+		if inst != nil {
+			return stage.StakeholderCompositionShapes_reference[inst]
+		}
+	case *StakeholderConcernShape:
+		if inst != nil {
+			return stage.StakeholderConcernShapes_reference[inst]
+		}
+	case *StakeholderShape:
+		if inst != nil {
+			return stage.StakeholderShapes_reference[inst]
+		}
+	case *SupportLevel:
+		if inst != nil {
+			return stage.SupportLevels_reference[inst]
+		}
+	case *Tool:
+		if inst != nil {
+			return stage.Tools_reference[inst]
+		}
+	case *View:
+		if inst != nil {
+			return stage.Views_reference[inst]
+		}
+	case *ViewConceptShape:
+		if inst != nil {
+			return stage.ViewConceptShapes_reference[inst]
+		}
+	case *ViewShape:
+		if inst != nil {
+			return stage.ViewShapes_reference[inst]
+		}
+	default:
+		_ = inst
+	}
+	return nil
+}
+
+func (stage *Stage) __gong__lookupInstance(v any) any {
+	switch ref := v.(type) { // insertion point for instance lookup
+	case *AnalysisNeed:
+		if ref != nil {
+			if inst, ok := stage.AnalysisNeeds_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Concept:
+		if ref != nil {
+			if inst, ok := stage.Concepts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ConceptShape:
+		if ref != nil {
+			if inst, ok := stage.ConceptShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Concern:
+		if ref != nil {
+			if inst, ok := stage.Concerns_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ConcernCompositionShape:
+		if ref != nil {
+			if inst, ok := stage.ConcernCompositionShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ConcernInputShape:
+		if ref != nil {
+			if inst, ok := stage.ConcernInputShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ConcernOutputShape:
+		if ref != nil {
+			if inst, ok := stage.ConcernOutputShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ConcernShape:
+		if ref != nil {
+			if inst, ok := stage.ConcernShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ControlPointShape:
+		if ref != nil {
+			if inst, ok := stage.ControlPointShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Deliverable:
+		if ref != nil {
+			if inst, ok := stage.Deliverables_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DeliverableCompositionShape:
+		if ref != nil {
+			if inst, ok := stage.DeliverableCompositionShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DeliverableConceptShape:
+		if ref != nil {
+			if inst, ok := stage.DeliverableConceptShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DeliverableShape:
+		if ref != nil {
+			if inst, ok := stage.DeliverableShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *DeliverableViewShape:
+		if ref != nil {
+			if inst, ok := stage.DeliverableViewShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Diagram:
+		if ref != nil {
+			if inst, ok := stage.Diagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Library:
+		if ref != nil {
+			if inst, ok := stage.Librarys_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *LibraryShape:
+		if ref != nil {
+			if inst, ok := stage.LibraryShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Note:
+		if ref != nil {
+			if inst, ok := stage.Notes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteDeliverableShape:
+		if ref != nil {
+			if inst, ok := stage.NoteDeliverableShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteShape:
+		if ref != nil {
+			if inst, ok := stage.NoteShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteStakeholderShape:
+		if ref != nil {
+			if inst, ok := stage.NoteStakeholderShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteTaskShape:
+		if ref != nil {
+			if inst, ok := stage.NoteTaskShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Requirement:
+		if ref != nil {
+			if inst, ok := stage.Requirements_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RequirementConceptShape:
+		if ref != nil {
+			if inst, ok := stage.RequirementConceptShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RequirementConcernShape:
+		if ref != nil {
+			if inst, ok := stage.RequirementConcernShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RequirementShape:
+		if ref != nil {
+			if inst, ok := stage.RequirementShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *RequirementViewShape:
+		if ref != nil {
+			if inst, ok := stage.RequirementViewShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Stakeholder:
+		if ref != nil {
+			if inst, ok := stage.Stakeholders_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StakeholderCompositionShape:
+		if ref != nil {
+			if inst, ok := stage.StakeholderCompositionShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StakeholderConcernShape:
+		if ref != nil {
+			if inst, ok := stage.StakeholderConcernShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StakeholderShape:
+		if ref != nil {
+			if inst, ok := stage.StakeholderShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SupportLevel:
+		if ref != nil {
+			if inst, ok := stage.SupportLevels_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Tool:
+		if ref != nil {
+			if inst, ok := stage.Tools_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *View:
+		if ref != nil {
+			if inst, ok := stage.Views_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ViewConceptShape:
+		if ref != nil {
+			if inst, ok := stage.ViewConceptShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ViewShape:
+		if ref != nil {
+			if inst, ok := stage.ViewShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	default:
+		_ = ref
+	}
+	return nil
+}
+
+func __gong__reconstructInterfaceFromReferences[T any](stage *Stage, field *T, instanceField T) {
+	if r := stage.__gong__lookupReference(instanceField); r != nil {
+		if typed, ok := r.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructInterfaceFromInstances[T any](stage *Stage, field *T) {
+	if inst := stage.__gong__lookupInstance(*field); inst != nil {
+		if typed, ok := inst.(T); ok {
+			*field = typed
+			return
+		}
+	}
+	var zero T
+	*field = zero
+}
+
+func __gong__reconstructSliceOfInterfacesFromReferences[T any](stage *Stage, field *[]T, instanceSlice []T) {
+	*field = (*field)[:0]
+	for _, elem := range instanceSlice {
+		if r := stage.__gong__lookupReference(elem); r != nil {
+			if typed, ok := r.(T); ok {
+				*field = append(*field, typed)
+			}
+		}
+	}
+}
+
+func __gong__reconstructSliceOfInterfacesFromInstances[T any](stage *Stage, field *[]T) {
+	var res []T
+	for _, ref := range *field {
+		if inst := stage.__gong__lookupInstance(ref); inst != nil {
+			if typed, ok := inst.(T); ok {
+				res = append(res, typed)
+			}
+		}
+	}
+	*field = res
+}
+
+func __gong__diffSliceOfInterfaces[T any](
+	stage *Stage,
+	instance GongstructIF,
+	fieldName string,
+	oldSlice, newSlice []T,
+) string {
+	var oldInsts, newInsts []GongstructIF
+	for _, e := range oldSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			oldInsts = append(oldInsts, inst)
+		}
+	}
+	for _, e := range newSlice {
+		if inst, ok := GongUnwrapInterface(e); ok {
+			newInsts = append(newInsts, inst)
+		}
+	}
+	if len(oldInsts) == len(newInsts) {
+		same := true
+		for i := range oldInsts {
+			if any(oldInsts[i]) != any(newInsts[i]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return ""
+		}
+	}
+	return stage.Diff(
+		instance,
+		fieldName,
+		len(oldInsts),
+		len(newInsts),
+		func(i, j int) bool {
+			return any(oldInsts[i]) == any(newInsts[j])
+		},
+		func(j int) string {
+			return newInsts[j].GongGetIdentifier(stage)
+		},
+	)
+}

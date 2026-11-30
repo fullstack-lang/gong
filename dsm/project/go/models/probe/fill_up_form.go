@@ -2,12 +2,16 @@
 package probe
 
 import (
+	"strings"
+
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
 
 	"github.com/fullstack-lang/gong/dsm/project/go/models"
 )
 
 const FormName = "Form"
+
+var _ = strings.Join
 
 func FillUpForm(
 	instance any,

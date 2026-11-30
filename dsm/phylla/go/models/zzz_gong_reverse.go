@@ -1499,6 +1499,11 @@ func (inst *VerticalTorusStackShape) GongGetReverseFieldOwnerName(stage *Stage, 
 	return
 }
 
+func (inst *VoidLamps3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
 func (inst *VolumeKey3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 	res = ""
 	return
