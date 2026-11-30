@@ -25,6 +25,36 @@ type tableBuiltData struct {
 	topY         float64
 }
 
+type TableMeshesResult struct {
+	InnerGeom *threejs.BufferGeometry
+	ExtGeom   *threejs.BufferGeometry
+	LegsGeom  *threejs.BufferGeometry
+	LegRadius float64
+	MaxRadius float64
+	TopY      float64
+	InnerLoop []expogeom.Pt2D
+}
+
+func ComputeTableMeshes(stage3d *threejs.Stage, plant *models.PlantAbstract) *TableMeshesResult {
+	t := computeTableData(plant)
+	if t == nil {
+		return nil
+	}
+	if stage3d == nil {
+		stage3d = threejs.NewStage("table_meshes")
+	}
+	innerG, extG, legsG := buildTableGeometries(stage3d, t)
+	return &TableMeshesResult{
+		InnerGeom: innerG,
+		ExtGeom:   extG,
+		LegsGeom:  legsG,
+		LegRadius: t.legRadius,
+		MaxRadius: t.maxRadius,
+		TopY:      t.topY,
+		InnerLoop: t.innerSection.loop,
+	}
+}
+
 func smoothClosedTableLoop(loop []expogeom.Pt2D, passes int) []expogeom.Pt2D {
 	n := len(loop)
 	if n < 6 || passes <= 0 {

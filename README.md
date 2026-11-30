@@ -9,9 +9,13 @@
 
 - **Capture of stakeholder needs and the architecture viewpoints**: [Capture](https://fullstack-lang.github.io/gong/capture-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/capture-app-portable.zip)) enables capturing stakeholder needs, operational concerns, high-level requirements, analysis concepts, and required architecture views in accordance with ISO 42010. A reference model of ISO 15288 process modeling requirements is provided as an example.
 
+- **Requirements engineering and traceability**: [Req](https://fullstack-lang.github.io/gong/req-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/req-app-portable.zip)) supports authoring structured specification hierarchies, typed requirement objects, traceability relations, and exporting specifications to the OMG Requirements Interchange Format (ReqIF 1.2).
+
 - **Stakeholder processes modeling**: [Process](https://fullstack-lang.github.io/gong/process-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/process-app-portable.zip)) facilitates the modeling of operational processes, participant swimlanes, tasks, data flows, and control flows, based on Business Process Model and Notation (BPMN) concepts.
 
 - **Architecture and interface management**: [Structure](https://fullstack-lang.github.io/gong/structure-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/structure-app-portable.zip)) provides modeling capabilities for system architectures, hierarchical component breakdowns, ports, and data/control flows (inspired by SysML Block Definition Diagrams).
+
+- **Process-to-structure architecture correspondence**: [Archi](https://fullstack-lang.github.io/gong/archi-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/archi-app-portable.zip)) composes operational process (`Process`) and system architecture (`Structure`) viewpoints in a unified multi-DSM workbench, managing resource allocations and data correspondences across viewpoints in accordance with ISO/IEC/IEEE 42010.
 
 - **State machine modeling**: [Statemachines](https://fullstack-lang.github.io/gong/statemachines-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/statemachines-app-portable.zip)) supports specifying discrete state machines, composite states, transitions, events, and actions (analogous to UML State Machine diagrams).
 

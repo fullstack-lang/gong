@@ -23,6 +23,38 @@ type clockBuiltContours struct {
 	maxRadius  float64
 }
 
+type ClockMeshesResult struct {
+	OuterGeom   *threejs.BufferGeometry
+	MinutesGeom *threejs.BufferGeometry
+	HoursGeom   *threejs.BufferGeometry
+	PlateThick  float64
+	LayerGap    float64
+	YLift       float64
+	MaxRadius   float64
+	ShaftRadius float64
+}
+
+func ComputeClockMeshes(stage3d *threejs.Stage, plant *models.PlantAbstract) *ClockMeshesResult {
+	c := computeClockContours(plant)
+	if c == nil {
+		return nil
+	}
+	if stage3d == nil {
+		stage3d = threejs.NewStage("clock_meshes")
+	}
+	outerG, minG, hrG := buildClockGeometries(stage3d, c)
+	return &ClockMeshesResult{
+		OuterGeom:   outerG,
+		MinutesGeom: minG,
+		HoursGeom:   hrG,
+		PlateThick:  c.plateThick,
+		LayerGap:    c.layerGap,
+		YLift:       c.yLift,
+		MaxRadius:   c.maxRadius,
+		ShaftRadius: plant.ClockAbstract.ShaftRadius,
+	}
+}
+
 func makeKeyholeLoop(cx, tipY, diamMM float64) []expogeom.Pt2D {
 	if diamMM <= 2.0 {
 		return nil

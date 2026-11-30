@@ -18,6 +18,38 @@ type mirrorBuiltContours struct {
 	maxRadius  float64
 }
 
+type MirrorMeshesResult struct {
+	CoreGeom              *threejs.BufferGeometry
+	PetalsGeom            *threejs.BufferGeometry
+	Thickness             float64
+	YLift                 float64
+	CenterY               float64
+	MaxRadius             float64
+	PetalCount            int
+	UseDistinctPetalColor bool
+}
+
+func ComputeMirrorMeshes(stage3d *threejs.Stage, plant *models.PlantAbstract) *MirrorMeshesResult {
+	m := computeMirrorContours(plant)
+	if m == nil {
+		return nil
+	}
+	if stage3d == nil {
+		stage3d = threejs.NewStage("mirror_meshes")
+	}
+	coreG, petalsG := buildMirrorGeometries(stage3d, m)
+	return &MirrorMeshesResult{
+		CoreGeom:              coreG,
+		PetalsGeom:            petalsG,
+		Thickness:             m.thickness,
+		YLift:                 m.yLift,
+		CenterY:               m.centerY,
+		MaxRadius:             m.maxRadius,
+		PetalCount:            len(m.petalLoops),
+		UseDistinctPetalColor: plant.MirrorAbstract.UseDistinctPetalColor,
+	}
+}
+
 func smoothClosedLoop(loop []expogeom.Pt2D, passes int) []expogeom.Pt2D {
 	n := len(loop)
 	if n < 6 || passes <= 0 {
