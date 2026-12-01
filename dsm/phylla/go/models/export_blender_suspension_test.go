@@ -67,45 +67,55 @@ func TestGenerateTubeVaseSuspensionBlenderPySnapshot(t *testing.T) {
 	stager := NewStagerForTest(stage)
 	stager.enforceSemantic()
 
+	if math.Abs(vase.VoidLampDiameter-DefaultTubeVaseVoidLampDiameter) > 1e-9 {
+		t.Fatalf("expected default VoidLampDiameter=%.2f, got %.4f", DefaultTubeVaseVoidLampDiameter, vase.VoidLampDiameter)
+	}
+
 	lamps := ComputeTubeVaseVoidLamps(plant, diag)
 	if len(lamps) != 19 {
 		t.Fatalf("expected 19 phyllotactic void lamps for StackHeight=20 (N=8, M=13), got %d", len(lamps))
 	}
 
-	// Verify geometric invariants on every void lamp and its 3D mesh:
+	// Verify geometric invariants on every spherical void lamp and its 3D mesh:
 	//  1. Axis crosses the center of the tube (0, YCenter, 0) and points radially outward.
-	//  2. External-facing glass vertices sit strictly at r = OuterRadius (collinear with tube exterior).
-	//  3. Horizontal cross-sections have exact curvature 1 / OuterRadius matching the tube curvature.
+	//  2. SphereDiameter = 2 * SphereRadius > 2 * VoidInscribedRadius (slightly bigger than the void).
+	//  3. Sphere center sits inside the suspension (CenterRadius <= InnerRadius) against the rings.
+	//  4. Every vertex on the 3D sphere mesh sits at exact distance SphereRadius from (CenterX, CenterY, CenterZ).
 	const nSeg = 24
-	const frontVertCount = 1 + 4*nSeg
 	for i, vl := range lamps {
 		axisNorm := math.Hypot(vl.AxisX, vl.AxisZ)
 		if math.Abs(axisNorm-1.0) > 1e-9 || vl.AxisY != 0 {
 			t.Fatalf("lamp %d: expected horizontal unit radial axis, got (%.6f, %.6f, %.6f)", i, vl.AxisX, vl.AxisY, vl.AxisZ)
 		}
+		if vl.VoidInscribedRadius <= 0 || vl.SphereRadius <= vl.VoidInscribedRadius {
+			t.Fatalf("lamp %d: expected SphereRadius (%.4f) > VoidInscribedRadius (%.4f)",
+				i, vl.SphereRadius, vl.VoidInscribedRadius)
+		}
+		if math.Abs(vl.SphereDiameter-2.0*vl.SphereRadius) > 1e-9 {
+			t.Fatalf("lamp %d: SphereDiameter %.6f != 2*SphereRadius %.6f", i, vl.SphereDiameter, 2.0*vl.SphereRadius)
+		}
+		if vl.CenterRadius > vl.InnerRadius+1e-7 || vl.CenterRadius < 0 {
+			t.Fatalf("lamp %d: expected CenterRadius (%.4f) inside InnerRadius (%.4f)",
+				i, vl.CenterRadius, vl.InnerRadius)
+		}
+		if math.Abs(vl.CenterX-vl.CenterRadius*vl.AxisX) > 1e-7 ||
+			math.Abs(vl.CenterY-vl.YCenter) > 1e-7 ||
+			math.Abs(vl.CenterZ-vl.CenterRadius*vl.AxisZ) > 1e-7 {
+			t.Fatalf("lamp %d: unexpected sphere center (%.6f, %.6f, %.6f)", i, vl.CenterX, vl.CenterY, vl.CenterZ)
+		}
 
 		mesh := BuildTubeVaseVoidLampMesh(vl, nSeg)
-		if len(mesh.GlassVerts) < frontVertCount {
-			t.Fatalf("lamp %d: expected >= %d glass verts, got %d", i, frontVertCount, len(mesh.GlassVerts))
+		if len(mesh.GlassVerts) < 50 || len(mesh.GlassFaces) < 50 {
+			t.Fatalf("lamp %d: expected spherical UV mesh, got %d verts / %d faces", i, len(mesh.GlassVerts), len(mesh.GlassFaces))
 		}
-
-		// Front center vertex must lie on the ray from tube center (0, YCenter, 0) along (AxisX, 0, AxisZ) at distance OuterRadius
-		c0 := mesh.GlassVerts[0]
-		dx, dy, dz := c0[0]-0.0, c0[1]-vl.YCenter, c0[2]-0.0
-		dotOut := dx*vl.AxisX + dy*vl.AxisY + dz*vl.AxisZ
-		crossY := dz*vl.AxisX - dx*vl.AxisZ
-		if math.Abs(dotOut-vl.OuterRadius) > 1e-7 || math.Abs(dy) > 1e-7 || math.Abs(crossY) > 1e-7 {
-			t.Fatalf("lamp %d: front glass center does not lie on outward radial axis through tube center: dot=%.6f want=%.6f dy=%.6f crossY=%.6f",
-				i, dotOut, vl.OuterRadius, dy, crossY)
-		}
-
-		// Every vertex on the external-facing glass surface must have horizontal radius == OuterRadius
-		// (both collinear with the vertical tube exterior and curving horizontally with curvature 1 / OuterRadius)
-		for vi := range frontVertCount {
-			v := mesh.GlassVerts[vi]
-			rHoriz := math.Hypot(v[0], v[2])
-			if math.Abs(rHoriz-vl.OuterRadius) > 1e-7 {
-				t.Fatalf("lamp %d front glass vert %d: horizontal radius %.8f != tube OuterRadius %.8f", i, vi, rHoriz, vl.OuterRadius)
+		for vi, v := range mesh.GlassVerts {
+			dx := v[0] - vl.CenterX
+			dy := v[1] - vl.CenterY
+			dz := v[2] - vl.CenterZ
+			dist := math.Sqrt(dx*dx + dy*dy + dz*dz)
+			if math.Abs(dist-vl.SphereRadius) > 1e-6 {
+				t.Fatalf("lamp %d vert %d: radial distance from sphere center %.8f != SphereRadius %.8f",
+					i, vi, dist, vl.SphereRadius)
 			}
 		}
 	}
@@ -124,7 +134,10 @@ func TestGenerateTubeVaseSuspensionBlenderPySnapshot(t *testing.T) {
 		"02_Suspension_Void_Lamps",
 		"Suspension_Void_Lamps_Lit",
 		"VOID_LAMP_INTENSITY = 1.7500",
+		"VOID_LAMP_DIAMETER_RATIO = 1.2200",
 		"VOID_LAMPS = [",
+		`"sphere_radius_mm":`,
+		`"center_r_mm":`,
 		"VoidLamp_Glass_Lit_",
 		"VoidLamp_Beam_",
 		"BASE_BOTTOM = [",
@@ -141,11 +154,26 @@ func TestGenerateTubeVaseSuspensionBlenderPySnapshot(t *testing.T) {
 		}
 	}
 
-	// Verify changing VoidLampIntensity updates the generated parameter
+	// Verify changing VoidLampIntensity and VoidLampDiameter updates both the geometry and script parameters
 	vase.VoidLampIntensity = 3.25
+	vase.VoidLampDiameter = 1.55
+	lampsLarger := ComputeTubeVaseVoidLamps(plant, diag)
+	for i := range lamps {
+		if lampsLarger[i].SphereDiameter <= lamps[i].SphereDiameter {
+			t.Fatalf("lamp %d: expected larger SphereDiameter when VoidLampDiameter increases from 1.22 to 1.55 (%.4f vs %.4f)",
+				i, lampsLarger[i].SphereDiameter, lamps[i].SphereDiameter)
+		}
+		if lampsLarger[i].CenterRadius >= lamps[i].CenterRadius {
+			t.Fatalf("lamp %d: expected larger sphere resting against inner rings to shift CenterRadius inward (%.4f vs %.4f)",
+				i, lampsLarger[i].CenterRadius, lamps[i].CenterRadius)
+		}
+	}
 	pyScriptHigh := GenerateTubeVaseSuspensionBlenderPy(plant)
 	if !strings.Contains(pyScriptHigh, "VOID_LAMP_INTENSITY = 3.2500") {
 		t.Errorf("expected updated VOID_LAMP_INTENSITY = 3.2500 in generated script")
+	}
+	if !strings.Contains(pyScriptHigh, "VOID_LAMP_DIAMETER_RATIO = 1.5500") {
+		t.Errorf("expected updated VOID_LAMP_DIAMETER_RATIO = 1.5500 in generated script")
 	}
 
 	outPath := filepath.Join(t.TempDir(), "tube_vase_suspension_blender.py")
@@ -187,6 +215,10 @@ func TestGenerateTubeVaseSuspensionBlenderPyFromStage(t *testing.T) {
 		t.Errorf("expected default VoidLampIntensity=%.2f after semantic enforcement, got %.2f",
 			DefaultTubeVaseVoidLampIntensity, targetPlant.TubeVaseAbstract.VoidLampIntensity)
 	}
+	if targetPlant.TubeVaseAbstract.VoidLampDiameter != DefaultTubeVaseVoidLampDiameter {
+		t.Errorf("expected default VoidLampDiameter=%.2f after semantic enforcement, got %.2f",
+			DefaultTubeVaseVoidLampDiameter, targetPlant.TubeVaseAbstract.VoidLampDiameter)
+	}
 
 	pyScript := GenerateTubeVaseSuspensionBlenderPy(targetPlant)
 	if len(pyScript) == 0 {
@@ -197,5 +229,9 @@ func TestGenerateTubeVaseSuspensionBlenderPyFromStage(t *testing.T) {
 	}
 	if strings.Contains(pyScript, "LED_InsideBorder") {
 		t.Errorf("expected no ring-border LEDs in generated script")
+	}
+	tmpSuspPath := filepath.Join("/tmp", "phylla_tube_vase_suspension_blender.py")
+	if err := os.WriteFile(tmpSuspPath, []byte(pyScript), 0644); err != nil {
+		t.Fatalf("failed to write %s: %v", tmpSuspPath, err)
 	}
 }

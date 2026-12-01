@@ -475,10 +475,12 @@ type stoolDossierMetrics struct {
 	Stack4CartonM3     float64
 
 	// Contours in CAD XY = (X, -Z) [mm]
-	SeatTopCAD    [][2]float64
-	SeatBotCAD    [][2]float64
-	FootTop0CAD   [][2]float64
-	FootBot0CAD   [][2]float64
+	SeatTopCAD            [][2]float64
+	SeatBotCAD            [][2]float64
+	FootTop0CAD           [][2]float64
+	FootBot0CAD           [][2]float64
+	UpperLegAtSeatTop0CAD [][2]float64
+	UpperLegAtSeatBot0CAD [][2]float64
 }
 
 func computeGeomVolumeAndArea(geom *threejs.BufferGeometry) (volMM3, areaMM2 float64) {
@@ -747,6 +749,58 @@ func computeDossierMetrics(plant *models.PlantAbstract, res *StoolGeometriesResu
 		m.StackPitchHeightMM = m.SeatSkirtHeightMM
 	}
 	m.StackTwistDeg = res.GrowthThetaStep * 180.0 / math.Pi
+
+	// Horizontal cross-section contours of the legs of the stacked stool above
+	// (shifted by +StackPitchHeightMM and rotated by GrowthThetaStep) at:
+	//   1) Top of the lower stool's seat (Y = OverallHeightMM)
+	//   2) Bottom of the lower stool's seat (Y = SeatBottomYMM)
+	if gh := res.GrasshopperContours; gh != nil && gh.LegBotContour != nil && gh.LegTopContour != nil &&
+		len(gh.LegBotContour.Loop) >= 3 && len(gh.LegBotContour.Loop) == len(gh.LegTopContour.Loop) {
+		botC := gh.LegBotContour
+		topC := gh.LegTopContour
+		botYUpper := botC.Y + m.StackPitchHeightMM
+		topYUpper := topC.Y + m.StackPitchHeightMM
+		spanY := topYUpper - botYUpper
+		cosT := math.Cos(res.GrowthThetaStep)
+		sinT := math.Sin(res.GrowthThetaStep)
+
+		sliceUpperLeg0 := func(yLevel float64) [][2]float64 {
+			if spanY <= 1e-6 || yLevel < botYUpper-1.0 || yLevel > topYUpper+1.0 {
+				return nil
+			}
+			u := math.Max(0.0, math.Min(1.0, (yLevel-botYUpper)/spanY))
+			out := make([][2]float64, len(botC.Loop))
+			for i := range botC.Loop {
+				lx := (1.0-u)*botC.Loop[i].X + u*topC.Loop[i].X
+				lz := (1.0-u)*botC.Loop[i].Z + u*topC.Loop[i].Z
+				rx := lx*cosT - lz*sinT
+				rz := lx*sinT + lz*cosT
+				out[i] = [2]float64{rx, -rz}
+			}
+			return out
+		}
+		m.UpperLegAtSeatTop0CAD = sliceUpperLeg0(m.OverallHeightMM)
+		m.UpperLegAtSeatBot0CAD = sliceUpperLeg0(m.SeatBottomYMM)
+	} else if len(m.FootBot0CAD) >= 3 && len(m.FootBot0CAD) == len(m.FootTop0CAD) && m.LegHeightMM > 1e-6 {
+		botYUpper := m.StackPitchHeightMM
+		topYUpper := m.LegHeightMM + m.StackPitchHeightMM
+		sliceLegacyUpperLeg0 := func(yLevel float64) [][2]float64 {
+			if yLevel < botYUpper-1.0 || yLevel > topYUpper+1.0 {
+				return nil
+			}
+			u := math.Max(0.0, math.Min(1.0, (yLevel-botYUpper)/m.LegHeightMM))
+			interp := make([][2]float64, len(m.FootBot0CAD))
+			for i := range m.FootBot0CAD {
+				interp[i] = [2]float64{
+					(1.0-u)*m.FootBot0CAD[i][0] + u*m.FootTop0CAD[i][0],
+					(1.0-u)*m.FootBot0CAD[i][1] + u*m.FootTop0CAD[i][1],
+				}
+			}
+			return rotateCADLoop(interp, -res.GrowthThetaStep)
+		}
+		m.UpperLegAtSeatTop0CAD = sliceLegacyUpperLeg0(m.OverallHeightMM)
+		m.UpperLegAtSeatBot0CAD = sliceLegacyUpperLeg0(m.SeatBottomYMM)
+	}
 
 	cartonPadMM := 30.0
 	cw := (m.OverallWidthXMM + cartonPadMM) * 1e-3
@@ -1479,25 +1533,37 @@ func buildSheet3CNCContoursAndFilletDetail(doc *pdfDocument, m *stoolDossierMetr
 	p := doc.NewPage()
 	drawSheetFrameAndTitleBlock(p, m, 3, 4, "2D CNC CUTTING CONTOURS & LEG TIP FILLET DETAIL", "1 : 4  &  1 : 1")
 
-	// 1. Left half: All 4 planar Z=0 cutting contour layers (matching 2D DXF export) at 1:4 scale
-	cncCX, cncCY := 106.0, 148.0
+	// 1. Left half: Planar Z=0 cutting & stacking clearance contour layers at 1:4 scale
+	cncCX, cncCY := 106.0, 152.0
+	maxContourDiamMM := math.Max(m.FootprintMaxDiamMM, m.SeatTopMaxDiamMM)
+	for _, loop := range [][][2]float64{m.UpperLegAtSeatTop0CAD, m.UpperLegAtSeatBot0CAD} {
+		for _, q := range loop {
+			if d := 2.0 * math.Hypot(q[0], q[1]); d > maxContourDiamMM {
+				maxContourDiamMM = d
+			}
+		}
+	}
 	cncScale := 0.25
-	if m.FootprintMaxDiamMM > 520.0 {
-		cncScale = 130.0 / m.FootprintMaxDiamMM
+	if maxContourDiamMM > 500.0 {
+		cncScale = 125.0 / maxContourDiamMM
 	}
 
 	p.Save()
 	p.SetCenterDashMM()
 	p.SetStrokeRGB(0.55, 0.60, 0.68)
 	p.SetLineWidthMM(0.14)
-	rGrid := 0.56 * math.Max(m.FootprintMaxDiamMM, m.SeatTopMaxDiamMM) * cncScale
+	rGrid := 0.56 * maxContourDiamMM * cncScale
 	p.Line(cncCX-rGrid, cncCY, cncCX+rGrid, cncCY)
 	p.Line(cncCX, cncCY-rGrid, cncCX, cncCY+rGrid)
 
-	p.SetSolid()
-	drawLayerLoop := func(pts [][2]float64, r, g, b, wMM float64) {
+	drawLayerLoop := func(pts [][2]float64, r, g, b, wMM float64, dashed bool) {
 		if len(pts) < 3 {
 			return
+		}
+		if dashed {
+			p.SetDashMM(2.0, 0.9)
+		} else {
+			p.SetSolid()
 		}
 		scaled := make([][2]float64, len(pts))
 		for i, q := range pts {
@@ -1509,40 +1575,53 @@ func buildSheet3CNCContoursAndFilletDetail(doc *pdfDocument, m *stoolDossierMetr
 	}
 
 	// Layers matching DXF export: SEAT_TOP (blue), SEAT_BOTTOM (green), FEET_TOP (red), FEET_BOTTOM (magenta)
+	// plus stacked Stool Above leg cross-sections at SEAT_TOP (dashed orange) and SEAT_BOTTOM (dashed cyan-teal)
 	for k := range m.RadialReps {
 		rot := -float64(k) * 2.0 * math.Pi / float64(m.RadialReps)
-		drawLayerLoop(rotateCADLoop(m.FootBot0CAD, rot), 0.68, 0.16, 0.62, 0.28)
-		drawLayerLoop(rotateCADLoop(m.FootTop0CAD, rot), 0.82, 0.18, 0.16, 0.28)
+		drawLayerLoop(rotateCADLoop(m.FootBot0CAD, rot), 0.68, 0.16, 0.62, 0.28, false)
+		drawLayerLoop(rotateCADLoop(m.FootTop0CAD, rot), 0.82, 0.18, 0.16, 0.28, false)
+		drawLayerLoop(rotateCADLoop(m.UpperLegAtSeatBot0CAD, rot), 0.02, 0.58, 0.72, 0.30, true)
+		drawLayerLoop(rotateCADLoop(m.UpperLegAtSeatTop0CAD, rot), 0.92, 0.45, 0.04, 0.32, true)
 	}
-	drawLayerLoop(m.SeatBotCAD, 0.12, 0.56, 0.26, 0.32)
-	drawLayerLoop(m.SeatTopCAD, 0.10, 0.34, 0.78, 0.38)
+	drawLayerLoop(m.SeatBotCAD, 0.12, 0.56, 0.26, 0.32, false)
+	drawLayerLoop(m.SeatTopCAD, 0.10, 0.34, 0.78, 0.38, false)
+	p.SetSolid()
 	p.Restore()
 
 	// Layer color legend box under left plot
-	lx, ly := 28.0, 20.0
+	lx, ly := 26.0, 15.5
 	legend := []struct {
-		name string
-		col  [3]float64
-		info string
+		name   string
+		col    [3]float64
+		dashed bool
+		info   string
 	}{
-		{"SEAT_TOP", [3]float64{0.10, 0.34, 0.78}, fmt.Sprintf("Z = %.1f mm  |  Perimeter %.3f m", m.OverallHeightMM, m.PerimSeatTopM)},
-		{"SEAT_BOTTOM", [3]float64{0.12, 0.56, 0.26}, fmt.Sprintf("Z = %.1f mm  |  Perimeter %.3f m", m.SeatBottomYMM, m.PerimSeatBotM)},
-		{"FEET_TOP (3×)", [3]float64{0.82, 0.18, 0.16}, fmt.Sprintf("Z = %.1f mm  |  3 × %.3f m", m.LegHeightMM, m.PerimSingleFootM)},
-		{"FEET_BOTTOM (3×)", [3]float64{0.68, 0.16, 0.62}, fmt.Sprintf("Z = 0.0 mm  |  Inner Offset %.2f mm", m.InnerLegOffsetMM)},
+		{"SEAT_TOP", [3]float64{0.10, 0.34, 0.78}, false, fmt.Sprintf("Z = %.1f mm  |  Perimeter %.3f m", m.OverallHeightMM, m.PerimSeatTopM)},
+		{"SEAT_BOTTOM", [3]float64{0.12, 0.56, 0.26}, false, fmt.Sprintf("Z = %.1f mm  |  Perimeter %.3f m", m.SeatBottomYMM, m.PerimSeatBotM)},
+		{"FEET_TOP (3×)", [3]float64{0.82, 0.18, 0.16}, false, fmt.Sprintf("Z = %.1f mm  |  3 × %.3f m", m.LegHeightMM, m.PerimSingleFootM)},
+		{"FEET_BOTTOM (3×)", [3]float64{0.68, 0.16, 0.62}, false, fmt.Sprintf("Z = 0.0 mm  |  Inner Offset %.2f mm", m.InnerLegOffsetMM)},
+		{"UPPER LEGS @ SEAT TOP", [3]float64{0.92, 0.45, 0.04}, true, fmt.Sprintf("Z = %.1f mm  |  Stool Above (Pitch +%.1f mm)", m.OverallHeightMM, m.StackPitchHeightMM)},
+		{"UPPER LEGS @ SEAT BOT", [3]float64{0.02, 0.58, 0.72}, true, fmt.Sprintf("Z = %.1f mm  |  Stool Above (Twist %.1f°)", m.SeatBottomYMM, m.StackTwistDeg)},
 	}
 	p.SetFillRGB(0.98, 0.985, 0.99)
 	p.SetStrokeRGB(0.22, 0.26, 0.32)
 	p.SetLineWidthMM(0.20)
-	p.Rect(lx, ly, 160, 27, true, true)
+	p.Rect(lx, ly, 168, 36.5, true, true)
 	for i, lg := range legend {
-		ry := ly + 21.5 - float64(i)*5.8
+		ry := ly + 31.2 - float64(i)*5.4
+		if lg.dashed {
+			p.SetDashMM(1.8, 0.9)
+		} else {
+			p.SetSolid()
+		}
 		p.SetStrokeRGB(lg.col[0], lg.col[1], lg.col[2])
 		p.SetLineWidthMM(0.75)
-		p.Line(lx+4, ry+1.2, lx+14, ry+1.2)
+		p.Line(lx+3.5, ry+1.2, lx+13.5, ry+1.2)
+		p.SetSolid()
 		p.SetFillRGB(0.10, 0.14, 0.20)
-		p.Text(lx+17, ry, 6.8, "F2", lg.name)
+		p.Text(lx+16.0, ry, 6.5, "F2", lg.name)
 		p.SetFillRGB(0.32, 0.36, 0.42)
-		p.Text(lx+62, ry, 6.6, "F1", lg.info)
+		p.Text(lx+69.0, ry, 6.4, "F1", lg.info)
 	}
 	drawViewLabel(p, cncCX, 258.0, "DXF / CNC Z=0 PROJECTED CONTOUR SET",
 		fmt.Sprintf("Scale 1 : %.1f  |  Total CNC Contour Toolpath = %.2f m", 1.0/cncScale, m.TotalCNCToolpathM))

@@ -1163,6 +1163,18 @@ func (clockabstract *ClockAbstract) GongGetFieldHeaders() (res []GongFieldHeader
 			Name:               "HangingBumpDiamMM",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
+		{
+			Name:               "HasCurvedVCutout",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "VCutoutHalfAngleDeg",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "VCutoutConvexity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
 	}
 	return
 }
@@ -1302,6 +1314,18 @@ func (clockabstract *ClockAbstract) GongGetFieldValue(fieldName string, stage *S
 	case "HangingBumpDiamMM":
 		res.valueString = fmt.Sprintf("%f", clockabstract.HangingBumpDiamMM)
 		res.valueFloat = clockabstract.HangingBumpDiamMM
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "HasCurvedVCutout":
+		res.valueString = fmt.Sprintf("%t", clockabstract.HasCurvedVCutout)
+		res.valueBool = clockabstract.HasCurvedVCutout
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "VCutoutHalfAngleDeg":
+		res.valueString = fmt.Sprintf("%f", clockabstract.VCutoutHalfAngleDeg)
+		res.valueFloat = clockabstract.VCutoutHalfAngleDeg
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "VCutoutConvexity":
+		res.valueString = fmt.Sprintf("%f", clockabstract.VCutoutConvexity)
+		res.valueFloat = clockabstract.VCutoutConvexity
 		res.GongFieldValueType = GongFieldValueTypeFloat
 	}
 	return

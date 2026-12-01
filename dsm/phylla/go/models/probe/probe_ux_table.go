@@ -5999,6 +5999,11 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "VoidLampDiameter"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeTrajectoryOffsetX"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6301,6 +6306,12 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "VoidLampIntensity"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.VoidLampIntensity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "VoidLampDiameter"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.VoidLampDiameter)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -8518,6 +8529,21 @@ func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "HasCurvedVCutout"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "VCutoutHalfAngleDeg"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "VCutoutConvexity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> ClockAbstract"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -8675,6 +8701,24 @@ func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "HangingBumpDiamMM"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.HangingBumpDiamMM)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HasCurvedVCutout"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.HasCurvedVCutout}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "VCutoutHalfAngleDeg"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.VCutoutHalfAngleDeg)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "VCutoutConvexity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.VCutoutConvexity)}
 			row.Cells = append(row.Cells, cell)
 		}
 

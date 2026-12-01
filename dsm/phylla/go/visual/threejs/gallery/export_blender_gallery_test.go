@@ -40,6 +40,11 @@ func TestGenerateGalleryMuseumBlenderPyFromStage(t *testing.T) {
 		"HAS_CLOCK_DATA = True",
 		"VASE_HAS_DATA = True",
 		"GUERIDON_HAS_DATA = True",
+		"SUSP_HAS_DATA = True",
+		"SUSP_VOID_LAMP_DIAMETER =",
+		"SUSP_VOID_LAMPS = [",
+		`"sphere_radius_mm":`,
+		"Phylla_VoidLamp_Sphere_",
 		`"ring_index": 1`,
 		`"ring_index": 2`,
 		`"ring_index": 3`,
@@ -48,13 +53,21 @@ func TestGenerateGalleryMuseumBlenderPyFromStage(t *testing.T) {
 		"Phylla_LowTable_Crescent_Extensions",
 		"Phylla_VaseTrapeze_00_Base_25cm",
 		"Phylla_Gueridon_Black_Ring_",
+		"GUERIDON_TOP_GLASS_THICKNESS_M = 0.0030",
+		"GUERIDON_CRESCENT_GLASS_THICKNESS_M = 0.0026",
 		"Phylla_Gueridon_Window_Top_Horizontal",
 		"Phylla_Gueridon_Window_Ring_",
+		"build_beveled_glass_slab_2d",
 		"Phylla_Mirror_Central_Core",
 		"Phylla_Mirror_Crescent_Petals",
 		"Phylla_Clock_Outer_Disc",
 		"Phylla_Clock_Minutes_Disc",
 		"Phylla_Clock_Hours_Disc",
+		"Phylla_Clock_Back_Gold",
+		"Phylla_Clock_Hours_Alabaster",
+		"Phylla_Clock_Minutes_Platinum",
+		"06_Phylla_Tube_Vase_Suspension",
+		"build_tube_vase_suspension_in_gallery",
 		"build_gallery_sofa",
 		"build_museum_gallery_architecture",
 	}
@@ -79,4 +92,21 @@ func TestGenerateGalleryMuseumBlenderPyFromStage(t *testing.T) {
 		t.Fatalf("failed to write %s: %v", tmpOut, err)
 	}
 	t.Logf("Generated %s (%d bytes)", tmpOut, len(pyScript))
+
+	// Also verify gallery export when Clock curved V cutout option is enabled
+	for p := range stage.PlantAbstracts {
+		if p.PlantType == models.Clock && p.ClockAbstract != nil {
+			p.ClockAbstract.HasCurvedVCutout = true
+			p.ClockAbstract.VCutoutHalfAngleDeg = 9.0
+			p.ClockAbstract.VCutoutConvexity = 0.045
+		}
+	}
+	pyScriptV := stager.GenerateGalleryMuseumBlenderPy()
+	if !strings.Contains(pyScriptV, "HAS_CLOCK_DATA = True") {
+		t.Fatalf("expected HAS_CLOCK_DATA = True when HasCurvedVCutout is enabled")
+	}
+	tmpOutV := filepath.Join("/tmp", "phylla_gallery_museum_clock_v_blender.py")
+	if err := os.WriteFile(tmpOutV, []byte(pyScriptV), 0644); err != nil {
+		t.Fatalf("failed to write %s: %v", tmpOutV, err)
+	}
 }

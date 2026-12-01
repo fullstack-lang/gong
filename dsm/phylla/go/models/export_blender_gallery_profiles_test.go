@@ -91,8 +91,8 @@ func TestRootLibraryGalleryMuseumButtonAndProfiles(t *testing.T) {
 		}
 	}
 
-	// 4. Verify WritePyGalleryGueridonData emits 3 stacked rings even when Flower Pot StackHeight == 2
-	var flowerPot, vaseTrapeze *PlantAbstract
+	// 4. Verify WritePyGalleryGueridonData, WritePyGalleryCrystalVaseData, and WritePyGallerySuspensionData
+	var flowerPot, vaseTrapeze, tubeVase *PlantAbstract
 	for p := range stage.PlantAbstracts {
 		switch p.Name {
 		case "Flower Pot":
@@ -100,9 +100,12 @@ func TestRootLibraryGalleryMuseumButtonAndProfiles(t *testing.T) {
 		case "Vase Trapeze":
 			vaseTrapeze = p
 		}
+		if p.PlantType == TubeVase && tubeVase == nil {
+			tubeVase = p
+		}
 	}
-	if flowerPot == nil || vaseTrapeze == nil {
-		t.Fatalf("expected both Flower Pot and Vase Trapeze in stage.go")
+	if flowerPot == nil || vaseTrapeze == nil || tubeVase == nil {
+		t.Fatalf("expected Flower Pot, Vase Trapeze, and TubeVase in stage.go")
 	}
 
 	var sb strings.Builder
@@ -112,11 +115,19 @@ func TestRootLibraryGalleryMuseumButtonAndProfiles(t *testing.T) {
 	if !WritePyGalleryGueridonData(&sb, flowerPot, 3) {
 		t.Fatalf("expected WritePyGalleryGueridonData to succeed on Flower Pot")
 	}
-	out := sb.String()
-	if !strings.Contains(out, "VASE_HAS_DATA = True") || !strings.Contains(out, "GUERIDON_HAS_DATA = True") {
-		t.Errorf("expected both VASE_HAS_DATA and GUERIDON_HAS_DATA = True")
+	if !WritePyGallerySuspensionData(&sb, tubeVase) {
+		t.Fatalf("expected WritePyGallerySuspensionData to succeed on TubeVase")
 	}
-	if strings.Count(out[strings.Index(out, "GUERIDON_LAYERS = ["):], `"ring_index":`) != 3 {
+	out := sb.String()
+	if !strings.Contains(out, "VASE_HAS_DATA = True") || !strings.Contains(out, "GUERIDON_HAS_DATA = True") || !strings.Contains(out, "SUSP_HAS_DATA = True") {
+		t.Errorf("expected VASE_HAS_DATA, GUERIDON_HAS_DATA, and SUSP_HAS_DATA = True")
+	}
+	if !strings.Contains(out, "SUSP_VOID_LAMPS = [") || !strings.Contains(out, "SUSP_VOID_LAMP_DIAMETER =") || !strings.Contains(out, `"sphere_radius_mm":`) {
+		t.Errorf("expected SUSP_VOID_LAMPS, SUSP_VOID_LAMP_DIAMETER, and sphere_radius_mm in suspension profile output")
+	}
+	gueridonPart := out[strings.Index(out, "GUERIDON_LAYERS = ["):]
+	gueridonPart = gueridonPart[:strings.Index(gueridonPart, "]\n")]
+	if strings.Count(gueridonPart, `"ring_index":`) != 3 {
 		t.Errorf("expected exactly 3 rings in GUERIDON_LAYERS")
 	}
 }

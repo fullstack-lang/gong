@@ -15043,6 +15043,9 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.VoidLampIntensity != tubevaseabstractOther.VoidLampIntensity {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "VoidLampIntensity"))
 	}
+	if tubevaseabstract.VoidLampDiameter != tubevaseabstractOther.VoidLampDiameter {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "VoidLampDiameter"))
+	}
 	if tubevaseabstract.RelativeTrajectoryOffsetX != tubevaseabstractOther.RelativeTrajectoryOffsetX {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeTrajectoryOffsetX"))
 	}

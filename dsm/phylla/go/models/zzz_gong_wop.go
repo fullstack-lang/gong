@@ -3264,6 +3264,8 @@ type TubeVaseAbstract_WOP struct {
 
 	VoidLampIntensity float64
 
+	VoidLampDiameter float64
+
 	RelativeTrajectoryOffsetX float64
 
 	RelativeTrajectoryOffsetY float64
@@ -3323,6 +3325,7 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.Transparency = from.Transparency
 	to.ColorCombination = from.ColorCombination
 	to.VoidLampIntensity = from.VoidLampIntensity
+	to.VoidLampDiameter = from.VoidLampDiameter
 	to.RelativeTrajectoryOffsetX = from.RelativeTrajectoryOffsetX
 	to.RelativeTrajectoryOffsetY = from.RelativeTrajectoryOffsetY
 	to.NbStepP1P2 = from.NbStepP1P2

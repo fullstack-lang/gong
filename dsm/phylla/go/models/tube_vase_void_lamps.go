@@ -13,13 +13,13 @@ type TubeVaseLayerConfig struct {
 	ThetaOffset float64
 }
 
-// TubeVaseVoidLamp describes a radial luminaire placed inside one phyllotactic void
+// TubeVaseVoidLamp describes a spherical white luminaire placed at one phyllotactic void
 // between consecutive stacked rings (LayerIndex and LayerIndex+1) of a TubeVase:
-//   - Its optical & mechanical axis passes through the tube center (0, YCenter, 0)
-//     and points radially outward along (AxisX, 0, AxisZ) = (cos ThetaCenter, 0, sin ThetaCenter).
-//   - Its external-facing glass lies strictly on the exterior cylinder r = OuterRadius
-//     (collinear with the tube exterior in vertical planes, and sharing the exact horizontal
-//     curvature 1 / OuterRadius of the tube in horizontal planes).
+//   - Located inside the suspension (CenterRadius <= InnerRadius) along the radial ray
+//     (AxisX, 0, AxisZ) = (cos ThetaCenter, 0, sin ThetaCenter) at elevation YCenter.
+//   - Sized with SphereDiameter = VoidLampDiameter * (2 * VoidInscribedRadius) (a bit bigger
+//     than the void opening when VoidLampDiameter > 1.0) and pushed outward until the sphere
+//     rests tangentially against the inner edges/walls of the surrounding rings without penetrating them.
 type TubeVaseVoidLamp struct {
 	LayerIndex int
 	VoidIndex  int
@@ -27,26 +27,27 @@ type TubeVaseVoidLamp struct {
 	ThetaCenter float64 // radians in [0, 2*pi)
 	YCenter     float64 // mm (elevation in Three.js Y-up coordinates)
 
-	// Outward unit axis vector in Three.js Y-up coordinates; crosses tube center (0, YCenter, 0).
+	// Outward unit radial vector from tube axis (0, YCenter, 0) through the void center.
 	AxisX float64
 	AxisY float64
 	AxisZ float64
 
-	VoidHeight      float64 // mm (vertical opening at ThetaCenter)
-	VoidAngularSpan float64 // radians (full angular opening of the void)
+	VoidHeight          float64 // mm (vertical opening at ThetaCenter)
+	VoidAngularSpan     float64 // radians (full angular opening of the void)
+	VoidInscribedRadius float64 // mm (largest 3D sphere radius at the inner void center clearing all rings)
 
-	InnerRadius   float64 // mm (tube interior radius R_in = globalR)
-	OuterRadius   float64 // mm (tube exterior radius R_out = globalR + radialThickness)
-	HousingBackR  float64 // mm (rear cap radius of the radial lamp housing)
-	GlassBackR    float64 // mm (inner face radius of the curved external glass)
-	GlassHalfH    float64 // mm (vertical half-height of the luminous glass lens)
-	GlassHalfDTh  float64 // radians (horizontal angular half-span of the luminous glass lens)
-	BezelHalfH    float64 // mm (vertical half-height of the outer bezel rim)
-	BezelHalfDTh  float64 // radians (horizontal angular half-span of the outer bezel rim)
+	InnerRadius    float64 // mm (tube interior radius R_in = globalR)
+	OuterRadius    float64 // mm (tube exterior radius R_out = globalR + radialThickness)
+	SphereRadius   float64 // mm (0.5 * SphereDiameter)
+	SphereDiameter float64 // mm (spherical white lamp diameter)
+	CenterRadius   float64 // mm (radial distance of sphere center from tube axis, <= InnerRadius)
+	CenterX        float64 // mm (Three.js X = CenterRadius * cos ThetaCenter)
+	CenterY        float64 // mm (Three.js Y = YCenter)
+	CenterZ        float64 // mm (Three.js Z = CenterRadius * sin ThetaCenter)
 }
 
 // TubeVaseLampMesh holds explicit 3D vertices and triangle indices (0-based, outward normals)
-// in Three.js Y-up coordinates (mm) for a single void lamp's curved glass and radial housing.
+// in Three.js Y-up coordinates (mm) for a single spherical white void lamp.
 type TubeVaseLampMesh struct {
 	GlassVerts   [][3]float64
 	GlassFaces   [][3]int
@@ -284,8 +285,8 @@ func ComputeTubeVaseActiveLayerConfigs(plant *PlantAbstract, checkedDiagram *Tub
 }
 
 // ComputeTubeVaseVoidLamps detects every phyllotactic void opening between consecutive
-// stacked rings of a TubeVase and computes the exact geometry of the radial curved-glass lamp
-// centered inside each void.
+// stacked rings of a TubeVase and computes the spherical white lamp nestled inside the
+// suspension tangentially against the inner edges of the rings at each void.
 func ComputeTubeVaseVoidLamps(plant *PlantAbstract, checkedDiagram *TubeVase3DDiagram) []TubeVaseVoidLamp {
 	if plant == nil || plant.PlantType != TubeVase || plant.TubeVaseAbstract == nil {
 		return nil
@@ -295,6 +296,10 @@ func ComputeTubeVaseVoidLamps(plant *PlantAbstract, checkedDiagram *TubeVase3DDi
 		return nil
 	}
 	layerConfigs := ComputeTubeVaseActiveLayerConfigs(plant, checkedDiagram, globalR)
+	diamRatio := plant.TubeVaseAbstract.VoidLampDiameter
+	if diamRatio <= 0 {
+		diamRatio = DefaultTubeVaseVoidLampDiameter
+	}
 	return ComputeTubeVaseVoidLampsFromCurves(
 		max(plant.TubeVaseAbstract.RadialRepetitions, 1),
 		globalR,
@@ -302,11 +307,12 @@ func ComputeTubeVaseVoidLamps(plant *PlantAbstract, checkedDiagram *TubeVase3DDi
 		resBot,
 		resTop,
 		layerConfigs,
+		diamRatio,
 	)
 }
 
-// ComputeTubeVaseVoidLampsFromCurves computes all void lamps directly from the resampled base curves
-// and layer configurations.
+// ComputeTubeVaseVoidLampsFromCurves computes all spherical white void lamps directly from the
+// resampled base curves, layer configurations, and lamp-to-void diameter ratio.
 func ComputeTubeVaseVoidLampsFromCurves(
 	radialRepetitions int,
 	globalR float64,
@@ -314,17 +320,22 @@ func ComputeTubeVaseVoidLampsFromCurves(
 	resampledBottom []vector3,
 	resampledTop []vector3,
 	layerConfigs []TubeVaseLayerConfig,
+	lampDiameterRatio ...float64,
 ) []TubeVaseVoidLamp {
 	if len(layerConfigs) < 2 || globalR <= 0 {
 		return nil
 	}
+	diamRatio := DefaultTubeVaseVoidLampDiameter
+	if len(lampDiameterRatio) > 0 && lampDiameterRatio[0] > 0 {
+		diamRatio = lampDiameterRatio[0]
+	}
+
 	reps := max(radialRepetitions, 1)
 	nBase := min(len(resampledBottom), len(resampledTop))
 	if nBase < 3 {
 		return nil
 	}
 
-	// Build periodic 360-degree arrays of length M = (nBase - 1) * reps
 	ptsPerRep := nBase - 1
 	if ptsPerRep < 2 {
 		ptsPerRep = nBase
@@ -354,9 +365,6 @@ func ComputeTubeVaseVoidLampsFromCurves(
 
 	innerR := globalR
 	outerR := globalR + radialThickness
-	glassDepth := math.Max(0.35, math.Min(radialThickness*0.38, 3.0))
-	glassBackR := math.Max(innerR*0.5, outerR-glassDepth)
-	housingBackR := math.Max(innerR*0.35, innerR-math.Min(radialThickness*0.35, 3.5))
 
 	var lamps []TubeVaseVoidLamp
 	gaps := make([]float64, M)
@@ -384,14 +392,11 @@ func ComputeTubeVaseVoidLampsFromCurves(
 			}
 		}
 
-		// Require a genuine localized void modulation (skip uniform parallel gaps when unrotated)
 		if maxGap-minGap <= 0.15 || maxGap <= 0.30 {
 			continue
 		}
 
 		thresh := minGap + math.Max(0.06, 0.035*(maxGap-minGap))
-
-		// Scan around the circle starting at minIdx (guaranteed <= thresh) so no void wraps across the scan boundary
 		inRun := false
 		runStart := 0
 		voidIdx := 0
@@ -435,69 +440,94 @@ func ComputeTubeVaseVoidLampsFromCurves(
 			yCenter := 0.5 * (yLowC + yHighC)
 			voidSpanRad := float64(runLen) * 2.0 * math.Pi / float64(M)
 
-			// Size the oval/lenticular lamp cleanly inside the void around (thetaCenter, yCenter)
-			bezelHalfH := 0.45 * voidH
-			voidHalfSpan := 0.5 * voidSpanRad
-			maxHalfDTh := math.Min(0.56*voidHalfSpan, 20.0*math.Pi/180.0)
-			targetHalfArc := math.Min(outerR*maxHalfDTh, 1.85*voidH)
-			if targetHalfArc < 0.55*voidH && outerR*maxHalfDTh >= 0.55*voidH {
-				targetHalfArc = 0.55 * voidH
-			}
-			bezelHalfDTh := targetHalfArc / outerR
-			if bezelHalfDTh <= 1e-4 {
-				return
-			}
-
-			// Verify 100% clearance around the full symmetric ellipse perimeter against both adjacent rings
-			const checkSegs = 32
-			scaleFit := 1.0
-			pad := 0.03 * voidH
-			for s := range checkSegs {
-				ang := 2.0 * math.Pi * float64(s) / float64(checkSegs)
-				ca, sa := math.Cos(ang), math.Sin(ang)
-				thTest := thetaCenter + bezelHalfDTh*ca
-				yL := evalPeriodicY(baseTopY, thTest, lowCfg.ThetaOffset, lowCfg.DY) + pad
-				yU := evalPeriodicY(baseBotY, thTest, highCfg.ThetaOffset, highCfg.DY) - pad
-				needY := bezelHalfH * sa
-				if needY > 1e-6 {
-					availUp := yU - yCenter
-					if availUp <= 0 {
-						scaleFit = math.Min(scaleFit, 0.25)
-					} else if availUp < needY {
-						scaleFit = math.Min(scaleFit, availUp/needY)
+			// 1. Measure exact 3D inscribed void opening radius on the inner cylinder r = innerR
+			const scanSamples = 181
+			const maxScanDTh = 0.48 * math.Pi
+			minDistSq := (0.5 * voidH) * (0.5 * voidH)
+			for s := range scanSamples {
+				dth := -maxScanDTh + (2.0*maxScanDTh*float64(s))/float64(scanSamples-1)
+				th := thetaCenter + dth
+				chordSq := 2.0 * innerR * innerR * (1.0 - math.Cos(dth))
+				if chordSq >= minDistSq {
+					continue
+				}
+				for _, cfg := range layerConfigs {
+					yb := evalPeriodicY(baseBotY, th, cfg.ThetaOffset, cfg.DY)
+					yt := evalPeriodicY(baseTopY, th, cfg.ThetaOffset, cfg.DY)
+					if yt < yb {
+						yb, yt = yt, yb
 					}
-				} else if needY < -1e-6 {
-					availDown := yCenter - yL
-					if availDown <= 0 {
-						scaleFit = math.Min(scaleFit, 0.25)
-					} else if availDown < -needY {
-						scaleFit = math.Min(scaleFit, availDown/(-needY))
+					yNear := math.Max(yb, math.Min(yCenter, yt))
+					dy := yNear - yCenter
+					dSq := chordSq + dy*dy
+					if dSq < minDistSq {
+						minDistSq = dSq
 					}
 				}
 			}
-			scaleFit = math.Max(0.25, math.Min(1.0, scaleFit))
-			bezelHalfH *= scaleFit
-			bezelHalfDTh *= scaleFit
+			rVoid := math.Max(0.20, math.Sqrt(math.Max(0.04, minDistSq)))
 
-			glassRatio := 0.84
+			// 2. Compute spherical lamp radius (parameterized relative to the void opening)
+			// and push the sphere radially outward from inside the suspension until it rests
+			// tangentially AGAINST the inner edges/walls of the rings without penetrating any ring!
+			rSphere := math.Max(0.25, math.Min(diamRatio*rVoid, 0.90*innerR))
+			var rCenter float64
+			if rSphere <= rVoid+1e-6 {
+				// Even if user sets diameter <= void, keep the sphere inside the suspension
+				rCenter = math.Max(0.0, innerR-rSphere)
+			} else {
+				rCenter = innerR
+				for s := range scanSamples {
+					dth := -maxScanDTh + (2.0*maxScanDTh*float64(s))/float64(scanSamples-1)
+					cosD, sinD := math.Cos(dth), math.Sin(dth)
+					if cosD <= 0.0 {
+						continue
+					}
+					sinTermSq := (innerR * sinD) * (innerR * sinD)
+					if sinTermSq >= rSphere*rSphere {
+						continue
+					}
+					th := thetaCenter + dth
+					for _, cfg := range layerConfigs {
+						yb := evalPeriodicY(baseBotY, th, cfg.ThetaOffset, cfg.DY)
+						yt := evalPeriodicY(baseTopY, th, cfg.ThetaOffset, cfg.DY)
+						if yt < yb {
+							yb, yt = yt, yb
+						}
+						yNear := math.Max(yb, math.Min(yCenter, yt))
+						dy := yNear - yCenter
+						rhs := rSphere*rSphere - sinTermSq - dy*dy
+						if rhs > 0.0 {
+							rBound := innerR*cosD - math.Sqrt(rhs)
+							if rBound < rCenter {
+								rCenter = rBound
+							}
+						}
+					}
+				}
+				rCenter = math.Max(0.0, math.Min(innerR, rCenter))
+			}
+
+			cosC, sinC := math.Cos(thetaCenter), math.Sin(thetaCenter)
 			lamps = append(lamps, TubeVaseVoidLamp{
-				LayerIndex:      lowCfg.Index,
-				VoidIndex:       voidIdx,
-				ThetaCenter:     thetaCenter,
-				YCenter:         yCenter,
-				AxisX:           math.Cos(thetaCenter),
-				AxisY:           0.0,
-				AxisZ:           math.Sin(thetaCenter),
-				VoidHeight:      voidH,
-				VoidAngularSpan: voidSpanRad,
-				InnerRadius:     innerR,
-				OuterRadius:     outerR,
-				HousingBackR:    housingBackR,
-				GlassBackR:      glassBackR,
-				GlassHalfH:      bezelHalfH * glassRatio,
-				GlassHalfDTh:    bezelHalfDTh * glassRatio,
-				BezelHalfH:      bezelHalfH,
-				BezelHalfDTh:    bezelHalfDTh,
+				LayerIndex:          lowCfg.Index,
+				VoidIndex:           voidIdx,
+				ThetaCenter:         thetaCenter,
+				YCenter:             yCenter,
+				AxisX:               cosC,
+				AxisY:               0.0,
+				AxisZ:               sinC,
+				VoidHeight:          voidH,
+				VoidAngularSpan:     voidSpanRad,
+				VoidInscribedRadius: rVoid,
+				InnerRadius:         innerR,
+				OuterRadius:         outerR,
+				SphereRadius:        rSphere,
+				SphereDiameter:      2.0 * rSphere,
+				CenterRadius:        rCenter,
+				CenterX:             rCenter * cosC,
+				CenterY:             yCenter,
+				CenterZ:             rCenter * sinC,
 			})
 			voidIdx++
 		}
@@ -519,178 +549,67 @@ func ComputeTubeVaseVoidLampsFromCurves(
 	return lamps
 }
 
-// BuildTubeVaseVoidLampMesh constructs the watertight 3D curved-glass lens and radial bezel/housing
-// meshes for one TubeVaseVoidLamp in Three.js Y-up coordinates (mm):
-//   - Every vertex on the external glass face lies strictly at radius OuterRadius (r == R_out),
-//     making the external glass collinear with the tube exterior in vertical sections and giving
-//     it the exact horizontal curvature (1 / OuterRadius) of the tube in horizontal planes.
-//   - The lamp's axis of symmetry passes through (0, YCenter, 0) and points outward along (AxisX, 0, AxisZ).
+// BuildTubeVaseVoidLampMesh constructs a clean, watertight 3D UV sphere mesh (outward normals)
+// in Three.js Y-up coordinates (mm) for one spherical white void lamp centered at
+// (CenterX, CenterY, CenterZ) with radius SphereRadius.
 func BuildTubeVaseVoidLampMesh(lamp TubeVaseVoidLamp, angularSegments int) TubeVaseLampMesh {
-	nSeg := max(angularSegments, 16)
-	const radialRings = 4 // polar rings on front/back curved glass so horizontal cylinder curvature is smooth across the face
+	nLon := max(angularSegments, 16)
+	nLat := max(angularSegments/2, 10)
+	rad := math.Max(0.1, lamp.SphereRadius)
+	cx, cy, cz := lamp.CenterX, lamp.CenterY, lamp.CenterZ
 
-	cylPt := func(r, theta, y float64) [3]float64 {
-		return [3]float64{
-			r * math.Cos(theta),
-			y,
-			r * math.Sin(theta),
+	var verts [][3]float64
+	var faces [][3]int
+
+	// North pole (+Y)
+	verts = append(verts, [3]float64{cx, cy + rad, cz})
+
+	// Latitude rings j = 1 .. nLat-1
+	for j := 1; j < nLat; j++ {
+		phi := math.Pi * float64(j) / float64(nLat)
+		sp, cp := math.Sin(phi), math.Cos(phi)
+		for s := range nLon {
+			th := 2.0 * math.Pi * float64(s) / float64(nLon)
+			verts = append(verts, [3]float64{
+				cx + rad*sp*math.Cos(th),
+				cy + rad*cp,
+				cz + rad*sp*math.Sin(th),
+			})
 		}
 	}
 
-	// -------------------------------------------------------------------------
-	// 1. Curved External Glass Mesh (r from GlassBackR out to exact OuterRadius)
-	// -------------------------------------------------------------------------
-	// Vertex layout:
-	//   0                 : front center at (OuterRadius, ThetaCenter, YCenter)
-	//   1 .. radialRings*nSeg : front rings k=1..radialRings, s=0..nSeg-1 at r = OuterRadius
-	//   backBase          : back center at (GlassBackR, ThetaCenter, YCenter)
-	//   backBase+1 ..     : back outer ring at r = GlassBackR, s=0..nSeg-1
-	var gVerts [][3]float64
-	var gFaces [][3]int
+	// South pole (-Y)
+	southIdx := len(verts)
+	verts = append(verts, [3]float64{cx, cy - rad, cz})
 
-	gVerts = append(gVerts, cylPt(lamp.OuterRadius, lamp.ThetaCenter, lamp.YCenter))
-	for ring := 1; ring <= radialRings; ring++ {
-		rho := float64(ring) / float64(radialRings)
-		for s := range nSeg {
-			alpha := 2.0 * math.Pi * float64(s) / float64(nSeg)
-			th := lamp.ThetaCenter + rho*lamp.GlassHalfDTh*math.Cos(alpha)
-			y := lamp.YCenter + rho*lamp.GlassHalfH*math.Sin(alpha)
-			gVerts = append(gVerts, cylPt(lamp.OuterRadius, th, y))
-		}
+	// North cap triangles (outward normal +Y / +u_r)
+	for s := range nLon {
+		sNext := (s + 1) % nLon
+		faces = append(faces, [3]int{0, 1 + sNext, 1 + s})
 	}
 
-	// Note on outward normal winding in Three.js right-handed (X=r cos θ, Y=y, Z=r sin θ):
-	// ∂P/∂θ = (-r sin θ, 0, r cos θ), ∂P/∂y = (0, 1, 0).
-	// (∂P/∂y) × (∂P/∂θ) = (-r cos θ, 0, -r sin θ) = -r u_r, whereas (∂P/∂θ) × (∂P/∂y) = +r u_r (OUTWARD!).
-	// Around alpha: θ = θ_c + dθ cos α, y = y_c + dy sin α.
-	// At α=0 (+θ), α=π/2 (+y): counter-clockwise in (θ, y) gives normal (∂P/∂θ) × (∂P/∂y) = +u_r (OUTWARD!).
-	// Wait: let's verify explicitly at θ_c = 0:
-	//   center C = (R, 0, 0)
-	//   s=0 (α=0): P0 = (R, 0, +R*dθ)  -> P0 - C = (0, 0, +R*dθ)
-	//   s=n/4 (α=π/2): P1 = (R, +dy, 0) -> P1 - C = (0, +dy, 0)
-	//   (P0 - C) × (P1 - C) = (0, 0, R*dθ) × (0, dy, 0) = (-R*dθ*dy, 0, 0) = INWARD (-X)!
-	//   (P1 - C) × (P0 - C) = (+R*dθ*dy, 0, 0) = OUTWARD (+X)!
-	// Therefore, triangle (0, sNext, sCurr) has outward normal +u_r!
-	for s := range nSeg {
-		sNext := (s + 1) % nSeg
-		gFaces = append(gFaces, [3]int{0, 1 + sNext, 1 + s})
-	}
-	for ring := 1; ring < radialRings; ring++ {
-		base0 := 1 + (ring-1)*nSeg
-		base1 := 1 + ring*nSeg
-		for s := range nSeg {
-			sNext := (s + 1) % nSeg
-			v00 := base0 + s
-			v01 := base0 + sNext
-			v10 := base1 + s
-			v11 := base1 + sNext
-			gFaces = append(gFaces,
-				[3]int{v00, v11, v10},
-				[3]int{v00, v01, v11},
+	// Middle latitude quads split into two outward-normal triangles
+	for j := 1; j < nLat-1; j++ {
+		r0 := 1 + (j-1)*nLon
+		r1 := 1 + j*nLon
+		for s := range nLon {
+			sNext := (s + 1) % nLon
+			faces = append(faces,
+				[3]int{r0 + s, r0 + sNext, r1 + sNext},
+				[3]int{r0 + s, r1 + sNext, r1 + s},
 			)
 		}
 	}
 
-	backCenterIdx := len(gVerts)
-	gVerts = append(gVerts, cylPt(lamp.GlassBackR, lamp.ThetaCenter, lamp.YCenter))
-	backRingBase := len(gVerts)
-	for s := range nSeg {
-		alpha := 2.0 * math.Pi * float64(s) / float64(nSeg)
-		th := lamp.ThetaCenter + lamp.GlassHalfDTh*math.Cos(alpha)
-		y := lamp.YCenter + lamp.GlassHalfH*math.Sin(alpha)
-		gVerts = append(gVerts, cylPt(lamp.GlassBackR, th, y))
-	}
-
-	frontOuterBase := 1 + (radialRings-1)*nSeg
-	for s := range nSeg {
-		sNext := (s + 1) % nSeg
-		// Back face pointing inward (-u_r)
-		gFaces = append(gFaces, [3]int{backCenterIdx, backRingBase + s, backRingBase + sNext})
-		// Perimeter rim connecting front outer ring to back ring (normal pointing radially away from lamp axis)
-		f0 := frontOuterBase + s
-		f1 := frontOuterBase + sNext
-		b0 := backRingBase + s
-		b1 := backRingBase + sNext
-		gFaces = append(gFaces,
-			[3]int{f0, f1, b1},
-			[3]int{f0, b1, b0},
-		)
-	}
-
-	// -------------------------------------------------------------------------
-	// 2. Radial Bezel & Barrel Housing Mesh (flush collar at OuterRadius -> HousingBackR)
-	// -------------------------------------------------------------------------
-	var hVerts [][3]float64
-	var hFaces [][3]int
-
-	// 4 rings of nSeg vertices:
-	//   ring 0: front inner bezel edge at OuterRadius (GlassHalfDTh, GlassHalfH)
-	//   ring 1: front outer bezel edge at OuterRadius (BezelHalfDTh, BezelHalfH)
-	//   ring 2: rear outer barrel edge at HousingBackR (BezelHalfDTh, BezelHalfH)
-	//   ring 3: rear center cap vertex at HousingBackR (ThetaCenter, YCenter)
-	for s := range nSeg {
-		alpha := 2.0 * math.Pi * float64(s) / float64(nSeg)
-		ca, sa := math.Cos(alpha), math.Sin(alpha)
-		thIn := lamp.ThetaCenter + lamp.GlassHalfDTh*ca
-		yIn := lamp.YCenter + lamp.GlassHalfH*sa
-		hVerts = append(hVerts, cylPt(lamp.OuterRadius, thIn, yIn))
-	}
-	for s := range nSeg {
-		alpha := 2.0 * math.Pi * float64(s) / float64(nSeg)
-		ca, sa := math.Cos(alpha), math.Sin(alpha)
-		thOut := lamp.ThetaCenter + lamp.BezelHalfDTh*ca
-		yOut := lamp.YCenter + lamp.BezelHalfH*sa
-		hVerts = append(hVerts, cylPt(lamp.OuterRadius, thOut, yOut))
-	}
-	for s := range nSeg {
-		alpha := 2.0 * math.Pi * float64(s) / float64(nSeg)
-		ca, sa := math.Cos(alpha), math.Sin(alpha)
-		thOut := lamp.ThetaCenter + lamp.BezelHalfDTh*ca
-		yOut := lamp.YCenter + lamp.BezelHalfH*sa
-		hVerts = append(hVerts, cylPt(lamp.HousingBackR, thOut, yOut))
-	}
-	rearCapCenter := len(hVerts)
-	hVerts = append(hVerts, cylPt(lamp.HousingBackR, lamp.ThetaCenter, lamp.YCenter))
-	// Inner socket recess wall from ring 0 (OuterRadius) back to GlassBackR
-	socketBackBase := len(hVerts)
-	for s := range nSeg {
-		alpha := 2.0 * math.Pi * float64(s) / float64(nSeg)
-		ca, sa := math.Cos(alpha), math.Sin(alpha)
-		thIn := lamp.ThetaCenter + lamp.GlassHalfDTh*ca
-		yIn := lamp.YCenter + lamp.GlassHalfH*sa
-		hVerts = append(hVerts, cylPt(lamp.GlassBackR, thIn, yIn))
-	}
-
-	for s := range nSeg {
-		sNext := (s + 1) % nSeg
-		in0, in1 := s, sNext
-		out0, out1 := nSeg+s, nSeg+sNext
-		back0, back1 := 2*nSeg+s, 2*nSeg+sNext
-		sock0, sock1 := socketBackBase+s, socketBackBase+sNext
-
-		// Front flush bezel collar at r = OuterRadius (normal +u_r)
-		hFaces = append(hFaces,
-			[3]int{in0, out1, out0},
-			[3]int{in0, in1, out1},
-		)
-		// Outer radial barrel wall from OuterRadius to HousingBackR (normal away from lamp axis)
-		hFaces = append(hFaces,
-			[3]int{out0, out1, back1},
-			[3]int{out0, back1, back0},
-		)
-		// Rear cap at HousingBackR (normal -u_r)
-		hFaces = append(hFaces, [3]int{rearCapCenter, back0, back1})
-		// Inner bezel reveal wall (normal toward lamp axis)
-		hFaces = append(hFaces,
-			[3]int{in0, sock0, sock1},
-			[3]int{in0, sock1, in1},
-		)
+	// South cap triangles (outward normal -Y / +u_r)
+	lastBase := 1 + (nLat-2)*nLon
+	for s := range nLon {
+		sNext := (s + 1) % nLon
+		faces = append(faces, [3]int{southIdx, lastBase + s, lastBase + sNext})
 	}
 
 	return TubeVaseLampMesh{
-		GlassVerts:   gVerts,
-		GlassFaces:   gFaces,
-		HousingVerts: hVerts,
-		HousingFaces: hFaces,
+		GlassVerts: verts,
+		GlassFaces: faces,
 	}
 }

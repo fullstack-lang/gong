@@ -2271,25 +2271,44 @@ func TestTubeVase3DVoidLampsAndIntensity(t *testing.T) {
 
 	glassMeshLow := findMesh("Tube Vase Lamps Void Lamps Glass Mesh")
 	housingMesh := findMesh("Tube Vase Lamps Void Lamps Housing Mesh")
-	if glassMeshLow == nil || housingMesh == nil {
-		t.Fatalf("expected both Void Lamps Glass Mesh and Housing Mesh in ThreeJS scene, got glass=%v housing=%v",
-			glassMeshLow != nil, housingMesh != nil)
+	if glassMeshLow == nil {
+		t.Fatalf("expected Void Lamps Glass Mesh in ThreeJS scene")
 	}
-	if len(glassMeshLow.BufferGeometry.Faces) == 0 || len(housingMesh.BufferGeometry.Faces) == 0 {
-		t.Fatalf("expected non-empty faces on void lamp meshes")
+	if housingMesh != nil {
+		t.Fatalf("did not expect legacy Void Lamps Housing Mesh for spherical white void lamps")
 	}
-	lowColor := glassMeshLow.MeshMaterialBasic.Color
+	if len(glassMeshLow.BufferGeometry.Faces) == 0 || len(glassMeshLow.BufferGeometry.Vertices) == 0 {
+		t.Fatalf("expected non-empty vertices and faces on spherical void lamp mesh")
+	}
+	if glassMeshLow.MeshPhysicalMaterial == nil {
+		t.Fatalf("expected MeshPhysicalMaterial on spherical void lamp mesh")
+	}
+	lowColor := glassMeshLow.MeshPhysicalMaterial.Color
+	v0Default := glassMeshLow.BufferGeometry.Vertices[0]
 
-	// Increasing VoidLampIntensity must brighten the self-luminous glass material color
+	// Changing VoidLampDiameter must resize and reposition the spherical white lamps inside against the rings
+	vase.VoidLampDiameter = 1.60
+	updater.UpdateThreeJSStage(stager)
+	glassMeshBig := findMesh("Tube Vase Lamps Void Lamps Glass Mesh")
+	if glassMeshBig == nil {
+		t.Fatalf("expected Void Lamps Glass Mesh after VoidLampDiameter update")
+	}
+	v0Big := glassMeshBig.BufferGeometry.Vertices[0]
+	if v0Big.X == v0Default.X && v0Big.Y == v0Default.Y && v0Big.Z == v0Default.Z {
+		t.Errorf("expected spherical void lamp vertices to update when VoidLampDiameter changes from %.2f to 1.60",
+			models.DefaultTubeVaseVoidLampDiameter)
+	}
+
+	// Increasing VoidLampIntensity must brighten the white opal glass material color
 	vase.VoidLampIntensity = 2.50
 	updater.UpdateThreeJSStage(stager)
 	glassMeshHigh := findMesh("Tube Vase Lamps Void Lamps Glass Mesh")
-	if glassMeshHigh == nil {
+	if glassMeshHigh == nil || glassMeshHigh.MeshPhysicalMaterial == nil {
 		t.Fatalf("expected Void Lamps Glass Mesh after intensity update")
 	}
-	if glassMeshHigh.MeshMaterialBasic.Color == lowColor {
+	if glassMeshHigh.MeshPhysicalMaterial.Color == lowColor {
 		t.Errorf("expected glass color to change when VoidLampIntensity changes from 0.20 (%s) to 2.50 (%s)",
-			lowColor, glassMeshHigh.MeshMaterialBasic.Color)
+			lowColor, glassMeshHigh.MeshPhysicalMaterial.Color)
 	}
 
 	// Hiding VoidLamps3DShape must remove void lamp meshes cleanly

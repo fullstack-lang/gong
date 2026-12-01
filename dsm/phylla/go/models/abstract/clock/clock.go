@@ -31,4 +31,9 @@ type ClockAbstract struct {
 	HasHangingKeyhole bool
 	HangingBumpTipY   float64
 	HangingBumpDiamMM float64
+
+	// Optional slight convex curved V handle cutouts (top of V on plate border, vertex at center)
+	HasCurvedVCutout    bool
+	VCutoutHalfAngleDeg float64
+	VCutoutConvexity    float64
 }

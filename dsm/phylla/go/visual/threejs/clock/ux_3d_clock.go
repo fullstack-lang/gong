@@ -65,7 +65,7 @@ func (u *Clock3DStageUpdater) ux_3d_clock(stager *models.Stager) {
 				BufferGeometry: outerGeom,
 				MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
 					Name:                 "Clock Outer Disc Material",
-					MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#c9f6ff"},
+					MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#dbb548"},
 					Transparent:          opacity < 0.999,
 					Opacity:              opacity,
 				}).Stage(clock3dStage),
@@ -80,7 +80,7 @@ func (u *Clock3DStageUpdater) ux_3d_clock(stager *models.Stager) {
 				BufferGeometry: minutesGeom,
 				MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
 					Name:                 "Clock Minutes Disc Material",
-					MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#6e9aff"},
+					MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#adb5c2"},
 					Transparent:          opacity < 0.999,
 					Opacity:              opacity,
 				}).Stage(clock3dStage),
@@ -95,7 +95,7 @@ func (u *Clock3DStageUpdater) ux_3d_clock(stager *models.Stager) {
 				BufferGeometry: hoursGeom,
 				MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
 					Name:                 "Clock Hours Disc Material",
-					MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#e2fcff"},
+					MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#f3ebd9"},
 					Transparent:          opacity < 0.999,
 					Opacity:              opacity,
 				}).Stage(clock3dStage),

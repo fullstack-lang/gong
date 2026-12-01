@@ -91,6 +91,11 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 		return ""
 	}
 
+	voidLampDiameter := vase.VoidLampDiameter
+	if voidLampDiameter <= 0 {
+		voidLampDiameter = DefaultTubeVaseVoidLampDiameter
+	}
+
 	voidLamps := ComputeTubeVaseVoidLampsFromCurves(
 		radialRepetitions,
 		globalR,
@@ -98,6 +103,7 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 		resampledBaseBottom,
 		resampledBaseTop,
 		layerConfigs,
+		voidLampDiameter,
 	)
 
 	var layers []blenderSuspensionLayer
@@ -211,15 +217,17 @@ SHOW_SUSPENSION_HARDWARE = True
 CABLE_COUNT = 3
 CABLE_RADIUS_M = 0.00075
 
-# Phyllotactic void lamp parameters (for Scene 2: 02_Suspension_Void_Lamps)
-# Increase or decrease VOID_LAMP_INTENSITY (e.g. 0.25, 1.0, 2.5, 5.0) to test different renderings!
+# Phyllotactic spherical white void lamp parameters
+# Increase or decrease VOID_LAMP_INTENSITY or VOID_LAMP_DIAMETER_RATIO to test different renderings!
 VOID_LAMP_INTENSITY = %.4f
-VOID_LAMP_COLOR_LINEAR = (1.00, 0.72, 0.38)     # ~2800K warm architectural incandescent-LED white
-VOID_LAMP_CAMERA_EMISSION = 2.6                 # Unclipped camera-visible glass luminance at intensity = 1.0
-VOID_LAMP_BOUNCE_EMISSION = 22.0                # Indirect GI glass emission at intensity = 1.0
-VOID_LAMP_TOTAL_BEAM_WATTS = 210.0              # Total outward radial spotlight flux (W) at intensity = 1.0
-VOID_LAMP_SPOT_SPREAD_DEG = 42.0                # Focused radial outward beam cone angle (degrees)
-VOID_LAMP_SEGMENTS = 28                         # Smooth perimeter subdivisions per curved void lamp
+VOID_LAMP_DIAMETER_RATIO = %.4f                 # Lamp diameter relative to void opening (> 1.0 rests inside against rings)
+EMITTED_LAMP_DIAMETER_RATIO = %.4f
+VOID_LAMP_COLOR_LINEAR = (1.00, 0.96, 0.90)     # Luminous opal warm-white globe emission
+VOID_LAMP_CAMERA_EMISSION = 1.20                # Unclipped camera-visible 3D white globe luminance at intensity = 1.0
+VOID_LAMP_BOUNCE_EMISSION = 16.0                # Indirect GI emission at intensity = 1.0
+VOID_LAMP_TOTAL_BEAM_WATTS = 190.0              # Total outward luminous flux (W) at intensity = 1.0
+VOID_LAMP_SPOT_SPREAD_DEG = 68.0                # Wide soft outward glow cone through each void (degrees)
+VOID_LAMP_SEGMENTS = 28                         # Smooth longitude subdivisions per spherical white lamp
 
 # Render output settings
 AUTO_RENDER_BOTH_IMAGES = True
@@ -243,7 +251,7 @@ REF_CAM_DZ = %.6f
 `,
 		plant.Name, plant.N, plant.M, stackHeight, plant.RhombusInsideAngle, sideLength, len(voidLamps),
 		plant.Name, slug,
-		voidLampIntensity,
+		voidLampIntensity, voidLampDiameter, voidLampDiameter,
 		radialRepetitions, thickness, globalR, globalR+thickness, transparency,
 		pyBool(hasRefCamera), refCamDX, refCamDZ,
 	))
@@ -278,14 +286,14 @@ REF_CAM_DZ = %.6f
 	}
 	sb.WriteString("]\n\n")
 
-	// Emit VOID_LAMPS: radial curved-glass lamps centered in every phyllotactic void of the tube
+	// Emit VOID_LAMPS: spherical white opal lamps nestled inside the suspension against the rings at every void
 	sb.WriteString("VOID_LAMPS = [\n")
 	for _, vl := range voidLamps {
 		sb.WriteString(fmt.Sprintf(
-			"    {\"layer\": %d, \"void_idx\": %d, \"theta_rad\": %.6f, \"y_mm\": %.5f, \"r_in_mm\": %.5f, \"r_out_mm\": %.5f, \"r_glass_back_mm\": %.5f, \"r_housing_back_mm\": %.5f, \"glass_half_h_mm\": %.5f, \"glass_half_dth\": %.6f, \"bezel_half_h_mm\": %.5f, \"bezel_half_dth\": %.6f},\n",
+			"    {\"layer\": %d, \"void_idx\": %d, \"theta_rad\": %.6f, \"y_mm\": %.5f, \"r_in_mm\": %.5f, \"r_out_mm\": %.5f, \"void_radius_mm\": %.5f, \"sphere_radius_mm\": %.5f, \"center_r_mm\": %.5f},\n",
 			vl.LayerIndex, vl.VoidIndex, vl.ThetaCenter, vl.YCenter,
-			vl.InnerRadius, vl.OuterRadius, vl.GlassBackR, vl.HousingBackR,
-			vl.GlassHalfH, vl.GlassHalfDTh, vl.BezelHalfH, vl.BezelHalfDTh,
+			vl.InnerRadius, vl.OuterRadius, vl.VoidInscribedRadius,
+			vl.SphereRadius, vl.CenterRadius,
 		))
 	}
 	sb.WriteString("]\n\n")
@@ -444,6 +452,7 @@ def create_ring_material(name, hex_color, transparency=0.0):
 
 
 def create_void_lamp_glass_material(name, is_lit, intensity):
+    """Blown milk-white opal glass sphere material (unlit satin opal in daylight, luminous white globe when lit)."""
     mat = bpy.data.materials.new(name)
     nt = ensure_node_tree(mat)
     nodes = nt.nodes
@@ -454,31 +463,28 @@ def create_void_lamp_glass_material(name, is_lit, intensity):
     out.location = (520, 0)
 
     if is_lit and intensity > 0.0:
-        # Separate camera-ray glass shader (preserving warm color nuance, Fresnel specular curvature,
-        # and visible brightness steps across intensities) from indirect GI bounce shader.
         lp = nodes.new("ShaderNodeLightPath")
         lp.location = (60, 240)
 
         bsdf_cam = nodes.new("ShaderNodeBsdfPrincipled")
         bsdf_cam.location = (-20, 40)
-        set_socket(bsdf_cam, "Base Color", (1.0, 0.90, 0.74, 1.0))
-        set_socket(bsdf_cam, "Roughness", 0.14)
-        set_socket(bsdf_cam, "IOR", 1.52)
-        set_socket(bsdf_cam, ("Coat Weight", "Clearcoat"), 0.65)
-        set_socket(bsdf_cam, ("Coat Roughness", "Clearcoat Roughness"), 0.05)
+        set_socket(bsdf_cam, "Base Color", (0.94, 0.94, 0.93, 1.0))
+        set_socket(bsdf_cam, "Roughness", 0.16)
+        set_socket(bsdf_cam, "IOR", 1.50)
+        set_socket(bsdf_cam, ("Coat Weight", "Clearcoat"), 0.58)
+        set_socket(bsdf_cam, ("Coat Roughness", "Clearcoat Roughness"), 0.06)
 
-        # Fresnel rim modulation so the horizontal curvature of the flush external glass reads sculpturally
         layer_wt = nodes.new("ShaderNodeLayerWeight")
         layer_wt.location = (-460, -80)
-        set_socket(layer_wt, "Blend", 0.32)
+        set_socket(layer_wt, "Blend", 0.46)
 
         em_ramp = nodes.new("ShaderNodeValToRGB")
         em_ramp.location = (-260, -80)
         c_core = tuple(v for v in VOID_LAMP_COLOR_LINEAR) + (1.0,)
-        c_rim = tuple(v * 0.52 for v in VOID_LAMP_COLOR_LINEAR) + (1.0,)
+        c_rim = tuple(v * 0.24 for v in VOID_LAMP_COLOR_LINEAR) + (1.0,)
         em_ramp.color_ramp.elements[0].position = 0.0
         em_ramp.color_ramp.elements[0].color = c_core
-        em_ramp.color_ramp.elements[1].position = 0.92
+        em_ramp.color_ramp.elements[1].position = 0.88
         em_ramp.color_ramp.elements[1].color = c_rim
         links.new(layer_wt.outputs["Facing"], em_ramp.inputs["Fac"])
         links.new(em_ramp.outputs["Color"], bsdf_cam.inputs["Emission Color" if "Emission Color" in bsdf_cam.inputs else "Emission"])
@@ -499,12 +505,13 @@ def create_void_lamp_glass_material(name, is_lit, intensity):
         bsdf = nodes.new("ShaderNodeBsdfPrincipled")
         bsdf.location = (20, 0)
         links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-        set_socket(bsdf, "Base Color", (0.96, 0.97, 0.99, 1.0))
-        set_socket(bsdf, "Roughness", 0.16)
-        set_socket(bsdf, "IOR", 1.52)
-        set_socket(bsdf, ("Transmission Weight", "Transmission"), 0.82)
-        set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.55)
-        set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.05)
+        set_socket(bsdf, "Base Color", (0.97, 0.97, 0.96, 1.0))
+        set_socket(bsdf, "Roughness", 0.18)
+        set_socket(bsdf, "IOR", 1.50)
+        set_socket(bsdf, ("Subsurface Weight", "Subsurface"), 0.35)
+        set_socket(bsdf, "Subsurface Scale", 0.015)
+        set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.50)
+        set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.06)
         set_socket(bsdf, "Emission Strength", 0.0)
 
     return mat
@@ -722,101 +729,72 @@ def build_repetition_loops(theta_offset):
     return [(raw_bot[k], raw_top[k], False) for k in range(reps)]
 
 
-def build_single_void_lamp_meshes(lamp, scale, z_offset_m, delta_alpha, n_seg):
+def build_single_void_lamp_sphere(lamp, scale, z_offset_m, delta_alpha, n_seg):
     """
-    Builds curved external glass + radial housing vertices & faces for one void lamp:
-      • Axis passes strictly through (0, 0, z_c) (center of tube) and points outward along +u_r.
-      • Every external glass vertex lies strictly on r = r_out_m (collinear with tube exterior
-        in vertical section, and identical horizontal curvature 1 / r_out_m in horizontal planes).
+    Builds a 3D spherical white opal lamp nestled inside the suspension at one phyllotactic void,
+    resting tangentially against the inner edges of the rings.
     """
     th_c = lamp["theta_rad"]
     y_c_mm = lamp["y_mm"]
-    r_out = lamp["r_out_mm"] * scale
-    r_glass_back = lamp["r_glass_back_mm"] * scale
-    r_housing_back = lamp["r_housing_back_mm"] * scale
+    r_in_mm = lamp["r_in_mm"]
+    r_out_mm = lamp["r_out_mm"]
+    void_r_mm = lamp["void_radius_mm"]
 
-    glass_hh = lamp["glass_half_h_mm"] * scale
-    glass_hdth = lamp["glass_half_dth"]
-    bezel_hh = lamp["bezel_half_h_mm"] * scale
-    bezel_hdth = lamp["bezel_half_dth"]
+    if abs(VOID_LAMP_DIAMETER_RATIO - EMITTED_LAMP_DIAMETER_RATIO) < 1e-5:
+        sph_r_mm = lamp["sphere_radius_mm"]
+        ctr_r_mm = lamp["center_r_mm"]
+    else:
+        sph_r_mm = max(0.25, min(VOID_LAMP_DIAMETER_RATIO * void_r_mm, 0.90 * r_in_mm))
+        if sph_r_mm <= void_r_mm + 1e-6:
+            ctr_r_mm = max(0.0, r_in_mm - sph_r_mm)
+        else:
+            ctr_r_mm = max(0.0, r_in_mm - math.sqrt(max(0.0, sph_r_mm * sph_r_mm - void_r_mm * void_r_mm)))
 
+    rad_m = sph_r_mm * scale
+    ctr_r_m = ctr_r_mm * scale
+    r_out_m = r_out_mm * scale
     z_c = y_c_mm * scale + z_offset_m
     phi_c = -th_c + delta_alpha
 
-    def cyl_pt(r_m, th_rad, z_m):
-        phi = -th_rad + delta_alpha
-        return (r_m * math.cos(phi), r_m * math.sin(phi), z_m)
+    cx = ctr_r_m * math.cos(phi_c)
+    cy = ctr_r_m * math.sin(phi_c)
+    cz = z_c
 
-    radial_rings = 4
-    g_verts = [cyl_pt(r_out, th_c, z_c)]
-    for ring in range(1, radial_rings + 1):
-        rho = ring / float(radial_rings)
-        for s in range(n_seg):
-            ang = 2.0 * math.pi * s / n_seg
-            th = th_c + rho * glass_hdth * math.cos(ang)
-            z = z_c + rho * glass_hh * math.sin(ang)
-            g_verts.append(cyl_pt(r_out, th, z))
+    n_lon = max(16, int(n_seg))
+    n_lat = max(10, n_lon // 2)
 
-    g_faces = []
-    for s in range(n_seg):
-        sn = (s + 1) % n_seg
-        g_faces.append((0, 1 + sn, 1 + s))
+    s_verts = [(cx, cy, cz + rad_m)]
+    for j in range(1, n_lat):
+        ph = math.pi * j / n_lat
+        sp, cp = math.sin(ph), math.cos(ph)
+        for s in range(n_lon):
+            ang = 2.0 * math.pi * s / n_lon
+            s_verts.append((
+                cx + rad_m * sp * math.cos(ang),
+                cy + rad_m * sp * math.sin(ang),
+                cz + rad_m * cp,
+            ))
+    south_idx = len(s_verts)
+    s_verts.append((cx, cy, cz - rad_m))
 
-    for ring in range(1, radial_rings):
-        b0 = 1 + (ring - 1) * n_seg
-        b1 = 1 + ring * n_seg
-        for s in range(n_seg):
-            sn = (s + 1) % n_seg
-            g_faces.append((b0 + s, b0 + sn, b1 + sn, b1 + s))
-
-    back_center = len(g_verts)
-    g_verts.append(cyl_pt(r_glass_back, th_c, z_c))
-    back_ring = len(g_verts)
-    for s in range(n_seg):
-        ang = 2.0 * math.pi * s / n_seg
-        th = th_c + glass_hdth * math.cos(ang)
-        z = z_c + glass_hh * math.sin(ang)
-        g_verts.append(cyl_pt(r_glass_back, th, z))
-
-    front_outer = 1 + (radial_rings - 1) * n_seg
-    for s in range(n_seg):
-        sn = (s + 1) % n_seg
-        g_faces.append((back_center, back_ring + s, back_ring + sn))
-        g_faces.append((front_outer + s, front_outer + sn, back_ring + sn, back_ring + s))
-
-    # Radial housing & flush bezel collar
-    h_verts = []
-    h_faces = []
-    for s in range(n_seg):
-        ang = 2.0 * math.pi * s / n_seg
-        h_verts.append(cyl_pt(r_out, th_c + glass_hdth * math.cos(ang), z_c + glass_hh * math.sin(ang)))
-    for s in range(n_seg):
-        ang = 2.0 * math.pi * s / n_seg
-        h_verts.append(cyl_pt(r_out, th_c + bezel_hdth * math.cos(ang), z_c + bezel_hh * math.sin(ang)))
-    for s in range(n_seg):
-        ang = 2.0 * math.pi * s / n_seg
-        h_verts.append(cyl_pt(r_housing_back, th_c + bezel_hdth * math.cos(ang), z_c + bezel_hh * math.sin(ang)))
-    rear_center = len(h_verts)
-    h_verts.append(cyl_pt(r_housing_back, th_c, z_c))
-    sock_base = len(h_verts)
-    for s in range(n_seg):
-        ang = 2.0 * math.pi * s / n_seg
-        h_verts.append(cyl_pt(r_glass_back, th_c + glass_hdth * math.cos(ang), z_c + glass_hh * math.sin(ang)))
-
-    for s in range(n_seg):
-        sn = (s + 1) % n_seg
-        in0, in1 = s, sn
-        out0, out1 = n_seg + s, n_seg + sn
-        bk0, bk1 = 2 * n_seg + s, 2 * n_seg + sn
-        sk0, sk1 = sock_base + s, sock_base + sn
-        h_faces.append((in0, in1, out1, out0))
-        h_faces.append((out0, out1, bk1, bk0))
-        h_faces.append((rear_center, bk0, bk1))
-        h_faces.append((in0, sk0, sk1, in1))
+    s_faces = []
+    for s in range(n_lon):
+        sn = (s + 1) % n_lon
+        s_faces.append((0, 1 + s, 1 + sn))
+    for j in range(1, n_lat - 1):
+        b0 = 1 + (j - 1) * n_lon
+        b1 = 1 + j * n_lon
+        for s in range(n_lon):
+            sn = (s + 1) % n_lon
+            s_faces.append((b0 + s, b1 + s, b1 + sn, b0 + sn))
+    last_base = 1 + (n_lat - 2) * n_lon
+    for s in range(n_lon):
+        sn = (s + 1) % n_lon
+        s_faces.append((south_idx, last_base + sn, last_base + s))
 
     axis_vec = Vector((math.cos(phi_c), math.sin(phi_c), 0.0))
-    front_pt = Vector((r_out * math.cos(phi_c), r_out * math.sin(phi_c), z_c))
-    return g_verts, g_faces, h_verts, h_faces, front_pt, axis_vec, glass_hh
+    front_pt = Vector((max(r_out_m, ctr_r_m + rad_m) * math.cos(phi_c), max(r_out_m, ctr_r_m + rad_m) * math.sin(phi_c), z_c))
+    return s_verts, s_faces, front_pt, axis_vec, rad_m
 
 
 def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardware, cam_xy):
@@ -958,25 +936,23 @@ def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardw
         suffix = f"HorizCap_{layer_idx}" if layer["is_horiz"] else f"Ring_{h:02d}"
         add_mesh_object(f"Suspension_{suffix}", ring_verts, ring_faces, col_rings, ring_mat, smooth=True)
 
-    # 2. Phyllotactic Void Lamps: flush curved external glass + warm satin brass radial housing + outward radial spot beams
-    housing_mat = create_metal_material("VoidLamp_Satin_Champagne_Brass", (0.42, 0.33, 0.22, 1.0), metallic=0.78, roughness=0.34)
-    glass_day_mat = create_void_lamp_glass_material("VoidLamp_Glass_Daylight", is_lit=False, intensity=0.0)
-    glass_lit_mat = create_void_lamp_glass_material("VoidLamp_Glass_Lit", is_lit=True, intensity=VOID_LAMP_INTENSITY)
+    # 2. Phyllotactic Spherical White Opal Lamps nestled inside the suspension against the rings
+    glass_day_mat = create_void_lamp_glass_material("VoidLamp_WhiteSphere_Daylight", is_lit=False, intensity=0.0)
+    glass_lit_mat = create_void_lamp_glass_material("VoidLamp_WhiteSphere_Lit", is_lit=True, intensity=VOID_LAMP_INTENSITY)
 
     n_lamps = len(VOID_LAMPS)
     per_lamp_watts = (max(0.0, VOID_LAMP_TOTAL_BEAM_WATTS * VOID_LAMP_INTENSITY) / max(1, n_lamps)) if n_lamps > 0 else 0.0
     n_seg = max(16, int(VOID_LAMP_SEGMENTS))
 
     for lamp_i, lamp in enumerate(VOID_LAMPS):
-        g_verts, g_faces, h_verts, h_faces, front_pt, axis_vec, glass_hh = build_single_void_lamp_meshes(
+        s_verts, s_faces, front_pt, axis_vec, rad_m = build_single_void_lamp_sphere(
             lamp, scale, z_offset_m, delta_alpha, n_seg
         )
         tag = f"L{lamp['layer']:02d}_V{lamp['void_idx']:02d}_{lamp_i:03d}"
 
-        add_mesh_object(f"VoidLamp_Housing_{tag}", h_verts, h_faces, col_hardware, housing_mat, smooth=True)
-        add_mesh_object(f"VoidLamp_Glass_Day_{tag}", g_verts, g_faces, col_lamps_day, glass_day_mat, smooth=True)
+        add_mesh_object(f"VoidLamp_Glass_Day_{tag}", s_verts, s_faces, col_lamps_day, glass_day_mat, smooth=True)
 
-        lit_obj = add_mesh_object(f"VoidLamp_Glass_Lit_{tag}", g_verts, g_faces, col_lamps_lit, glass_lit_mat, smooth=True)
+        lit_obj = add_mesh_object(f"VoidLamp_Glass_Lit_{tag}", s_verts, s_faces, col_lamps_lit, glass_lit_mat, smooth=True)
         if hasattr(lit_obj, "visible_shadow"):
             lit_obj.visible_shadow = False
 
@@ -985,12 +961,11 @@ def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardw
             ldata.energy = per_lamp_watts
             ldata.color = VOID_LAMP_COLOR_LINEAR
             ldata.spot_size = math.radians(VOID_LAMP_SPOT_SPREAD_DEG)
-            ldata.spot_blend = 0.42
-            ldata.shadow_soft_size = max(0.0025, glass_hh * 0.75)
+            ldata.spot_blend = 0.65
+            ldata.shadow_soft_size = max(0.004, rad_m * 0.85)
 
             lobj = bpy.data.objects.new(f"VoidLamp_Beam_{tag}", ldata)
-            # Placed right outside the flush curved glass along the radial axis crossing (0, 0, z_c)
-            lobj.location = front_pt + axis_vec * 0.0012
+            lobj.location = front_pt + axis_vec * 0.0015
             lobj.rotation_euler = axis_vec.to_track_quat("-Z", "Y").to_euler()
             col_lamps_lit.objects.link(lobj)
 

@@ -1871,6 +1871,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.HangingBumpTipY = GongExtractFloat(rhs)
 					case "HangingBumpDiamMM":
 						inst.HangingBumpDiamMM = GongExtractFloat(rhs)
+					case "HasCurvedVCutout":
+						inst.HasCurvedVCutout = GongExtractBool(rhs)
+					case "VCutoutHalfAngleDeg":
+						inst.VCutoutHalfAngleDeg = GongExtractFloat(rhs)
+					case "VCutoutConvexity":
+						inst.VCutoutConvexity = GongExtractFloat(rhs)
 					}
 				case *clocklegacy.ClockLegacyAbstract:
 					switch fieldName {
@@ -2691,6 +2697,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ColorCombination = GongExtractInt(rhs)
 					case "VoidLampIntensity":
 						inst.VoidLampIntensity = GongExtractFloat(rhs)
+					case "VoidLampDiameter":
+						inst.VoidLampDiameter = GongExtractFloat(rhs)
 					case "RelativeTrajectoryOffsetX":
 						inst.RelativeTrajectoryOffsetX = GongExtractFloat(rhs)
 					case "RelativeTrajectoryOffsetY":
@@ -7426,6 +7434,8 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.ColorCombination = GongExtractInt(valueExpr)
 	case "VoidLampIntensity":
 		instance.VoidLampIntensity = GongExtractFloat(valueExpr)
+	case "VoidLampDiameter":
+		instance.VoidLampDiameter = GongExtractFloat(valueExpr)
 	case "RelativeTrajectoryOffsetX":
 		instance.RelativeTrajectoryOffsetX = GongExtractFloat(valueExpr)
 	case "RelativeTrajectoryOffsetY":

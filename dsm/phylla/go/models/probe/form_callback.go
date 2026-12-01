@@ -915,6 +915,8 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.ColorCombination, formDiv)
 		case "VoidLampIntensity":
 			FormDivBasicFieldToField(&inst.VoidLampIntensity, formDiv)
+		case "VoidLampDiameter":
+			FormDivBasicFieldToField(&inst.VoidLampDiameter, formDiv)
 		case "RelativeTrajectoryOffsetX":
 			FormDivBasicFieldToField(&inst.RelativeTrajectoryOffsetX, formDiv)
 		case "RelativeTrajectoryOffsetY":
@@ -1316,6 +1318,12 @@ func saveStageSet_ClockAbstract_ClockStage(
 			FormDivBasicFieldToField(&inst.HangingBumpTipY, formDiv)
 		case "HangingBumpDiamMM":
 			FormDivBasicFieldToField(&inst.HangingBumpDiamMM, formDiv)
+		case "HasCurvedVCutout":
+			FormDivBasicFieldToField(&inst.HasCurvedVCutout, formDiv)
+		case "VCutoutHalfAngleDeg":
+			FormDivBasicFieldToField(&inst.VCutoutHalfAngleDeg, formDiv)
+		case "VCutoutConvexity":
+			FormDivBasicFieldToField(&inst.VCutoutConvexity, formDiv)
 		}
 	}
 }

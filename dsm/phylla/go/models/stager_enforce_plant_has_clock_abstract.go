@@ -34,6 +34,9 @@ func (stager *Stager) enforcePlantHasClockAbstract() (needCommit bool) {
 					HasHangingKeyhole:   false,
 					HangingBumpTipY:     60.0,
 					HangingBumpDiamMM:   22.0,
+					HasCurvedVCutout:    false,
+					VCutoutHalfAngleDeg: 9.0,
+					VCutoutConvexity:    0.045,
 				}).Stage(clockStage)
 				plant.ClockAbstract = ca
 				needCommit = true

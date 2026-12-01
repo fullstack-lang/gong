@@ -221,7 +221,7 @@ func FillUpForm(
 		AssociationSliceToForm("Plants", inst, &inst.Plants, formGroup, probe)
 		AssociationSliceToForm("SubLibraries", inst, &inst.SubLibraries, formGroup, probe)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
@@ -790,6 +790,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Transparency", inst.Transparency, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ColorCombination", inst.ColorCombination, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("VoidLampIntensity", inst.VoidLampIntensity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("VoidLampDiameter", inst.VoidLampDiameter, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeTrajectoryOffsetX", inst.RelativeTrajectoryOffsetX, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeTrajectoryOffsetY", inst.RelativeTrajectoryOffsetY, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NbStepP1P2", inst.NbStepP1P2, probe.formStage, formGroup)
@@ -1052,6 +1053,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("HasHangingKeyhole", inst.HasHangingKeyhole, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("HangingBumpTipY", inst.HangingBumpTipY, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("HangingBumpDiamMM", inst.HangingBumpDiamMM, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HasCurvedVCutout", inst.HasCurvedVCutout, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("VCutoutHalfAngleDeg", inst.VCutoutHalfAngleDeg, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("VCutoutConvexity", inst.VCutoutConvexity, probe.formStage, formGroup)
 
 		{
 			var refNames []string

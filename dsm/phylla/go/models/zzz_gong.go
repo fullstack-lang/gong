@@ -29878,6 +29878,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
+			Name:               "VoidLampDiameter",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
 			Name:               "RelativeTrajectoryOffsetX",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -35723,6 +35727,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 	case "VoidLampIntensity":
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.VoidLampIntensity)
 		res.valueFloat = tubevaseabstract.VoidLampIntensity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "VoidLampDiameter":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.VoidLampDiameter)
+		res.valueFloat = tubevaseabstract.VoidLampDiameter
 		res.GongFieldValueType = GongFieldValueTypeFloat
 	case "RelativeTrajectoryOffsetX":
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeTrajectoryOffsetX)

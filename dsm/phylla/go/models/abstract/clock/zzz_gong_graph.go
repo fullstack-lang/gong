@@ -181,6 +181,15 @@ func (clockabstract *ClockAbstract) GongDiff(stage *Stage, clockabstractOther *C
 	if clockabstract.HangingBumpDiamMM != clockabstractOther.HangingBumpDiamMM {
 		diffs = append(diffs, clockabstract.GongMarshallField(stage, "HangingBumpDiamMM"))
 	}
+	if clockabstract.HasCurvedVCutout != clockabstractOther.HasCurvedVCutout {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "HasCurvedVCutout"))
+	}
+	if clockabstract.VCutoutHalfAngleDeg != clockabstractOther.VCutoutHalfAngleDeg {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "VCutoutHalfAngleDeg"))
+	}
+	if clockabstract.VCutoutConvexity != clockabstractOther.VCutoutConvexity {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "VCutoutConvexity"))
+	}
 
 	return
 }

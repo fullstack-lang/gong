@@ -370,6 +370,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
 			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
 			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasCurvedVCutout = %t", clockabstractIdent, clockabstract.HasCurvedVCutout))
+			values.WriteString(fmt.Sprintf("\n\t%s.VCutoutHalfAngleDeg = %f", clockabstractIdent, clockabstract.VCutoutHalfAngleDeg))
+			values.WriteString(fmt.Sprintf("\n\t%s.VCutoutConvexity = %f", clockabstractIdent, clockabstract.VCutoutConvexity))
 		}
 	}
 	if stage.ClocklegacyStage != nil {
@@ -1818,6 +1821,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", tubevaseabstractIdent, tubevaseabstract.Transparency))
 			values.WriteString(fmt.Sprintf("\n\t%s.ColorCombination = %d", tubevaseabstractIdent, tubevaseabstract.ColorCombination))
 			values.WriteString(fmt.Sprintf("\n\t%s.VoidLampIntensity = %f", tubevaseabstractIdent, tubevaseabstract.VoidLampIntensity))
+			values.WriteString(fmt.Sprintf("\n\t%s.VoidLampDiameter = %f", tubevaseabstractIdent, tubevaseabstract.VoidLampDiameter))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetX = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetX))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetY = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetY))
 			values.WriteString(fmt.Sprintf("\n\t%s.NbStepP1P2 = %d", tubevaseabstractIdent, tubevaseabstract.NbStepP1P2))
@@ -4028,6 +4032,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", tubevaseabstractIdent, tubevaseabstract.Transparency))
 			values.WriteString(fmt.Sprintf("\n\t%s.ColorCombination = %d", tubevaseabstractIdent, tubevaseabstract.ColorCombination))
 			values.WriteString(fmt.Sprintf("\n\t%s.VoidLampIntensity = %f", tubevaseabstractIdent, tubevaseabstract.VoidLampIntensity))
+			values.WriteString(fmt.Sprintf("\n\t%s.VoidLampDiameter = %f", tubevaseabstractIdent, tubevaseabstract.VoidLampDiameter))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetX = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetX))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeTrajectoryOffsetY = %f", tubevaseabstractIdent, tubevaseabstract.RelativeTrajectoryOffsetY))
 			values.WriteString(fmt.Sprintf("\n\t%s.NbStepP1P2 = %d", tubevaseabstractIdent, tubevaseabstract.NbStepP1P2))
@@ -7960,6 +7965,8 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallInt(ident, "ColorCombination", tubevaseabstract.ColorCombination)
 	case "VoidLampIntensity":
 		res = __gong__marshallFloat(ident, "VoidLampIntensity", tubevaseabstract.VoidLampIntensity)
+	case "VoidLampDiameter":
+		res = __gong__marshallFloat(ident, "VoidLampDiameter", tubevaseabstract.VoidLampDiameter)
 	case "RelativeTrajectoryOffsetX":
 		res = __gong__marshallFloat(ident, "RelativeTrajectoryOffsetX", tubevaseabstract.RelativeTrajectoryOffsetX)
 	case "RelativeTrajectoryOffsetY":
@@ -10628,6 +10635,7 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "Transparency"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "ColorCombination"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "VoidLampIntensity"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "VoidLampDiameter"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeTrajectoryOffsetX"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeTrajectoryOffsetY"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "NbStepP1P2"))

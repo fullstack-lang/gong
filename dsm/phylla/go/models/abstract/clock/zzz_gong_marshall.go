@@ -370,6 +370,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
 			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
 			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasCurvedVCutout = %t", clockabstractIdent, clockabstract.HasCurvedVCutout))
+			values.WriteString(fmt.Sprintf("\n\t%s.VCutoutHalfAngleDeg = %f", clockabstractIdent, clockabstract.VCutoutHalfAngleDeg))
+			values.WriteString(fmt.Sprintf("\n\t%s.VCutoutConvexity = %f", clockabstractIdent, clockabstract.VCutoutConvexity))
 		}
 	}
 
@@ -732,6 +735,9 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.HasHangingKeyhole = %t", clockabstractIdent, clockabstract.HasHangingKeyhole))
 			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpTipY = %f", clockabstractIdent, clockabstract.HangingBumpTipY))
 			values.WriteString(fmt.Sprintf("\n\t%s.HangingBumpDiamMM = %f", clockabstractIdent, clockabstract.HangingBumpDiamMM))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasCurvedVCutout = %t", clockabstractIdent, clockabstract.HasCurvedVCutout))
+			values.WriteString(fmt.Sprintf("\n\t%s.VCutoutHalfAngleDeg = %f", clockabstractIdent, clockabstract.VCutoutHalfAngleDeg))
+			values.WriteString(fmt.Sprintf("\n\t%s.VCutoutConvexity = %f", clockabstractIdent, clockabstract.VCutoutConvexity))
 		}
 	}
 	validLocalStructs := map[string]bool{"ClockAbstract": true}
@@ -877,6 +883,12 @@ func (clockabstract *ClockAbstract) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallFloat(ident, "HangingBumpTipY", clockabstract.HangingBumpTipY)
 	case "HangingBumpDiamMM":
 		res = __gong__marshallFloat(ident, "HangingBumpDiamMM", clockabstract.HangingBumpDiamMM)
+	case "HasCurvedVCutout":
+		res = __gong__marshallBool(ident, "HasCurvedVCutout", clockabstract.HasCurvedVCutout)
+	case "VCutoutHalfAngleDeg":
+		res = __gong__marshallFloat(ident, "VCutoutHalfAngleDeg", clockabstract.VCutoutHalfAngleDeg)
+	case "VCutoutConvexity":
+		res = __gong__marshallFloat(ident, "VCutoutConvexity", clockabstract.VCutoutConvexity)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct ClockAbstract", fieldName)
@@ -909,6 +921,9 @@ func (clockabstract *ClockAbstract) GongMarshallAllFields(stage *Stage) (initRes
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HasHangingKeyhole"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HangingBumpTipY"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HangingBumpDiamMM"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HasCurvedVCutout"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "VCutoutHalfAngleDeg"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "VCutoutConvexity"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

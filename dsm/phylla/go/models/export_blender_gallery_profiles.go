@@ -889,3 +889,192 @@ GUERIDON_REF_CAM_DZ = %.6f
 	sb.WriteString("]\n\n")
 	return true
 }
+
+// WritePyGallerySuspensionData writes prefixed SUSP_* Python geometry tables for rendering
+// the Tube Vase ceiling suspension (sculptural phyllotactic rings + spherical white opal
+// void lamps nestled inside against the rings + fine ceiling suspension cables) inside the Gallery / Museum scene.
+func WritePyGallerySuspensionData(sb *strings.Builder, plant *PlantAbstract) bool {
+	if plant == nil || plant.PlantType != TubeVase || plant.TubeVaseAbstract == nil {
+		sb.WriteString("SUSP_HAS_DATA = False\n\n")
+		return false
+	}
+
+	vase := plant.TubeVaseAbstract
+	radialRepetitions := max(vase.RadialRepetitions, 1)
+	sideLength := plant.RhombusSideLength
+	if sideLength <= 0 {
+		sideLength = 200.0
+	}
+
+	globalR, thickness, resampledBaseBottom, resampledBaseTop, ok := ComputeTubeVaseResampledBaseCurves(plant)
+	if !ok {
+		sb.WriteString("SUSP_HAS_DATA = False\n\n")
+		return false
+	}
+
+	var checkedDiagram *TubeVase3DDiagram
+	for _, diagram := range plant.TubeVase3DDiagrams {
+		if diagram.IsChecked {
+			checkedDiagram = diagram
+			break
+		}
+	}
+	if checkedDiagram == nil && len(plant.TubeVase3DDiagrams) > 0 {
+		checkedDiagram = plant.TubeVase3DDiagrams[0]
+	}
+
+	hasRefCamera := false
+	refCamDX := -1.0
+	refCamDZ := 0.0
+	if checkedDiagram != nil && checkedDiagram.Rendered3DShape != nil {
+		rs := checkedDiagram.Rendered3DShape
+		dx := rs.ViewX - rs.TargetX
+		dz := rs.ViewZ - rs.TargetZ
+		if math.Hypot(dx, dz) > 1e-4 {
+			refCamDX = dx
+			refCamDZ = dz
+			hasRefCamera = true
+		}
+	}
+
+	layerConfigs := ComputeTubeVaseActiveLayerConfigs(plant, checkedDiagram, globalR)
+	if len(layerConfigs) == 0 {
+		sb.WriteString("SUSP_HAS_DATA = False\n\n")
+		return false
+	}
+
+	voidLampDiameter := vase.VoidLampDiameter
+	if voidLampDiameter <= 0 {
+		voidLampDiameter = DefaultTubeVaseVoidLampDiameter
+	}
+
+	voidLamps := ComputeTubeVaseVoidLampsFromCurves(
+		radialRepetitions,
+		globalR,
+		thickness,
+		resampledBaseBottom,
+		resampledBaseTop,
+		layerConfigs,
+		voidLampDiameter,
+	)
+
+	var layers []blenderSuspensionLayer
+	for h, cfg := range layerConfigs {
+		layers = append(layers, blenderSuspensionLayer{
+			index:    h,
+			dyMM:     cfg.DY,
+			thetaRad: cfg.ThetaOffset,
+			colorHex: GetVaseRingColor(vase.ColorCombination, h),
+		})
+	}
+
+	hHoriz := vase.RelativeHorizontalRingsHeight * sideLength
+	if hHoriz > 0 && len(layerConfigs) > 0 {
+		massiveBot0, _ := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[0].ThetaOffset)
+		minYBottom := math.MaxFloat64
+		for _, p := range massiveBot0 {
+			if p.Y+layerConfigs[0].DY < minYBottom {
+				minYBottom = p.Y + layerConfigs[0].DY
+			}
+		}
+		layers = append(layers, blenderSuspensionLayer{
+			index:      0,
+			dyMM:       0,
+			thetaRad:   layerConfigs[0].ThetaOffset,
+			colorHex:   GetVaseRingColor(vase.ColorCombination, 0),
+			isHorizCap: true,
+			horizMinY:  minYBottom,
+			horizMaxY:  minYBottom + hHoriz,
+		})
+
+		lastIdx := len(layerConfigs) - 1
+		_, massiveTopLast := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[lastIdx].ThetaOffset)
+		maxYTop := -math.MaxFloat64
+		for _, p := range massiveTopLast {
+			if p.Y+layerConfigs[lastIdx].DY > maxYTop {
+				maxYTop = p.Y + layerConfigs[lastIdx].DY
+			}
+		}
+		layers = append(layers, blenderSuspensionLayer{
+			index:      lastIdx,
+			dyMM:       0,
+			thetaRad:   layerConfigs[lastIdx].ThetaOffset,
+			colorHex:   GetVaseRingColor(vase.ColorCombination, lastIdx),
+			isHorizCap: true,
+			horizMinY:  maxYTop - hHoriz,
+			horizMaxY:  maxYTop,
+		})
+	}
+
+	nBase := min(len(resampledBaseBottom), len(resampledBaseTop))
+	if nBase < 3 {
+		sb.WriteString("SUSP_HAS_DATA = False\n\n")
+		return false
+	}
+
+	transparency := math.Max(0.0, math.Min(0.95, vase.Transparency))
+	voidLampIntensity := vase.VoidLampIntensity
+	if voidLampIntensity <= 0 {
+		voidLampIntensity = DefaultTubeVaseVoidLampIntensity
+	}
+
+	sb.WriteString(fmt.Sprintf(`SUSP_HAS_DATA = True
+SUSP_PLANT_NAME = %q
+SUSP_RADIAL_REPETITIONS = %d
+SUSP_RADIAL_THICKNESS_MM = %.6f
+SUSP_GLOBAL_RADIUS_MM = %.6f
+SUSP_OUTER_RADIUS_MM = %.6f
+SUSP_TRANSPARENCY = %.4f
+SUSP_VOID_LAMP_INTENSITY = %.4f
+SUSP_VOID_LAMP_DIAMETER = %.4f
+SUSP_EMITTED_LAMP_DIAMETER = %.4f
+SUSP_HAS_REF_CAMERA = %s
+SUSP_REF_CAM_DX = %.6f
+SUSP_REF_CAM_DZ = %.6f
+
+`,
+		plant.Name,
+		radialRepetitions, thickness, globalR, globalR+thickness,
+		transparency, voidLampIntensity, voidLampDiameter, voidLampDiameter,
+		pyBool(hasRefCamera), refCamDX, refCamDZ,
+	))
+
+	sb.WriteString("SUSP_BASE_BOTTOM = [\n")
+	for i := range nBase {
+		p := resampledBaseBottom[i]
+		th := math.Atan2(p.Z, p.X)
+		r := math.Hypot(p.X, p.Z)
+		sb.WriteString(fmt.Sprintf("    (%.6f, %.4f, %.4f),\n", th, r, p.Y))
+	}
+	sb.WriteString("]\n\n")
+
+	sb.WriteString("SUSP_BASE_TOP = [\n")
+	for i := range nBase {
+		p := resampledBaseTop[i]
+		th := math.Atan2(p.Z, p.X)
+		r := math.Hypot(p.X, p.Z)
+		sb.WriteString(fmt.Sprintf("    (%.6f, %.4f, %.4f),\n", th, r, p.Y))
+	}
+	sb.WriteString("]\n\n")
+
+	sb.WriteString("SUSP_LAYERS = [\n")
+	for _, l := range layers {
+		sb.WriteString(fmt.Sprintf(
+			"    {\"index\": %d, \"dy_mm\": %.5f, \"theta_rad\": %.6f, \"color_hex\": %q, \"is_horiz\": %s, \"horiz_min_y\": %.5f, \"horiz_max_y\": %.5f},\n",
+			l.index, l.dyMM, l.thetaRad, l.colorHex, pyBool(l.isHorizCap), l.horizMinY, l.horizMaxY,
+		))
+	}
+	sb.WriteString("]\n\n")
+
+	sb.WriteString("SUSP_VOID_LAMPS = [\n")
+	for _, vl := range voidLamps {
+		sb.WriteString(fmt.Sprintf(
+			"    {\"layer\": %d, \"void_idx\": %d, \"theta_rad\": %.6f, \"y_mm\": %.5f, \"r_in_mm\": %.5f, \"r_out_mm\": %.5f, \"void_radius_mm\": %.5f, \"sphere_radius_mm\": %.5f, \"center_r_mm\": %.5f},\n",
+			vl.LayerIndex, vl.VoidIndex, vl.ThetaCenter, vl.YCenter,
+			vl.InnerRadius, vl.OuterRadius, vl.VoidInscribedRadius,
+			vl.SphereRadius, vl.CenterRadius,
+		))
+	}
+	sb.WriteString("]\n\n")
+	return true
+}

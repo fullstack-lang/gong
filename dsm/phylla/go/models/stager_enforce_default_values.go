@@ -107,6 +107,11 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				vase.VoidLampIntensity = DefaultTubeVaseVoidLampIntensity
 				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default VoidLampIntensity set to %.2f", plant.Name, DefaultTubeVaseVoidLampIntensity))
 			}
+			if vase.VoidLampDiameter <= 0.0 {
+				needCommit = true
+				vase.VoidLampDiameter = DefaultTubeVaseVoidLampDiameter
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default VoidLampDiameter set to %.2f", plant.Name, DefaultTubeVaseVoidLampDiameter))
+			}
 			if vase.WallCurvature > 0.0 {
 				needCommit = true
 				vase.WallCurvature = 0.0
@@ -250,6 +255,13 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 			if ca.HangingBumpDiamMM <= 0.0 {
 				needCommit = true
 				ca.HangingBumpDiamMM = 22.0
+			}
+			if ca.VCutoutHalfAngleDeg <= 0.0 {
+				needCommit = true
+				ca.VCutoutHalfAngleDeg = 9.0
+				if ca.VCutoutConvexity == 0.0 {
+					ca.VCutoutConvexity = 0.045
+				}
 			}
 		}
 

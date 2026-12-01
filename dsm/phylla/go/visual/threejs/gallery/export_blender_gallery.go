@@ -162,13 +162,14 @@ func pyBoolLiteral(b bool) string {
 }
 
 // GenerateGalleryMuseumBlenderPy generates a self-contained Blender 4.x / 5.x Python (.py) script
-// presenting all six curated Phylla objects in a luminous Decorative Arts Museum / Design Gallery setting:
+// presenting all seven curated Phylla objects in a luminous Decorative Arts Museum / Design Gallery setting:
 //   1. Stool (450 mm monolithic carved solid walnut — foreground hero + stacked pair on museum plinth)
 //   2. Low Table (central inner top + crescent extensions in front of the gallery sofa)
 //   3. Vase Trapeze (25 cm East-of-France crystal base + multi-colored crystal rings + cut flowers on the Low Table)
-//   4. Guéridon near the sofa (scaled-down 3 rotated/stacked Vase Trapeze rings in satin black with flush glass windows on all horizontal areas)
+//   4. Guéridon near the sofa (scaled-down 3 rotated/stacked Vase Trapeze rings in satin black with beveled glass resting on top of the ring borders)
 //   5. Mirror (organic core + crescent mirror petals mounted on the gallery exhibition wall)
-//   6. Clock (3-disc phyllotactic wall clock mounted alongside the Mirror on the gallery wall)
+//   6. Clock (3-disc phyllotactic wall clock in Gold, Alabaster, and Platinum for Back, Hour & Minutes)
+//   7. Tube Vase Suspension (sculptural phyllotactic rings + warm curved-glass void lamps suspended from the gallery ceiling)
 func (e *GalleryExporter) GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 	return GenerateGalleryMuseumBlenderPy(stager)
 }
@@ -179,7 +180,7 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 	}
 
 	plants := collectAllLibraryPlants(stager)
-	var stoolPlant, tablePlant, mirrorPlant, clockPlant *models.PlantAbstract
+	var stoolPlant, tablePlant, mirrorPlant, clockPlant, tubeVasePlant *models.PlantAbstract
 	var vaseTrapezePlant, gueridonPlant *models.PlantAbstract
 	var allVaseTrapeze []*models.PlantAbstract
 
@@ -200,6 +201,10 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 		case models.Clock:
 			if clockPlant == nil && p.ClockAbstract != nil {
 				clockPlant = p
+			}
+		case models.TubeVase:
+			if tubeVasePlant == nil && p.TubeVaseAbstract != nil {
+				tubeVasePlant = p
 			}
 		case models.VaseTrapeze:
 			if p.TubeVaseAbstract != nil {
@@ -340,7 +345,11 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 				cOffY = clockRes.YLift
 				cOffZ = minZ
 				clockFrontDepthM = math.Max(0.018, (maxZ-minZ)*sClock+0.012)
-				clockShaftRadiusM = math.Max(0.009, clockRes.ShaftRadius*sClock*1.55)
+				if clockRes.ShaftRadius > 0.15 {
+					clockShaftRadiusM = math.Max(0.005, clockRes.ShaftRadius*sClock*1.35)
+				} else {
+					clockShaftRadiusM = 0.0
+				}
 			}
 		}
 	}
@@ -359,9 +368,10 @@ Curated Phylla Collection in Scene:
   2. Phyllotactic Low Table (central inner top + crescent extension tops on blackened bronze legs, H = 36 cm)
   3. Vase Trapeze on the Low Table (25 cm East-of-France lead crystal base + multi-colored crystal rings + cut flowers)
   4. Guéridon near the Gallery Sofa (scaled-down 3 rotated/stacked Vase Trapeze rings in satin obsidian black
-     with flush architectural glass windows across all horizontal areas: top tabletop aperture + stepped crescents)
+     with beveled architectural glass resting on top of the ring borders, not recessed within)
   5. Wall Mirror (silvered core + 11 Venetian rose-champagne crescent mirror petals mounted on exhibition wall)
-  6. Wall Clock (3-disc phyllotactic clock — Outer, Minutes, Hours discs with circular time apertures)
+  6. Wall Clock (3-disc phyllotactic clock in Gold, Alabaster, and Platinum for Back, Hour & Minutes)
+  7. Tube Vase Ceiling Suspension (sculptural phyllotactic rings + outward-facing curved-glass void lamps + taut cables)
 
 How to use in Blender (4.x / 5.x LTS):
   1. Open Blender -> switch to the 'Scripting' workspace tab.
@@ -389,19 +399,38 @@ VASE_BASE_TARGET_HEIGHT_M = 0.250000
 GUERIDON_TARGET_HEIGHT_M = 0.535000
 MIRROR_SPAN_M = %.6f
 CLOCK_SPAN_M = %.6f
+SUSPENSION_TARGET_DIAMETER_M = 0.340000
+SUSPENSION_MAX_HEIGHT_M = 0.780000
+SUSPENSION_CENTER_Z_M = 1.780000
 
 # Curated gallery layout coordinates (X right, Y depth toward back wall, Z up)
 GALLERY_WALL_Y_M = 1.920000
+CEILING_Z_M = 2.580000
 SOFA_CENTER_XY = (-0.84, 1.24)
 LOW_TABLE_XY = (-0.64, 0.16)
 LOW_TABLE_YAW_RAD = 0.22
 LOW_TABLE_VASE_LOCAL_XY = (%.6f, %.6f)
 GUERIDON_XY = (0.38, 1.02)
+GUERIDON_TOP_GLASS_THICKNESS_M = 0.0030
+GUERIDON_CRESCENT_GLASS_THICKNESS_M = 0.0026
+GUERIDON_GLASS_BEVEL_M = 0.0004
 HERO_STOOL_XY = (0.84, 0.14)
 PLINTH_STOOL_XY = (1.50, 0.92)
 PLINTH_HEIGHT_M = 0.075000
-MIRROR_WALL_XZ = (-0.76, 1.60)
-CLOCK_WALL_XZ = (0.76, 1.60)
+MIRROR_WALL_XZ = (-0.82, 1.52)
+CLOCK_WALL_XZ = (0.90, 1.54)
+SUSPENSION_XY = (0.10, 0.28)
+
+# Suspension luminaire parameters
+SHOW_SUSPENSION_HARDWARE = True
+SUSPENSION_CABLE_COUNT = 3
+SUSPENSION_CABLE_RADIUS_M = 0.00085
+VOID_LAMP_COLOR_LINEAR = (1.00, 0.96, 0.90)
+VOID_LAMP_CAMERA_EMISSION = 1.15
+VOID_LAMP_BOUNCE_EMISSION = 7.5
+VOID_LAMP_TOTAL_BEAM_WATTS = 34.0
+VOID_LAMP_SPOT_SPREAD_DEG = 68.0
+VOID_LAMP_SEGMENTS = 28
 
 INCLUDE_PLINTH_STACKED_STOOLS = True
 ADD_VASE_WATER_AND_FLOWERS = True
@@ -477,9 +506,10 @@ CLOCK_SHAFT_RADIUS_M = %.6f
 		writePyTransformedGeom(&sb, "CLOCK_HOURS", nil, 1, 0, 0, 0)
 	}
 
-	// Emit Vase Trapeze (crystal vase on Low Table) & Guéridon (3-ring black with windows on horizontal areas)
+	// Emit Vase Trapeze (crystal vase on Low Table), Guéridon (3-ring black with on-border glass), & Tube Vase Suspension
 	models.WritePyGalleryCrystalVaseData(&sb, vaseTrapezePlant)
 	models.WritePyGalleryGueridonData(&sb, gueridonPlant, 3)
+	models.WritePyGallerySuspensionData(&sb, tubeVasePlant)
 
 	sb.WriteString(blenderGalleryMuseumEngine)
 	return sb.String()
@@ -820,8 +850,8 @@ def create_blonde_ash_table_material(name, col_lo, col_hi, angle_deg=12.0):
 
     tc = nodes.new("ShaderNodeTexCoord")
     mp = nodes.new("ShaderNodeMapping")
-    set_socket(mp, "Rotation", (math.radians(5.0), math.radians(3.0), math.radians(angle_deg)))
-    set_socket(mp, "Scale", (0.85, 2.6, 12.0))
+    set_socket(mp, "Rotation", (math.radians(2.0), math.radians(1.5), math.radians(angle_deg)))
+    set_socket(mp, "Scale", (2.2, 2.2, 2.8))
     links.new(tc.outputs["Object"], mp.inputs["Vector"])
 
     wave = nodes.new("ShaderNodeTexWave")
@@ -829,8 +859,8 @@ def create_blonde_ash_table_material(name, col_lo, col_hi, angle_deg=12.0):
         wave.wave_type = "BANDS"
     if hasattr(wave, "bands_direction"):
         wave.bands_direction = "Y"
-    set_socket(wave, "Scale", 1.9)
-    set_socket(wave, "Distortion", 3.2)
+    set_socket(wave, "Scale", 2.4)
+    set_socket(wave, "Distortion", 1.8)
     set_socket(wave, "Detail", 5.0)
     links.new(mp.outputs["Vector"], wave.inputs["Vector"])
 
@@ -903,10 +933,11 @@ def create_gueridon_black_material(ring_idx=0):
 
 def create_gueridon_window_glass_material():
     """
-    Anti-reflective museum Starphire architectural window glass for the Guéridon's horizontal areas:
-      • Controlled low-glare Fresnel so even at grazing 3/4 salon camera angles, the viewer sees
-        crystal-clearly THROUGH the horizontal glass windows into the recessed interior cavity!
-      • Subtle seafoam-emerald float-glass tint + crisp specular highlight strip
+    Polished smoked black architectural glass (obsidian / dark Parsol glass) for the slim
+    horizontal Guéridon glass slabs resting on top of the black ring borders:
+      • Deep neutral jet-black smoked glass body with zero green tint
+      • Mirror-crisp gallery specular reflections contrasting against the satin-matte black rings
+      • Subtle smoked-glass translucency over the hollow interior cavity
     """
     mat = bpy.data.materials.new("Gueridon_Horizontal_Window_Glass")
     nt = ensure_node_tree(mat)
@@ -918,43 +949,307 @@ def create_gueridon_window_glass_material():
 
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.location = (60, 180)
-    set_socket(bsdf, "Base Color", (0.86, 0.96, 0.93, 1.0))
-    set_socket(bsdf, "Roughness", 0.015)
-    set_socket(bsdf, "IOR", 1.38)
-    set_socket(bsdf, ("Transmission Weight", "Transmission"), 0.98)
-    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.35)
+    set_socket(bsdf, "Base Color", (0.042, 0.042, 0.048, 1.0))
+    set_socket(bsdf, "Roughness", 0.008)
+    set_socket(bsdf, "IOR", 1.52)
+    set_socket(bsdf, ("Transmission Weight", "Transmission"), 0.86)
+    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.58)
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.35)
+    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.008)
 
-    transp_glass = nodes.new("ShaderNodeBsdfTransparent")
-    transp_glass.location = (60, -120)
-    set_socket(transp_glass, "Color", (0.76, 0.91, 0.87, 1.0))
+    shadow_transp = nodes.new("ShaderNodeBsdfTransparent")
+    shadow_transp.location = (60, -120)
+    set_socket(shadow_transp, "Color", (0.18, 0.18, 0.20, 1.0))
 
-    # Anti-reflective museum coating: 32% physical specular glass + 68% direct tinted transmission
-    # (and 92% shadow-ray transmission) so the window pane reads unmistakably as clear tinted glass!
     lp = nodes.new("ShaderNodeLightPath")
     lp.location = (-220, -40)
-    ar_mix_fac = nodes.new("ShaderNodeMath")
-    ar_mix_fac.operation = "MAXIMUM"
-    ar_mix_fac.location = (60, 20)
-    ar_mix_fac.inputs[1].default_value = 0.68
     sh_scale = nodes.new("ShaderNodeMath")
     sh_scale.operation = "MULTIPLY"
-    sh_scale.location = (-80, -40)
-    sh_scale.inputs[1].default_value = 0.92
+    sh_scale.location = (60, 20)
+    sh_scale.inputs[1].default_value = 0.88
     links.new(lp.outputs["Is Shadow Ray"], sh_scale.inputs[0])
-    links.new(sh_scale.outputs["Value"], ar_mix_fac.inputs[0])
 
     mix_sh = nodes.new("ShaderNodeMixShader")
     mix_sh.location = (360, 100)
-    links.new(ar_mix_fac.outputs["Value"], mix_sh.inputs["Fac"])
+    links.new(sh_scale.outputs["Value"], mix_sh.inputs["Fac"])
     links.new(bsdf.outputs["BSDF"], mix_sh.inputs[1])
-    links.new(transp_glass.outputs["BSDF"], mix_sh.inputs[2])
+    links.new(shadow_transp.outputs["BSDF"], mix_sh.inputs[2])
     links.new(mix_sh.outputs["Shader"], out.inputs["Surface"])
 
     vol = nodes.new("ShaderNodeVolumeAbsorption")
     vol.location = (340, -160)
-    set_socket(vol, "Color", (0.42, 0.90, 0.80, 1.0))
-    set_socket(vol, "Density", 3.2)
+    set_socket(vol, "Color", (0.015, 0.015, 0.018, 1.0))
+    set_socket(vol, "Density", 360.0)
     links.new(vol.outputs["Volume"], out.inputs["Volume"])
+    return mat
+
+
+def create_gueridon_glass_edge_material():
+    """
+    Polished micro-beveled jet-black glass perimeter edge for the slim Guéridon glass slabs resting
+    on top of the black ring borders — crisp dark obsidian edge with sharp specular hairline highlight.
+    """
+    mat = bpy.data.materials.new("Gueridon_Polished_Glass_Edge")
+    nt = ensure_node_tree(mat)
+    nodes, links = nt.nodes, nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (540, 40)
+
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (180, 80)
+    set_socket(bsdf, "Base Color", (0.022, 0.022, 0.026, 1.0))
+    set_socket(bsdf, "Roughness", 0.012)
+    set_socket(bsdf, "IOR", 1.52)
+    set_socket(bsdf, ("Transmission Weight", "Transmission"), 0.78)
+    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.70)
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.45)
+    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.012)
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    vol = nodes.new("ShaderNodeVolumeAbsorption")
+    vol.location = (180, -160)
+    set_socket(vol, "Color", (0.010, 0.010, 0.012, 1.0))
+    set_socket(vol, "Density", 480.0)
+    links.new(vol.outputs["Volume"], out.inputs["Volume"])
+    return mat
+
+
+def create_clock_gold_material():
+    """Brushed 24k museum gold for the Clock back (outer) disc."""
+    mat = bpy.data.materials.new("Phylla_Clock_Back_Gold")
+    nt = ensure_node_tree(mat)
+    nodes, links = nt.nodes, nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (520, 0)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (220, 0)
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    tc = nodes.new("ShaderNodeTexCoord")
+    noise = nodes.new("ShaderNodeTexNoise")
+    set_socket(noise, "Scale", 95.0)
+    set_socket(noise, "Detail", 5.0)
+    links.new(tc.outputs["Object"], noise.inputs["Vector"])
+
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.86, 0.60, 0.14, 1.0)
+    ramp.color_ramp.elements[1].color = (0.97, 0.75, 0.24, 1.0)
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+
+    rough_map = nodes.new("ShaderNodeMapRange")
+    set_socket(rough_map, "From Min", 0.0)
+    set_socket(rough_map, "From Max", 1.0)
+    set_socket(rough_map, "To Min", 0.17)
+    set_socket(rough_map, "To Max", 0.25)
+    links.new(noise.outputs["Fac"], rough_map.inputs["Value"])
+    links.new(rough_map.outputs["Result"], bsdf.inputs["Roughness"])
+
+    set_socket(bsdf, "Metallic", 0.98)
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.10)
+    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.12)
+    return mat
+
+
+def create_clock_platinum_material():
+    """Cool satin-brushed 950 platinum for the Clock minutes disc."""
+    mat = bpy.data.materials.new("Phylla_Clock_Minutes_Platinum")
+    nt = ensure_node_tree(mat)
+    nodes, links = nt.nodes, nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (520, 0)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (220, 0)
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    tc = nodes.new("ShaderNodeTexCoord")
+    noise = nodes.new("ShaderNodeTexNoise")
+    set_socket(noise, "Scale", 140.0)
+    set_socket(noise, "Detail", 6.0)
+    links.new(tc.outputs["Object"], noise.inputs["Vector"])
+
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.44, 0.48, 0.54, 1.0)
+    ramp.color_ramp.elements[1].color = (0.62, 0.66, 0.73, 1.0)
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+
+    rough_map = nodes.new("ShaderNodeMapRange")
+    set_socket(rough_map, "From Min", 0.0)
+    set_socket(rough_map, "From Max", 1.0)
+    set_socket(rough_map, "To Min", 0.19)
+    set_socket(rough_map, "To Max", 0.28)
+    links.new(noise.outputs["Fac"], rough_map.inputs["Value"])
+    links.new(rough_map.outputs["Result"], bsdf.inputs["Roughness"])
+
+    set_socket(bsdf, "Metallic", 0.96)
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.10)
+    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.12)
+    return mat
+
+
+def create_clock_alabaster_material():
+    """Carved translucent cloud-veined Volterra alabaster for the Clock hour disc."""
+    mat = bpy.data.materials.new("Phylla_Clock_Hours_Alabaster")
+    nt = ensure_node_tree(mat)
+    nodes, links = nt.nodes, nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (620, 0)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (300, 0)
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    tc = nodes.new("ShaderNodeTexCoord")
+    noise = nodes.new("ShaderNodeTexNoise")
+    set_socket(noise, "Scale", 9.5)
+    set_socket(noise, "Detail", 7.0)
+    set_socket(noise, "Roughness", 0.62)
+    set_socket(noise, "Distortion", 2.4)
+    links.new(tc.outputs["Object"], noise.inputs["Vector"])
+
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.24
+    ramp.color_ramp.elements[0].color = (0.83, 0.69, 0.48, 1.0)
+    ramp.color_ramp.elements[1].position = 0.72
+    ramp.color_ramp.elements[1].color = (0.96, 0.91, 0.82, 1.0)
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+
+    set_socket(bsdf, "Metallic", 0.0)
+    set_socket(bsdf, "Roughness", 0.22)
+    set_socket(bsdf, "IOR", 1.53)
+    set_socket(bsdf, ("Subsurface Weight", "Subsurface"), 0.50)
+    set_socket(bsdf, "Subsurface Scale", 0.022)
+    set_socket(bsdf, "Subsurface Radius", (1.0, 0.76, 0.48))
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.20)
+    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.14)
+    return mat
+
+
+def srgb_to_linear(c):
+    if c <= 0.04045:
+        return c / 12.92
+    return ((c + 0.055) / 1.055) ** 2.4
+
+
+def hex_to_linear_rgba(hex_str, alpha=1.0):
+    s = hex_str.strip().lstrip("#")
+    if len(s) != 6:
+        return (0.82, 0.80, 0.76, alpha)
+    r = srgb_to_linear(int(s[0:2], 16) / 255.0)
+    g = srgb_to_linear(int(s[2:4], 16) / 255.0)
+    b = srgb_to_linear(int(s[4:6], 16) / 255.0)
+    return (r, g, b, alpha)
+
+
+def create_suspension_ring_material(name, hex_color, transparency=0.0):
+    mat = bpy.data.materials.new(name)
+    nt = ensure_node_tree(mat)
+    nodes, links = nt.nodes, nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (380, 0)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (60, 0)
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    rgba = hex_to_linear_rgba(hex_color, 1.0)
+    set_socket(bsdf, "Base Color", rgba)
+    set_socket(bsdf, "Metallic", 0.04)
+
+    tex_coord = nodes.new("ShaderNodeTexCoord")
+    noise = nodes.new("ShaderNodeTexNoise")
+    set_socket(noise, "Scale", 160.0)
+    set_socket(noise, "Detail", 4.0)
+    set_socket(noise, "Roughness", 0.55)
+    links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+
+    ramp = nodes.new("ShaderNodeValToRGB")
+    if transparency > 0.01:
+        ramp.color_ramp.elements[0].color = (0.05, 0.05, 0.05, 1.0)
+        ramp.color_ramp.elements[1].color = (0.11, 0.11, 0.11, 1.0)
+        set_socket(bsdf, ("Transmission Weight", "Transmission"), transparency)
+        set_socket(bsdf, "IOR", 1.52)
+    else:
+        ramp.color_ramp.elements[0].color = (0.28, 0.28, 0.28, 1.0)
+        ramp.color_ramp.elements[1].color = (0.39, 0.39, 0.39, 1.0)
+        set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.16)
+        set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.28)
+        set_socket(bsdf, ("Subsurface Weight", "Subsurface"), 0.05)
+
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Roughness"])
+    return mat
+
+
+def create_void_lamp_glass_material(name, intensity):
+    mat = bpy.data.materials.new(name)
+    nt = ensure_node_tree(mat)
+    nodes, links = nt.nodes, nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (520, 0)
+
+    if intensity > 0.0:
+        lp = nodes.new("ShaderNodeLightPath")
+        lp.location = (60, 240)
+
+        bsdf_cam = nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf_cam.location = (-20, 40)
+        set_socket(bsdf_cam, "Base Color", (0.94, 0.94, 0.93, 1.0))
+        set_socket(bsdf_cam, "Roughness", 0.16)
+        set_socket(bsdf_cam, "IOR", 1.50)
+        set_socket(bsdf_cam, ("Coat Weight", "Clearcoat"), 0.58)
+        set_socket(bsdf_cam, ("Coat Roughness", "Clearcoat Roughness"), 0.06)
+
+        layer_wt = nodes.new("ShaderNodeLayerWeight")
+        layer_wt.location = (-460, -80)
+        set_socket(layer_wt, "Blend", 0.46)
+
+        em_ramp = nodes.new("ShaderNodeValToRGB")
+        em_ramp.location = (-260, -80)
+        c_core = tuple(v for v in VOID_LAMP_COLOR_LINEAR) + (1.0,)
+        c_rim = tuple(v * 0.24 for v in VOID_LAMP_COLOR_LINEAR) + (1.0,)
+        em_ramp.color_ramp.elements[0].position = 0.0
+        em_ramp.color_ramp.elements[0].color = c_core
+        em_ramp.color_ramp.elements[1].position = 0.88
+        em_ramp.color_ramp.elements[1].color = c_rim
+        links.new(layer_wt.outputs["Facing"], em_ramp.inputs["Fac"])
+        links.new(em_ramp.outputs["Color"], bsdf_cam.inputs["Emission Color" if "Emission Color" in bsdf_cam.inputs else "Emission"])
+        set_socket(bsdf_cam, "Emission Strength", max(0.0, VOID_LAMP_CAMERA_EMISSION * intensity))
+
+        emit_gi = nodes.new("ShaderNodeEmission")
+        emit_gi.location = (-20, -220)
+        set_socket(emit_gi, "Color", (*VOID_LAMP_COLOR_LINEAR, 1.0))
+        set_socket(emit_gi, "Strength", max(0.0, VOID_LAMP_BOUNCE_EMISSION * intensity))
+
+        mix_shader = nodes.new("ShaderNodeMixShader")
+        mix_shader.location = (300, 0)
+        links.new(lp.outputs["Is Camera Ray"], mix_shader.inputs["Fac"])
+        links.new(emit_gi.outputs["Emission"], mix_shader.inputs[1])
+        links.new(bsdf_cam.outputs["BSDF"], mix_shader.inputs[2])
+        links.new(mix_shader.outputs["Shader"], out.inputs["Surface"])
+    else:
+        bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+        links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+        set_socket(bsdf, "Base Color", (0.97, 0.97, 0.96, 1.0))
+        set_socket(bsdf, "Roughness", 0.18)
+        set_socket(bsdf, "IOR", 1.50)
+        set_socket(bsdf, ("Subsurface Weight", "Subsurface"), 0.35)
+        set_socket(bsdf, "Subsurface Scale", 0.015)
+        set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.50)
+        set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.06)
+
     return mat
 
 
@@ -1619,20 +1914,7 @@ def gueridon_inner_radius_at(rinfo, phi_rad, z_m):
     return (1.0 - u) * lookup_polar360(rinfo["in_r_plancher"], phi_rad) + u * lookup_polar360(rinfo["in_r_rim"], phi_rad)
 
 
-def build_extruded_2d_loop_slab(name, loop_xy, z_bot, z_top, col, mat):
-    """Builds a clean watertight horizontal slab for a star/crescent 2D polygon in XY."""
-    n = len(loop_xy)
-    if n < 3:
-        return None
-    # Ensure CCW winding in XY
-    area2 = 0.0
-    for i in range(n):
-        x0, y0 = loop_xy[i]
-        x1, y1 = loop_xy[(i + 1) % n]
-        area2 += x0 * y1 - x1 * y0
-    pts = list(loop_xy) if area2 >= 0.0 else list(reversed(loop_xy))
-
-    # Ear-clipping 2D triangulation so concave crescent glass windows triangulate cleanly with zero self-intersection!
+def triangulate_ear_clipping_2d(pts):
     def cross2(a, b, c):
         return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
@@ -1669,13 +1951,26 @@ def build_extruded_2d_loop_slab(name, loop_xy, z_bot, z_top, col, mat):
             idx_list.pop(1)
     if len(idx_list) == 3:
         tris.append((idx_list[0], idx_list[1], idx_list[2]))
+    return tris
+
+
+def build_extruded_2d_loop_slab(name, loop_xy, z_bot, z_top, col, mat):
+    """Builds a clean watertight horizontal slab for a star/crescent 2D polygon in XY."""
+    n = len(loop_xy)
+    if n < 3:
+        return None
+    area2 = 0.0
+    for i in range(n):
+        x0, y0 = loop_xy[i]
+        x1, y1 = loop_xy[(i + 1) % n]
+        area2 += x0 * y1 - x1 * y0
+    pts = list(loop_xy) if area2 >= 0.0 else list(reversed(loop_xy))
+    tris = triangulate_ear_clipping_2d(pts)
 
     verts = []
     faces = []
-    # Top cap (+Z)
     for x, y in pts:
         verts.append((x, y, z_top))
-    # Bottom cap (-Z)
     for x, y in pts:
         verts.append((x, y, z_bot))
     np = len(pts)
@@ -1683,7 +1978,6 @@ def build_extruded_2d_loop_slab(name, loop_xy, z_bot, z_top, col, mat):
         faces.append((i0, i1, i2))
         faces.append((np + i0, np + i2, np + i1))
 
-    # Sharp side walls
     wt_base = len(verts)
     for x, y in pts:
         verts.append((x, y, z_top))
@@ -1697,37 +1991,110 @@ def build_extruded_2d_loop_slab(name, loop_xy, z_bot, z_top, col, mat):
     return add_mesh_object(name, verts, faces, col, material=mat, smooth=False)
 
 
-def build_bezel_rim_along_loop(name, loop_xy, z_center, half_w, half_h, col, mat):
-    """Builds a fine metallic glazing bezel frame around each horizontal glass window."""
+def build_beveled_glass_slab_2d(name, loop_xy, z_bot, z_top, bevel_m, col, face_mat, edge_mat):
+    """
+    Builds a thick architectural float-glass slab resting ON TOP OF a ring border,
+    with clear horizontal top/bottom faces (face_mat) and a 45° polished emerald-glass
+    beveled perimeter edge (edge_mat).
+    """
     n = len(loop_xy)
     if n < 3:
         return None
-    mb = MeshBuilder()
-    centers, normals, binormals, radii = [], [], [], []
-    for i in range(n + 1):
-        p = loop_xy[i % n]
-        pn = loop_xy[(i + 1) % n]
-        pp = loop_xy[(i - 1) % n]
-        tx, ty = pn[0] - pp[0], pn[1] - pp[1]
-        tl = math.hypot(tx, ty)
-        if tl < 1e-8:
-            tx, ty = 1.0, 0.0
+    area2 = 0.0
+    for i in range(n):
+        x0, y0 = loop_xy[i]
+        x1, y1 = loop_xy[(i + 1) % n]
+        area2 += x0 * y1 - x1 * y0
+    pts = list(loop_xy) if area2 >= 0.0 else list(reversed(loop_xy))
+
+    thick = max(1e-4, z_top - z_bot)
+    bev = min(bevel_m, 0.28 * thick)
+
+    inner_pts = []
+    for i in range(n):
+        pp = pts[(i - 1) % n]
+        pc = pts[i]
+        pn = pts[(i + 1) % n]
+        dx0, dy0 = pc[0] - pp[0], pc[1] - pp[1]
+        l0 = max(1e-8, math.hypot(dx0, dy0))
+        n0x, n0y = -dy0 / l0, dx0 / l0
+
+        dx1, dy1 = pn[0] - pc[0], pn[1] - pc[1]
+        l1 = max(1e-8, math.hypot(dx1, dy1))
+        n1x, n1y = -dy1 / l1, dx1 / l1
+
+        mx, my = n0x + n1x, n0y + n1y
+        ml = math.hypot(mx, my)
+        if ml < 1e-6:
+            mx, my = n0x, n0y
         else:
-            tx, ty = tx / tl, ty / tl
-        centers.append(Vector((p[0], p[1], z_center)))
-        normals.append(Vector((-ty, tx, 0.0)))
-        binormals.append(Vector((0.0, 0.0, 1.0)))
-        radii.append(max(half_w, half_h))
-    mb.add_tube_along_frames(centers, normals, binormals, radii, segs=8, cap_start=False, cap_end=False)
-    return mb.build_object(name, col, material=mat, smooth=True)
+            mx, my = mx / ml, my / ml
+        proj = max(0.45, mx * n0x + my * n0y)
+        step_in = min(2.0 * bev, bev / proj)
+        inner_pts.append((pc[0] + mx * step_in, pc[1] + my * step_in))
+
+    tris = triangulate_ear_clipping_2d(inner_pts)
+    verts = []
+    faces = []
+    face_mats = []
+
+    # Top horizontal glass face (+Z)
+    top_in_base = len(verts)
+    for x, y in inner_pts:
+        verts.append((x, y, z_top))
+    # Bottom horizontal glass face (-Z)
+    bot_in_base = len(verts)
+    for x, y in inner_pts:
+        verts.append((x, y, z_bot))
+    for i0, i1, i2 in tris:
+        faces.append((top_in_base + i0, top_in_base + i1, top_in_base + i2))
+        face_mats.append(0)
+        faces.append((bot_in_base + i0, bot_in_base + i2, bot_in_base + i1))
+        face_mats.append(0)
+
+    # Polished 45° top chamfer + vertical perimeter edge + 45° bottom chamfer
+    r_ti = len(verts)
+    for x, y in inner_pts:
+        verts.append((x, y, z_top))
+    r_to = len(verts)
+    for x, y in pts:
+        verts.append((x, y, z_top - bev))
+    r_bo = len(verts)
+    for x, y in pts:
+        verts.append((x, y, z_bot + bev))
+    r_bi = len(verts)
+    for x, y in inner_pts:
+        verts.append((x, y, z_bot))
+
+    for i in range(n):
+        ni = (i + 1) % n
+        faces.append((r_to + i, r_to + ni, r_ti + ni, r_ti + i))
+        face_mats.append(1)
+        faces.append((r_bo + i, r_bo + ni, r_to + ni, r_to + i))
+        face_mats.append(1)
+        faces.append((r_bi + i, r_bi + ni, r_bo + ni, r_bo + i))
+        face_mats.append(1)
+
+    mesh = bpy.data.meshes.new(name + "_Mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update(calc_edges=True)
+    for idx, poly in enumerate(mesh.polygons):
+        poly.material_index = face_mats[idx]
+        poly.use_smooth = face_mats[idx] == 1
+
+    obj = bpy.data.objects.new(name, mesh)
+    col.objects.link(obj)
+    obj.data.materials.append(face_mat)
+    obj.data.materials.append(edge_mat if edge_mat is not None else face_mat)
+    return obj
 
 
 def build_gueridon_near_sofa(cam_xy, col_gueridon):
     """
     Builds the scaled-down 3-ring rotated/stacked black Guéridon beside the gallery sofa,
-    fitting flush tempered-glass windows onto ALL horizontal areas:
-      • Full top horizontal tabletop aperture of Ring 3
-      • Stepped horizontal crescent shelf apertures of Ring 1 and Ring 2
+    resting beveled architectural float-glass slabs ON TOP OF the ring borders (not within):
+      • Full top glass tabletop resting on top of the outer border of Ring 3
+      • Stepped horizontal crescent glass panes resting on top of the exposed borders of Ring 1 & Ring 2
     """
     if not GUERIDON_HAS_DATA or len(GUERIDON_RING_PROFILE) < 3 or not GUERIDON_LAYERS:
         return
@@ -1741,38 +2108,27 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
 
     scale = GUERIDON_TARGET_HEIGHT_M / max(max_y_rel_mm, 1.0)
 
-    # Choose delta_alpha so the stepped crescent horizontal windows on Ring 1 & Ring 2
-    # both face symmetrically toward the gallery camera!
     cam_az_from_g = math.atan2(cam_xy[1] - gy, cam_xy[0] - gx)
-
-    # First locate maximum-radius bulge azimuth th_bulge in GUERIDON_RING_PROFILE
     bulge_i = max(range(len(GUERIDON_RING_PROFILE)), key=lambda idx: GUERIDON_RING_PROFILE[idx][5])
     th_bulge = GUERIDON_RING_PROFILE[bulge_i][0]
     if len(GUERIDON_LAYERS) >= 2:
         step_th = GUERIDON_LAYERS[1]["theta_rad"] - GUERIDON_LAYERS[0]["theta_rad"]
     else:
         step_th = 0.0
-    # Ring 0 bulge in Blender phi is (-th_bulge + delta_alpha); Ring 1 bulge is (-(th_bulge + step_th) + delta_alpha).
-    # Align their bisector toward cam_az_from_g so both horizontal crescent windows face the viewer!
-    d_step = (( -step_th + math.pi) % (2.0 * math.pi)) - math.pi
+    d_step = ((-step_th + math.pi) % (2.0 * math.pi)) - math.pi
     delta_alpha = cam_az_from_g + th_bulge - 0.5 * d_step
 
     m_pts = len(GUERIDON_RING_PROFILE)
     s_wall = max(8, GUERIDON_WALL_SUBDIVISIONS)
-    y_contact_local = GUERIDON_P1_H_MM - GUERIDON_DELTA_Y_CONTACT_MM
     use_foot_rim = GUERIDON_HAS_FOOT_RIM and len(GUERIDON_FOOT_RIM_PROFILE) == m_pts
 
-    # Warm softly backlit museum display well inside each black ring so looking through each horizontal
-    # glass window unmistakably reveals the hollow interior cavity & warm natural oak/amber floor!
     interior_floor_mat = create_simple_pbr_material(
-        "Gueridon_Interior_WarmDisplayWell",
-        (0.46, 0.32, 0.17, 1.0),
-        roughness=0.42,
-        emission_rgb=(0.85, 0.62, 0.34),
-        emission_strength=0.42,
+        "Gueridon_Interior_CharcoalWell",
+        (0.022, 0.022, 0.026, 1.0),
+        roughness=0.46,
     )
     window_glass_mat = create_gueridon_window_glass_material()
-    bezel_mat = create_simple_pbr_material("Gueridon_Window_ChampagneBronzeBezel", (0.52, 0.39, 0.20, 1.0), roughness=0.22, metallic=0.90)
+    window_edge_mat = create_gueridon_glass_edge_material()
 
     ring_infos = []
 
@@ -1801,10 +2157,12 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
         bins_in_r_rim = [0.0] * 360
         bins_in_z_rim = [0.0] * 360
         bins_in_r_plancher = [0.0] * 360
+        bins_in_wt = [0.0] * 360
+
         bins_out_r_bot = [0.0] * 360
         bins_out_r_top = [0.0] * 360
         bins_out_z_top = [0.0] * 360
-        bins_weight = [0.0] * 360
+        bins_out_wt = [0.0] * 360
 
         for i in range(m_pts):
             (
@@ -1875,7 +2233,7 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
                 lip_w_bot = max(0.0, r_lip_bot - r_wall_lip_bot)
                 lip_w_top = max(0.0, r_lip_top - r_out_top)
                 lip_h = max(0.0, y_out_top - y_lip_bot)
-                b_lip = min(1.8, 0.22 * lip_w_bot, 0.22 * lip_h)
+                b_lip = min(1.4, 0.18 * lip_w_bot, 0.18 * lip_h)
                 s_lip = max(4, s_wall // 2) if GUERIDON_IS_CURVED_WALL else 1
                 for s in range(s_lip + 1):
                     tc = s / float(max(1, s_lip))
@@ -1888,10 +2246,13 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
             else:
                 r_rim_outer = r_out_top
 
+            # Flat horizontal top border landing so the glass slab seats cleanly ON TOP OF the border
+            y_border_mm = max(y_out_top, y_in_top)
             rim_span_tot = max(0.5, r_rim_outer - r_in_top)
-            b_in = min(1.8, 0.22 * rim_span_tot, 0.12 * max(1.0, y_in_top - y_in_pl))
-            sec.append(pt_blend(0.5, 0.5 * (r_rim_outer + r_in_top + b_in), 0.5 * (y_out_top + y_in_top) + 0.35 * b_in))
-            sec.append(pt_in(r_in_top + b_in, y_in_top))
+            b_in = min(1.4, 0.18 * rim_span_tot, 0.10 * max(1.0, y_in_top - y_in_pl))
+            sec.append(pt_out(r_rim_outer, y_border_mm))
+            sec.append(pt_blend(0.5, 0.5 * (r_rim_outer + r_in_top + b_in), y_border_mm))
+            sec.append(pt_in(r_in_top + b_in, y_border_mm))
 
             for s in range(s_wall, -1, -1):
                 yl = y_in_pl + (s / float(s_wall)) * ((y_in_top - b_in) - y_in_pl)
@@ -1906,42 +2267,54 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
             floor_outer_ring.append(sec[0])
             plancher_inner_ring.append(sec[-1])
 
-            deg_f = math.degrees(phi_in) % 360.0
-            b0 = int(math.floor(deg_f)) % 360
-            b1 = (b0 + 1) % 360
-            fr = deg_f - math.floor(deg_f)
-            r_max_out_m = (r_lip_top if GUERIDON_HAS_LIP else r_out_top) * scale
-            for b_idx, w in ((b0, 1.0 - fr), (b1, fr)):
+            deg_in = math.degrees(phi_in) % 360.0
+            bi0 = int(math.floor(deg_in)) % 360
+            bi1 = (bi0 + 1) % 360
+            fri = deg_in - math.floor(deg_in)
+            for b_idx, w in ((bi0, 1.0 - fri), (bi1, fri)):
                 bins_in_r_rim[b_idx] += w * (r_in_top * scale)
-                bins_in_z_rim[b_idx] += w * ((y_in_top - GUERIDON_P2_H_MM + dy_rel_mm) * scale)
+                bins_in_z_rim[b_idx] += w * ((y_border_mm - GUERIDON_P2_H_MM + dy_rel_mm) * scale)
                 bins_in_r_plancher[b_idx] += w * (r_in_pl * scale)
+                bins_in_wt[b_idx] += w
+
+            deg_out = math.degrees(phi_out) % 360.0
+            bo0 = int(math.floor(deg_out)) % 360
+            bo1 = (bo0 + 1) % 360
+            fro = deg_out - math.floor(deg_out)
+            r_max_out_m = (r_lip_top if GUERIDON_HAS_LIP else r_out_top) * scale
+            for b_idx, w in ((bo0, 1.0 - fro), (bo1, fro)):
                 bins_out_r_bot[b_idx] += w * (r_out_p2 * scale)
                 bins_out_r_top[b_idx] += w * r_max_out_m
-                bins_out_z_top[b_idx] += w * ((y_out_top - GUERIDON_P2_H_MM + dy_rel_mm) * scale)
-                bins_weight[b_idx] += w
+                bins_out_z_top[b_idx] += w * ((y_border_mm - GUERIDON_P2_H_MM + dy_rel_mm) * scale)
+                bins_out_wt[b_idx] += w
 
         for _ in range(4):
             for b in range(360):
-                if bins_weight[b] > 1e-5:
-                    continue
                 bp, bn = (b - 1) % 360, (b + 1) % 360
-                wt = bins_weight[bp] + bins_weight[bn]
-                if wt > 1e-5:
-                    bins_in_r_rim[b] = bins_in_r_rim[bp] + bins_in_r_rim[bn]
-                    bins_in_z_rim[b] = bins_in_z_rim[bp] + bins_in_z_rim[bn]
-                    bins_in_r_plancher[b] = bins_in_r_plancher[bp] + bins_in_r_plancher[bn]
-                    bins_out_r_bot[b] = bins_out_r_bot[bp] + bins_out_r_bot[bn]
-                    bins_out_r_top[b] = bins_out_r_top[bp] + bins_out_r_top[bn]
-                    bins_out_z_top[b] = bins_out_z_top[bp] + bins_out_z_top[bn]
-                    bins_weight[b] = wt
+                if bins_in_wt[b] <= 1e-5:
+                    wt = bins_in_wt[bp] + bins_in_wt[bn]
+                    if wt > 1e-5:
+                        bins_in_r_rim[b] = bins_in_r_rim[bp] + bins_in_r_rim[bn]
+                        bins_in_z_rim[b] = bins_in_z_rim[bp] + bins_in_z_rim[bn]
+                        bins_in_r_plancher[b] = bins_in_r_plancher[bp] + bins_in_r_plancher[bn]
+                        bins_in_wt[b] = wt
+                if bins_out_wt[b] <= 1e-5:
+                    wto = bins_out_wt[bp] + bins_out_wt[bn]
+                    if wto > 1e-5:
+                        bins_out_r_bot[b] = bins_out_r_bot[bp] + bins_out_r_bot[bn]
+                        bins_out_r_top[b] = bins_out_r_top[bp] + bins_out_r_top[bn]
+                        bins_out_z_top[b] = bins_out_z_top[bp] + bins_out_z_top[bn]
+                        bins_out_wt[b] = wto
         for b in range(360):
-            inv = 1.0 / max(1e-6, bins_weight[b])
-            bins_in_r_rim[b] *= inv
-            bins_in_z_rim[b] *= inv
-            bins_in_r_plancher[b] *= inv
-            bins_out_r_bot[b] *= inv
-            bins_out_r_top[b] *= inv
-            bins_out_z_top[b] *= inv
+            inv_i = 1.0 / max(1e-6, bins_in_wt[b])
+            bins_in_r_rim[b] *= inv_i
+            bins_in_z_rim[b] *= inv_i
+            bins_in_r_plancher[b] *= inv_i
+
+            inv_o = 1.0 / max(1e-6, bins_out_wt[b])
+            bins_out_r_bot[b] *= inv_o
+            bins_out_r_top[b] *= inv_o
+            bins_out_z_top[b] *= inv_o
 
         p_len = len(profiles_xyz[0])
         verts = []
@@ -1993,7 +2366,6 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
 
         add_mesh_object(f"Phylla_Gueridon_Black_Ring_{ring_idx + 1:02d}", verts, faces, col_gueridon, material=black_mat, smooth=True)
 
-        # Warm dark-slate interior liner disk so looking through each glass window reveals clean interior geometry
         liner_xy = [
             (gx + (p[0] - gx) * 0.96, gy + (p[1] - gy) * 0.96)
             for p in plancher_inner_ring[::max(1, m_pts // 72)]
@@ -2011,6 +2383,7 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
             "index": ring_idx,
             "z_bot": z_bot_m,
             "z_plancher": cz_pl,
+            "z_border_top": max(bins_out_z_top),
             "in_r_rim": bins_in_r_rim,
             "in_z_rim": bins_in_z_rim,
             "in_r_plancher": bins_in_r_plancher,
@@ -2020,55 +2393,54 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
         })
 
     # --------------------------------------------------------------------------
-    # FIT TEMPERED GLASS WINDOWS ON ALL HORIZONTAL AREAS OF THE 3 STACKED RINGS
+    # FIT BEVELED ARCHITECTURAL GLASS ON TOP OF THE RING BORDERS (NOT WITHIN)
     # --------------------------------------------------------------------------
     num_rings = len(ring_infos)
     for r_idx, rinfo in enumerate(ring_infos):
-        z_rim_min = min(rinfo["in_z_rim"])
-        z_win_top = z_rim_min - 0.0035
-        z_win_bot = z_win_top - 0.0060
+        z_border = rinfo["z_border_top"]
 
         if r_idx == num_rings - 1:
-            # Top Ring (Ring 3): full horizontal glass tabletop window spanning the entire top aperture
+            # Top Ring (Ring 3): slim horizontal beveled black glass tabletop resting ON TOP OF the outer border of Ring 3
+            z_win_bot = z_border + 0.00015
+            z_win_top = z_win_bot + GUERIDON_TOP_GLASS_THICKNESS_M
             top_loop_xy = []
             for k in range(180):
                 phi = math.radians(k * 2.0)
-                r_in = max(0.015, gueridon_inner_radius_at(rinfo, phi, z_win_top) - 0.0018)
-                top_loop_xy.append((gx + r_in * math.cos(phi), gy + r_in * math.sin(phi)))
+                r_border_out = max(0.020, lookup_polar360(rinfo["out_r_top"], phi) - 0.0003)
+                top_loop_xy.append((gx + r_border_out * math.cos(phi), gy + r_border_out * math.sin(phi)))
 
-            build_extruded_2d_loop_slab(
+            build_beveled_glass_slab_2d(
                 "Phylla_Gueridon_Window_Top_Horizontal",
                 top_loop_xy,
                 z_win_bot,
                 z_win_top,
+                GUERIDON_GLASS_BEVEL_M,
                 col_gueridon,
                 window_glass_mat,
-            )
-            build_bezel_rim_along_loop(
-                "Phylla_Gueridon_Window_Top_Bezel",
-                top_loop_xy,
-                z_win_top - 0.0012,
-                0.0018,
-                0.0018,
-                col_gueridon,
-                bezel_mat,
+                window_edge_mat,
             )
         else:
-            # Lower / Middle Rings (Ring 1 & Ring 2): horizontal crescent glass windows across exposed shelf pockets
+            # Lower / Middle Rings (Ring 1 & Ring 2): slim beveled black crescent glass resting ON TOP OF the exposed ring border
             r_above = ring_infos[r_idx + 1]
+            z_win_bot = z_border + 0.00015
+            z_win_top = z_win_bot + GUERIDON_CRESCENT_GLASS_THICKNESS_M
             fine_n = 360
             gaps = []
-            r_in_arr = []
+            r_out_border_arr = []
             r_ab_arr = []
             for b in range(fine_n):
                 phi = math.radians(b)
-                ri = gueridon_inner_radius_at(rinfo, phi, z_win_top) - 0.0018
-                ra = gueridon_outer_radius_at(r_above, phi, z_win_top) + 0.0018
-                r_in_arr.append(ri)
+                ri_rim = lookup_polar360(rinfo["in_r_rim"], phi)
+                ro_border = lookup_polar360(rinfo["out_r_top"], phi) - 0.0003
+                ra = max(
+                    gueridon_outer_radius_at(r_above, phi, z_win_bot),
+                    gueridon_outer_radius_at(r_above, phi, z_win_top),
+                ) + 0.0022
+                r_out_border_arr.append(ro_border)
                 r_ab_arr.append(ra)
-                gaps.append(ri - ra)
+                gaps.append(ri_rim - ra)
 
-            min_gap_thresh = 0.0065
+            min_gap_thresh = 0.0155
             open_mask = [g >= min_gap_thresh for g in gaps]
             if any(open_mask) and not all(open_mask):
                 start_b = next(b for b in range(fine_n) if not open_mask[b])
@@ -2090,54 +2462,46 @@ def build_gueridon_near_sofa(cam_xy, col_gueridon):
 
                 for s_i, (seg_start, seg_len) in enumerate(segs):
                     cres_loop = []
-                    # Outer arc along lower ring inner wall (increasing phi)
+                    # Outer arc resting ON TOP OF the lower ring's outer border (increasing phi)
                     for step in range(0, seg_len, 2):
                         b = (seg_start + step) % fine_n
                         phi = math.radians(b)
-                        rr = r_in_arr[b]
+                        rr = r_out_border_arr[b]
                         cres_loop.append((gx + rr * math.cos(phi), gy + rr * math.sin(phi)))
                     b_end = (seg_start + seg_len - 1) % fine_n
                     phi_end = math.radians(b_end)
-                    rm_end = 0.5 * (r_in_arr[b_end] + r_ab_arr[b_end])
+                    rm_end = 0.5 * (r_out_border_arr[b_end] + r_ab_arr[b_end])
                     cres_loop.append((gx + rm_end * math.cos(phi_end), gy + rm_end * math.sin(phi_end)))
 
-                    # Inner arc along upper ring outer wall (decreasing phi)
+                    # Inner arc clearing the upper ring's outer wall (decreasing phi)
                     for step in range(seg_len - 1, -1, -2):
                         b = (seg_start + step) % fine_n
                         phi = math.radians(b)
                         rr = r_ab_arr[b]
                         cres_loop.append((gx + rr * math.cos(phi), gy + rr * math.sin(phi)))
                     phi_st = math.radians(seg_start)
-                    rm_st = 0.5 * (r_in_arr[seg_start] + r_ab_arr[seg_start])
+                    rm_st = 0.5 * (r_out_border_arr[seg_start] + r_ab_arr[seg_start])
                     cres_loop.append((gx + rm_st * math.cos(phi_st), gy + rm_st * math.sin(phi_st)))
 
-                    build_extruded_2d_loop_slab(
+                    build_beveled_glass_slab_2d(
                         f"Phylla_Gueridon_Window_Ring_{r_idx + 1:02d}_Crescent_{s_i + 1:02d}",
                         cres_loop,
                         z_win_bot,
                         z_win_top,
+                        GUERIDON_GLASS_BEVEL_M,
                         col_gueridon,
                         window_glass_mat,
-                    )
-                    build_bezel_rim_along_loop(
-                        f"Phylla_Gueridon_Window_Ring_{r_idx + 1:02d}_Bezel_{s_i + 1:02d}",
-                        cres_loop,
-                        z_win_top - 0.0012,
-                        0.0016,
-                        0.0016,
-                        col_gueridon,
-                        bezel_mat,
+                        window_edge_mat,
                     )
 
 
 # ==============================================================================
-# 4. WALL MIRROR & WALL CLOCK ON EXHIBITION WALL
+# 4. WALL MIRROR & WALL CLOCK (GOLD, ALABASTER & PLATINUM) ON EXHIBITION WALL
 # ==============================================================================
 
 def build_mirror_and_clock_on_wall(col_wall_art):
     wall_y = GALLERY_WALL_Y_M
     cleat_mat = create_simple_pbr_material("Museum_Wall_Cleat_Black", (0.025, 0.025, 0.028, 1.0), roughness=0.55, metallic=0.50)
-    brass_hub_mat = create_simple_pbr_material("Clock_Turned_Brass_Hub", (0.76, 0.56, 0.24, 1.0), roughness=0.22, metallic=0.94)
 
     if HAS_MIRROR_DATA and MIRROR_CORE_VERTS:
         mx, mz = MIRROR_WALL_XZ
@@ -2153,38 +2517,365 @@ def build_mirror_and_clock_on_wall(col_wall_art):
         if pet_obj is not None:
             pet_obj.location = Vector((mx, my, mz))
 
-        # Concealed circular wall cleat behind mirror
         add_cylinder_rod("Phylla_Mirror_WallCleat", (mx, wall_y, mz), (mx, my + 0.001, mz), 0.16, 0.16, 32, col_wall_art, cleat_mat)
 
     if HAS_CLOCK_DATA and CLOCK_OUTER_VERTS:
         cx, cz = CLOCK_WALL_XZ
         cy = wall_y - 0.016
-        mat_outer = create_simple_pbr_material("Phylla_Clock_Outer_ChampagneBrass", (0.64, 0.48, 0.23, 1.0), roughness=0.26, metallic=0.86)
-        mat_minutes = create_simple_pbr_material("Phylla_Clock_Minutes_PrussianSlate", (0.032, 0.075, 0.165, 1.0), roughness=0.34, metallic=0.15, coat=0.22)
-        mat_hours = create_simple_pbr_material("Phylla_Clock_Hours_MuseumIvory", (0.82, 0.79, 0.73, 1.0), roughness=0.30, metallic=0.0, coat=0.20)
+        # Noble horological triad: Gold (Back / Outer), Alabaster (Hours), Platinum (Minutes)
+        mat_back_gold = create_clock_gold_material()
+        mat_hours_alabaster = create_clock_alabaster_material()
+        mat_minutes_platinum = create_clock_platinum_material()
 
         for cname, vlist, flist, cmat, extra_y in (
-            ("Phylla_Clock_Outer_Disc", CLOCK_OUTER_VERTS, CLOCK_OUTER_FACES, mat_outer, 0.0),
-            ("Phylla_Clock_Minutes_Disc", CLOCK_MINUTES_VERTS, CLOCK_MINUTES_FACES, mat_minutes, -0.006),
-            ("Phylla_Clock_Hours_Disc", CLOCK_HOURS_VERTS, CLOCK_HOURS_FACES, mat_hours, -0.012),
+            ("Phylla_Clock_Outer_Disc", CLOCK_OUTER_VERTS, CLOCK_OUTER_FACES, mat_back_gold, 0.0),
+            ("Phylla_Clock_Minutes_Disc", CLOCK_MINUTES_VERTS, CLOCK_MINUTES_FACES, mat_minutes_platinum, -0.006),
+            ("Phylla_Clock_Hours_Disc", CLOCK_HOURS_VERTS, CLOCK_HOURS_FACES, mat_hours_alabaster, -0.012),
         ):
             cobj = add_mesh_object(cname, vlist, flist, col_wall_art, material=cmat, smooth=False)
             if cobj is not None:
                 for poly in cobj.data.polygons:
                     poly.use_smooth = abs(poly.normal.y) < 0.82
+                if hasattr(cobj.data, "set_sharp_from_angle"):
+                    cobj.data.set_sharp_from_angle(angle=math.radians(35.0))
                 cobj.location = Vector((cx, cy + extra_y, cz))
 
-        # Central turned-brass movement shaft & wall standoff
-        add_cylinder_rod(
-            "Phylla_Clock_Central_Shaft_Pin",
-            (cx, wall_y, cz),
-            (cx, cy - CLOCK_FRONT_DEPTH_M - 0.016, cz),
-            CLOCK_SHAFT_RADIUS_M,
-            CLOCK_SHAFT_RADIUS_M * 0.88,
-            28,
-            col_wall_art,
-            brass_hub_mat,
+        if CLOCK_SHAFT_RADIUS_M > 0.0005:
+            add_cylinder_rod(
+                "Phylla_Clock_Central_Shaft_Pin",
+                (cx, wall_y, cz),
+                (cx, cy - CLOCK_FRONT_DEPTH_M - 0.016, cz),
+                CLOCK_SHAFT_RADIUS_M,
+                CLOCK_SHAFT_RADIUS_M * 0.88,
+                28,
+                col_wall_art,
+                mat_back_gold,
+            )
+
+
+# ==============================================================================
+# 4B. TUBE VASE CEILING SUSPENSION WITH PHYLLOTACTIC VOID LAMPS
+# ==============================================================================
+
+def build_suspension_repetition_loops(theta_offset):
+    reps = max(1, SUSP_RADIAL_REPETITIONS)
+    raw_bot, raw_top = [], []
+    n_pts = min(len(SUSP_BASE_BOTTOM), len(SUSP_BASE_TOP))
+    for k in range(reps):
+        tot_off = theta_offset + k * 2.0 * math.pi / reps
+        seg_b, seg_t = [], []
+        for i in range(n_pts):
+            th_b, r_b, y_b = SUSP_BASE_BOTTOM[i]
+            th_t, r_t, y_t = SUSP_BASE_TOP[i]
+            seg_b.append((th_b + tot_off, r_b, y_b))
+            seg_t.append((th_t + tot_off, r_t, y_t))
+        raw_bot.append(seg_b)
+        raw_top.append(seg_t)
+
+    def pt3(th, r, y):
+        return (r * math.cos(th), y, r * math.sin(th))
+
+    def dist3(a, b):
+        return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
+
+    all_stitch = True
+    for k in range(reps):
+        nxt = (k + 1) % reps
+        if dist3(pt3(*raw_bot[k][-1]), pt3(*raw_bot[nxt][0])) > 0.5 or dist3(pt3(*raw_top[k][-1]), pt3(*raw_top[nxt][0])) > 0.5:
+            all_stitch = False
+            break
+    if all_stitch:
+        merged_b, merged_t = [], []
+        for k in range(reps):
+            merged_b.extend(raw_bot[k][:-1])
+            merged_t.extend(raw_top[k][:-1])
+        return [(merged_b, merged_t, True)]
+    return [(raw_bot[k], raw_top[k], False) for k in range(reps)]
+
+
+def build_single_suspension_void_lamp(lamp, ox, oy, scale, z_offset_m, delta_alpha, n_seg):
+    """
+    Builds a 3D spherical white opal lamp nestled inside the suspension at one phyllotactic void,
+    resting tangentially against the inner edges of the rings.
+    """
+    th_c = lamp["theta_rad"]
+    y_c_mm = lamp["y_mm"]
+    r_in_mm = lamp["r_in_mm"]
+    r_out_mm = lamp["r_out_mm"]
+    void_r_mm = lamp["void_radius_mm"]
+
+    if abs(SUSP_VOID_LAMP_DIAMETER - SUSP_EMITTED_LAMP_DIAMETER) < 1e-5:
+        sph_r_mm = lamp["sphere_radius_mm"]
+        ctr_r_mm = lamp["center_r_mm"]
+    else:
+        sph_r_mm = max(0.25, min(SUSP_VOID_LAMP_DIAMETER * void_r_mm, 0.90 * r_in_mm))
+        if sph_r_mm <= void_r_mm + 1e-6:
+            ctr_r_mm = max(0.0, r_in_mm - sph_r_mm)
+        else:
+            ctr_r_mm = max(0.0, r_in_mm - math.sqrt(max(0.0, sph_r_mm * sph_r_mm - void_r_mm * void_r_mm)))
+
+    rad_m = sph_r_mm * scale
+    ctr_r_m = ctr_r_mm * scale
+    r_out_m = r_out_mm * scale
+    z_c = y_c_mm * scale + z_offset_m
+    phi_c = -th_c + delta_alpha
+
+    cx = ox + ctr_r_m * math.cos(phi_c)
+    cy = oy + ctr_r_m * math.sin(phi_c)
+    cz = z_c
+
+    n_lon = max(16, int(n_seg))
+    n_lat = max(10, n_lon // 2)
+
+    s_verts = [(cx, cy, cz + rad_m)]
+    for j in range(1, n_lat):
+        ph = math.pi * j / n_lat
+        sp, cp = math.sin(ph), math.cos(ph)
+        for s in range(n_lon):
+            ang = 2.0 * math.pi * s / n_lon
+            s_verts.append((
+                cx + rad_m * sp * math.cos(ang),
+                cy + rad_m * sp * math.sin(ang),
+                cz + rad_m * cp,
+            ))
+    south_idx = len(s_verts)
+    s_verts.append((cx, cy, cz - rad_m))
+
+    s_faces = []
+    for s in range(n_lon):
+        sn = (s + 1) % n_lon
+        s_faces.append((0, 1 + s, 1 + sn))
+    for j in range(1, n_lat - 1):
+        b0 = 1 + (j - 1) * n_lon
+        b1 = 1 + j * n_lon
+        for s in range(n_lon):
+            sn = (s + 1) % n_lon
+            s_faces.append((b0 + s, b1 + s, b1 + sn, b0 + sn))
+    last_base = 1 + (n_lat - 2) * n_lon
+    for s in range(n_lon):
+        sn = (s + 1) % n_lon
+        s_faces.append((south_idx, last_base + sn, last_base + s))
+
+    axis_vec = Vector((math.cos(phi_c), math.sin(phi_c), 0.0))
+    front_r = max(r_out_m, ctr_r_m + rad_m)
+    front_pt = Vector((ox + front_r * math.cos(phi_c), oy + front_r * math.sin(phi_c), z_c))
+    return s_verts, s_faces, front_pt, axis_vec, rad_m
+
+
+def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
+    if not SUSP_HAS_DATA or not SUSP_BASE_BOTTOM or not SUSP_LAYERS:
+        return
+
+    ox, oy = SUSPENSION_XY
+    min_y_mm = float("inf")
+    max_y_mm = float("-inf")
+    max_r_out_mm = SUSP_GLOBAL_RADIUS_MM + SUSP_RADIAL_THICKNESS_MM
+
+    for _, r_b, _ in SUSP_BASE_BOTTOM:
+        max_r_out_mm = max(max_r_out_mm, r_b + SUSP_RADIAL_THICKNESS_MM)
+    for _, r_t, _ in SUSP_BASE_TOP:
+        max_r_out_mm = max(max_r_out_mm, r_t + SUSP_RADIAL_THICKNESS_MM)
+
+    for layer in SUSP_LAYERS:
+        if layer["is_horiz"]:
+            min_y_mm = min(min_y_mm, layer["horiz_min_y"])
+            max_y_mm = max(max_y_mm, layer["horiz_max_y"])
+        else:
+            dy = layer["dy_mm"]
+            for _, _, yb in SUSP_BASE_BOTTOM:
+                min_y_mm = min(min_y_mm, yb + dy)
+                max_y_mm = max(max_y_mm, yb + dy)
+            for _, _, yt in SUSP_BASE_TOP:
+                min_y_mm = min(min_y_mm, yt + dy)
+                max_y_mm = max(max_y_mm, yt + dy)
+
+    raw_diam_mm = max(1e-3, 2.0 * max_r_out_mm)
+    raw_height_mm = max(1e-3, max_y_mm - min_y_mm)
+
+    scale = SUSPENSION_TARGET_DIAMETER_M / raw_diam_mm
+    if raw_height_mm * scale > SUSPENSION_MAX_HEIGHT_M:
+        scale = SUSPENSION_MAX_HEIGHT_M / raw_height_mm
+
+    mid_y_mm = 0.5 * (min_y_mm + max_y_mm)
+    z_offset_m = SUSPENSION_CENTER_Z_M - mid_y_mm * scale
+
+    cam_azimuth = math.atan2(cam_xy[1] - oy, cam_xy[0] - ox)
+    if SUSP_HAS_REF_CAMERA:
+        src_azimuth = math.atan2(-SUSP_REF_CAM_DZ, SUSP_REF_CAM_DX)
+        delta_alpha = cam_azimuth - src_azimuth
+    else:
+        delta_alpha = 0.0
+
+    material_cache = {}
+    top_most_z = float("-inf")
+
+    # 1. Sculptural phyllotactic rings & horizontal cap rings
+    for layer_idx, layer in enumerate(SUSP_LAYERS):
+        h = layer["index"]
+        hex_col = layer["color_hex"]
+        mat_key = (hex_col, round(SUSP_TRANSPARENCY, 4))
+        if mat_key not in material_cache:
+            material_cache[mat_key] = create_suspension_ring_material(
+                f"Phylla_Suspension_RingMat_{hex_col.lstrip('#')}", hex_col, SUSP_TRANSPARENCY
+            )
+        ring_mat = material_cache[mat_key]
+
+        loops = build_suspension_repetition_loops(layer["theta_rad"])
+        dy_mm = layer["dy_mm"]
+        ring_verts, ring_faces = [], []
+
+        for seg_b, seg_t, is_closed in loops:
+            m_pts = len(seg_b)
+            if m_pts < 3:
+                continue
+            ring_base_v = len(ring_verts)
+            for i in range(m_pts):
+                th_b, r_b, yb_raw = seg_b[i]
+                th_t, r_t, yt_raw = seg_t[i]
+                if layer["is_horiz"]:
+                    z_bot = layer["horiz_min_y"] * scale + z_offset_m
+                    z_top = layer["horiz_max_y"] * scale + z_offset_m
+                else:
+                    z_bot = (yb_raw + dy_mm) * scale + z_offset_m
+                    z_top = (yt_raw + dy_mm) * scale + z_offset_m
+                if z_top < z_bot:
+                    z_bot, z_top = z_top, z_bot
+                top_most_z = max(top_most_z, z_top)
+
+                phi_b = -th_b + delta_alpha
+                phi_t = -th_t + delta_alpha
+                dphi = (phi_t - phi_b + math.pi) % (2.0 * math.pi) - math.pi
+
+                r_in_b = r_b * scale
+                r_in_t = r_t * scale
+                w_rad = SUSP_RADIAL_THICKNESS_MM * scale
+                h_vert = max(1e-5, z_top - z_bot)
+                chamfer = min(w_rad, h_vert) * 0.08
+
+                def ring_pt(r_off, z_val):
+                    t_fac = (z_val - z_bot) / h_vert if h_vert > 1e-6 else 0.5
+                    phi = phi_b + t_fac * dphi
+                    r_in = r_in_b + t_fac * (r_in_t - r_in_b)
+                    r_tot = r_in + r_off
+                    return (ox + r_tot * math.cos(phi), oy + r_tot * math.sin(phi), z_val)
+
+                ring_verts.extend([
+                    ring_pt(chamfer, z_bot),
+                    ring_pt(w_rad - chamfer, z_bot),
+                    ring_pt(w_rad, z_bot + chamfer),
+                    ring_pt(w_rad, z_top - chamfer),
+                    ring_pt(w_rad - chamfer, z_top),
+                    ring_pt(chamfer, z_top),
+                    ring_pt(0.0, z_top - chamfer),
+                    ring_pt(0.0, z_bot + chamfer),
+                ])
+
+            n_steps = m_pts if is_closed else (m_pts - 1)
+            for i in range(n_steps):
+                nxt = (i + 1) % m_pts
+                b0 = ring_base_v + 8 * i
+                b1 = ring_base_v + 8 * nxt
+                for p in range(8):
+                    pn = (p + 1) % 8
+                    ring_faces.append((b0 + p, b0 + pn, b1 + pn, b1 + p))
+
+            if not is_closed:
+                b_start = ring_base_v
+                ring_faces.append(tuple(b_start + p for p in range(7, -1, -1)))
+                b_end = ring_base_v + 8 * (m_pts - 1)
+                ring_faces.append(tuple(b_end + p for p in range(8)))
+
+        suffix = f"HorizCap_{layer_idx}" if layer["is_horiz"] else f"Ring_{h:02d}"
+        add_mesh_object(f"Phylla_Suspension_{suffix}", ring_verts, ring_faces, col_susp, ring_mat, smooth=True)
+
+    # 2. Spherical white opal phyllotactic void lamps nestled inside against the rings
+    glass_lit_mat = create_void_lamp_glass_material("Phylla_VoidLamp_WhiteSphere_Lit", SUSP_VOID_LAMP_INTENSITY)
+
+    n_lamps = len(SUSP_VOID_LAMPS)
+    per_lamp_watts = (max(0.0, VOID_LAMP_TOTAL_BEAM_WATTS * SUSP_VOID_LAMP_INTENSITY) / max(1, n_lamps)) if n_lamps > 0 else 0.0
+    n_seg = max(16, int(VOID_LAMP_SEGMENTS))
+
+    for lamp_i, lamp in enumerate(SUSP_VOID_LAMPS):
+        s_verts, s_faces, front_pt, axis_vec, rad_m = build_single_suspension_void_lamp(
+            lamp, ox, oy, scale, z_offset_m, delta_alpha, n_seg
         )
+        tag = f"L{lamp['layer']:02d}_V{lamp['void_idx']:02d}_{lamp_i:03d}"
+        lit_obj = add_mesh_object(f"Phylla_VoidLamp_Sphere_{tag}", s_verts, s_faces, col_susp, glass_lit_mat, smooth=True)
+        if lit_obj is not None and hasattr(lit_obj, "visible_shadow"):
+            lit_obj.visible_shadow = False
+
+        if per_lamp_watts > 1e-4:
+            ldata = bpy.data.lights.new(f"Phylla_VoidLamp_Beam_{tag}", type="SPOT")
+            ldata.energy = per_lamp_watts
+            ldata.color = VOID_LAMP_COLOR_LINEAR
+            ldata.spot_size = math.radians(VOID_LAMP_SPOT_SPREAD_DEG)
+            ldata.spot_blend = 0.65
+            if hasattr(ldata, "shadow_soft_size"):
+                ldata.shadow_soft_size = max(0.004, rad_m * 0.85)
+            lobj = bpy.data.objects.new(f"Phylla_VoidLamp_Beam_{tag}", ldata)
+            lobj.location = front_pt + axis_vec * 0.0020
+            lobj.rotation_euler = axis_vec.to_track_quat("-Z", "Y").to_euler()
+            col_lights.objects.link(lobj)
+
+    # 3. Ceiling canopy rose & 3 ultra-fine stainless-steel suspension cables up to CEILING_Z_M
+    if SHOW_SUSPENSION_HARDWARE:
+        bronze_mat = create_simple_pbr_material("Phylla_Suspension_Canopy_Bronze", (0.055, 0.050, 0.046, 1.0), roughness=0.30, metallic=0.86)
+        wire_mat = create_simple_pbr_material("Phylla_Suspension_Steel_Wire", (0.42, 0.43, 0.46, 1.0), roughness=0.20, metallic=0.94)
+
+        r_wire_m = max(0.02, SUSP_GLOBAL_RADIUS_MM * scale - 0.002)
+        canopy_r = max(0.065, min(0.11, r_wire_m * 0.62))
+        canopy_h = 0.022
+        add_cylinder_rod(
+            "Phylla_Suspension_Ceiling_Canopy",
+            (ox, oy, CEILING_Z_M - canopy_h),
+            (ox, oy, CEILING_Z_M + 0.002),
+            canopy_r,
+            canopy_r,
+            48,
+            col_susp,
+            bronze_mat,
+        )
+
+        non_horiz_layers = [ly for ly in SUSP_LAYERS if not ly["is_horiz"]]
+        anchor_layer = non_horiz_layers[-1] if non_horiz_layers else (SUSP_LAYERS[-1] if SUSP_LAYERS else None)
+
+        for c_idx in range(SUSPENSION_CABLE_COUNT):
+            wire_phi = delta_alpha + (2.0 * math.pi * c_idx / max(1, SUSPENSION_CABLE_COUNT)) + 0.35
+            wx = ox + r_wire_m * math.cos(wire_phi)
+            wy = oy + r_wire_m * math.sin(wire_phi)
+
+            z_wire_bottom = top_most_z - 0.004
+            if anchor_layer is not None and SUSP_BASE_TOP:
+                th_target = -(wire_phi - delta_alpha)
+                best_diff = float("inf")
+                best_y = SUSP_BASE_TOP[0][2]
+                for th_t, _, yt in SUSP_BASE_TOP:
+                    diff = (th_t + anchor_layer["theta_rad"] - th_target + math.pi) % (2.0 * math.pi) - math.pi
+                    if abs(diff) < best_diff:
+                        best_diff = abs(diff)
+                        best_y = yt
+                z_wire_bottom = (best_y + anchor_layer["dy_mm"]) * scale + z_offset_m - 0.002
+
+            add_cylinder_rod(
+                f"Phylla_Suspension_Anchor_Pin_{c_idx + 1}",
+                (wx, wy, CEILING_Z_M - 0.014),
+                (wx, wy, CEILING_Z_M + 0.002),
+                0.0042,
+                0.0042,
+                16,
+                col_susp,
+                bronze_mat,
+            )
+            add_cylinder_rod(
+                f"Phylla_Suspension_Cable_{c_idx + 1}",
+                (wx, wy, z_wire_bottom),
+                (wx, wy, CEILING_Z_M),
+                SUSPENSION_CABLE_RADIUS_M,
+                SUSPENSION_CABLE_RADIUS_M,
+                10,
+                col_susp,
+                wire_mat,
+            )
 
 
 # ==============================================================================
@@ -2276,13 +2967,14 @@ def build_museum_gallery_architecture(col_arch):
     add_beveled_box("Museum_Display_Plinth", px - 0.34, px + 0.34, py - 0.34, py + 0.34, 0.0, PLINTH_HEIGHT_M, 0.004, col_arch, plinth_stone, smooth=False)
 
     # 4. Back Exhibition Wall with architectural shadow-gap reveal (plinthe en retrait) + subtle museum pilasters
+    ceil_z = CEILING_Z_M
     add_beveled_box("Museum_BackWall_ShadowGap", -3.4, 3.4, wall_y + 0.015, wall_y + 0.16, 0.0, 0.055, 0.001, col_arch, shadow_gap_mat, smooth=False)
-    add_beveled_box("Museum_BackWall_Main", -3.4, 3.4, wall_y, wall_y + 0.18, 0.048, 3.65, 0.003, col_arch, wall_plaster, smooth=False)
-    add_beveled_box("Museum_Pilaster_Left", -2.22, -1.98, wall_y - 0.055, wall_y + 0.01, 0.048, 3.60, 0.003, col_arch, wall_plaster, smooth=False)
-    add_beveled_box("Museum_Pilaster_Right", 1.98, 2.22, wall_y - 0.055, wall_y + 0.01, 0.048, 3.60, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_BackWall_Main", -3.4, 3.4, wall_y, wall_y + 0.18, 0.048, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_Pilaster_Left", -2.22, -1.98, wall_y - 0.055, wall_y + 0.01, 0.048, ceil_z, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_Pilaster_Right", 1.98, 2.22, wall_y - 0.055, wall_y + 0.01, 0.048, ceil_z, 0.003, col_arch, wall_plaster, smooth=False)
 
-    # Discreet museum exhibition cartel / label plaque between Mirror & Clock
-    cx_c, cz_c = 0.05, 1.36
+    # Discreet museum exhibition cartel / label plaque beside the Clock
+    cx_c, cz_c = 1.38, 1.36
     add_beveled_box("Museum_Wall_Cartel", cx_c - 0.095, cx_c + 0.095, wall_y - 0.006, wall_y, cz_c - 0.062, cz_c + 0.062, 0.001, col_arch, cartel_card, smooth=False)
     add_beveled_box("Museum_Cartel_TitleLine", cx_c - 0.072, cx_c + 0.045, wall_y - 0.007, wall_y - 0.0055, cz_c + 0.032, cz_c + 0.040, 0.0003, col_arch, cartel_ink, smooth=False)
     for li in range(4):
@@ -2291,67 +2983,48 @@ def build_museum_gallery_architecture(col_arch):
 
     # 5. Left Gallery Daylight Bay Window (X = -2.38 m) with architectural bronze mullions
     wx = -2.38
-    add_beveled_box("Museum_LeftWall_RearPier", wx - 0.18, wx, 1.30, wall_y + 0.15, 0.0, 3.65, 0.003, col_arch, wall_plaster, smooth=False)
-    add_beveled_box("Museum_LeftWall_FrontPier", wx - 0.18, wx, -4.60, -1.15, 0.0, 3.65, 0.003, col_arch, wall_plaster, smooth=False)
+    win_top_z = ceil_z - 0.22
+    add_beveled_box("Museum_LeftWall_RearPier", wx - 0.18, wx, 1.30, wall_y + 0.15, 0.0, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_LeftWall_FrontPier", wx - 0.18, wx, -4.60, -1.15, 0.0, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
     add_beveled_box("Museum_LeftWall_Sill", wx - 0.20, wx + 0.04, -1.15, 1.30, 0.0, 0.26, 0.004, col_arch, plinth_stone, smooth=False)
-    add_beveled_box("Museum_LeftWall_Header", wx - 0.18, wx, -1.15, 1.30, 2.85, 3.65, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_LeftWall_Header", wx - 0.18, wx, -1.15, 1.30, win_top_z, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
     for my_m in (-1.12, -0.32, 0.48, 1.27):
-        add_beveled_box("Museum_Window_VertMullion", wx - 0.05, wx - 0.01, my_m - 0.018, my_m + 0.018, 0.26, 2.85, 0.002, col_arch, mullion_mat, smooth=False)
-    for mz_m in (1.12, 1.98):
+        add_beveled_box("Museum_Window_VertMullion", wx - 0.05, wx - 0.01, my_m - 0.018, my_m + 0.018, 0.26, win_top_z, 0.002, col_arch, mullion_mat, smooth=False)
+    for mz_m in (0.98, 1.68):
         add_beveled_box("Museum_Window_HorizMullion", wx - 0.05, wx - 0.01, -1.14, 1.29, mz_m - 0.015, mz_m + 0.015, 0.002, col_arch, mullion_mat, smooth=False)
 
     # 6. Right Gallery Wall with tall museum archway portal (X = +2.42 m)
     rx = 2.42
-    add_beveled_box("Museum_RightWall_Rear", rx, rx + 0.18, 1.05, wall_y + 0.15, 0.0, 3.65, 0.003, col_arch, wall_plaster, smooth=False)
-    add_beveled_box("Museum_RightWall_Front", rx, rx + 0.18, -4.60, -0.45, 0.0, 3.65, 0.003, col_arch, wall_plaster, smooth=False)
-    add_beveled_box("Museum_RightWall_PortalHeader", rx, rx + 0.18, -0.45, 1.05, 2.55, 3.65, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_RightWall_Rear", rx, rx + 0.18, 1.05, wall_y + 0.15, 0.0, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_RightWall_Front", rx, rx + 0.18, -4.60, -0.45, 0.0, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
+    add_beveled_box("Museum_RightWall_PortalHeader", rx, rx + 0.18, -0.45, 1.05, ceil_z - 0.28, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
 
-    # 7. Ceiling & visibly suspended matte-black museum spotlight track rail (Z = 2.38 m)
-    add_beveled_box("Museum_Ceiling_Main", -3.4, 3.4, -4.6, wall_y + 0.18, 3.25, 3.45, 0.002, col_arch, wall_plaster, smooth=False)
+    # 7. Serene matte plaster gallery ceiling (Z = CEILING_Z_M) framing the Suspension's bronze canopy rose
+    add_beveled_box("Museum_Ceiling_Main", -3.4, 3.4, -4.6, wall_y + 0.18, ceil_z, ceil_z + 0.20, 0.002, col_arch, wall_plaster, smooth=False)
 
-    rail_y, rail_z = 0.62, 2.38
-    add_beveled_box("Museum_Spotlight_Track", -1.72, 1.72, rail_y - 0.022, rail_y + 0.022, rail_z, rail_z + 0.036, 0.002, col_arch, track_black, smooth=False)
-    for rx_h in (-1.45, 0.0, 1.45):
-        add_cylinder_rod("Museum_Track_SuspensionWire", (rx_h, rail_y, rail_z + 0.036), (rx_h, rail_y, 3.26), 0.0038, 0.0038, 8, col_arch, track_black)
-
-    spot_targets = [
-        (-1.05, Vector((MIRROR_WALL_XZ[0], wall_y, MIRROR_WALL_XZ[1]))),
-        (-0.32, Vector((LOW_TABLE_XY[0], LOW_TABLE_XY[1], LOW_TABLE_TOP_Z_M + 0.18))),
-        (0.36, Vector((GUERIDON_XY[0], GUERIDON_XY[1], 0.42))),
-        (1.02, Vector((CLOCK_WALL_XZ[0], wall_y, CLOCK_WALL_XZ[1]))),
-    ]
-    for s_idx, (sx_sp, tgt) in enumerate(spot_targets):
-        p_head = Vector((sx_sp, rail_y, rail_z - 0.052))
-        aim = (tgt - p_head).normalized()
-        p_end = p_head + aim * 0.140
-        add_cylinder_rod(f"Museum_Track_Stem_{s_idx}", (sx_sp, rail_y, rail_z), tuple(p_head + Vector((0, 0, 0.02))), 0.0085, 0.0085, 12, col_arch, track_black)
-        add_cylinder_rod(f"Museum_Track_Can_{s_idx}", tuple(p_head), tuple(p_end), 0.035, 0.035, 20, col_arch, track_black)
-        add_cylinder_rod(f"Museum_Track_Lens_{s_idx}", tuple(p_end - aim * 0.004), tuple(p_end + aim * 0.002), 0.029, 0.029, 20, col_arch, spot_emit)
-
-    # 8. Opposite Gallery Wall behind camera (Y = -4.50 m) with harmonious architectural pilasters
-    #    and subtle sunlit limestone niche reflected softly in the Mirror!
-    add_beveled_box("Museum_RearCamera_Wall", -3.4, 3.4, -4.65, -4.50, 0.0, 3.40, 0.003, col_arch, wall_plaster, smooth=False)
+    # 8. Opposite Gallery Wall behind camera (Y = -4.50 m) reflected softly in the Mirror
+    add_beveled_box("Museum_RearCamera_Wall", -3.4, 3.4, -4.65, -4.50, 0.0, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
     niche_stone = create_museum_stone_material("Reflected_Limestone_Niche", (0.44, 0.39, 0.33), (0.54, 0.48, 0.41), scale=2.0, roughness=0.78)
-    add_beveled_box("Reflected_Gallery_ArchPanel_L", -2.10, -0.55, -4.50, -4.44, 0.40, 2.75, 0.006, col_arch, niche_stone, smooth=False)
-    add_beveled_box("Reflected_Gallery_ArchPanel_R", 0.35, 1.95, -4.50, -4.44, 0.40, 2.75, 0.006, col_arch, niche_stone, smooth=False)
+    add_beveled_box("Reflected_Gallery_ArchPanel_L", -2.10, -0.55, -4.50, -4.44, 0.35, ceil_z - 0.25, 0.006, col_arch, niche_stone, smooth=False)
+    add_beveled_box("Reflected_Gallery_ArchPanel_R", 0.35, 1.95, -4.50, -4.44, 0.35, ceil_z - 0.25, 0.006, col_arch, niche_stone, smooth=False)
 
 
 # ==============================================================================
-# 6. MUSEUM DAYLIGHT, GALLERY TRACK SPOTLIGHTS & EDITORIAL CAMERA
+# 6. MUSEUM DAYLIGHT, GALLERY SPOTLIGHTS & EDITORIAL CAMERA
 # ==============================================================================
 
 def setup_gallery_lighting_and_camera(col_lights):
-    # Full-frame gallery perspective capturing floor-to-track-rail with zero foot or petal cropping
-    cam_loc = Vector((0.12, -3.55, 1.30))
-    cam_target = Vector((0.02, 0.82, 0.98))
+    # Full-frame gallery perspective capturing floor-to-ceiling canopy with zero foot or petal cropping
+    cam_loc = Vector((0.10, -3.65, 1.32))
+    cam_target = Vector((0.04, 0.80, 1.15))
 
     cam_data = bpy.data.cameras.new("Phylla_Gallery_Camera")
-    cam_data.lens = 32.0
+    cam_data.lens = 30.0
     cam_data.sensor_width = 36.0
     cam_data.clip_start = 0.08
     cam_data.clip_end = 50.0
     cam_data.dof.use_dof = True
-    cam_data.dof.focus_distance = (Vector((0.0, 0.65, 0.75)) - cam_loc).length
+    cam_data.dof.focus_distance = (Vector((0.05, 0.55, 0.95)) - cam_loc).length
     cam_data.dof.aperture_fstop = 9.0
 
     cam_obj = bpy.data.objects.new("Phylla_Gallery_Camera", cam_data)
@@ -2366,7 +3039,7 @@ def setup_gallery_lighting_and_camera(col_lights):
     out = nodes.new("ShaderNodeOutputWorld")
     bg = nodes.new("ShaderNodeBackground")
     set_socket(bg, "Color", (0.72, 0.76, 0.82, 1.0))
-    set_socket(bg, "Strength", 0.16)
+    set_socket(bg, "Strength", 0.15)
     links.new(bg.outputs["Background"], out.inputs["Surface"])
 
     def add_area_light(name, loc, target, size_x, size_y, energy, color, shape="RECTANGLE"):
@@ -2383,30 +3056,30 @@ def setup_gallery_lighting_and_camera(col_lights):
         col_lights.objects.link(lo)
         return lo
 
-    # 1. Left Gallery Daylight Bay Window (natural raking museum light; paints a crisp diagonal window reflection across the Guéridon glass!)
-    add_area_light("Gallery_Window_Daylight", (-2.30, 0.08, 1.56), (0.30, 0.65, 0.60), 2.20, 2.45, 95.0, (0.94, 0.97, 1.0))
+    # 1. Left Gallery Daylight Bay Window
+    add_area_light("Gallery_Window_Daylight", (-2.30, 0.08, 1.32), (0.30, 0.65, 0.68), 2.20, 2.02, 88.0, (0.94, 0.97, 1.0))
 
-    # 2. Narrow Front-Offset Ceiling Ribbon Light (keeps Guéridon horizontal glass windows mostly transparent while catching a clean specular edge!)
-    add_area_light("Museum_Front_Skylight_Slot", (-0.10, -1.35, 3.12), (0.10, 0.55, 0.45), 2.10, 0.55, 62.0, (1.0, 0.98, 0.94))
+    # 2. Narrow Front-Offset Ceiling Ribbon Light strictly below CEILING_Z_M
+    add_area_light("Museum_Front_Skylight_Slot", (-0.10, -1.45, CEILING_Z_M - 0.04), (0.10, 0.55, 0.45), 2.10, 0.52, 54.0, (1.0, 0.98, 0.94))
 
-    # 3. Warm Morning Sunbeam through Left Gallery Window (casts multi-colored crystal caustics onto the Low Table!)
+    # 3. Warm Morning Sunbeam through Left Gallery Window
     sun_data = bpy.data.lights.new("Museum_Morning_Sun", type="SUN")
-    sun_data.energy = 1.25
+    sun_data.energy = 1.15
     sun_data.color = (1.0, 0.92, 0.80)
     if hasattr(sun_data, "angle"):
         sun_data.angle = math.radians(2.0)
     sun_obj = bpy.data.objects.new("Museum_Morning_Sun", sun_data)
-    sun_dir_from = Vector((-2.4, -0.85, 1.75))
+    sun_dir_from = Vector((-2.4, -0.85, 1.55))
     sun_obj.location = Vector((0.0, 0.5, 0.5)) + sun_dir_from
     sun_obj.rotation_euler = (-sun_dir_from).to_track_quat("-Z", "Y").to_euler()
     col_lights.objects.link(sun_obj)
 
-    # 4. Aimed Warm 3300K Museum Track Spotlights for Mirror, Clock, Guéridon & Low Table/Stool
+    # 4. Aimed Warm 3300K Recessed Museum Ceiling Spotlights strictly below CEILING_Z_M
     spot_specs = [
-        ("Museum_Spot_Mirror", (-1.05, 0.62, 2.46), (MIRROR_WALL_XZ[0], GALLERY_WALL_Y_M, MIRROR_WALL_XZ[1]), 52.0, 38.0),
-        ("Museum_Spot_Clock", (1.02, 0.62, 2.46), (CLOCK_WALL_XZ[0], GALLERY_WALL_Y_M, CLOCK_WALL_XZ[1]), 58.0, 34.0),
-        ("Museum_Spot_Gueridon", (0.36, 0.62, 2.46), (GUERIDON_XY[0], GUERIDON_XY[1], 0.30), 68.0, 32.0),
-        ("Museum_Spot_Vase_And_Stool", (-0.15, -0.35, 2.85), (0.05, 0.14, 0.35), 55.0, 46.0),
+        ("Museum_Spot_Mirror", (-0.98, 1.08, CEILING_Z_M - 0.05), (MIRROR_WALL_XZ[0], GALLERY_WALL_Y_M, MIRROR_WALL_XZ[1]), 48.0, 40.0),
+        ("Museum_Spot_Clock", (0.96, 1.08, CEILING_Z_M - 0.05), (CLOCK_WALL_XZ[0], GALLERY_WALL_Y_M, CLOCK_WALL_XZ[1]), 54.0, 36.0),
+        ("Museum_Spot_Gueridon", (0.42, 0.88, CEILING_Z_M - 0.05), (GUERIDON_XY[0], GUERIDON_XY[1], 0.42), 62.0, 34.0),
+        ("Museum_Spot_Vase_And_Stool", (-0.18, -0.40, CEILING_Z_M - 0.05), (0.05, 0.14, 0.35), 48.0, 48.0),
     ]
     for sname, sloc, stgt, senergy, sdeg in spot_specs:
         sd = bpy.data.lights.new(sname, type="SPOT")
@@ -2422,8 +3095,8 @@ def setup_gallery_lighting_and_camera(col_lights):
         col_lights.objects.link(so)
 
     # 5. Gentle front-right fill & rear-wall wash for Mirror reflection
-    add_area_light("Gallery_FrontRight_SoftFill", (2.10, -1.95, 1.55), (-0.10, 0.65, 0.70), 1.50, 1.60, 28.0, (1.0, 0.96, 0.91))
-    add_area_light("Gallery_RearWall_Wash", (0.0, -2.60, 2.65), (0.0, -4.50, 1.65), 2.80, 1.10, 58.0, (1.0, 0.95, 0.88))
+    add_area_light("Gallery_FrontRight_SoftFill", (2.10, -1.95, 1.48), (-0.10, 0.65, 0.75), 1.50, 1.50, 26.0, (1.0, 0.96, 0.91))
+    add_area_light("Gallery_RearWall_Wash", (0.0, -2.60, CEILING_Z_M - 0.12), (0.0, -4.50, 1.50), 2.80, 1.00, 52.0, (1.0, 0.95, 0.88))
 
     return cam_obj, world
 
@@ -2544,9 +3217,10 @@ def build_and_render():
     col_lowtable = make_collection("03_Phylla_Low_Table", scene.collection)
     col_vase = make_collection("04_Phylla_Vase_Trapeze_Crystal", scene.collection)
     col_wall_art = make_collection("05_Phylla_Mirror_And_Clock", scene.collection)
-    col_sofa = make_collection("06_Gallery_Sofa", scene.collection)
-    col_arch = make_collection("07_Museum_Gallery_Architecture", scene.collection)
-    col_lights = make_collection("08_Lights_And_Camera", scene.collection)
+    col_suspension = make_collection("06_Phylla_Tube_Vase_Suspension", scene.collection)
+    col_sofa = make_collection("07_Gallery_Sofa", scene.collection)
+    col_arch = make_collection("08_Museum_Gallery_Architecture", scene.collection)
+    col_lights = make_collection("09_Lights_And_Camera", scene.collection)
 
     cam_obj, world = setup_gallery_lighting_and_camera(col_lights)
     cam_xy = (cam_obj.location.x, cam_obj.location.y)
@@ -2558,6 +3232,7 @@ def build_and_render():
     build_vase_trapeze_on_low_table(vase_origin, cam_xy, col_vase)
     build_gueridon_near_sofa(cam_xy, col_gueridon)
     build_mirror_and_clock_on_wall(col_wall_art)
+    build_tube_vase_suspension_in_gallery(cam_xy, col_suspension, col_lights)
 
     configure_scene_render(scene, cam_obj, world, CYCLES_SAMPLES)
     if gpu_backend != "CPU":
@@ -2568,7 +3243,7 @@ def build_and_render():
     scene.render.filepath = out_path
 
     bpy.context.view_layer.update()
-    print(f"[Phylla Gallery Museum] Built complete 6-piece exhibition in {scene.name} using Cycles ({gpu_backend}).")
+    print(f"[Phylla Gallery Museum] Built complete 7-piece exhibition in {scene.name} using Cycles ({gpu_backend}).")
     print(f"  Render output: {out_path}")
 
     if AUTO_RENDER_IMAGE:

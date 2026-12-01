@@ -47,6 +47,12 @@ type ClockAbstract_WOP struct {
 	HangingBumpTipY float64
 
 	HangingBumpDiamMM float64
+
+	HasCurvedVCutout bool
+
+	VCutoutHalfAngleDeg float64
+
+	VCutoutConvexity float64
 }
 
 func (from *ClockAbstract) GongCopyBasicFields(to *ClockAbstract) {

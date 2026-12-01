@@ -95,6 +95,142 @@ func makeKeyholeLoop(cx, tipY, diamMM float64) []expogeom.Pt2D {
 	return expogeom.EnsureCCW(pts)
 }
 
+func buildPolarLoopWithConvexVCutout(
+	profile *expogeom.FrontLineProfile,
+	shiftSteps float64,
+	extraYScale float64,
+	angleOffsetRad float64,
+	scale float64,
+	vDirRad float64,
+	halfAngleDeg float64,
+	vConvexity float64,
+	shaftRadius float64,
+) []expogeom.Pt2D {
+	if halfAngleDeg <= 0 {
+		halfAngleDeg = 9.0
+	}
+	delta := math.Max(1.0, math.Min(60.0, halfAngleDeg)) * math.Pi / 180.0
+	convexity := math.Max(0.0, math.Min(0.30, vConvexity))
+	maxApexHalfAng := 0.44 * math.Pi
+	if delta < maxApexHalfAng {
+		maxConv := 0.25 * math.Tan(maxApexHalfAng-delta)
+		if convexity > maxConv {
+			convexity = maxConv
+		}
+	} else {
+		convexity = 0.0
+	}
+
+	evalR := func(phi float64) float64 {
+		return profile.EvalYNorm(phi-angleOffsetRad, shiftSteps, extraYScale) * scale
+	}
+
+	phiLeft := vDirRad + delta
+	phiRight := vDirRad + 2.0*math.Pi - delta
+
+	rLeft := evalR(phiLeft)
+	rRight := evalR(phiRight)
+	pLeft := expogeom.Pt2D{X: rLeft * math.Cos(phiLeft), Y: rLeft * math.Sin(phiLeft)}
+	pRight := expogeom.Pt2D{X: rRight * math.Cos(phiRight), Y: rRight * math.Sin(phiRight)}
+
+	lenL := math.Max(1e-6, math.Hypot(pLeft.X, pLeft.Y))
+	nxL, nyL := -pLeft.Y/lenL, pLeft.X/lenL
+
+	lenR := math.Max(1e-6, math.Hypot(pRight.X, pRight.Y))
+	nxR, nyR := pRight.Y/lenR, -pRight.X/lenR
+
+	clampInsideBorder := func(x, y, t float64) expogeom.Pt2D {
+		if t > 1e-4 && t < 0.999 {
+			r := math.Hypot(x, y)
+			ang := math.Atan2(y, x)
+			rLim := evalR(ang) - 0.1
+			if rLim > 0.5 && r > rLim {
+				x *= rLim / r
+				y *= rLim / r
+			}
+		}
+		return expogeom.Pt2D{X: x, Y: y}
+	}
+
+	armLeft := func(t float64) expogeom.Pt2D {
+		bow := convexity * lenL * 4.0 * t * (1.0 - t)
+		return clampInsideBorder(t*pLeft.X+bow*nxL, t*pLeft.Y+bow*nyL, t)
+	}
+	armRight := func(t float64) expogeom.Pt2D {
+		bow := convexity * lenR * 4.0 * t * (1.0 - t)
+		return clampInsideBorder(t*pRight.X+bow*nxR, t*pRight.Y+bow*nyR, t)
+	}
+
+	const numBorder = 224
+	const armSteps = 28
+	pts := make([]expogeom.Pt2D, 0, numBorder+2*armSteps+40)
+
+	// 1. Solid outer border of the plate from left V-tip CCW around to right V-tip
+	for i := 0; i <= numBorder; i++ {
+		phi := phiLeft + (float64(i)/float64(numBorder))*(phiRight-phiLeft)
+		r := evalR(phi)
+		pts = append(pts, expogeom.Pt2D{
+			X: r * math.Cos(phi),
+			Y: r * math.Sin(phi),
+		})
+	}
+
+	// 2. Slight convex curved V from right border tip inward to center (0,0) and outward to left border tip
+	if shaftRadius <= 0.15 || shaftRadius >= 0.65*math.Min(lenL, lenR) {
+		for k := armSteps - 1; k >= 1; k-- {
+			pts = append(pts, armRight(float64(k)/float64(armSteps)))
+		}
+		pts = append(pts, expogeom.Pt2D{X: 0, Y: 0})
+		for k := 1; k < armSteps; k++ {
+			pts = append(pts, armLeft(float64(k)/float64(armSteps)))
+		}
+	} else {
+		findArmShaftT := func(evalArm func(float64) expogeom.Pt2D) float64 {
+			lo, hi := 0.0, 1.0
+			for range 20 {
+				mid := 0.5 * (lo + hi)
+				p := evalArm(mid)
+				if math.Hypot(p.X, p.Y) < shaftRadius {
+					lo = mid
+				} else {
+					hi = mid
+				}
+			}
+			return 0.5 * (lo + hi)
+		}
+		tR := findArmShaftT(armRight)
+		tL := findArmShaftT(armLeft)
+
+		for k := armSteps - 1; k >= 1; k-- {
+			t := tR + (float64(k)/float64(armSteps))*(1.0-tR)
+			pts = append(pts, armRight(t))
+		}
+
+		qR := armRight(tR)
+		qL := armLeft(tL)
+		angR := math.Atan2(qR.Y, qR.X)
+		angL := math.Atan2(qL.Y, qL.X)
+		for angL >= angR {
+			angL -= 2.0 * math.Pi
+		}
+		const shaftSteps = 32
+		for s := 0; s <= shaftSteps; s++ {
+			a := angR + (float64(s)/float64(shaftSteps))*(angL-angR)
+			pts = append(pts, expogeom.Pt2D{
+				X: shaftRadius * math.Cos(a),
+				Y: shaftRadius * math.Sin(a),
+			})
+		}
+
+		for k := 1; k < armSteps; k++ {
+			t := tL + (float64(k)/float64(armSteps))*(1.0-tL)
+			pts = append(pts, armLeft(t))
+		}
+	}
+
+	return expogeom.EnsureCCW(pts)
+}
+
 func computeClockContours(plant *models.PlantAbstract) *clockBuiltContours {
 	if plant == nil || plant.ClockAbstract == nil {
 		return nil
@@ -122,17 +258,18 @@ func computeClockContours(plant *models.PlantAbstract) *clockBuiltContours {
 	minRot := -2.0 * math.Pi * (minMod / 60.0)
 
 	outerLoop := profile.BuildClosedPolarLoop(240, 2.0, extraSpace, zeroRad, scale, nil)
-	minutesLoop := profile.BuildClosedPolarLoop(240, 1.0, 1.0, zeroRad+minRot, scale, nil)
-	hoursLoop := profile.BuildClosedPolarLoop(240, 0.0, 1.0, zeroRad+hourRot, scale, nil)
 
+	var minutesLoop, hoursLoop []expogeom.Pt2D
 	var outerHoles, minutesHoles, hoursHoles [][]expogeom.Pt2D
 
 	if ca.ShaftRadius > 0.15 {
 		shaft := expogeom.MakeCircleLoop(0, 0, ca.ShaftRadius, 36)
 		if len(shaft) >= 3 {
 			outerHoles = append(outerHoles, shaft)
-			minutesHoles = append(minutesHoles, shaft)
-			hoursHoles = append(hoursHoles, shaft)
+			if !ca.HasCurvedVCutout {
+				minutesHoles = append(minutesHoles, shaft)
+				hoursHoles = append(hoursHoles, shaft)
+			}
 		}
 	}
 
@@ -143,21 +280,35 @@ func computeClockContours(plant *models.PlantAbstract) *clockBuiltContours {
 		}
 	}
 
-	if ca.MinuteHoleRadius > 0.002 {
-		mx := -ca.MinuteHoleRadialPos * scale * math.Sin(minRot)
-		my := ca.MinuteHoleRadialPos * scale * math.Cos(minRot)
-		mHole := expogeom.MakeCircleLoop(mx, my, ca.MinuteHoleRadius*scale, 40)
-		if len(mHole) >= 3 && ca.MinuteHoleRadialPos*scale-ca.MinuteHoleRadius*scale > ca.ShaftRadius+0.5 {
-			minutesHoles = append(minutesHoles, mHole)
-		}
-	}
+	if ca.HasCurvedVCutout {
+		minutesLoop = buildPolarLoopWithConvexVCutout(
+			profile, 1.0, 1.0, zeroRad+minRot, scale,
+			0.5*math.Pi+minRot, ca.VCutoutHalfAngleDeg, ca.VCutoutConvexity, ca.ShaftRadius,
+		)
+		hoursLoop = buildPolarLoopWithConvexVCutout(
+			profile, 0.0, 1.0, zeroRad+hourRot, scale,
+			0.5*math.Pi+hourRot, ca.VCutoutHalfAngleDeg, ca.VCutoutConvexity, ca.ShaftRadius,
+		)
+	} else {
+		minutesLoop = profile.BuildClosedPolarLoop(240, 1.0, 1.0, zeroRad+minRot, scale, nil)
+		hoursLoop = profile.BuildClosedPolarLoop(240, 0.0, 1.0, zeroRad+hourRot, scale, nil)
 
-	if ca.HourHoleRadius > 0.002 {
-		hx := -ca.HourHoleRadialPos * scale * math.Sin(hourRot)
-		hy := ca.HourHoleRadialPos * scale * math.Cos(hourRot)
-		hHole := expogeom.MakeCircleLoop(hx, hy, ca.HourHoleRadius*scale, 44)
-		if len(hHole) >= 3 && ca.HourHoleRadialPos*scale-ca.HourHoleRadius*scale > ca.ShaftRadius+0.5 {
-			hoursHoles = append(hoursHoles, hHole)
+		if ca.MinuteHoleRadius > 0.002 {
+			mx := -ca.MinuteHoleRadialPos * scale * math.Sin(minRot)
+			my := ca.MinuteHoleRadialPos * scale * math.Cos(minRot)
+			mHole := expogeom.MakeCircleLoop(mx, my, ca.MinuteHoleRadius*scale, 40)
+			if len(mHole) >= 3 && ca.MinuteHoleRadialPos*scale-ca.MinuteHoleRadius*scale > ca.ShaftRadius+0.5 {
+				minutesHoles = append(minutesHoles, mHole)
+			}
+		}
+
+		if ca.HourHoleRadius > 0.002 {
+			hx := -ca.HourHoleRadialPos * scale * math.Sin(hourRot)
+			hy := ca.HourHoleRadialPos * scale * math.Cos(hourRot)
+			hHole := expogeom.MakeCircleLoop(hx, hy, ca.HourHoleRadius*scale, 44)
+			if len(hHole) >= 3 && ca.HourHoleRadialPos*scale-ca.HourHoleRadius*scale > ca.ShaftRadius+0.5 {
+				hoursHoles = append(hoursHoles, hHole)
+			}
 		}
 	}
 

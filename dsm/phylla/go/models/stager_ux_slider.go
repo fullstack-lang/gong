@@ -167,6 +167,7 @@ func (stager *Stager) ux_slider() {
 			if plant.CurrentView != VIEW_TUBE_VASE_3D {
 				form.StartAccordion(stager.sliderStage, formGroup, "Lighting", true)
 				form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Intensity", 0.05, 5.0, 0.05, &plant.TubeVaseAbstract.VoidLampIntensity, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Diameter", 0.60, 2.20, 0.02, &plant.TubeVaseAbstract.VoidLampDiameter, onUpdate)
 			}
 		}
 
@@ -180,6 +181,7 @@ func (stager *Stager) ux_slider() {
 				form.AppendSlider(stager.sliderStage, formGroup, "Ambient Light", 0.05, 3.0, 0.05, &diagram.AmbientLightLevel, onUpdateLighting)
 				if plant.PlantType == TubeVase {
 					form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Intensity", 0.05, 5.0, 0.05, &plant.TubeVaseAbstract.VoidLampIntensity, onUpdate)
+					form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Diameter", 0.60, 2.20, 0.02, &plant.TubeVaseAbstract.VoidLampDiameter, onUpdate)
 				}
 
 				onUpdateCutoff := func() {
@@ -372,10 +374,16 @@ func (stager *Stager) ux_slider_clock() {
 	form.StartAccordion(stager.sliderClockStage, formGroup, "Discs & Indicator Cutouts", true)
 	form.AppendSlider(stager.sliderClockStage, formGroup, "Scale", 10.0, 150.0, 0.5, &ca.Scale, onUpdate)
 	form.AppendSlider(stager.sliderClockStage, formGroup, "Outer Extra Space", 1.0, 2.5, 0.01, &ca.ExtentExtraSpace, onUpdate)
-	form.AppendSlider(stager.sliderClockStage, formGroup, "Hour Hole Pos", 0.2, 1.6, 0.01, &ca.HourHoleRadialPos, onUpdate)
-	form.AppendSlider(stager.sliderClockStage, formGroup, "Hour Hole Radius", 0.02, 0.5, 0.005, &ca.HourHoleRadius, onUpdate)
-	form.AppendSlider(stager.sliderClockStage, formGroup, "Minute Hole Pos", 0.4, 2.0, 0.01, &ca.MinuteHoleRadialPos, onUpdate)
-	form.AppendSlider(stager.sliderClockStage, formGroup, "Minute Hole Radius", 0.02, 0.4, 0.005, &ca.MinuteHoleRadius, onUpdate)
+	form.AppendCheckBox(stager.sliderClockStage, formGroup, "Curved V Handles (Cutout)", &ca.HasCurvedVCutout, onUpdate)
+	if ca.HasCurvedVCutout {
+		form.AppendSlider(stager.sliderClockStage, formGroup, "V Opening Half-Angle (°)", 2.0, 40.0, 0.5, &ca.VCutoutHalfAngleDeg, onUpdate)
+		form.AppendSlider(stager.sliderClockStage, formGroup, "V Outward Convexity", 0.00, 0.20, 0.005, &ca.VCutoutConvexity, onUpdate)
+	} else {
+		form.AppendSlider(stager.sliderClockStage, formGroup, "Hour Hole Pos", 0.2, 1.6, 0.01, &ca.HourHoleRadialPos, onUpdate)
+		form.AppendSlider(stager.sliderClockStage, formGroup, "Hour Hole Radius", 0.00, 0.5, 0.005, &ca.HourHoleRadius, onUpdate)
+		form.AppendSlider(stager.sliderClockStage, formGroup, "Minute Hole Pos", 0.4, 2.0, 0.01, &ca.MinuteHoleRadialPos, onUpdate)
+		form.AppendSlider(stager.sliderClockStage, formGroup, "Minute Hole Radius", 0.00, 0.4, 0.005, &ca.MinuteHoleRadius, onUpdate)
+	}
 	form.AppendSlider(stager.sliderClockStage, formGroup, "Shaft Radius (mm)", 0.0, 15.0, 0.5, &ca.ShaftRadius, onUpdate)
 	form.AppendSlider(stager.sliderClockStage, formGroup, "Plate Thickness (mm)", 0.5, 15.0, 0.5, &ca.PlateThickness, onUpdate)
 	form.AppendSlider(stager.sliderClockStage, formGroup, "Layer Spacing (mm)", 0.5, 20.0, 0.25, &ca.LayerSpacing, onUpdate)
@@ -458,7 +466,7 @@ func (stager *Stager) ux_slider_table() {
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Tip Fillet Radius", 0.0, 0.25, 0.005, &ta.TipFilletRadius, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Gap Offset", 0.0, 0.1, 0.002, &ta.GapOffset, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Tabletop Thickness", 0.02, 3.0, 0.005, &ta.TableThickness, onUpdate)
-	form.AppendSlider(stager.sliderTableStage, formGroup, "Legs Height", 0.0, 3.0, 0.02, &ta.LegsHeight, onUpdate)
+	form.AppendSlider(stager.sliderTableStage, formGroup, "Legs Height", 0.001, 3.0, 0.001, &ta.LegsHeight, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Leg Radius", 0.00, 0.25, 0.005, &ta.LegRadius, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Inner Leg Inset", 0.05, 0.6, 0.01, &ta.InnerLegInset, onUpdate)
 	form.AppendSlider(stager.sliderTableStage, formGroup, "Ext Leg Inset", 0.02, 0.4, 0.005, &ta.ExtLegInset, onUpdate)

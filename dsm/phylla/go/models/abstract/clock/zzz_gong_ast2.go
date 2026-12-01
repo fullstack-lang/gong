@@ -382,6 +382,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.HangingBumpTipY = GongExtractFloat(rhs)
 					case "HangingBumpDiamMM":
 						inst.HangingBumpDiamMM = GongExtractFloat(rhs)
+					case "HasCurvedVCutout":
+						inst.HasCurvedVCutout = GongExtractBool(rhs)
+					case "VCutoutHalfAngleDeg":
+						inst.VCutoutHalfAngleDeg = GongExtractFloat(rhs)
+					case "VCutoutConvexity":
+						inst.VCutoutConvexity = GongExtractFloat(rhs)
 					}
 							}
 						}
@@ -604,6 +610,12 @@ func (u *ClockAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.HangingBumpTipY = GongExtractFloat(valueExpr)
 	case "HangingBumpDiamMM":
 		instance.HangingBumpDiamMM = GongExtractFloat(valueExpr)
+	case "HasCurvedVCutout":
+		instance.HasCurvedVCutout = GongExtractBool(valueExpr)
+	case "VCutoutHalfAngleDeg":
+		instance.VCutoutHalfAngleDeg = GongExtractFloat(valueExpr)
+	case "VCutoutConvexity":
+		instance.VCutoutConvexity = GongExtractFloat(valueExpr)
 	}
 	return nil
 }
