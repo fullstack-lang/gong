@@ -123,3 +123,111 @@ func TestClockCurvedVCutoutGeometry(t *testing.T) {
 		t.Fatalf("expected non-empty DXF and STL exports with HasCurvedVCutout=true")
 	}
 }
+
+func TestClockMinutePlateScale(t *testing.T) {
+	stager, plant := loadSpecimenPlant(t, models.Clock)
+	ca := plant.ClockAbstract
+
+	maxLoopRadius := func(ptsCount int, getPt func(int) (float64, float64)) float64 {
+		var mr float64
+		for i := range ptsCount {
+			x, y := getPt(i)
+			if r := math.Hypot(x, y); r > mr {
+				mr = r
+			}
+		}
+		return mr
+	}
+
+	for _, hasV := range []bool{false, true} {
+		ca.HasCurvedVCutout = hasV
+		ca.ShaftRadius = 4.0
+
+		ca.MinutePlateScale = 1.0
+		cBase := computeClockContours(plant)
+		if cBase == nil {
+			t.Fatalf("expected non-nil clock contours (hasV=%v, scale=1.0)", hasV)
+		}
+		rMinBase := maxLoopRadius(len(cBase.minutesLoop), func(i int) (float64, float64) {
+			return cBase.minutesLoop[i].X, cBase.minutesLoop[i].Y
+		})
+		rHrBase := maxLoopRadius(len(cBase.hoursLoop), func(i int) (float64, float64) {
+			return cBase.hoursLoop[i].X, cBase.hoursLoop[i].Y
+		})
+		rOutBase := maxLoopRadius(len(cBase.outerLoop), func(i int) (float64, float64) {
+			return cBase.outerLoop[i].X, cBase.outerLoop[i].Y
+		})
+
+		ca.MinutePlateScale = 1.4
+		cScaled := computeClockContours(plant)
+		if cScaled == nil {
+			t.Fatalf("expected non-nil clock contours (hasV=%v, scale=1.4)", hasV)
+		}
+		rMinScaled := maxLoopRadius(len(cScaled.minutesLoop), func(i int) (float64, float64) {
+			return cScaled.minutesLoop[i].X, cScaled.minutesLoop[i].Y
+		})
+		rHrScaled := maxLoopRadius(len(cScaled.hoursLoop), func(i int) (float64, float64) {
+			return cScaled.hoursLoop[i].X, cScaled.hoursLoop[i].Y
+		})
+		rOutScaled := maxLoopRadius(len(cScaled.outerLoop), func(i int) (float64, float64) {
+			return cScaled.outerLoop[i].X, cScaled.outerLoop[i].Y
+		})
+
+		ratio := rMinScaled / rMinBase
+		if math.Abs(ratio-1.4) > 1e-4 {
+			t.Errorf("hasV=%v: expected minute plate max radius ratio 1.4, got %.6f (base=%.3f, scaled=%.3f)", hasV, ratio, rMinBase, rMinScaled)
+		}
+		if math.Abs(rHrScaled-rHrBase) > 1e-6 || math.Abs(rOutScaled-rOutBase) > 1e-6 {
+			t.Errorf("hasV=%v: expected hour and outer plates to remain unchanged when scaling minute plate", hasV)
+		}
+
+		// Verify clamping above 1.4
+		ca.MinutePlateScale = 2.0
+		cClampedHigh := computeClockContours(plant)
+		rMinClampedHigh := maxLoopRadius(len(cClampedHigh.minutesLoop), func(i int) (float64, float64) {
+			return cClampedHigh.minutesLoop[i].X, cClampedHigh.minutesLoop[i].Y
+		})
+		if math.Abs(rMinClampedHigh-rMinScaled) > 1e-6 {
+			t.Errorf("hasV=%v: expected MinutePlateScale=2.0 to clamp to 1.4 (got %.3f vs %.3f)", hasV, rMinClampedHigh, rMinScaled)
+		}
+
+		// Verify clamping below 1.0 (and unset 0.0)
+		ca.MinutePlateScale = 0.0
+		cUnset := computeClockContours(plant)
+		rMinUnset := maxLoopRadius(len(cUnset.minutesLoop), func(i int) (float64, float64) {
+			return cUnset.minutesLoop[i].X, cUnset.minutesLoop[i].Y
+		})
+		if math.Abs(rMinUnset-rMinBase) > 1e-6 {
+			t.Errorf("hasV=%v: expected MinutePlateScale=0.0 to default to 1.0 (got %.3f vs %.3f)", hasV, rMinUnset, rMinBase)
+		}
+
+		// Verify shaft radius remains unscaled at 4.0 mm
+		if hasV {
+			minR := math.MaxFloat64
+			for _, p := range cScaled.minutesLoop {
+				if r := math.Hypot(p.X, p.Y); r < minR {
+					minR = r
+				}
+			}
+			if math.Abs(minR-4.0) > 0.1 {
+				t.Errorf("expected V-cutout minute plate shaft trim radius ~4.0 mm at MinutePlateScale=1.4, got %.3f", minR)
+			}
+		} else if len(cScaled.minutesHoles) > 0 {
+			rShaft := maxLoopRadius(len(cScaled.minutesHoles[0]), func(i int) (float64, float64) {
+				return cScaled.minutesHoles[0][i].X, cScaled.minutesHoles[0][i].Y
+			})
+			if math.Abs(rShaft-4.0) > 0.05 {
+				t.Errorf("expected circular shaft hole radius ~4.0 mm at MinutePlateScale=1.4, got %.3f", rShaft)
+			}
+		}
+
+		ca.MinutePlateScale = 1.4
+		res := ComputeClockMeshes(nil, plant)
+		if res == nil || len(res.MinutesGeom.Faces) == 0 {
+			t.Fatalf("hasV=%v: expected valid extruded MinutesGeom at MinutePlateScale=1.4", hasV)
+		}
+		if len(GenerateClock2DDXF(stager, plant)) == 0 {
+			t.Fatalf("hasV=%v: expected non-empty DXF at MinutePlateScale=1.4", hasV)
+		}
+	}
+}

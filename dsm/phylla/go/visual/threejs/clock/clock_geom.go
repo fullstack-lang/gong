@@ -242,6 +242,12 @@ func computeClockContours(plant *models.PlantAbstract) *clockBuiltContours {
 	}
 
 	scale := math.Max(ca.Scale, 10.0)
+	minutePlateScale := ca.MinutePlateScale
+	if minutePlateScale <= 0.0 {
+		minutePlateScale = 1.0
+	}
+	minutePlateScale = math.Max(1.0, math.Min(1.4, minutePlateScale))
+	minuteScale := scale * minutePlateScale
 	extraSpace := math.Max(ca.ExtentExtraSpace, 1.0)
 	zeroRad := ca.ZeroHourAngle * math.Pi
 
@@ -282,7 +288,7 @@ func computeClockContours(plant *models.PlantAbstract) *clockBuiltContours {
 
 	if ca.HasCurvedVCutout {
 		minutesLoop = buildPolarLoopWithConvexVCutout(
-			profile, 1.0, 1.0, zeroRad+minRot, scale,
+			profile, 1.0, 1.0, zeroRad+minRot, minuteScale,
 			0.5*math.Pi+minRot, ca.VCutoutHalfAngleDeg, ca.VCutoutConvexity, ca.ShaftRadius,
 		)
 		hoursLoop = buildPolarLoopWithConvexVCutout(
@@ -290,14 +296,14 @@ func computeClockContours(plant *models.PlantAbstract) *clockBuiltContours {
 			0.5*math.Pi+hourRot, ca.VCutoutHalfAngleDeg, ca.VCutoutConvexity, ca.ShaftRadius,
 		)
 	} else {
-		minutesLoop = profile.BuildClosedPolarLoop(240, 1.0, 1.0, zeroRad+minRot, scale, nil)
+		minutesLoop = profile.BuildClosedPolarLoop(240, 1.0, 1.0, zeroRad+minRot, minuteScale, nil)
 		hoursLoop = profile.BuildClosedPolarLoop(240, 0.0, 1.0, zeroRad+hourRot, scale, nil)
 
 		if ca.MinuteHoleRadius > 0.002 {
-			mx := -ca.MinuteHoleRadialPos * scale * math.Sin(minRot)
-			my := ca.MinuteHoleRadialPos * scale * math.Cos(minRot)
-			mHole := expogeom.MakeCircleLoop(mx, my, ca.MinuteHoleRadius*scale, 40)
-			if len(mHole) >= 3 && ca.MinuteHoleRadialPos*scale-ca.MinuteHoleRadius*scale > ca.ShaftRadius+0.5 {
+			mx := -ca.MinuteHoleRadialPos * minuteScale * math.Sin(minRot)
+			my := ca.MinuteHoleRadialPos * minuteScale * math.Cos(minRot)
+			mHole := expogeom.MakeCircleLoop(mx, my, ca.MinuteHoleRadius*minuteScale, 40)
+			if len(mHole) >= 3 && ca.MinuteHoleRadialPos*minuteScale-ca.MinuteHoleRadius*minuteScale > ca.ShaftRadius+0.5 {
 				minutesHoles = append(minutesHoles, mHole)
 			}
 		}
@@ -314,13 +320,15 @@ func computeClockContours(plant *models.PlantAbstract) *clockBuiltContours {
 
 	minY := math.MaxFloat64
 	maxR := 50.0
-	for _, p := range outerLoop {
-		if p.Y < minY {
-			minY = p.Y
-		}
-		r := math.Hypot(p.X, p.Y)
-		if r > maxR {
-			maxR = r
+	for _, loop := range [][]expogeom.Pt2D{outerLoop, minutesLoop, hoursLoop} {
+		for _, p := range loop {
+			if p.Y < minY {
+				minY = p.Y
+			}
+			r := math.Hypot(p.X, p.Y)
+			if r > maxR {
+				maxR = r
+			}
 		}
 	}
 	yLift := 30.0 - minY

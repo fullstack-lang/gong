@@ -77,6 +77,9 @@ type Stager struct {
 
 	// transient UX tree state tracking which "Parts" nodes have their System-type picker expanded
 	openPartsTypePickers map[partsTypePickerKey]bool
+
+	// previous Part names to sync auto-named PartShapes when Part.Name is edited via form
+	map_Part_PrevName map[*Part]string
 }
 
 func NewStager(

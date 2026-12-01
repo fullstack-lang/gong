@@ -252,10 +252,10 @@ func (stager *Stager) attachTypedPartPickerToPartsNode(
 
 		instantiateTypedPart := func(clientOnY float64) {
 			newPart := (&Part{
-				Name: "",
+				Name: candidateSystem.GetName(),
 				Type: candidateSystem,
 			}).Stage(stager.stage)
-			newPart.SetIsInRenameMode(true)
+			newPart.SetIsInRenameMode(false)
 			if owningLib := stager.findSystemLibrary(targetSystem); owningLib != nil {
 				newPart.SetOwningLibrary(owningLib)
 			}

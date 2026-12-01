@@ -81,7 +81,8 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 		t.Fatalf("expected disabled 'Add Typed Part' button when no other non-cyclic System exists, got %+v", disabledBtn)
 	}
 
-	// 2. Add Radar Station (in a SubLibrary) and SSR Signal Processor
+	// 2. Add Radar Station (in a SubLibrary) and SSR Signal Processor without explicit diagrams ->
+	// verify their auto-created default DiagramStructure uses the System's Name!
 	subLibSensors := (&models.Library{Name: "Sensors Library"}).Stage(stage)
 	rootLib.SubLibraries = append(rootLib.SubLibraries, subLibSensors)
 
@@ -89,6 +90,44 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 	sysSSRProcessor := (&models.System{Name: "SSR Signal Processor"}).Stage(stage)
 	subLibSensors.RootSystemes = append(subLibSensors.RootSystemes, sysRadarStation, sysSSRProcessor)
 	stage.Commit()
+
+	if len(sysRadarStation.DiagramStructures) != 1 || sysRadarStation.DiagramStructures[0].Name != "Radar Station" {
+		t.Fatalf("expected default diagram of 'Radar Station' to be named 'Radar Station', got %+v", sysRadarStation.DiagramStructures)
+	}
+	if len(sysSSRProcessor.DiagramStructures) != 1 || sysSSRProcessor.DiagramStructures[0].Name != "SSR Signal Processor" {
+		t.Fatalf("expected default diagram of 'SSR Signal Processor' to be named 'SSR Signal Processor', got %+v", sysSSRProcessor.DiagramStructures)
+	}
+
+	// Also verify interactive UI tree System creation ("Add System" button -> starts unnamed -> OnNameChange)
+	trees := stager.GetTreeStage().GetInstancesSorted[*tree.Tree]()
+	systemesNode := findTreeNodeByName(trees[0].RootNodes, "Systemes")
+	addSysBtn := findButtonByName(systemesNode, "Add System")
+	if addSysBtn == nil {
+		t.Fatalf("expected 'Add System' button on Systemes node")
+	}
+	addSysBtn.OnClick()
+
+	var createdSys *models.System
+	for _, s := range rootLib.RootSystemes {
+		if s != sysATCC {
+			createdSys = s
+			break
+		}
+	}
+	if createdSys == nil || !createdSys.GetIsInRenameMode() {
+		t.Fatalf("expected newly created System in rename mode, got %+v", createdSys)
+	}
+	trees = stager.GetTreeStage().GetInstancesSorted[*tree.Tree]()
+	systemesNode = findTreeNodeByName(trees[0].RootNodes, "Systemes")
+	editingSysNode := findDirectChildByName(systemesNode, "")
+	if editingSysNode == nil {
+		t.Fatalf("expected unnamed System node in edit mode under Systemes")
+	}
+	editingSysNode.OnNameChange("Comm Gateway")
+	if len(createdSys.DiagramStructures) != 1 || createdSys.DiagramStructures[0].Name != "Comm Gateway" {
+		t.Fatalf("expected default diagram of interactively named System 'Comm Gateway' to be 'Comm Gateway', got %+v",
+			createdSys.DiagramStructures)
+	}
 
 	partsNode := getTopPartsNode()
 	toggleBtn := findButtonByName(partsNode, "Add Typed Part")
@@ -114,7 +153,7 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 		t.Fatalf("expected 'Add Part of Type' node to be expanded")
 	}
 
-	// Must list Radar Station and SSR Signal Processor, and MUST NOT list En-Route ATC Center (owning system)
+	// Must list Radar Station, SSR Signal Processor, Comm Gateway, and MUST NOT list En-Route ATC Center (owning system)
 	if findDirectChildByName(pickerFolder, "En-Route ATC Center") != nil {
 		t.Fatalf("expected owning System 'En-Route ATC Center' to be excluded from picker")
 	}
@@ -124,7 +163,8 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 		t.Fatalf("expected both 'Radar Station' and 'SSR Signal Processor' in picker, got radar=%v ssr=%v", radarOption, ssrOption)
 	}
 
-	// 4. Click "Radar Station" -> creates abstract Part (Type=Radar Station, in rename mode) + concrete PartShape, closes picker
+	// 4. Click "Radar Station" -> creates abstract Part initialized with Name="Radar Station" & Type=Radar Station
+	// AND concrete PartShape "Radar Station-ATCC Overview", and closes picker
 	radarOption.OnClick(&tree.Node{ClientOnY: 220})
 
 	if len(sysATCC.Parts) != 1 {
@@ -134,24 +174,30 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 	if southRadar.Type != sysRadarStation {
 		t.Fatalf("expected created Part.Type == Radar Station, got %v", southRadar.Type)
 	}
-	if !southRadar.GetIsInRenameMode() {
-		t.Fatalf("expected newly created typed Part to enter inline rename mode")
+	if southRadar.Name != "Radar Station" {
+		t.Fatalf("expected newly created typed Part Name initialized to 'Radar Station', got %q", southRadar.Name)
+	}
+	if southRadar.GetIsInRenameMode() {
+		t.Fatalf("expected typed Part initialized with system name not to be stuck in rename mode")
 	}
 	if len(diag.Part_Shapes) != 1 || diag.Part_Shapes[0].Part != southRadar {
 		t.Fatalf("expected concrete PartShape automatically added to diagram, got %+v", diag.Part_Shapes)
+	}
+	if diag.Part_Shapes[0].Name != "Radar Station-ATCC Overview" {
+		t.Fatalf("expected initial PartShape name 'Radar Station-ATCC Overview', got %q", diag.Part_Shapes[0].Name)
 	}
 
 	partsNode = getTopPartsNode()
 	if findDirectChildByName(partsNode, "Add Part of Type") != nil {
 		t.Fatalf("expected 'Add Part of Type' picker to close after selecting a System")
 	}
-	editingPartNode := findDirectChildByName(partsNode, "")
-	if editingPartNode == nil || !editingPartNode.IsInEditMode {
-		t.Fatalf("expected unnamed Part node in edit mode under Parts, got %+v", editingPartNode)
+	initialPartNode := findDirectChildByName(partsNode, "Radar Station : Radar Station")
+	if initialPartNode == nil || !initialPartNode.IsChecked {
+		t.Fatalf("expected checked 'Radar Station : Radar Station' node under Parts, got %+v", initialPartNode)
 	}
 
-	// 5. Inline rename to "South Radar" -> updates Part.Name, tree label, PartShape.Name, and SVG rect
-	editingPartNode.OnNameChange("South Radar")
+	// 5. Rename to "South Radar" -> updates Part.Name, tree label, PartShape.Name, and SVG rect
+	initialPartNode.OnNameChange("South Radar")
 
 	if southRadar.Name != "South Radar" || southRadar.GetIsInRenameMode() {
 		t.Fatalf("expected Part renamed to 'South Radar' and out of rename mode, got Name=%q rename=%v",
@@ -209,7 +255,7 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 		t.Fatalf("expected 'SSR Signal Processor' available in nested Parts picker")
 	}
 
-	// Trigger via the "+" button on the candidate System row and rename via model/form commit
+	// Trigger via the "+" button on the candidate System row -> Name starts as "SSR Signal Processor"
 	addSSRBtn := findButtonByName(nestedSSROption, "Add Part : SSR Signal Processor")
 	if addSSRBtn == nil {
 		t.Fatalf("expected 'Add Part : SSR Signal Processor' button on candidate System row")
@@ -219,14 +265,13 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 	if len(sysRadarStation.Parts) != 1 || sysRadarStation.Parts[0].Type != sysSSRProcessor {
 		t.Fatalf("expected nested Part of type 'SSR Signal Processor' created on Radar Station, got %+v", sysRadarStation.Parts)
 	}
+	rxProcPart := sysRadarStation.Parts[0]
+	if rxProcPart.Name != "SSR Signal Processor" {
+		t.Fatalf("expected nested typed Part Name initialized to 'SSR Signal Processor', got %q", rxProcPart.Name)
+	}
 	if len(diag.Part_Shapes) != 2 {
 		t.Fatalf("expected 2 Part_Shapes (South Radar + nested part) on diagram, got %d", len(diag.Part_Shapes))
 	}
-
-	rxProcPart := sysRadarStation.Parts[0]
-	rxProcPart.Name = "RxProcessor"
-	rxProcPart.SetIsInRenameMode(false)
-	stage.Commit()
 
 	var nestedShape *models.PartShape
 	for _, ps := range diag.Part_Shapes {
@@ -238,6 +283,14 @@ func TestTypedPartShortcutCreatesPartAndShapeAndFiltersCycles(t *testing.T) {
 	if nestedShape == nil || nestedShape.ParentPartShape != diag.Part_Shapes[0] {
 		t.Fatalf("expected nested PartShape parented to South Radar shape, got %+v", nestedShape)
 	}
+	if nestedShape.Name != "South Radar-SSR Signal Processor-ATCC Overview" {
+		t.Fatalf("expected initial nested PartShape name 'South Radar-SSR Signal Processor-ATCC Overview', got %q", nestedShape.Name)
+	}
+
+	// Rename via form/model commit -> PartShape name updates from "SSR Signal Processor" to "RxProcessor"
+	rxProcPart.Name = "RxProcessor"
+	stage.Commit()
+
 	if nestedShape.Name != "South Radar-RxProcessor-ATCC Overview" {
 		t.Fatalf("expected nested PartShape name synced to 'South Radar-RxProcessor-ATCC Overview', got %q", nestedShape.Name)
 	}

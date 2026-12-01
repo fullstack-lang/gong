@@ -80,7 +80,9 @@ func TestRootLibraryGalleryMuseumButtonAndProfiles(t *testing.T) {
 		t.Fatalf("expected menu 'export Gallery Museum Blender (.py)' button on root library node")
 	}
 
-	// 3. Verify sub-library does NOT duplicate root gallery export button
+	// 3. Verify sub-library does NOT duplicate root gallery export button,
+	// and Clock plant node exposes 'export Clock Museum Blender (.py)'
+	var foundClockBlenderBtn *tree.Button
 	for _, child := range rootNode.Children {
 		if child.Name == "SubCollection" {
 			for _, b := range child.Buttons {
@@ -89,6 +91,20 @@ func TestRootLibraryGalleryMuseumButtonAndProfiles(t *testing.T) {
 				}
 			}
 		}
+		if child.Name == "Clock" && child.Menu != nil {
+			for _, b := range child.Menu.Buttons {
+				if b.Name == "export Clock Museum Blender (.py)" {
+					foundClockBlenderBtn = b
+					break
+				}
+			}
+		}
+	}
+	if foundClockBlenderBtn == nil {
+		t.Fatalf("expected 'export Clock Museum Blender (.py)' button in Clock plant menu")
+	}
+	if foundClockBlenderBtn.Icon != string(buttons.BUTTON_blender) {
+		t.Errorf("expected Clock Blender button icon %q, got %q", buttons.BUTTON_blender, foundClockBlenderBtn.Icon)
 	}
 
 	// 4. Verify WritePyGalleryGueridonData, WritePyGalleryCrystalVaseData, and WritePyGallerySuspensionData

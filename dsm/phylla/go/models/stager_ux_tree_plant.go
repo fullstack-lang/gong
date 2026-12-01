@@ -617,6 +617,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			addDownloadTextBtn("export Clock OBJ", string(buttons.BUTTON_blender), "export Clock OBJ (Wavefront for Blender)", "-clock.obj", func() string { return stager.GenerateClockOBJ(plant) })
 			addDownloadTextBtn("export Clock STL", string(buttons.BUTTON_download), "export Clock STL", "-clock.stl", func() string { return stager.GenerateClockSTL(plant) })
 			addDownloadTextBtn("export Clock 2D DXF", string(buttons.BUTTON_layers), "export Clock 2D laser/CNC contours (.dxf)", "-clock-2d.dxf", func() string { return stager.GenerateClock2DDXF(plant) })
+			addDownloadTextBtn("export Clock Museum Blender (.py)", string(buttons.BUTTON_blender), "export Blender Python script (.py) rendering the Wall Clock in Museum Gold, Alabaster & Platinum across 3 standard wall-clock views", "-clock-museum-blender.py", func() string { return stager.GenerateClockMuseumBlenderPy(plant) })
 		case Mirror:
 			addDownloadTextBtn("export Mirror OBJ", string(buttons.BUTTON_blender), "export Mirror OBJ (Wavefront for Blender)", "-mirror.obj", func() string { return stager.GenerateMirrorOBJ(plant) })
 			addDownloadTextBtn("export Mirror STL", string(buttons.BUTTON_download), "export Mirror STL", "-mirror.stl", func() string { return stager.GenerateMirrorSTL(plant) })

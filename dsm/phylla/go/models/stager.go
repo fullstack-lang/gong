@@ -68,6 +68,7 @@ type Clock3DStageUpdaterInterface interface {
 	GenerateClockOBJ(stager *Stager, plant *PlantAbstract) string
 	GenerateClockSTL(stager *Stager, plant *PlantAbstract) string
 	GenerateClock2DDXF(stager *Stager, plant *PlantAbstract) string
+	GenerateClockMuseumBlenderPy(stager *Stager, plant *PlantAbstract) string
 }
 
 type Mirror3DStageUpdaterInterface interface {
@@ -513,6 +514,13 @@ func (stager *Stager) GenerateClockSTL(plant *PlantAbstract) string {
 func (stager *Stager) GenerateClock2DDXF(plant *PlantAbstract) string {
 	if stager.clock3DUpdater != nil {
 		return stager.clock3DUpdater.GenerateClock2DDXF(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateClockMuseumBlenderPy(plant *PlantAbstract) string {
+	if stager.clock3DUpdater != nil {
+		return stager.clock3DUpdater.GenerateClockMuseumBlenderPy(stager, plant)
 	}
 	return ""
 }

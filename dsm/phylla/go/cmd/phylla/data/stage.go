@@ -224,12 +224,12 @@ func _(stage *models.Stage) {
 	__clock__ClockAbstract__00000000_.RadialRepetitions = 1
 	__clock__ClockAbstract__00000000_.IsReverseChirality = true
 	__clock__ClockAbstract__00000000_.Transparency = 0.000000
-	__clock__ClockAbstract__00000000_.Hour = 2.250000
-	__clock__ClockAbstract__00000000_.Minute = 55.750000
+	__clock__ClockAbstract__00000000_.Hour = 0.250000
+	__clock__ClockAbstract__00000000_.Minute = 46.250000
 	__clock__ClockAbstract__00000000_.ZeroHourAngle = 0.640000
 	__clock__ClockAbstract__00000000_.Scale = 77.500000
-	__clock__ClockAbstract__00000000_.MinutePlateScale = 1.000000
-	__clock__ClockAbstract__00000000_.ExtentExtraSpace = 2.500000
+	__clock__ClockAbstract__00000000_.MinutePlateScale = 1.300000
+	__clock__ClockAbstract__00000000_.ExtentExtraSpace = 3.240000
 	__clock__ClockAbstract__00000000_.HourHoleRadialPos = 0.560000
 	__clock__ClockAbstract__00000000_.HourHoleRadius = 0.000000
 	__clock__ClockAbstract__00000000_.MinuteHoleRadialPos = 1.336500
@@ -1000,7 +1000,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000006_.N = 1
 	__models__PlantAbstract__00000006_.M = 2
 	__models__PlantAbstract__00000006_.StackHeight = 3
-	__models__PlantAbstract__00000006_.RhombusInsideAngle = 155.000000
+	__models__PlantAbstract__00000006_.RhombusInsideAngle = 151.000000
 	__models__PlantAbstract__00000006_.RhombusSideLength = 100.000000
 	__models__PlantAbstract__00000006_.PlantType = models.Clock
 	__models__PlantAbstract__00000006_.CurrentView = models.VIEW_CLOCK_3D

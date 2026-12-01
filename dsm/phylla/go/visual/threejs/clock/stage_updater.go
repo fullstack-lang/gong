@@ -25,3 +25,7 @@ func (u *Clock3DStageUpdater) GenerateClockSTL(stager *models.Stager, plant *mod
 func (u *Clock3DStageUpdater) GenerateClock2DDXF(stager *models.Stager, plant *models.PlantAbstract) string {
 	return GenerateClock2DDXF(stager, plant)
 }
+
+func (u *Clock3DStageUpdater) GenerateClockMuseumBlenderPy(stager *models.Stager, plant *models.PlantAbstract) string {
+	return GenerateClockMuseumBlenderPy(stager, plant)
+}

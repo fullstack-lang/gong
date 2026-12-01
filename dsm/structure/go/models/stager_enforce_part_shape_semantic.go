@@ -75,6 +75,12 @@ func (stager *Stager) enforcePartShapeSemantic() (needCommit bool) {
 				if partShape.Name == unnamedPlaceholder {
 					partShape.Name = partShapeNameInDiagram(diagramStructure, partShape.Part, partShape.ParentPartShape)
 					needCommit = true
+				} else if prevName, ok := stager.map_Part_PrevName[partShape.Part]; ok && prevName != partShape.Part.GetName() {
+					prevExpected := partShapeNameInDiagram(diagramStructure, &Part{Name: prevName}, partShape.ParentPartShape)
+					if partShape.Name == prevExpected {
+						partShape.Name = partShapeNameInDiagram(diagramStructure, partShape.Part, partShape.ParentPartShape)
+						needCommit = true
+					}
 				}
 			}
 		}
@@ -204,5 +210,12 @@ func (stager *Stager) enforcePartShapeSemantic() (needCommit bool) {
 			}
 		}
 	}
+
+	allParts := stager.stage.GetInstancesSorted[*Part]()
+	stager.map_Part_PrevName = make(map[*Part]string, len(allParts))
+	for _, p := range allParts {
+		stager.map_Part_PrevName[p] = p.GetName()
+	}
+
 	return
 }
