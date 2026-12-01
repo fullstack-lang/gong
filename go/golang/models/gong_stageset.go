@@ -95,6 +95,15 @@ type StageSetStructField struct {
 	IsDuration         bool
 	IsTime             bool
 	IsAny              bool
+	IsTextArea         bool
+	IsBespokeWidth     bool
+	BespokeWidth       int
+	IsBespokeHeight    bool
+	BespokeHeight      int
+	IsTimeFormOnly     bool
+	IsAccordionStart   bool
+	AccordionName      string
+	IsAccordionEnd     bool
 }
 
 func ExtractStructFields(mPkg *models.ModelPkg, structName string, pkgPathToField ...map[string]*models.StageSetField) []StageSetStructField {
@@ -404,6 +413,46 @@ func ExtractStructFieldsWithPkgs(
 						TargetPackagePath:  mPkg.PkgPath,
 					})
 				}
+			}
+		}
+	}
+
+	if gs, ok := mPkg.GongStructs[mPkg.PkgPath+"."+structName]; ok {
+		for i := range result {
+			fldName := result[i].Name
+			for _, field := range gs.Fields {
+				if field.GetName() != fldName {
+					continue
+				}
+				switch f := field.(type) {
+				case *models.GongBasicField:
+					result[i].IsTextArea = f.IsTextArea
+					result[i].IsBespokeWidth = f.IsBespokeWidth
+					result[i].BespokeWidth = f.BespokeWidth
+					result[i].IsBespokeHeight = f.IsBespokeHeight
+					result[i].BespokeHeight = f.BespokeHeight
+					result[i].IsAccordionStart = f.IsAccordionStart
+					result[i].AccordionName = f.AccordionName
+					result[i].IsAccordionEnd = f.IsAccordionEnd
+				case *models.GongTimeField:
+					result[i].IsTimeFormOnly = f.TimeFormOnly
+					result[i].IsAccordionStart = f.IsAccordionStart
+					result[i].AccordionName = f.AccordionName
+					result[i].IsAccordionEnd = f.IsAccordionEnd
+				case *models.PointerToGongStructField:
+					result[i].IsAccordionStart = f.IsAccordionStart
+					result[i].AccordionName = f.AccordionName
+					result[i].IsAccordionEnd = f.IsAccordionEnd
+				case *models.SliceOfPointerToGongStructField:
+					result[i].IsAccordionStart = f.IsAccordionStart
+					result[i].AccordionName = f.AccordionName
+					result[i].IsAccordionEnd = f.IsAccordionEnd
+				case *models.GongInterfaceField:
+					result[i].IsAccordionStart = f.IsAccordionStart
+					result[i].AccordionName = f.AccordionName
+					result[i].IsAccordionEnd = f.IsAccordionEnd
+				}
+				break
 			}
 		}
 	}

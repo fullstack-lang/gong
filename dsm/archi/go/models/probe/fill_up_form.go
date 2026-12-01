@@ -28,7 +28,7 @@ func FillUpForm(
 	case *models.DataCorrespondence:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("MappingKind", inst.MappingKind, formGroup, probe.formStage)
-		StageSetBasicFieldtoForm("TransformationRule", inst.TransformationRule, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("TransformationRule", inst.TransformationRule, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("ProcessDatas", &inst.ProcessDatas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, "process.Data", formGroup, probe)
 		StageSetAssociationSliceToForm("StructureDatas", &inst.StructureDatas, func() []*structure.Data { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Data]() }, "structure.Data", formGroup, probe)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
@@ -122,7 +122,7 @@ func FillUpForm(
 		}
 	case *models.DiagramArchi:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -169,7 +169,7 @@ func FillUpForm(
 		}
 	case *models.Library:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("SubLibraries", inst, &inst.SubLibraries, formGroup, probe)
@@ -178,7 +178,7 @@ func FillUpForm(
 		AssociationSliceToForm("Diagrams", inst, &inst.Diagrams, formGroup, probe)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetBasicFieldtoForm("IsSubLibrariesNodeExpanded", inst.IsSubLibrariesNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("SubLibrariesWhoseNodeIsExpanded", inst, &inst.SubLibrariesWhoseNodeIsExpanded, formGroup, probe)
 		StageSetBasicFieldtoForm("IsResourceAllocationsNodeExpanded", inst.IsResourceAllocationsNodeExpanded, probe.formStage, formGroup)
@@ -218,7 +218,7 @@ func FillUpForm(
 	case *models.ResourceAllocation:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Role", inst.Role, formGroup, probe.formStage)
-		StageSetBasicFieldtoForm("Rationale", inst.Rationale, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Rationale", inst.Rationale, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("ProcessParticipants", &inst.ProcessParticipants, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, "process.Participant", formGroup, probe)
 		StageSetAssociationSliceToForm("ProcessResources", &inst.ProcessResources, func() []*process.Resource { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Resource]() }, "process.Resource", formGroup, probe)
 		StageSetAssociationSliceToForm("StructureSystems", &inst.StructureSystems, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, "structure.System", formGroup, probe)
@@ -350,7 +350,7 @@ func FillUpForm(
 		}
 	case *structure.ControlFlow:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Start", inst.Start, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Port](), probe.formStage)
@@ -461,12 +461,12 @@ func FillUpForm(
 	case *structure.Data:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("SubDatas", &inst.SubDatas, func() []*structure.Data { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Data]() }, "structure.Data", formGroup, probe)
 		StageSetBasicFieldtoForm("IsSubDatasNodeExpanded", inst.IsSubDatasNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG_Path", inst.SVG_Path, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("SVG_Path", inst.SVG_Path, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetBasicFieldtoForm("InverseAppliedScaling", inst.InverseAppliedScaling, probe.formStage, formGroup)
 
 		if len(inst.IF_to_data_correspondences) > 0 {
@@ -596,7 +596,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("EndExternalPart", inst.EndExternalPart, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), probe.formStage)
 		StageSetAssociationSliceToForm("Datas", &inst.Datas, func() []*structure.Data { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Data]() }, "structure.Data", formGroup, probe)
 		StageSetAssociationFieldToForm("Protocol", inst.Protocol, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Protocol](), probe.formStage)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetEnumStringFieldToForm("Direction", inst.Direction, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("IsDatasNodeExpanded", inst.IsDatasNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsProtocolNodeExpanded", inst.IsProtocolNodeExpanded, probe.formStage, formGroup)
@@ -880,7 +880,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("LayerDefinition", inst.LayerDefinition, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.LayerDefinition](), probe.formStage)
 	case *structure.DiagramStructure:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -1014,7 +1014,7 @@ func FillUpForm(
 		}
 	case *structure.Library:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
@@ -1024,7 +1024,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsSubLibrariesNodeExpanded", inst.IsSubLibrariesNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("SubLibrariesWhoseNodeIsExpanded", &inst.SubLibrariesWhoseNodeIsExpanded, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, "structure.Library", formGroup, probe)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetAssociationSliceToForm("RootSystemes", &inst.RootSystemes, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, "structure.System", formGroup, probe)
 		StageSetBasicFieldtoForm("IsSystemesNodeExpanded", inst.IsSystemesNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("SystemsWhoseNodeIsExpanded", &inst.SystemsWhoseNodeIsExpanded, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, "structure.System", formGroup, probe)
@@ -1077,8 +1077,8 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.Library", "SubLibrariesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
 		}
 	case *structure.Note:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsPartsNodeExpanded", inst.IsPartsNodeExpanded, probe.formStage, formGroup)
@@ -1301,7 +1301,7 @@ func FillUpForm(
 		}
 	case *structure.Part:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("Ports", &inst.Ports, func() []*structure.Port { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Port]() }, "structure.Port", formGroup, probe)
 		StageSetAssociationFieldToForm("Type", inst.Type, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.System](), probe.formStage)
 		StageSetBasicFieldtoForm("IsControlFlowsNodeExpanded", inst.IsControlFlowsNodeExpanded, probe.formStage, formGroup)
@@ -1616,7 +1616,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StrokeDashArrayWhenSelected", inst.StrokeDashArrayWhenSelected, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Transform", inst.Transform, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Transform", inst.Transform, probe.formStage, formGroup, true, true, 600, true, 400, false)
 
 		{
 			var refNames []string
@@ -1720,7 +1720,7 @@ func FillUpForm(
 		}
 	case *structure.Port:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationFieldToForm("Protocol", inst.Protocol, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Protocol](), probe.formStage)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
@@ -1962,7 +1962,7 @@ func FillUpForm(
 	case *structure.Protocol:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("ProtocolLayers", &inst.ProtocolLayers, func() []*structure.ProtocolLayer { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.ProtocolLayer]() }, "structure.ProtocolLayer", formGroup, probe)
 		StageSetBasicFieldtoForm("IsProtocolLayersNodeExpanded", inst.IsProtocolLayersNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
@@ -2031,7 +2031,7 @@ func FillUpForm(
 	case *structure.ProtocolLayer:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
@@ -2160,10 +2160,10 @@ func FillUpForm(
 	case *structure.Resource:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG_Path", inst.SVG_Path, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("SVG_Path", inst.SVG_Path, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetBasicFieldtoForm("InverseAppliedScaling", inst.InverseAppliedScaling, probe.formStage, formGroup)
 
 		{
@@ -2237,10 +2237,10 @@ func FillUpForm(
 		}
 	case *structure.System:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG_Path", inst.SVG_Path, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("SVG_Path", inst.SVG_Path, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetBasicFieldtoForm("InverseAppliedScaling", inst.InverseAppliedScaling, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("DiagramStructures", &inst.DiagramStructures, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, "structure.DiagramStructure", formGroup, probe)
 		StageSetAssociationSliceToForm("DiagramStructureWhoseNodeIsExpanded", &inst.DiagramStructureWhoseNodeIsExpanded, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, "structure.DiagramStructure", formGroup, probe)
@@ -2468,7 +2468,7 @@ func FillUpForm(
 	case *process.ControlFlow:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("Datas", &inst.Datas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, "process.Data", formGroup, probe)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Guard", inst.Guard, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
@@ -2611,12 +2611,12 @@ func FillUpForm(
 	case *process.Data:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("SubDatas", &inst.SubDatas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, "process.Data", formGroup, probe)
 		StageSetBasicFieldtoForm("IsSubDatasNodeExpanded", inst.IsSubDatasNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG", inst.SVG, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("SVG", inst.SVG, probe.formStage, formGroup, true, true, 600, true, 300, false)
 
 		if len(inst.IF_to_data_correspondences) > 0 {
 			var names []string
@@ -2768,7 +2768,7 @@ func FillUpForm(
 	case *process.DataFlow:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("Datas", &inst.Datas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, "process.Data", formGroup, probe)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Type", inst.Type, formGroup, probe.formStage)
@@ -2964,12 +2964,12 @@ func FillUpForm(
 	case *process.DataStore:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("Datas", &inst.Datas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, "process.Data", formGroup, probe)
 		StageSetBasicFieldtoForm("IsDatasNodeExpanded", inst.IsDatasNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG", inst.SVG, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("SVG", inst.SVG, probe.formStage, formGroup, true, true, 600, true, 300, false)
 
 		{
 			var refNames []string
@@ -3108,7 +3108,7 @@ func FillUpForm(
 		}
 	case *process.DiagramProcess:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -3185,8 +3185,8 @@ func FillUpForm(
 	case *process.ExternalParticipant:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsProcessResource", inst.IsProcessResource, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG", inst.SVG, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetBasicFieldtoFormWithOptions("SVG", inst.SVG, probe.formStage, formGroup, true, true, 600, true, 300, false)
 		StageSetAssociationSliceToForm("Resources", &inst.Resources, func() []*process.Resource { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Resource]() }, "process.Resource", formGroup, probe)
 		StageSetBasicFieldtoForm("IsResourcesNodeExpanded", inst.IsResourcesNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
@@ -3369,7 +3369,7 @@ func FillUpForm(
 		}
 	case *process.Library:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
@@ -3377,7 +3377,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsSubLibrariesNodeExpanded", inst.IsSubLibrariesNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("SubLibrariesWhoseNodeIsExpanded", &inst.SubLibrariesWhoseNodeIsExpanded, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, "process.Library", formGroup, probe)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetAssociationSliceToForm("RootProcesses", &inst.RootProcesses, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, "process.Process", formGroup, probe)
 		StageSetBasicFieldtoForm("IsProcessesNodeExpanded", inst.IsProcessesNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("ProcesssWhoseNodeIsExpanded", &inst.ProcesssWhoseNodeIsExpanded, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, "process.Process", formGroup, probe)
@@ -3429,8 +3429,8 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.Library", "SubLibrariesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
 		}
 	case *process.Note:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsTasksNodeExpanded", inst.IsTasksNodeExpanded, probe.formStage, formGroup)
@@ -3654,8 +3654,8 @@ func FillUpForm(
 	case *process.Participant:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsProcessResource", inst.IsProcessResource, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG", inst.SVG, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetBasicFieldtoFormWithOptions("SVG", inst.SVG, probe.formStage, formGroup, true, true, 600, true, 300, false)
 		StageSetAssociationSliceToForm("Resources", &inst.Resources, func() []*process.Resource { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Resource]() }, "process.Resource", formGroup, probe)
 		StageSetBasicFieldtoForm("IsResourcesNodeExpanded", inst.IsResourcesNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
@@ -3823,10 +3823,10 @@ func FillUpForm(
 		}
 	case *process.Process:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG", inst.SVG, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("SVG", inst.SVG, probe.formStage, formGroup, true, true, 600, true, 300, false)
 		StageSetAssociationSliceToForm("DiagramProcesss", &inst.DiagramProcesss, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, "process.DiagramProcess", formGroup, probe)
 		StageSetAssociationSliceToForm("DiagramProcessWhoseNodeIsExpanded", &inst.DiagramProcessWhoseNodeIsExpanded, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, "process.DiagramProcess", formGroup, probe)
 		StageSetBasicFieldtoForm("IsSubProcessNodeExpanded", inst.IsSubProcessNodeExpanded, probe.formStage, formGroup)
@@ -3991,10 +3991,10 @@ func FillUpForm(
 	case *process.Resource:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("SVG", inst.SVG, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("SVG", inst.SVG, probe.formStage, formGroup, true, true, 600, true, 300, false)
 
 		if len(inst.IF_to_allocations) > 0 {
 			var names []string
@@ -4117,7 +4117,7 @@ func FillUpForm(
 		}
 	case *process.Task:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsStartTask", inst.IsStartTask, probe.formStage, formGroup)

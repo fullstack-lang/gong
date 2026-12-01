@@ -18,6 +18,7 @@ import (
 	structure_embed "github.com/fullstack-lang/gong/dsm/structure/go"
 	structure "github.com/fullstack-lang/gong/dsm/structure/go/models"
 	structure_probe "github.com/fullstack-lang/gong/dsm/structure/go/models/probe"
+	form "github.com/fullstack-lang/gong/lib/form/go/models"
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
 	svg "github.com/fullstack-lang/gong/lib/svg/go/models"
 	svg_controllers "github.com/fullstack-lang/gong/lib/svg/go/controllers"
@@ -373,5 +374,96 @@ func TestCompiledStageOrderIndependence(t *testing.T) {
 		singleStage := filepath.Clean("../cmd/archi/data/stage.go")
 		matStack.Stage.MarshallFile(singleStage, "main")
 		_ = os.Remove(filepath.Clean("../cmd/archi/data/dummy.go"))
+	}
+}
+
+func findFormField(t *testing.T, formStage *form.Stage, fieldName string) (*form.FormGroup, *form.FormField) {
+	t.Helper()
+	for fg := range formStage.FormGroups {
+		for _, div := range fg.FormDivs {
+			if div.Name == fieldName && len(div.FormFields) > 0 {
+				return fg, div.FormFields[0]
+			}
+		}
+	}
+	t.Fatalf("expected FormField %q in formStage", fieldName)
+	return nil, nil
+}
+
+func TestArchiProbe_FollowsFieldFormatDirectives(t *testing.T) {
+	stack := level1stack.NewLevel1StackDelta("archi_form_directives", "", "", true, true, true, true)
+	archi.PopulateSampleATCCStage(stack.Stage)
+	_ = archi.NewStager(stack.R, stack.Stage, stack.Probe)
+	stack.Stage.Commit()
+
+	// 1. Embedded Structure Note: Name and Description must be textareas (//gong:text)
+	sNote := (&structure.Note{
+		Name:        "Initial Structure Note",
+		Description: "Initial Structure Description",
+	}).Stage(stack.Stage.StructureStage)
+	stack.Stage.StructureStage.Commit()
+
+	stack.Probe.FillUpFormFromGongstruct(sNote, "Note")
+	fg, nameField := findFormField(t, stack.Probe.GetFormStage(), "Name")
+	if nameField.FormFieldString == nil || !nameField.FormFieldString.IsTextArea {
+		t.Fatalf("expected structure.Note.Name to have IsTextArea=true in archi probe, got %+v", nameField.FormFieldString)
+	}
+	_, descField := findFormField(t, stack.Probe.GetFormStage(), "Description")
+	if descField.FormFieldString == nil || !descField.FormFieldString.IsTextArea {
+		t.Fatalf("expected structure.Note.Description to have IsTextArea=true in archi probe, got %+v", descField.FormFieldString)
+	}
+
+	// Verify multiline edits round-trip cleanly on save
+	nameField.FormFieldString.Value = "Line 1\nLine 2"
+	descField.FormFieldString.Value = "Desc Line 1\nDesc Line 2"
+	stack.Probe.GetFormStage().Commit()
+	fg.OnSave.OnSave()
+
+	if sNote.Name != "Line 1\nLine 2" || sNote.Description != "Desc Line 1\nDesc Line 2" {
+		t.Fatalf("expected multiline Note edits to persist on save, got Name=%q Description=%q", sNote.Name, sNote.Description)
+	}
+
+	// 2. Embedded Process Note: Name and Description must also be textareas
+	pNote := (&process.Note{
+		Name:        "Process Note",
+		Description: "Process Desc",
+	}).Stage(stack.Stage.ProcessStage)
+	stack.Stage.ProcessStage.Commit()
+
+	stack.Probe.FillUpFormFromGongstruct(pNote, "Note")
+	_, pNameField := findFormField(t, stack.Probe.GetFormStage(), "Name")
+	if pNameField.FormFieldString == nil || !pNameField.FormFieldString.IsTextArea {
+		t.Fatalf("expected process.Note.Name to have IsTextArea=true in archi probe")
+	}
+	_, pDescField := findFormField(t, stack.Probe.GetFormStage(), "Description")
+	if pDescField.FormFieldString == nil || !pDescField.FormFieldString.IsTextArea {
+		t.Fatalf("expected process.Note.Description to have IsTextArea=true in archi probe")
+	}
+
+	// 3. Local Archi ResourceAllocation: Name is single-line input, Rationale is textarea
+	alloc := stack.Stage.GetInstancesMapByName[*archi.ResourceAllocation]()["Alloc_FlightDataChain"]
+	if alloc == nil {
+		t.Fatal("expected sample ResourceAllocation Alloc_FlightDataChain")
+	}
+	stack.Probe.FillUpFormFromGongstruct(alloc, "ResourceAllocation")
+	_, allocNameField := findFormField(t, stack.Probe.GetFormStage(), "Name")
+	if allocNameField.FormFieldString == nil || allocNameField.FormFieldString.IsTextArea {
+		t.Fatalf("expected archi.ResourceAllocation.Name to have IsTextArea=false")
+	}
+	_, rationaleField := findFormField(t, stack.Probe.GetFormStage(), "Rationale")
+	if rationaleField.FormFieldString == nil || !rationaleField.FormFieldString.IsTextArea {
+		t.Fatalf("expected archi.ResourceAllocation.Rationale to have IsTextArea=true")
+	}
+
+	// 4. Bespoke width/height directives on embedded Structure Data.SVG_Path (//gong:width 600 gong:height 300)
+	sData := stack.Stage.StructureStage.GetInstancesMapByName[*structure.Data]()["ASTERIX Cat048 Target Report"]
+	if sData == nil {
+		t.Fatal("expected sample structure.Data")
+	}
+	stack.Probe.FillUpFormFromGongstruct(sData, "Data")
+	_, svgPathField := findFormField(t, stack.Probe.GetFormStage(), "SVG_Path")
+	if !svgPathField.HasBespokeWidth || svgPathField.BespokeWidthPx != 600 || !svgPathField.HasBespokeHeight || svgPathField.BespokeHeightPx != 300 {
+		t.Fatalf("expected structure.Data.SVG_Path bespoke dimensions 600x300, got width=(%v,%d) height=(%v,%d)",
+			svgPathField.HasBespokeWidth, svgPathField.BespokeWidthPx, svgPathField.HasBespokeHeight, svgPathField.BespokeHeightPx)
 	}
 }

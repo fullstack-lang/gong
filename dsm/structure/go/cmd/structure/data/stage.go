@@ -1215,7 +1215,7 @@ func _(stage *models.Stage) {
 	__models__DataFlowShape__00000025_.FontColor = ``
 	__models__DataShape__00000000_.Name = `Mode-S & ADS-B Replies`
 	__models__DataShape__00000000_.X = 216.500000
-	__models__DataShape__00000000_.Y = 209.504333
+	__models__DataShape__00000000_.Y = 209.504340
 	__models__DataShape__00000000_.Width = 108.000000
 	__models__DataShape__00000000_.Height = 42.000000
 	__models__DataShape__00000000_.IsHidden = false
@@ -1282,8 +1282,8 @@ func _(stage *models.Stage) {
 	__models__DataShape__00000003_.FontWeight = `600`
 	__models__DataShape__00000003_.FontColor = `#333333`
 	__models__DataShape__00000004_.Name = `Fused System Track`
-	__models__DataShape__00000004_.X = 876.500000
-	__models__DataShape__00000004_.Y = 418.008667
+	__models__DataShape__00000004_.X = 869.144067
+	__models__DataShape__00000004_.Y = 418.008672
 	__models__DataShape__00000004_.Width = 250.000000
 	__models__DataShape__00000004_.Height = 24.000000
 	__models__DataShape__00000004_.IsHidden = false
@@ -1299,8 +1299,8 @@ func _(stage *models.Stage) {
 	__models__DataShape__00000004_.FontWeight = `600`
 	__models__DataShape__00000004_.FontColor = `#333333`
 	__models__DataShape__00000005_.Name = `Short-Term Conflict Alert`
-	__models__DataShape__00000005_.X = 876.500000
-	__models__DataShape__00000005_.Y = 444.008667
+	__models__DataShape__00000005_.X = 869.144067
+	__models__DataShape__00000005_.Y = 444.008672
 	__models__DataShape__00000005_.Width = 250.000000
 	__models__DataShape__00000005_.Height = 24.000000
 	__models__DataShape__00000005_.IsHidden = false
@@ -1640,7 +1640,7 @@ func _(stage *models.Stage) {
 	__models__DataShape__00000024_.FontColor = `#333333`
 	__models__DataShape__00000025_.Name = `Sub SSR-Airborne Transponder to North Radar-1. ATCC Context & Architecture`
 	__models__DataShape__00000025_.X = 232.500000
-	__models__DataShape__00000025_.Y = 253.504333
+	__models__DataShape__00000025_.Y = 253.504340
 	__models__DataShape__00000025_.Width = 164.000000
 	__models__DataShape__00000025_.Height = 20.000000
 	__models__DataShape__00000025_.IsHidden = false
@@ -4191,7 +4191,7 @@ func _(stage *models.Stage) {
 	__models__ProtocolLayerShape__00000002_.FontColor = `#757575`
 	__models__ProtocolShape__00000000_.Name = `Mode-S / ADS-B RF-Airborne Transponder to North Radar-1. ATCC Context & Architecture`
 	__models__ProtocolShape__00000000_.X = 216.500000
-	__models__ProtocolShape__00000000_.Y = 281.504333
+	__models__ProtocolShape__00000000_.Y = 281.504340
 	__models__ProtocolShape__00000000_.Width = 96.000000
 	__models__ProtocolShape__00000000_.Height = 19.000000
 	__models__ProtocolShape__00000000_.IsHidden = false
@@ -4224,8 +4224,8 @@ func _(stage *models.Stage) {
 	__models__ProtocolShape__00000001_.FontWeight = `400`
 	__models__ProtocolShape__00000001_.FontColor = `#607D8B`
 	__models__ProtocolShape__00000002_.Name = `ASTERIX-System Tracks & STCA to CWP-1. ATCC Context & Architecture`
-	__models__ProtocolShape__00000002_.X = 876.500000
-	__models__ProtocolShape__00000002_.Y = 476.008667
+	__models__ProtocolShape__00000002_.X = 869.144067
+	__models__ProtocolShape__00000002_.Y = 476.008672
 	__models__ProtocolShape__00000002_.Width = 96.000000
 	__models__ProtocolShape__00000002_.Height = 19.000000
 	__models__ProtocolShape__00000002_.IsHidden = false

@@ -32,38 +32,66 @@ func StageSetBasicFieldtoForm(
 	formStage *form.Stage,
 	formGroup *form.FormGroup,
 ) {
+	StageSetBasicFieldtoFormWithOptions(fieldName, field, formStage, formGroup, false, false, 0, false, 0, false)
+}
+
+// StageSetBasicFieldtoFormWithOptions appends a basic field to the form with formatting directives
+func StageSetBasicFieldtoFormWithOptions(
+	fieldName string,
+	field any,
+	formStage *form.Stage,
+	formGroup *form.FormGroup,
+	isTextArea bool,
+	isBespokeWidth bool,
+	bespokeWidth int,
+	isBespokeHeight bool,
+	bespokeHeight int,
+	isTimeFormOnly bool,
+) {
+	switch fieldVal := field.(type) {
+	case string:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case bool:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case int:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case float64:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case time.Time:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case time.Duration:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	}
+
 	formDiv := (&form.FormDiv{
 		Name: fieldName,
 	}).Stage(formStage)
 	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
 
-	if boolVal, ok := field.(bool); ok {
-		checkBox := (&form.CheckBox{
-			Name:  fieldName,
-			Value: boolVal,
-		}).Stage(formStage)
-		formDiv.CheckBoxs = append(formDiv.CheckBoxs, checkBox)
-		return
-	}
-
 	formField := (&form.FormField{
-		Name:        fieldName,
-		Label:       fieldName,
-		Placeholder: "",
+		Name:             fieldName,
+		Label:            fieldName,
+		Placeholder:      "",
+		HasBespokeWidth:  isBespokeWidth,
+		BespokeWidthPx:   bespokeWidth,
+		HasBespokeHeight: isBespokeHeight,
+		BespokeHeightPx:  bespokeHeight,
 	}).Stage(formStage)
 	formDiv.FormFields = append(formDiv.FormFields, formField)
 
 	switch fieldVal := field.(type) {
-	case string:
-		formField.FormFieldString = (&form.FormFieldString{
-			Name:  "string",
-			Value: fieldVal,
-		}).Stage(formStage)
-	case int:
-		formField.FormFieldInt = (&form.FormFieldInt{
-			Name:  "int",
-			Value: fieldVal,
-		}).Stage(formStage)
 	case int8:
 		formField.FormFieldInt = (&form.FormFieldInt{
 			Name:  "int",
@@ -114,25 +142,11 @@ func StageSetBasicFieldtoForm(
 			Name:  "float",
 			Value: float64(fieldVal),
 		}).Stage(formStage)
-	case float64:
-		formField.FormFieldFloat64 = (&form.FormFieldFloat64{
-			Name:  "float",
-			Value: fieldVal,
-		}).Stage(formStage)
-	case time.Time:
-		formField.FormFieldDate = (&form.FormFieldDate{
-			Name:  fieldName + "Date",
-			Value: fieldVal,
-		}).Stage(formStage)
-	case time.Duration:
-		formField.FormFieldString = (&form.FormFieldString{
-			Name:  "duration",
-			Value: fieldVal.String(),
-		}).Stage(formStage)
 	default:
 		formField.FormFieldString = (&form.FormFieldString{
-			Name:  "string",
-			Value: fmt.Sprintf("%v", fieldVal),
+			Name:       "string",
+			Value:      fmt.Sprintf("%v", fieldVal),
+			IsTextArea: isTextArea,
 		}).Stage(formStage)
 	}
 }
