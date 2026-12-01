@@ -3793,6 +3793,9 @@ func (diagramstructure *DiagramStructure) GongDiff(stage *Stage, diagramstructur
 	if diagramstructure.IsShowPrefix != diagramstructureOther.IsShowPrefix {
 		diffs = append(diffs, diagramstructure.GongMarshallField(stage, "IsShowPrefix"))
 	}
+	if diagramstructure.IsShowPivotCorrespondences != diagramstructureOther.IsShowPivotCorrespondences {
+		diffs = append(diffs, diagramstructure.GongMarshallField(stage, "IsShowPivotCorrespondences"))
+	}
 	if diagramstructure.DefaultBoxWidth != diagramstructureOther.DefaultBoxWidth {
 		diffs = append(diffs, diagramstructure.GongMarshallField(stage, "DefaultBoxWidth"))
 	}

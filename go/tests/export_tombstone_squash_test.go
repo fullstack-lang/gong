@@ -218,8 +218,8 @@ func TestExportHooksOrderIndependentStageAPIReverseIFsTombstonesSquashAndDataImp
 		t.Fatalf("read stage_structure.go: %v", err)
 	}
 	structSrc := string(structBytes)
-	if !strings.Contains(structSrc, "var E__structure__System_000000 = &structure.System{}") ||
-		!strings.Contains(structSrc, "var E__structure__System_000001 = &structure.System{}") {
+	if !strings.Contains(structSrc, "var E__structure__System_000000 = &structure.System{Name: `Sys_Alpha`}") ||
+		!strings.Contains(structSrc, "var E__structure__System_000001 = &structure.System{Name: `Sys_Beta`}") {
 		t.Fatalf("expected E__structure__System hooks in stage_structure.go:\n%s", structSrc)
 	}
 	if strings.Contains(structSrc, "E__structure__DiagramStructure") {
@@ -346,7 +346,7 @@ func TestOrderIndependentStageFunctions(t *testing.T) {
 	if !strings.Contains(structSrcTomb, "// Deprecated: unstaged\nvar E__structure__System_000001 *structure.System = nil") {
 		t.Fatalf("expected // Deprecated: unstaged nil tombstone in stage_structure.go:\n%s", structSrcTomb)
 	}
-	if !strings.Contains(structSrcTomb, "var E__structure__System_000002 = &structure.System{}") {
+	if !strings.Contains(structSrcTomb, "var E__structure__System_000002 = &structure.System{Name: `Sys_Gamma`}") {
 		t.Fatalf("expected newly created Sys_Gamma to get non-colliding E__structure__System_000002:\n%s", structSrcTomb)
 	}
 
@@ -431,13 +431,13 @@ func TestTombstonedDirectoryStillCompilesAndRuns(t *testing.T) {
 		strings.Contains(squashedStruct, "= nil") ||
 		strings.Contains(squashedStruct, "Sys_Beta") ||
 		strings.Contains(squashedStruct, "E__structure__System_000002") ||
-		!strings.Contains(squashedStruct, "var E__structure__System_000001 = &structure.System{}") {
+		!strings.Contains(squashedStruct, "var E__structure__System_000001 = &structure.System{Name: `Sys_Gamma`}") {
 		t.Fatalf("expected SquashDirectory to purge nil tombstone and compact Sys_Gamma from 000002 to 000001:\n%s", squashedStruct)
 	}
 	if strings.Contains(squashedComp, "E__structure__System_000001") || strings.Contains(squashedComp, "E__structure__System_000002") {
 		t.Fatalf("expected SquashDirectory to clean dangling reference from stage_composite.go:\n%s", squashedComp)
 	}
-	if !strings.Contains(squashedStruct, "var E__structure__FlightComputer = &structure.System{}") ||
+	if !strings.Contains(squashedStruct, "var E__structure__FlightComputer = &structure.System{Name: `Sys_Alpha`}") ||
 		!strings.Contains(squashedComp, "E__structure__FlightComputer") {
 		t.Fatalf("expected SquashDirectory to preserve gopls-renamed E__structure__FlightComputer:\n%s", squashedStruct)
 	}

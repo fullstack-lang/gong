@@ -225,9 +225,9 @@ func _(stage *models.Stage) {
 	__process__DataFlowShape__00000002_.FontColor = ``
 	__process__DataShape__00000000_.Name = `Radar Plot Stream`
 	__process__DataShape__00000000_.X = 389.000000
-	__process__DataShape__00000000_.Y = 285.500000
+	__process__DataShape__00000000_.Y = 303.500000
 	__process__DataShape__00000000_.Width = 175.000000
-	__process__DataShape__00000000_.Height = 42.000000
+	__process__DataShape__00000000_.Height = 24.000000
 	__process__DataShape__00000000_.IsHidden = false
 	__process__DataShape__00000000_.IsPresentationOverridden = false
 	__process__DataShape__00000000_.Color = `#FFFFFF`
@@ -242,9 +242,9 @@ func _(stage *models.Stage) {
 	__process__DataShape__00000000_.FontColor = `#333333`
 	__process__DataShape__00000001_.Name = `Correlated Air Situation`
 	__process__DataShape__00000001_.X = 684.000000
-	__process__DataShape__00000001_.Y = 222.000000
+	__process__DataShape__00000001_.Y = 240.000000
 	__process__DataShape__00000001_.Width = 175.000000
-	__process__DataShape__00000001_.Height = 42.000000
+	__process__DataShape__00000001_.Height = 24.000000
 	__process__DataShape__00000001_.IsHidden = false
 	__process__DataShape__00000001_.IsPresentationOverridden = false
 	__process__DataShape__00000001_.Color = `#FFFFFF`
@@ -259,9 +259,9 @@ func _(stage *models.Stage) {
 	__process__DataShape__00000001_.FontColor = `#333333`
 	__process__DataShape__00000002_.Name = `Operational Flight Plan`
 	__process__DataShape__00000002_.X = 979.000000
-	__process__DataShape__00000002_.Y = 302.000000
+	__process__DataShape__00000002_.Y = 320.000000
 	__process__DataShape__00000002_.Width = 175.000000
-	__process__DataShape__00000002_.Height = 42.000000
+	__process__DataShape__00000002_.Height = 24.000000
 	__process__DataShape__00000002_.IsHidden = false
 	__process__DataShape__00000002_.IsPresentationOverridden = false
 	__process__DataShape__00000002_.Color = `#FFFFFF`
@@ -281,6 +281,7 @@ func _(stage *models.Stage) {
 	__process__DiagramProcess__00000000_.IsChecked = true
 	__process__DiagramProcess__00000000_.IsEditable_ = true
 	__process__DiagramProcess__00000000_.IsShowPrefix = false
+	__process__DiagramProcess__00000000_.IsShowPivotCorrespondences = false
 	__process__DiagramProcess__00000000_.DefaultBoxWidth = 190.000000
 	__process__DiagramProcess__00000000_.DefaultBoxHeigth = 74.000000
 	__process__DiagramProcess__00000000_.Width = 1430.000000
@@ -331,7 +332,7 @@ func _(stage *models.Stage) {
 	__process__Library__00000000_.IsDataStoresNodeExpanded = false
 	__process__Library__00000000_.IsResourcesNodeExpanded = true
 	__process__Library__00000000_.IsNotesNodeExpanded = false
-	__process__Library__00000000_.IsExpandedTmp = false
+	__process__Library__00000000_.IsExpandedTmp = true
 	__process__Participant__00000000_.Name = `Surveillance Fusion`
 	__process__Participant__00000000_.IsProcessResource = false
 	__process__Participant__00000000_.Description = `Multi-sensor surveillance fusion lane.`
@@ -680,9 +681,9 @@ func _(stage *models.Stage) {
 	__structure__DataFlowShape__00000003_.FontColor = ``
 	__structure__DataShape__00000000_.Name = `ASTERIX Cat048 Target Report`
 	__structure__DataShape__00000000_.X = 129.000000
-	__structure__DataShape__00000000_.Y = 184.000000
+	__structure__DataShape__00000000_.Y = 202.000000
 	__structure__DataShape__00000000_.Width = 175.000000
-	__structure__DataShape__00000000_.Height = 42.000000
+	__structure__DataShape__00000000_.Height = 24.000000
 	__structure__DataShape__00000000_.IsHidden = false
 	__structure__DataShape__00000000_.IsPresentationOverridden = false
 	__structure__DataShape__00000000_.Color = `#FFFFFF`
@@ -697,9 +698,9 @@ func _(stage *models.Stage) {
 	__structure__DataShape__00000000_.FontColor = `#333333`
 	__structure__DataShape__00000001_.Name = `Fused System Track`
 	__structure__DataShape__00000001_.X = 584.000000
-	__structure__DataShape__00000001_.Y = 228.000000
+	__structure__DataShape__00000001_.Y = 246.000000
 	__structure__DataShape__00000001_.Width = 175.000000
-	__structure__DataShape__00000001_.Height = 42.000000
+	__structure__DataShape__00000001_.Height = 24.000000
 	__structure__DataShape__00000001_.IsHidden = false
 	__structure__DataShape__00000001_.IsPresentationOverridden = false
 	__structure__DataShape__00000001_.Color = `#FFFFFF`
@@ -714,9 +715,9 @@ func _(stage *models.Stage) {
 	__structure__DataShape__00000001_.FontColor = `#333333`
 	__structure__DataShape__00000002_.Name = `Fused System Track`
 	__structure__DataShape__00000002_.X = 584.000000
-	__structure__DataShape__00000002_.Y = 184.500000
+	__structure__DataShape__00000002_.Y = 202.500000
 	__structure__DataShape__00000002_.Width = 175.000000
-	__structure__DataShape__00000002_.Height = 42.000000
+	__structure__DataShape__00000002_.Height = 24.000000
 	__structure__DataShape__00000002_.IsHidden = false
 	__structure__DataShape__00000002_.IsPresentationOverridden = false
 	__structure__DataShape__00000002_.Color = `#FFFFFF`
@@ -731,9 +732,9 @@ func _(stage *models.Stage) {
 	__structure__DataShape__00000002_.FontColor = `#333333`
 	__structure__DataShape__00000003_.Name = `Active ICAO Flight Plan`
 	__structure__DataShape__00000003_.X = 584.000000
-	__structure__DataShape__00000003_.Y = 290.500000
+	__structure__DataShape__00000003_.Y = 326.500000
 	__structure__DataShape__00000003_.Width = 175.000000
-	__structure__DataShape__00000003_.Height = 42.000000
+	__structure__DataShape__00000003_.Height = 24.000000
 	__structure__DataShape__00000003_.IsHidden = false
 	__structure__DataShape__00000003_.IsPresentationOverridden = false
 	__structure__DataShape__00000003_.Color = `#FFFFFF`
@@ -748,9 +749,9 @@ func _(stage *models.Stage) {
 	__structure__DataShape__00000003_.FontColor = `#333333`
 	__structure__DataShape__00000004_.Name = `Cleared 4D Trajectory`
 	__structure__DataShape__00000004_.X = 584.000000
-	__structure__DataShape__00000004_.Y = 334.500000
+	__structure__DataShape__00000004_.Y = 352.500000
 	__structure__DataShape__00000004_.Width = 175.000000
-	__structure__DataShape__00000004_.Height = 42.000000
+	__structure__DataShape__00000004_.Height = 24.000000
 	__structure__DataShape__00000004_.IsHidden = false
 	__structure__DataShape__00000004_.IsPresentationOverridden = false
 	__structure__DataShape__00000004_.Color = `#FFFFFF`
@@ -770,6 +771,7 @@ func _(stage *models.Stage) {
 	__structure__DiagramStructure__00000000_.IsChecked = true
 	__structure__DiagramStructure__00000000_.IsEditable_ = true
 	__structure__DiagramStructure__00000000_.IsShowPrefix = false
+	__structure__DiagramStructure__00000000_.IsShowPivotCorrespondences = false
 	__structure__DiagramStructure__00000000_.DefaultBoxWidth = 230.000000
 	__structure__DiagramStructure__00000000_.DefaultBoxHeigth = 105.000000
 	__structure__DiagramStructure__00000000_.IsWithDiscretePorts = false
@@ -786,6 +788,7 @@ func _(stage *models.Stage) {
 	__structure__DiagramStructure__00000001_.IsChecked = false
 	__structure__DiagramStructure__00000001_.IsEditable_ = true
 	__structure__DiagramStructure__00000001_.IsShowPrefix = false
+	__structure__DiagramStructure__00000001_.IsShowPivotCorrespondences = false
 	__structure__DiagramStructure__00000001_.DefaultBoxWidth = 250.000000
 	__structure__DiagramStructure__00000001_.DefaultBoxHeigth = 70.000000
 	__structure__DiagramStructure__00000001_.IsWithDiscretePorts = false
@@ -802,6 +805,7 @@ func _(stage *models.Stage) {
 	__structure__DiagramStructure__00000002_.IsChecked = false
 	__structure__DiagramStructure__00000002_.IsEditable_ = true
 	__structure__DiagramStructure__00000002_.IsShowPrefix = false
+	__structure__DiagramStructure__00000002_.IsShowPivotCorrespondences = false
 	__structure__DiagramStructure__00000002_.DefaultBoxWidth = 250.000000
 	__structure__DiagramStructure__00000002_.DefaultBoxHeigth = 70.000000
 	__structure__DiagramStructure__00000002_.IsWithDiscretePorts = false
@@ -818,6 +822,7 @@ func _(stage *models.Stage) {
 	__structure__DiagramStructure__00000003_.IsChecked = false
 	__structure__DiagramStructure__00000003_.IsEditable_ = true
 	__structure__DiagramStructure__00000003_.IsShowPrefix = false
+	__structure__DiagramStructure__00000003_.IsShowPivotCorrespondences = false
 	__structure__DiagramStructure__00000003_.DefaultBoxWidth = 250.000000
 	__structure__DiagramStructure__00000003_.DefaultBoxHeigth = 70.000000
 	__structure__DiagramStructure__00000003_.IsWithDiscretePorts = false
@@ -1460,6 +1465,7 @@ func _(stage *models.Stage) {
 	__process__DiagramProcess__00000000_.AllocatedResourceShapes = append(__process__DiagramProcess__00000000_.AllocatedResourceShapes, __process__AllocatedResourceShape__00000002_)
 	__process__ExternalParticipantShape__00000000_.ExternalParticipant = __process__ExternalParticipant__00000000_
 	__process__Library__00000000_.RootProcesses = append(__process__Library__00000000_.RootProcesses, __process__Process__00000000_)
+	__process__Library__00000000_.ProcesssWhoseNodeIsExpanded = append(__process__Library__00000000_.ProcesssWhoseNodeIsExpanded, __process__Process__00000000_)
 	__process__Library__00000000_.RootDataFlows = append(__process__Library__00000000_.RootDataFlows, __process__DataFlow__00000000_)
 	__process__Library__00000000_.RootDataFlows = append(__process__Library__00000000_.RootDataFlows, __process__DataFlow__00000001_)
 	__process__Library__00000000_.RootDataFlows = append(__process__Library__00000000_.RootDataFlows, __process__DataFlow__00000002_)

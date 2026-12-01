@@ -6359,6 +6359,10 @@ func (diagramprocess *DiagramProcess) GongGetFieldHeaders() (res []GongFieldHead
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "IsShowPivotCorrespondences",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "DefaultBoxWidth",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -8305,6 +8309,10 @@ func (diagramprocess *DiagramProcess) GongGetFieldValue(fieldName string, stage 
 	case "IsShowPrefix":
 		res.valueString = fmt.Sprintf("%t", diagramprocess.IsShowPrefix)
 		res.valueBool = diagramprocess.IsShowPrefix
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsShowPivotCorrespondences":
+		res.valueString = fmt.Sprintf("%t", diagramprocess.IsShowPivotCorrespondences)
+		res.valueBool = diagramprocess.IsShowPivotCorrespondences
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "DefaultBoxWidth":
 		res.valueString = fmt.Sprintf("%f", diagramprocess.DefaultBoxWidth)

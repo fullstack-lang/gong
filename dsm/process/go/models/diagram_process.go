@@ -32,7 +32,8 @@ type DiagramProcess struct {
 	IsChecked   bool
 	IsEditable_ bool
 
-	IsShowPrefix bool // display shapes with their prefix
+	IsShowPrefix               bool // display shapes with their prefix
+	IsShowPivotCorrespondences bool // display correspondences to the pivot model
 
 	DefaultBoxWidth  float64
 	DefaultBoxHeigth float64
@@ -175,6 +176,14 @@ func (d *DiagramProcess) GetIsShowPrefix() bool {
 
 func (d *DiagramProcess) SetIsShowPrefix(v bool) {
 	d.IsShowPrefix = v
+}
+
+func (d *DiagramProcess) GetIsShowPivotCorrespondences() bool {
+	return d.IsShowPivotCorrespondences
+}
+
+func (d *DiagramProcess) SetIsShowPivotCorrespondences(v bool) {
+	d.IsShowPivotCorrespondences = v
 }
 
 func (d *DiagramProcess) GetIsInAutoLayoutMode() bool {

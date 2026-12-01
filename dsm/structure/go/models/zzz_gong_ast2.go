@@ -1581,6 +1581,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsEditable_ = GongExtractBool(rhs)
 					case "IsShowPrefix":
 						inst.IsShowPrefix = GongExtractBool(rhs)
+					case "IsShowPivotCorrespondences":
+						inst.IsShowPivotCorrespondences = GongExtractBool(rhs)
 					case "DefaultBoxWidth":
 						inst.DefaultBoxWidth = GongExtractFloat(rhs)
 					case "DefaultBoxHeigth":
@@ -2900,6 +2902,8 @@ func (u *DiagramStructureUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.IsEditable_ = GongExtractBool(valueExpr)
 	case "IsShowPrefix":
 		instance.IsShowPrefix = GongExtractBool(valueExpr)
+	case "IsShowPivotCorrespondences":
+		instance.IsShowPivotCorrespondences = GongExtractBool(valueExpr)
 	case "DefaultBoxWidth":
 		instance.DefaultBoxWidth = GongExtractFloat(valueExpr)
 	case "DefaultBoxHeigth":

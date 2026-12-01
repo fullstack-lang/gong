@@ -136,6 +136,7 @@ package probe
 import (
 	"fmt"
 	"log"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -599,13 +600,104 @@ func StageSetAssociationReverseFieldToForm(
 
 	val := strings.Join(referencingNames, ", ")
 	formField := (&form.FormField{
-		Name:  ownerStructName + ":" + fieldName,
-		Label: "(" + ownerStructName + ") -> " + fieldName,
-		FormFieldString: &form.FormFieldString{
+		Name:       ownerStructName + ":" + fieldName,
+		Label:      "(" + ownerStructName + ") -> " + fieldName,
+		IsDisabled: true,
+		FormFieldString: (&form.FormFieldString{
+			Name:  ownerStructName + ":" + fieldName,
 			Value: val,
-		},
+		}).Stage(formStage),
 	}).Stage(formStage)
 	formDiv.FormFields = append(formDiv.FormFields, formField)
+}
+
+// StageSetAssociationReverseSliceToForm appends an editable selection button for reverse slice-of-pointers associations
+func StageSetAssociationReverseSliceToForm[OwnerT interface {
+	GetName() string
+	comparable
+}, FieldT comparable](
+	ownerStructName string,
+	fieldName string,
+	instance FieldT,
+	getOwners func() []OwnerT,
+	getSlice func(OwnerT) *[]FieldT,
+	formGroup *form.FormGroup,
+	probe *Probe,
+) {
+	divName := ownerStructName + ":" + fieldName
+	formDiv := (&form.FormDiv{
+		Name: divName,
+	}).Stage(probe.formStage)
+	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
+
+	owners := getOwners()
+	rowIDs := make([]uint, 0)
+	for idx, owner := range owners {
+		slicePtr := getSlice(owner)
+		if slicePtr != nil && slices.Contains(*slicePtr, instance) {
+			rowIDs = append(rowIDs, uint(idx))
+		}
+	}
+
+	storage, err := gongprobe.EncodeIntSliceToString(rowIDs)
+	if err != nil {
+		log.Panic("Unable to encode reverse association")
+	}
+
+	formEditAssocButton := (&form.FormEditAssocButton{
+		Name:                divName,
+		Label:               "(" + ownerStructName + ") -> " + fieldName,
+		AssociationStorage:  storage,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit list of instances of " + ownerStructName + " referencing this element via " + fieldName,
+	}).Stage(probe.formStage)
+	formDiv.FormEditAssocButton = formEditAssocButton
+	formEditAssocButton.OnAssocEditon = &stageSetOnAssocEdition[OwnerT]{
+		getCandidates: getOwners,
+		typeLabel:     ownerStructName,
+		probe:         probe,
+	}
+}
+
+// StageSetFormDivReverseSliceOfPointersToField updates owner slice-of-pointers fields from a reverse association button
+func StageSetFormDivReverseSliceOfPointersToField[OwnerT comparable, FieldT comparable](
+	instance FieldT,
+	fieldName string,
+	getOwners func() []OwnerT,
+	getSlice func(OwnerT) *[]FieldT,
+	formDiv *form.FormDiv,
+	probe *Probe,
+) {
+	if formDiv.FormEditAssocButton == nil {
+		return
+	}
+	owners := getOwners()
+	rowIDs, err := gongprobe.DecodeStringToIntSlice(formDiv.FormEditAssocButton.AssociationStorage)
+	if err != nil {
+		log.Panic("not a good storage", formDiv.FormEditAssocButton.AssociationStorage)
+	}
+	selected := make(map[OwnerT]bool, len(rowIDs))
+	for _, rowID := range rowIDs {
+		idx := int(rowID)
+		if idx >= 0 && idx < len(owners) {
+			selected[owners[idx]] = true
+		}
+	}
+	for _, owner := range owners {
+		slicePtr := getSlice(owner)
+		if slicePtr == nil {
+			continue
+		}
+		hasInst := slices.Contains(*slicePtr, instance)
+		if selected[owner] && !hasInst {
+			*slicePtr = append(*slicePtr, instance)
+			probe.UpdateSliceOfPointersCallback(owner, fieldName, slicePtr)
+		} else if !selected[owner] && hasInst {
+			*slicePtr = slices.DeleteFunc(*slicePtr, func(cand FieldT) bool { return cand == instance })
+			probe.UpdateSliceOfPointersCallback(owner, fieldName, slicePtr)
+		}
+	}
 }
 
 // StageSetEnumStringFieldToForm appends a FormFieldSelect dropdown for a string enum
@@ -2048,20 +2140,8 @@ func generateStageSetFillUpForm(
 				}
 				if fld.IsSliceOfPointer && fld.TargetPackagePath == si.pkgPath && fld.TargetStructName == si.structName {
 					cases.WriteString(fmt.Sprintf(`
-		{
-			var refNames []string
-			for src := range %s.%ss {
-				for _, target := range src.%s {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("%s", "%s", refNames, formGroup, probe.formStage)
-		}
-`, otherAccessor, other.structName, fld.Name, other.typeQual, fld.Name))
+		StageSetAssociationReverseSliceToForm("%s", "%s", inst, func() []*%s { return %s.GetInstancesByOrder[*%s]() }, func(owner *%s) *[]*%s { return &owner.%s }, formGroup, probe)
+`, other.typeQual, fld.Name, other.typeQual, otherAccessor, other.typeQual, other.typeQual, si.typeQual, fld.Name))
 				}
 			}
 		}
@@ -2158,6 +2238,7 @@ func generateStageSetFormCallback(
 					inst.UnstageVoid(%s)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				%s.Commit()
 				updateStageSetTable_%s_%s(probe)
 				probe.ux_tree()
@@ -2232,6 +2313,15 @@ func generateStageSetFormCallback(
 			}
 		}
 
+		for _, other := range allStructs {
+			otherAccessor := stageAccessor(other.pkgField)
+			for _, fld := range other.fields {
+				if fld.IsSliceOfPointer && fld.TargetPackagePath == si.pkgPath && fld.TargetStructName == si.structName {
+					fieldSaves.WriteString(fmt.Sprintf("\t\tcase \"%s:%s\":\n\t\t\tStageSetFormDivReverseSliceOfPointersToField(inst, \"%s\", func() []*%s { return %s.GetInstancesByOrder[*%s]() }, func(owner *%s) *[]*%s { return &owner.%s }, formDiv, probe)\n", other.typeQual, fld.Name, fld.Name, other.typeQual, otherAccessor, other.typeQual, other.typeQual, si.typeQual, fld.Name))
+				}
+			}
+		}
+
 		saveFunctions.WriteString(fmt.Sprintf(`
 func saveStageSet_%s_%s(
 	inst *%s,
@@ -2261,6 +2351,7 @@ func StageSetNewInstance_%s_%s(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(%s)
 			saveStageSet_%s_%s(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			%s.Commit()
 			updateStageSetTable_%s_%s(probe)
 			probe.ux_tree()

@@ -119,7 +119,7 @@ func (stager *Stager) drawSystemShapes(diagramStructure *DiagramStructure, layer
 			title.FontWeight = "500"
 			title.FontSize = "18px"
 		}
-		if systemShape.System != nil {
+		if diagramStructure.GetIsShowPivotCorrespondences() && systemShape.System != nil {
 			if hook := formatAllocationHooks(systemShape.System.IF_to_allocations); hook != "" {
 				rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, &svg.RectAnchoredText{
 					Name:           systemShape.System.GetName() + "-allocations",
@@ -230,7 +230,7 @@ func (stager *Stager) drawPartShapes(diagramStructure *DiagramStructure, layer *
 			if diagramStructure.GetIsShowPrefix() {
 				content = partShape.GetAbstractElement().GetComputedPrefix() + " " + content
 			}
-			if partShape.Part != nil {
+			if diagramStructure.GetIsShowPivotCorrespondences() && partShape.Part != nil {
 				if hook := formatAllocationHooks(partShape.Part.IF_to_allocations); hook != "" {
 					content += "\n" + hook
 				}
@@ -341,8 +341,10 @@ func (stager *Stager) drawExternalPartShapes(diagramStructure *DiagramStructure,
 			if diagramStructure.GetIsShowPrefix() && externalPartShape.GetAbstractElement().GetComputedPrefix() != "" {
 				content = externalPartShape.GetAbstractElement().GetComputedPrefix() + " " + content
 			}
-			if hook := formatAllocationHooks(externalPartShape.Part.IF_to_allocations); hook != "" {
-				content += "\n" + hook
+			if diagramStructure.GetIsShowPivotCorrespondences() {
+				if hook := formatAllocationHooks(externalPartShape.Part.IF_to_allocations); hook != "" {
+					content += "\n" + hook
+				}
 			}
 
 			if rect.Width > 0 && root != nil && root.NbPixPerCharacter > 0 {
@@ -922,8 +924,10 @@ func (stager *Stager) drawDataFlowShapes(diagramStructure *DiagramStructure, lay
 			if diagramStructure.GetIsShowPrefix() && data.GetComputedPrefix() != "" {
 				content = data.GetComputedPrefix() + " " + content
 			}
-			if hook := formatDataCorrespondenceHooks(data.IF_to_data_correspondences); hook != "" {
-				content += "\n" + hook
+			if diagramStructure.GetIsShowPivotCorrespondences() {
+				if hook := formatDataCorrespondenceHooks(data.IF_to_data_correspondences); hook != "" {
+					content += "\n" + hook
+				}
 			}
 
 			availableWidth := width - (leftMargin + rightMargin)

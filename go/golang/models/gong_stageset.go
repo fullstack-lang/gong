@@ -1228,7 +1228,7 @@ func ResolveSubStages(
 				body.WriteString(fmt.Sprintf("\t\t\t\tstage.RecordKnownExport(expIdent, %q, %s.GongGetOrder(stage))\n", sName, sVar))
 				body.WriteString("\t\t\t\tactiveExportIdents[expIdent] = true\n")
 				body.WriteString("\t\t\t\thasExportedStaged = true\n")
-				body.WriteString(fmt.Sprintf("\t\t\t\texportedVars.WriteString(fmt.Sprintf(\"\\nvar %%s = &%s.%s{}\", expIdent))\n", dirMainPkgAlias, sName))
+				body.WriteString(fmt.Sprintf("\t\t\t\texportedVars.WriteString(fmt.Sprintf(\"\\nvar %%s = &%s.%s{Name: %%s}\", expIdent, __gong__toRawStringLiteral(%s.Name)))\n", dirMainPkgAlias, sName, sVar))
 				body.WriteString(fmt.Sprintf("\t\t\t\tdeclarations.WriteString(fmt.Sprintf(\"\\n\\t%%s := %%s.Stage(stage)\", %sIdent, expIdent))\n", sVar))
 				body.WriteString("\t\t\t} else {\n")
 				body.WriteString(fmt.Sprintf("\t\t\t\tdeclarations.WriteString(fmt.Sprintf(\"\\n\\t%%s := (&%s.%s{Name: %%s}).Stage(stage)\", %sIdent, __gong__toRawStringLiteral(%s.Name)))\n", dirMainPkgAlias, sName, sVar, sVar))

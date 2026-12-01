@@ -63,7 +63,8 @@ type DiagramStructure struct {
 	IsChecked   bool
 	IsEditable_ bool
 
-	IsShowPrefix bool // display shapes with their prefix
+	IsShowPrefix               bool // display shapes with their prefix
+	IsShowPivotCorrespondences bool // display correspondences to the pivot model
 
 	DefaultBoxWidth  float64
 	DefaultBoxHeigth float64
@@ -212,6 +213,14 @@ func (d *DiagramStructure) GetIsShowPrefix() bool {
 
 func (d *DiagramStructure) SetIsShowPrefix(v bool) {
 	d.IsShowPrefix = v
+}
+
+func (d *DiagramStructure) GetIsShowPivotCorrespondences() bool {
+	return d.IsShowPivotCorrespondences
+}
+
+func (d *DiagramStructure) SetIsShowPivotCorrespondences(v bool) {
+	d.IsShowPivotCorrespondences = v
 }
 
 func (d *DiagramStructure) GetIsInAutoLayoutMode() bool {

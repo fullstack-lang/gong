@@ -284,8 +284,10 @@ func (stager *Stager) drawParticipantShapes(diagramProcess *DiagramProcess, laye
 			if diagramProcess.GetIsShowPrefix() {
 				content = participantShape.GetAbstractElement().GetComputedPrefix() + " " + content
 			}
-			if hook := formatAllocationHooks(participantShape.Participant.IF_to_allocations); hook != "" {
-				content += "\n" + hook
+			if diagramProcess.GetIsShowPivotCorrespondences() {
+				if hook := formatAllocationHooks(participantShape.Participant.IF_to_allocations); hook != "" {
+					content += "\n" + hook
+				}
 			}
 
 			if rect.Width > 0 {
@@ -1254,8 +1256,10 @@ func (stager *Stager) drawFlowDataShapes(
 		if diagramProcess.GetIsShowPrefix() && data.GetComputedPrefix() != "" {
 			content = data.GetComputedPrefix() + " " + content
 		}
-		if hook := formatDataCorrespondenceHooks(data.IF_to_data_correspondences); hook != "" {
-			content += "\n" + hook
+		if diagramProcess.GetIsShowPivotCorrespondences() {
+			if hook := formatDataCorrespondenceHooks(data.IF_to_data_correspondences); hook != "" {
+				content += "\n" + hook
+			}
 		}
 
 		availableWidth := width - (leftMargin + rightMargin)
@@ -1773,8 +1777,10 @@ func (stager *Stager) drawAllocatedProcessesAndResourcesForOwner(
 		}
 
 		content := resource.Name
-		if hook := formatAllocationHooks(resource.IF_to_allocations); hook != "" {
-			content += " [" + hook + "]"
+		if diagramProcess.GetIsShowPivotCorrespondences() {
+			if hook := formatAllocationHooks(resource.IF_to_allocations); hook != "" {
+				content += " [" + hook + "]"
+			}
 		}
 		if availableTextWidth > 0 && root != nil && root.NbPixPerCharacter > 0 {
 			content = strutils.WrapStringPreservingNewlinesScaled(content, availableTextWidth, float64(root.NbPixPerCharacter), 15.0, 16.0)

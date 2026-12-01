@@ -374,6 +374,8 @@ type DiagramProcess_WOP struct {
 
 	IsShowPrefix bool
 
+	IsShowPivotCorrespondences bool
+
 	DefaultBoxWidth float64
 
 	DefaultBoxHeigth float64
@@ -402,6 +404,7 @@ func (from *DiagramProcess) GongCopyBasicFields(to *DiagramProcess) {
 	to.IsChecked = from.IsChecked
 	to.IsEditable_ = from.IsEditable_
 	to.IsShowPrefix = from.IsShowPrefix
+	to.IsShowPivotCorrespondences = from.IsShowPivotCorrespondences
 	to.DefaultBoxWidth = from.DefaultBoxWidth
 	to.DefaultBoxHeigth = from.DefaultBoxHeigth
 	to.Width = from.Width

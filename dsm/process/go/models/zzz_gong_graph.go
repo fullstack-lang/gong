@@ -3297,6 +3297,9 @@ func (diagramprocess *DiagramProcess) GongDiff(stage *Stage, diagramprocessOther
 	if diagramprocess.IsShowPrefix != diagramprocessOther.IsShowPrefix {
 		diffs = append(diffs, diagramprocess.GongMarshallField(stage, "IsShowPrefix"))
 	}
+	if diagramprocess.IsShowPivotCorrespondences != diagramprocessOther.IsShowPivotCorrespondences {
+		diffs = append(diffs, diagramprocess.GongMarshallField(stage, "IsShowPivotCorrespondences"))
+	}
 	if diagramprocess.DefaultBoxWidth != diagramprocessOther.DefaultBoxWidth {
 		diffs = append(diffs, diagramprocess.GongMarshallField(stage, "DefaultBoxWidth"))
 	}

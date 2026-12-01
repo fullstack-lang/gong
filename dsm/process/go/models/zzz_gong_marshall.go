@@ -878,6 +878,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", diagramprocessIdent, diagramprocess.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable_ = %t", diagramprocessIdent, diagramprocess.IsEditable_))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPrefix = %t", diagramprocessIdent, diagramprocess.IsShowPrefix))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPivotCorrespondences = %t", diagramprocessIdent, diagramprocess.IsShowPivotCorrespondences))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxWidth = %f", diagramprocessIdent, diagramprocess.DefaultBoxWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxHeigth = %f", diagramprocessIdent, diagramprocess.DefaultBoxHeigth))
 			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", diagramprocessIdent, diagramprocess.Width))
@@ -3093,6 +3094,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", diagramprocessIdent, diagramprocess.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable_ = %t", diagramprocessIdent, diagramprocess.IsEditable_))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPrefix = %t", diagramprocessIdent, diagramprocess.IsShowPrefix))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPivotCorrespondences = %t", diagramprocessIdent, diagramprocess.IsShowPivotCorrespondences))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxWidth = %f", diagramprocessIdent, diagramprocess.DefaultBoxWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxHeigth = %f", diagramprocessIdent, diagramprocess.DefaultBoxHeigth))
 			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", diagramprocessIdent, diagramprocess.Width))
@@ -5243,6 +5245,8 @@ func (diagramprocess *DiagramProcess) GongMarshallField(stage *Stage, fieldName 
 		res = __gong__marshallBool(ident, "IsEditable_", diagramprocess.IsEditable_)
 	case "IsShowPrefix":
 		res = __gong__marshallBool(ident, "IsShowPrefix", diagramprocess.IsShowPrefix)
+	case "IsShowPivotCorrespondences":
+		res = __gong__marshallBool(ident, "IsShowPivotCorrespondences", diagramprocess.IsShowPivotCorrespondences)
 	case "DefaultBoxWidth":
 		res = __gong__marshallFloat(ident, "DefaultBoxWidth", diagramprocess.DefaultBoxWidth)
 	case "DefaultBoxHeigth":
@@ -6537,6 +6541,7 @@ func (diagramprocess *DiagramProcess) GongMarshallAllFields(stage *Stage) (initR
 		initializerStatements.WriteString(diagramprocess.GongMarshallField(stage, "IsChecked"))
 		initializerStatements.WriteString(diagramprocess.GongMarshallField(stage, "IsEditable_"))
 		initializerStatements.WriteString(diagramprocess.GongMarshallField(stage, "IsShowPrefix"))
+		initializerStatements.WriteString(diagramprocess.GongMarshallField(stage, "IsShowPivotCorrespondences"))
 		initializerStatements.WriteString(diagramprocess.GongMarshallField(stage, "DefaultBoxWidth"))
 		initializerStatements.WriteString(diagramprocess.GongMarshallField(stage, "DefaultBoxHeigth"))
 		initializerStatements.WriteString(diagramprocess.GongMarshallField(stage, "Width"))

@@ -91,6 +91,29 @@ func (stager *Stager) treeDiagramStructure(
 		diagramNode.Buttons = append(diagramNode.Buttons, showPrefixButton)
 	}
 
+	// pivot correspondences button
+	{
+		showCorrespondencesButton := &tree.Button{
+			Name:            "Diagram Pivot Correspondences",
+			Icon:            string(buttons.BUTTON_compare_arrows),
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+
+			OnClick: func() {
+				diagramStructure.IsShowPivotCorrespondences = !diagramStructure.IsShowPivotCorrespondences
+				stager.stage.Commit()
+			},
+		}
+		if !diagramStructure.IsShowPivotCorrespondences {
+			showCorrespondencesButton.Icon = string(buttons.BUTTON_compare_arrows)
+			showCorrespondencesButton.ToolTipText = "Show Pivot Correspondences"
+		} else {
+			showCorrespondencesButton.Icon = string(buttons.BUTTON_sync_disabled)
+			showCorrespondencesButton.ToolTipText = "Hide Pivot Correspondences"
+		}
+		diagramNode.Buttons = append(diagramNode.Buttons, showCorrespondencesButton)
+	}
+
 	// Parts
 	{
 		partsNode := &tree.Node{

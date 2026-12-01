@@ -37,8 +37,12 @@ func (stager *Stager) treeParticipants(
 
 	// find the shape (if any)
 	shape, ok := diagramProcess.map_Participant_ParticipantShape[participant]
+	var allocHook string
+	if diagramProcess.GetIsShowPivotCorrespondences() {
+		allocHook = formatAllocationHooks(participant.IF_to_allocations)
+	}
 	node := &tree.Node{
-		Name:                    withReverseIFTreeBadge(participant.Name, participant.isInRenameMode, formatAllocationHooks(participant.IF_to_allocations)),
+		Name:                    withReverseIFTreeBadge(participant.Name, participant.isInRenameMode, allocHook),
 		IsExpanded:              slices.Contains(diagramProcess.ParticipantWhoseNodeIsExpanded, participant),
 		IsNodeClickable:         true,
 		IsInEditMode:            participant.isInRenameMode,

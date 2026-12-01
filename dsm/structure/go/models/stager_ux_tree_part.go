@@ -97,7 +97,11 @@ func (stager *Stager) treePartsWithEnclosing(
 		}]
 	}
 
-	nodeName := withReverseIFTreeBadge(partDisplayLabel(part), part.isInRenameMode, formatAllocationHooks(part.IF_to_allocations))
+	var allocHook string
+	if diagramStructure.GetIsShowPivotCorrespondences() {
+		allocHook = formatAllocationHooks(part.IF_to_allocations)
+	}
+	nodeName := withReverseIFTreeBadge(partDisplayLabel(part), part.isInRenameMode, allocHook)
 	if part.isInRenameMode {
 		nodeName = part.Name
 	}

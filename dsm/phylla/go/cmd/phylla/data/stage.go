@@ -873,7 +873,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000000_.CurrentView = models.VIEW_TUBE_VASE_3D
 	__models__PlantAbstract__00000000_.ComputedPrefix = ``
 	__models__PlantAbstract__00000000_.IsExpanded = false
-	__models__PlantAbstract__00000000_.IsSelected = true
+	__models__PlantAbstract__00000000_.IsSelected = false
 	__models__PlantAbstract__00000000_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000000_.IsPlant3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000000_.IsVase2DDiagramsNodeExpanded = false
@@ -938,7 +938,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000003_.PlantType = models.ClockLegacy
 	__models__PlantAbstract__00000003_.CurrentView = models.VIEW_CLOCK_LEGACY_3D
 	__models__PlantAbstract__00000003_.ComputedPrefix = ``
-	__models__PlantAbstract__00000003_.IsExpanded = true
+	__models__PlantAbstract__00000003_.IsExpanded = false
 	__models__PlantAbstract__00000003_.IsSelected = false
 	__models__PlantAbstract__00000003_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000003_.IsPlant3DDiagramsNodeExpanded = true
@@ -976,7 +976,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000005_.Name = `Flower Pot`
 	__models__PlantAbstract__00000005_.N = 2
 	__models__PlantAbstract__00000005_.M = 3
-	__models__PlantAbstract__00000005_.StackHeight = 2
+	__models__PlantAbstract__00000005_.StackHeight = 5
 	__models__PlantAbstract__00000005_.RhombusInsideAngle = 130.000000
 	__models__PlantAbstract__00000005_.RhombusSideLength = 120.000000
 	__models__PlantAbstract__00000005_.PlantType = models.VaseTrapeze
@@ -1004,7 +1004,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000006_.PlantType = models.Clock
 	__models__PlantAbstract__00000006_.CurrentView = models.VIEW_CLOCK_3D
 	__models__PlantAbstract__00000006_.ComputedPrefix = ``
-	__models__PlantAbstract__00000006_.IsExpanded = true
+	__models__PlantAbstract__00000006_.IsExpanded = false
 	__models__PlantAbstract__00000006_.IsSelected = false
 	__models__PlantAbstract__00000006_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000006_.IsPlant3DDiagramsNodeExpanded = false
@@ -1049,7 +1049,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000008_.CurrentView = models.VIEW_TABLE_3D
 	__models__PlantAbstract__00000008_.ComputedPrefix = ``
 	__models__PlantAbstract__00000008_.IsExpanded = true
-	__models__PlantAbstract__00000008_.IsSelected = false
+	__models__PlantAbstract__00000008_.IsSelected = true
 	__models__PlantAbstract__00000008_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsVase2DDiagramsNodeExpanded = false
@@ -1084,9 +1084,9 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsTable3DDiagramsNodeExpanded = false
 	__models__Rendered3DShape__00000000_.Name = `Plant 1-Rendered3DShape`
-	__models__Rendered3DShape__00000000_.ViewX = 288.848555
-	__models__Rendered3DShape__00000000_.ViewY = 283.476934
-	__models__Rendered3DShape__00000000_.ViewZ = -627.054179
+	__models__Rendered3DShape__00000000_.ViewX = 248.507451
+	__models__Rendered3DShape__00000000_.ViewY = 384.791369
+	__models__Rendered3DShape__00000000_.ViewZ = -614.554805
 	__models__Rendered3DShape__00000000_.TargetX = 25.532727
 	__models__Rendered3DShape__00000000_.TargetY = 162.871810
 	__models__Rendered3DShape__00000000_.TargetZ = -17.366388
@@ -1156,9 +1156,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000009_.TargetZ = 0.000000
 	__models__Rendered3DShape__00000009_.Fov = 50.000000
 	__models__Rendered3DShape__00000010_.Name = `Flower Pot-TubeVase3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000010_.ViewX = 62.622676
-	__models__Rendered3DShape__00000010_.ViewY = 1622.093314
-	__models__Rendered3DShape__00000010_.ViewZ = 728.532823
+	__models__Rendered3DShape__00000010_.ViewX = 920.319443
+	__models__Rendered3DShape__00000010_.ViewY = 2229.926443
+	__models__Rendered3DShape__00000010_.ViewZ = 1082.476897
 	__models__Rendered3DShape__00000010_.TargetX = 13.533419
 	__models__Rendered3DShape__00000010_.TargetY = 1450.323562
 	__models__Rendered3DShape__00000010_.TargetZ = 59.275481
@@ -1172,9 +1172,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000011_.TargetZ = 0.000000
 	__models__Rendered3DShape__00000011_.Fov = 45.000000
 	__models__Rendered3DShape__00000012_.Name = `Mirror-Mirror3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000012_.ViewX = 85.567599
-	__models__Rendered3DShape__00000012_.ViewY = 855.951326
-	__models__Rendered3DShape__00000012_.ViewZ = 1981.529384
+	__models__Rendered3DShape__00000012_.ViewX = 94.811744
+	__models__Rendered3DShape__00000012_.ViewY = 873.050369
+	__models__Rendered3DShape__00000012_.ViewZ = 2195.600425
 	__models__Rendered3DShape__00000012_.TargetX = 0.000000
 	__models__Rendered3DShape__00000012_.TargetY = 697.675567
 	__models__Rendered3DShape__00000012_.TargetZ = 0.000000
@@ -1220,9 +1220,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000017_.TargetZ = 0.000000
 	__models__Rendered3DShape__00000017_.Fov = 50.000000
 	__models__Rendered3DShape__00000018_.Name = `Vase Trapeze-TubeVase3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000018_.ViewX = -1018.627188
-	__models__Rendered3DShape__00000018_.ViewY = 1788.734601
-	__models__Rendered3DShape__00000018_.ViewZ = 2061.430646
+	__models__Rendered3DShape__00000018_.ViewX = -1237.419745
+	__models__Rendered3DShape__00000018_.ViewY = 2100.874667
+	__models__Rendered3DShape__00000018_.ViewZ = 1792.357162
 	__models__Rendered3DShape__00000018_.TargetX = -26.534718
 	__models__Rendered3DShape__00000018_.TargetY = 1050.000000
 	__models__Rendered3DShape__00000018_.TargetZ = -6.785737
@@ -1288,7 +1288,7 @@ func _(stage *models.Stage) {
 	__models__Table3DDiagram__00000000_.IsHiddenTableExtensions3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTableLegs3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Table3DDiagram__00000000_.IsChecked = false
+	__models__Table3DDiagram__00000000_.IsChecked = true
 	__models__Table3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Table3DDiagram__00000000_.IsExpanded = true
 	__models__TopCurvePlane1Shape__00000000_.Name = `Plant 1-TubeVase3DDiagram-TopCurvePlane1Shape`
@@ -1329,7 +1329,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000000_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000000_.CutoffAxis = models.CutoffAxisX
 	__models__TubeVase3DDiagram__00000000_.CutoffOffset = 0.000000
-	__models__TubeVase3DDiagram__00000000_.IsChecked = true
+	__models__TubeVase3DDiagram__00000000_.IsChecked = false
 	__models__TubeVase3DDiagram__00000000_.ComputedPrefix = ``
 	__models__TubeVase3DDiagram__00000000_.IsExpanded = true
 	__models__TubeVase3DDiagram__00000001_.Name = `Flower Pot-TubeVase3DDiagram`

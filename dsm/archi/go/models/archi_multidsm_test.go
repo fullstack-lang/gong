@@ -122,13 +122,52 @@ func TestPilotComposedDSM_ProcessStructure_FullLifecycle(t *testing.T) {
 		t.Fatalf("unexpected pDataPlot.IF_to_data_correspondences: %+v", pDataPlot.IF_to_data_correspondences)
 	}
 
-	// Verify Composed SVG & Tree views render cross-DSM badges and correspondence links
+	// Verify Composed SVG & Tree views:
+	// - Library trees display ⇄ cross-DSM badges in composed mode
+	// - Embedded Structure & Process SVG diagrams hide ⇄ badges by default (IsShowPivotCorrespondences == false)
+	// - Toggling IsShowPivotCorrespondences shows and hides ⇄ badges on diagrams
+	if !treeContainsText(stager.GetStructureStager().GetTreeStage(), "⇄") {
+		t.Fatal("expected embedded Structure Tree to display ⇄ cross-DSM badges in composed mode")
+	}
+	if !treeContainsText(stager.GetProcessStager().GetTreeStage(), "⇄") {
+		t.Fatal("expected embedded Process Tree to display ⇄ cross-DSM badges in composed mode")
+	}
+	if svgContainsText(stager.GetStructureStager().GetSvgStage(), "⇄") {
+		t.Fatal("expected embedded Structure SVG diagram to hide ⇄ cross-DSM badges by default")
+	}
+	if svgContainsText(stager.GetProcessStager().GetSvgStage(), "⇄") {
+		t.Fatal("expected embedded Process SVG diagram to hide ⇄ cross-DSM badges by default")
+	}
+
+	sDiag := sStage.GetInstancesMapByName[*structure.DiagramStructure]()["ATCC Context & Architecture"]
+	pDiag := pStage.GetInstancesMapByName[*process.DiagramProcess]()["En-Route Control Process"]
+	if sDiag == nil || pDiag == nil {
+		t.Fatal("expected sample DiagramStructure and DiagramProcess")
+	}
+	sDiag.SetIsShowPivotCorrespondences(true)
+	sStage.Commit()
+	pDiag.SetIsShowPivotCorrespondences(true)
+	pStage.Commit()
+
 	if !svgContainsText(stager.GetStructureStager().GetSvgStage(), "⇄") {
-		t.Fatal("expected embedded Structure SVG diagram to display ⇄ cross-DSM badges in composed mode")
+		t.Fatal("expected embedded Structure SVG diagram to display ⇄ cross-DSM badges when IsShowPivotCorrespondences is true")
 	}
 	if !svgContainsText(stager.GetProcessStager().GetSvgStage(), "⇄") {
-		t.Fatal("expected embedded Process SVG diagram to display ⇄ cross-DSM badges in composed mode")
+		t.Fatal("expected embedded Process SVG diagram to display ⇄ cross-DSM badges when IsShowPivotCorrespondences is true")
 	}
+
+	sDiag.SetIsShowPivotCorrespondences(false)
+	sStage.Commit()
+	pDiag.SetIsShowPivotCorrespondences(false)
+	pStage.Commit()
+
+	if svgContainsText(stager.GetStructureStager().GetSvgStage(), "⇄") {
+		t.Fatal("expected embedded Structure SVG diagram to hide ⇄ cross-DSM badges after toggling off")
+	}
+	if svgContainsText(stager.GetProcessStager().GetSvgStage(), "⇄") {
+		t.Fatal("expected embedded Process SVG diagram to hide ⇄ cross-DSM badges after toggling off")
+	}
+
 	if len(*stager.GetSvgStage().GetInstancesSet[*svg.Link]()) == 0 {
 		t.Fatal("expected Correspondence SVG diagram to render orthogonal correspondence links")
 	}

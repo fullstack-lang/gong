@@ -599,6 +599,8 @@ func saveStageSet_DiagramStructure_StructureStage(
 			FormDivBasicFieldToField(&inst.IsEditable_, formDiv)
 		case "IsShowPrefix":
 			FormDivBasicFieldToField(&inst.IsShowPrefix, formDiv)
+		case "IsShowPivotCorrespondences":
+			FormDivBasicFieldToField(&inst.IsShowPivotCorrespondences, formDiv)
 		case "DefaultBoxWidth":
 			FormDivBasicFieldToField(&inst.DefaultBoxWidth, formDiv)
 		case "DefaultBoxHeigth":
@@ -1895,6 +1897,8 @@ func saveStageSet_DiagramProcess_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsEditable_, formDiv)
 		case "IsShowPrefix":
 			FormDivBasicFieldToField(&inst.IsShowPrefix, formDiv)
+		case "IsShowPivotCorrespondences":
+			FormDivBasicFieldToField(&inst.IsShowPivotCorrespondences, formDiv)
 		case "DefaultBoxWidth":
 			FormDivBasicFieldToField(&inst.DefaultBoxWidth, formDiv)
 		case "DefaultBoxHeigth":

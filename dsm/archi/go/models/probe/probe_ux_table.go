@@ -4652,6 +4652,11 @@ func updateStageSetTable_DiagramStructure_StructureStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsShowPivotCorrespondences"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "DefaultBoxWidth"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -4937,6 +4942,12 @@ func updateStageSetTable_DiagramStructure_StructureStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsShowPrefix"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsShowPrefix}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsShowPivotCorrespondences"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsShowPivotCorrespondences}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -15193,6 +15204,11 @@ func updateStageSetTable_DiagramProcess_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsShowPivotCorrespondences"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "DefaultBoxWidth"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -15483,6 +15499,12 @@ func updateStageSetTable_DiagramProcess_ProcessStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsShowPrefix"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsShowPrefix}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsShowPivotCorrespondences"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsShowPivotCorrespondences}
 			row.Cells = append(row.Cells, cell)
 		}
 

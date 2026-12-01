@@ -2713,6 +2713,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsEditable_ = GongExtractBool(rhs)
 					case "IsShowPrefix":
 						inst.IsShowPrefix = GongExtractBool(rhs)
+					case "IsShowPivotCorrespondences":
+						inst.IsShowPivotCorrespondences = GongExtractBool(rhs)
 					case "DefaultBoxWidth":
 						inst.DefaultBoxWidth = GongExtractFloat(rhs)
 					case "DefaultBoxHeigth":
@@ -3581,6 +3583,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsEditable_ = GongExtractBool(rhs)
 					case "IsShowPrefix":
 						inst.IsShowPrefix = GongExtractBool(rhs)
+					case "IsShowPivotCorrespondences":
+						inst.IsShowPivotCorrespondences = GongExtractBool(rhs)
 					case "DefaultBoxWidth":
 						inst.DefaultBoxWidth = GongExtractFloat(rhs)
 					case "DefaultBoxHeigth":
