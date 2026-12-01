@@ -67,6 +67,7 @@ func TestGenerateGalleryMuseumBlenderPyFromStage(t *testing.T) {
 		"Phylla_Clock_Hours_Alabaster",
 		"Phylla_Clock_Minutes_Platinum",
 		"06_Phylla_Tube_Vase_Suspension",
+		"Phylla_Suspension_Walnut_RingMat_",
 		"build_tube_vase_suspension_in_gallery",
 		"build_gallery_sofa",
 		"build_museum_gallery_architecture",

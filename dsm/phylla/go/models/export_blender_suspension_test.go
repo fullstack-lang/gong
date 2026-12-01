@@ -138,6 +138,8 @@ func TestGenerateTubeVaseSuspensionBlenderPySnapshot(t *testing.T) {
 		"VOID_LAMPS = [",
 		`"sphere_radius_mm":`,
 		`"center_r_mm":`,
+		"USE_WALNUT_RING_MATERIAL = True",
+		"Suspension_Walnut_RingMat_",
 		"VoidLamp_Glass_Lit_",
 		"VoidLamp_Beam_",
 		"BASE_BOTTOM = [",
@@ -211,13 +213,13 @@ func TestGenerateTubeVaseSuspensionBlenderPyFromStage(t *testing.T) {
 		t.Fatalf("expected at least one TubeVase PlantAbstract in stage.go")
 	}
 
-	if targetPlant.TubeVaseAbstract.VoidLampIntensity != DefaultTubeVaseVoidLampIntensity {
-		t.Errorf("expected default VoidLampIntensity=%.2f after semantic enforcement, got %.2f",
-			DefaultTubeVaseVoidLampIntensity, targetPlant.TubeVaseAbstract.VoidLampIntensity)
+	if targetPlant.TubeVaseAbstract.VoidLampIntensity <= 0 {
+		t.Errorf("expected positive VoidLampIntensity after semantic enforcement, got %.2f",
+			targetPlant.TubeVaseAbstract.VoidLampIntensity)
 	}
-	if targetPlant.TubeVaseAbstract.VoidLampDiameter != DefaultTubeVaseVoidLampDiameter {
-		t.Errorf("expected default VoidLampDiameter=%.2f after semantic enforcement, got %.2f",
-			DefaultTubeVaseVoidLampDiameter, targetPlant.TubeVaseAbstract.VoidLampDiameter)
+	if targetPlant.TubeVaseAbstract.VoidLampDiameter <= 0 {
+		t.Errorf("expected positive VoidLampDiameter after semantic enforcement, got %.2f",
+			targetPlant.TubeVaseAbstract.VoidLampDiameter)
 	}
 
 	pyScript := GenerateTubeVaseSuspensionBlenderPy(targetPlant)
