@@ -3,7 +3,6 @@ package models
 import (
 	"fmt"
 	"log"
-	"math"
 	"slices"
 
 	buttons "github.com/fullstack-lang/gong/lib/tree/go/buttons"
@@ -50,7 +49,7 @@ func (stager *Stager) treePartWithinLibrary(
 	}
 	partNode.Menu.Buttons = append(partNode.Menu.Buttons, deleteButton)
 
-	partNode.OnNameChange = stager.onNameChange(part)
+	partNode.OnNameChange = stager.onPartNameChange(part)
 	partNode.OnIsExpandedChange = onIsExpandedChangeSlice(stager, part, &library.PartsWhoseNodeIsExpanded)
 	partNode.OnClick = onNodeClicked(stager, part)
 }
@@ -174,7 +173,7 @@ func (stager *Stager) treePartsWithEnclosing(
 		node.Buttons = append(node.Buttons, visibilityButton)
 	}
 
-	node.OnNameChange = stager.onNameChange(part)
+	node.OnNameChange = stager.onPartNameChange(part)
 	node.OnIsExpandedChange = onIsExpandedChangeSlice(stager, part, partsWhoseNodeIsExpanded)
 	node.OnIsCheckedChanged = func(isChecked bool) {
 		if isEnclosingMissing {
@@ -184,56 +183,7 @@ func (stager *Stager) treePartsWithEnclosing(
 			if partShape != nil {
 				log.Panic("adding a shape to an already product shape")
 			}
-			partShape = newShapeToDiagram(part, diagramStructure, &diagramStructure.Part_Shapes, stager, node.ClientOnY)
-			partShape.ParentPartShape = parentPartShape
-			partShape.SetName(partShapeNameInDiagram(diagramStructure, part, parentPartShape))
-
-			if parentPartShape != nil {
-				depth := partShapeDepth(partShape)
-				if depth < 1 {
-					depth = 1
-				}
-				defaultW := diagramStructure.GetDefaultBoxWidth()
-				if defaultW <= 0 {
-					defaultW = 250.0
-				}
-				defaultH := diagramStructure.GetDefaultBoxHeigth()
-				if defaultH <= 0 {
-					defaultH = 70.0
-				}
-
-				const pad = 20.0
-				const headerHeight = 40.0
-				const gap = 15.0
-
-				siblingCount := 0
-				for _, ps := range diagramStructure.Part_Shapes {
-					if ps != nil && ps != partShape && ps.ParentPartShape == parentPartShape {
-						siblingCount++
-					}
-				}
-
-				childW := math.Max(120.0, defaultW-float64(depth)*40.0)
-				childH := defaultH
-				partShape.X = parentPartShape.X + pad
-				partShape.Y = parentPartShape.Y + headerHeight + float64(siblingCount)*(childH+gap)
-				partShape.Width = childW
-				partShape.Height = childH
-
-				// Expand ancestor PartShapes as needed so nested shape fits cleanly below their top header
-				childCur := partShape
-				for _, anc := range partShapeAncestors(partShape) {
-					reqW := (childCur.X - anc.X) + childCur.Width + pad
-					reqH := (childCur.Y - anc.Y) + childCur.Height + pad
-					if anc.Width < reqW {
-						anc.Width = reqW
-					}
-					if anc.Height < reqH {
-						anc.Height = reqH
-					}
-					childCur = anc
-				}
-			}
+			partShape = createPartShapeInDiagram(stager, diagramStructure, part, parentPartShape, node.ClientOnY)
 
 			stage.Commit()
 			return
@@ -413,6 +363,15 @@ func (stager *Stager) treePartsWithEnclosing(
 			parentNodeExpansionBooleanValue:    typePartsExpandedBool,
 			parentElement:                      typeSystem,
 		})
+		stager.attachTypedPartPickerToPartsNode(
+			diagramStructure,
+			typeSystem,
+			part,
+			partShape,
+			true,
+			typePartsExpandedBool,
+			typePartsNode,
+		)
 
 		// Internal Data Flows of part.Type
 		typeDataFlowsNode := &tree.Node{

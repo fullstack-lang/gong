@@ -4444,8 +4444,10 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", diagramarchiIdent, diagramarchi.Height))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxWidth = %f", diagramarchiIdent, diagramarchi.DefaultBoxWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxHeigth = %f", diagramarchiIdent, diagramarchi.DefaultBoxHeigth))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsProcessElementsNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsProcessElementsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsResourceAllocationsNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsResourceAllocationsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDataCorrespondencesNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsDataCorrespondencesNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsStructureElementsNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsStructureElementsNodeExpanded))
 			for _, elem := range diagramarchi.ResourceAllocations {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -4486,6 +4488,66 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DataCorrespondence_Shapes = append(%s.DataCorrespondence_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
 			}
+			for _, elem := range diagramarchi.ProcessParticipant_Shapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ProcessParticipant_Shapes = append(%s.ProcessParticipant_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.ProcessResource_Shapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ProcessResource_Shapes = append(%s.ProcessResource_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.ProcessData_Shapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ProcessData_Shapes = append(%s.ProcessData_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.StructureSystem_Shapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.StructureSystem_Shapes = append(%s.StructureSystem_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.StructurePart_Shapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.StructurePart_Shapes = append(%s.StructurePart_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.StructureData_Shapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.StructureData_Shapes = append(%s.StructureData_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -4515,6 +4577,8 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsResourceAllocationsNodeExpanded = %t", libraryIdent, library.IsResourceAllocationsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDataCorrespondencesNodeExpanded = %t", libraryIdent, library.IsDataCorrespondencesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramsNodeExpanded = %t", libraryIdent, library.IsDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsStructureToProcessNodeExpanded = %t", libraryIdent, library.IsStructureToProcessNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsProcessToStructureNodeExpanded = %t", libraryIdent, library.IsProcessToStructureNodeExpanded))
 			for _, elem := range library.SubLibraries {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -4594,6 +4658,144 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DiagramsWhoseNodeIsExpanded = append(%s.DiagramsWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, processdatashape := range __gong__sortStageSetInstances(stage.ProcessDataShapes, stage.ProcessDataShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			processdatashapeIdent := processdatashape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.ProcessDataShape{Name: %s}).Stage(stage)", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", processdatashapeIdent, processdatashape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", processdatashapeIdent, processdatashape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", processdatashapeIdent, processdatashape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", processdatashapeIdent, processdatashape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", processdatashapeIdent, processdatashape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", processdatashapeIdent, processdatashape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", processdatashapeIdent, processdatashape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", processdatashapeIdent, processdatashape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", processdatashapeIdent, processdatashape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", processdatashapeIdent, processdatashape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", processdatashapeIdent, processdatashape.IsLayoutDirectionDifferent))
+			if processdatashape.Data != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(processdatashape.Data.GongGetIdentifier(stage.ProcessStage), "__models__", "__process__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Data = %s", processdatashapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, processparticipantshape := range __gong__sortStageSetInstances(stage.ProcessParticipantShapes, stage.ProcessParticipantShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			processparticipantshapeIdent := processparticipantshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.ProcessParticipantShape{Name: %s}).Stage(stage)", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", processparticipantshapeIdent, processparticipantshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", processparticipantshapeIdent, processparticipantshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", processparticipantshapeIdent, processparticipantshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", processparticipantshapeIdent, processparticipantshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", processparticipantshapeIdent, processparticipantshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", processparticipantshapeIdent, processparticipantshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", processparticipantshapeIdent, processparticipantshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", processparticipantshapeIdent, processparticipantshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", processparticipantshapeIdent, processparticipantshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", processparticipantshapeIdent, processparticipantshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", processparticipantshapeIdent, processparticipantshape.IsLayoutDirectionDifferent))
+			if processparticipantshape.Participant != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(processparticipantshape.Participant.GongGetIdentifier(stage.ProcessStage), "__models__", "__process__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Participant = %s", processparticipantshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, processresourceshape := range __gong__sortStageSetInstances(stage.ProcessResourceShapes, stage.ProcessResourceShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			processresourceshapeIdent := processresourceshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.ProcessResourceShape{Name: %s}).Stage(stage)", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", processresourceshapeIdent, processresourceshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", processresourceshapeIdent, processresourceshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", processresourceshapeIdent, processresourceshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", processresourceshapeIdent, processresourceshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", processresourceshapeIdent, processresourceshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", processresourceshapeIdent, processresourceshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", processresourceshapeIdent, processresourceshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", processresourceshapeIdent, processresourceshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", processresourceshapeIdent, processresourceshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", processresourceshapeIdent, processresourceshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", processresourceshapeIdent, processresourceshape.IsLayoutDirectionDifferent))
+			if processresourceshape.Resource != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(processresourceshape.Resource.GongGetIdentifier(stage.ProcessStage), "__models__", "__process__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Resource = %s", processresourceshapeIdent, targetIdent))
 			}
 		}
 	}
@@ -4711,6 +4913,144 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := resourceallocationshape.ResourceAllocation.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourceAllocation = %s", resourceallocationshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, structuredatashape := range __gong__sortStageSetInstances(stage.StructureDataShapes, stage.StructureDataShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			structuredatashapeIdent := structuredatashape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.StructureDataShape{Name: %s}).Stage(stage)", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", structuredatashapeIdent, structuredatashape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", structuredatashapeIdent, structuredatashape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", structuredatashapeIdent, structuredatashape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", structuredatashapeIdent, structuredatashape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", structuredatashapeIdent, structuredatashape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", structuredatashapeIdent, structuredatashape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", structuredatashapeIdent, structuredatashape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", structuredatashapeIdent, structuredatashape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", structuredatashapeIdent, structuredatashape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", structuredatashapeIdent, structuredatashape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", structuredatashapeIdent, structuredatashape.IsLayoutDirectionDifferent))
+			if structuredatashape.Data != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(structuredatashape.Data.GongGetIdentifier(stage.StructureStage), "__models__", "__structure__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Data = %s", structuredatashapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, structurepartshape := range __gong__sortStageSetInstances(stage.StructurePartShapes, stage.StructurePartShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			structurepartshapeIdent := structurepartshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.StructurePartShape{Name: %s}).Stage(stage)", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", structurepartshapeIdent, structurepartshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", structurepartshapeIdent, structurepartshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", structurepartshapeIdent, structurepartshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", structurepartshapeIdent, structurepartshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", structurepartshapeIdent, structurepartshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", structurepartshapeIdent, structurepartshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", structurepartshapeIdent, structurepartshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", structurepartshapeIdent, structurepartshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", structurepartshapeIdent, structurepartshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", structurepartshapeIdent, structurepartshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", structurepartshapeIdent, structurepartshape.IsLayoutDirectionDifferent))
+			if structurepartshape.Part != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(structurepartshape.Part.GongGetIdentifier(stage.StructureStage), "__models__", "__structure__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Part = %s", structurepartshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, structuresystemshape := range __gong__sortStageSetInstances(stage.StructureSystemShapes, stage.StructureSystemShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			structuresystemshapeIdent := structuresystemshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.StructureSystemShape{Name: %s}).Stage(stage)", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", structuresystemshapeIdent, structuresystemshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", structuresystemshapeIdent, structuresystemshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", structuresystemshapeIdent, structuresystemshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", structuresystemshapeIdent, structuresystemshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", structuresystemshapeIdent, structuresystemshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", structuresystemshapeIdent, structuresystemshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", structuresystemshapeIdent, structuresystemshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", structuresystemshapeIdent, structuresystemshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", structuresystemshapeIdent, structuresystemshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", structuresystemshapeIdent, structuresystemshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", structuresystemshapeIdent, structuresystemshape.IsLayoutDirectionDifferent))
+			if structuresystemshape.System != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := strings.Replace(structuresystemshape.System.GongGetIdentifier(stage.StructureStage), "__models__", "__structure__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.System = %s", structuresystemshapeIdent, targetIdent))
 			}
 		}
 	}
@@ -5152,7 +5492,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DataCorrespondence", datacorrespondence.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.DataCorrespondence{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.DataCorrespondence{Name: %s}", expIdent, __gong__toRawStringLiteral(datacorrespondence.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datacorrespondenceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.DataCorrespondence{Name: %s}).Stage(stage)", datacorrespondenceIdent, __gong__toRawStringLiteral(datacorrespondence.Name)))
@@ -5208,7 +5548,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DataCorrespondenceShape", datacorrespondenceshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.DataCorrespondenceShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.DataCorrespondenceShape{Name: %s}", expIdent, __gong__toRawStringLiteral(datacorrespondenceshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datacorrespondenceshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.DataCorrespondenceShape{Name: %s}).Stage(stage)", datacorrespondenceshapeIdent, __gong__toRawStringLiteral(datacorrespondenceshape.Name)))
@@ -5256,7 +5596,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DiagramArchi", diagramarchi.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.DiagramArchi{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.DiagramArchi{Name: %s}", expIdent, __gong__toRawStringLiteral(diagramarchi.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", diagramarchiIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.DiagramArchi{Name: %s}).Stage(stage)", diagramarchiIdent, __gong__toRawStringLiteral(diagramarchi.Name)))
@@ -5273,8 +5613,10 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", diagramarchiIdent, diagramarchi.Height))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxWidth = %f", diagramarchiIdent, diagramarchi.DefaultBoxWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxHeigth = %f", diagramarchiIdent, diagramarchi.DefaultBoxHeigth))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsProcessElementsNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsProcessElementsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsResourceAllocationsNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsResourceAllocationsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDataCorrespondencesNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsDataCorrespondencesNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsStructureElementsNodeExpanded = %t", diagramarchiIdent, diagramarchi.IsStructureElementsNodeExpanded))
 			for _, elem := range diagramarchi.ResourceAllocations {
 				if elem == nil {
 					continue
@@ -5331,6 +5673,90 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DataCorrespondence_Shapes = append(%s.DataCorrespondence_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
 			}
+			for _, elem := range diagramarchi.ProcessParticipant_Shapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ProcessParticipant_Shapes = append(%s.ProcessParticipant_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.ProcessResource_Shapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ProcessResource_Shapes = append(%s.ProcessResource_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.ProcessData_Shapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ProcessData_Shapes = append(%s.ProcessData_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.StructureSystem_Shapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.StructureSystem_Shapes = append(%s.StructureSystem_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.StructurePart_Shapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.StructurePart_Shapes = append(%s.StructurePart_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
+			for _, elem := range diagramarchi.StructureData_Shapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.StructureData_Shapes = append(%s.StructureData_Shapes, %s)", diagramarchiIdent, diagramarchiIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -5345,7 +5771,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Library", library.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.Library{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.Library{Name: %s}", expIdent, __gong__toRawStringLiteral(library.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
@@ -5361,6 +5787,8 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsResourceAllocationsNodeExpanded = %t", libraryIdent, library.IsResourceAllocationsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDataCorrespondencesNodeExpanded = %t", libraryIdent, library.IsDataCorrespondencesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramsNodeExpanded = %t", libraryIdent, library.IsDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsStructureToProcessNodeExpanded = %t", libraryIdent, library.IsStructureToProcessNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsProcessToStructureNodeExpanded = %t", libraryIdent, library.IsProcessToStructureNodeExpanded))
 			for _, elem := range library.SubLibraries {
 				if elem == nil {
 					continue
@@ -5476,6 +5904,147 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 		}
 	}
 	if stage != nil {
+		for _, processdatashape := range __gong__sortStageSetInstances(stage.ProcessDataShapes, stage.ProcessDataShape_stagedOrder) {
+			if stage.IsExternalInstance(processdatashape) {
+				continue
+			}
+			processdatashapeIdent := strings.Replace(processdatashape.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+			isInstExported := stage.IsForcedExportInstance(processdatashape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(processdatashape)
+				stage.RecordKnownExport(expIdent, "ProcessDataShape", processdatashape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.ProcessDataShape{Name: %s}", expIdent, __gong__toRawStringLiteral(processdatashape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", processdatashapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.ProcessDataShape{Name: %s}).Stage(stage)", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", processdatashapeIdent, processdatashape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", processdatashapeIdent, processdatashape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", processdatashapeIdent, processdatashape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", processdatashapeIdent, processdatashape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", processdatashapeIdent, processdatashape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", processdatashapeIdent, processdatashape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", processdatashapeIdent, processdatashape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", processdatashapeIdent, processdatashape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", processdatashapeIdent, processdatashape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", processdatashapeIdent, processdatashape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", processdatashapeIdent, __gong__toRawStringLiteral(processdatashape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", processdatashapeIdent, processdatashape.IsLayoutDirectionDifferent))
+			if processdatashape.Data != nil {
+				if stage.ProcessStage != nil {
+					if extRef, isExt := stage.ProcessStage.GetExternalExport(processdatashape.Data); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					}
+					targetIdent := stage.ProcessStage.GongGetExportIdentifier(processdatashape.Data)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.Data = %s", processdatashapeIdent, targetIdent))
+				}
+			}
+		}
+	}
+	if stage != nil {
+		for _, processparticipantshape := range __gong__sortStageSetInstances(stage.ProcessParticipantShapes, stage.ProcessParticipantShape_stagedOrder) {
+			if stage.IsExternalInstance(processparticipantshape) {
+				continue
+			}
+			processparticipantshapeIdent := strings.Replace(processparticipantshape.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+			isInstExported := stage.IsForcedExportInstance(processparticipantshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(processparticipantshape)
+				stage.RecordKnownExport(expIdent, "ProcessParticipantShape", processparticipantshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.ProcessParticipantShape{Name: %s}", expIdent, __gong__toRawStringLiteral(processparticipantshape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", processparticipantshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.ProcessParticipantShape{Name: %s}).Stage(stage)", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", processparticipantshapeIdent, processparticipantshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", processparticipantshapeIdent, processparticipantshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", processparticipantshapeIdent, processparticipantshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", processparticipantshapeIdent, processparticipantshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", processparticipantshapeIdent, processparticipantshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", processparticipantshapeIdent, processparticipantshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", processparticipantshapeIdent, processparticipantshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", processparticipantshapeIdent, processparticipantshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", processparticipantshapeIdent, processparticipantshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", processparticipantshapeIdent, processparticipantshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", processparticipantshapeIdent, __gong__toRawStringLiteral(processparticipantshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", processparticipantshapeIdent, processparticipantshape.IsLayoutDirectionDifferent))
+			if processparticipantshape.Participant != nil {
+				if stage.ProcessStage != nil {
+					if extRef, isExt := stage.ProcessStage.GetExternalExport(processparticipantshape.Participant); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					}
+					targetIdent := stage.ProcessStage.GongGetExportIdentifier(processparticipantshape.Participant)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.Participant = %s", processparticipantshapeIdent, targetIdent))
+				}
+			}
+		}
+	}
+	if stage != nil {
+		for _, processresourceshape := range __gong__sortStageSetInstances(stage.ProcessResourceShapes, stage.ProcessResourceShape_stagedOrder) {
+			if stage.IsExternalInstance(processresourceshape) {
+				continue
+			}
+			processresourceshapeIdent := strings.Replace(processresourceshape.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+			isInstExported := stage.IsForcedExportInstance(processresourceshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(processresourceshape)
+				stage.RecordKnownExport(expIdent, "ProcessResourceShape", processresourceshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.ProcessResourceShape{Name: %s}", expIdent, __gong__toRawStringLiteral(processresourceshape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", processresourceshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.ProcessResourceShape{Name: %s}).Stage(stage)", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", processresourceshapeIdent, processresourceshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", processresourceshapeIdent, processresourceshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", processresourceshapeIdent, processresourceshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", processresourceshapeIdent, processresourceshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", processresourceshapeIdent, processresourceshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", processresourceshapeIdent, processresourceshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", processresourceshapeIdent, processresourceshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", processresourceshapeIdent, processresourceshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", processresourceshapeIdent, processresourceshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", processresourceshapeIdent, processresourceshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", processresourceshapeIdent, __gong__toRawStringLiteral(processresourceshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", processresourceshapeIdent, processresourceshape.IsLayoutDirectionDifferent))
+			if processresourceshape.Resource != nil {
+				if stage.ProcessStage != nil {
+					if extRef, isExt := stage.ProcessStage.GetExternalExport(processresourceshape.Resource); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					}
+					targetIdent := stage.ProcessStage.GongGetExportIdentifier(processresourceshape.Resource)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.Resource = %s", processresourceshapeIdent, targetIdent))
+				}
+			}
+		}
+	}
+	if stage != nil {
 		for _, resourceallocation := range __gong__sortStageSetInstances(stage.ResourceAllocations, stage.ResourceAllocation_stagedOrder) {
 			if stage.IsExternalInstance(resourceallocation) {
 				continue
@@ -5487,7 +6056,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ResourceAllocation", resourceallocation.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.ResourceAllocation{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.ResourceAllocation{Name: %s}", expIdent, __gong__toRawStringLiteral(resourceallocation.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", resourceallocationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.ResourceAllocation{Name: %s}).Stage(stage)", resourceallocationIdent, __gong__toRawStringLiteral(resourceallocation.Name)))
@@ -5571,7 +6140,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ResourceAllocationShape", resourceallocationshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.ResourceAllocationShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.ResourceAllocationShape{Name: %s}", expIdent, __gong__toRawStringLiteral(resourceallocationshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", resourceallocationshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.ResourceAllocationShape{Name: %s}).Stage(stage)", resourceallocationshapeIdent, __gong__toRawStringLiteral(resourceallocationshape.Name)))
@@ -5607,7 +6176,148 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			}
 		}
 	}
-	validLocalStructs := map[string]bool{"DataCorrespondence": true, "DataCorrespondenceShape": true, "DiagramArchi": true, "Library": true, "ResourceAllocation": true, "ResourceAllocationShape": true}
+	if stage != nil {
+		for _, structuredatashape := range __gong__sortStageSetInstances(stage.StructureDataShapes, stage.StructureDataShape_stagedOrder) {
+			if stage.IsExternalInstance(structuredatashape) {
+				continue
+			}
+			structuredatashapeIdent := strings.Replace(structuredatashape.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+			isInstExported := stage.IsForcedExportInstance(structuredatashape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(structuredatashape)
+				stage.RecordKnownExport(expIdent, "StructureDataShape", structuredatashape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.StructureDataShape{Name: %s}", expIdent, __gong__toRawStringLiteral(structuredatashape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", structuredatashapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.StructureDataShape{Name: %s}).Stage(stage)", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", structuredatashapeIdent, structuredatashape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", structuredatashapeIdent, structuredatashape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", structuredatashapeIdent, structuredatashape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", structuredatashapeIdent, structuredatashape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", structuredatashapeIdent, structuredatashape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", structuredatashapeIdent, structuredatashape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", structuredatashapeIdent, structuredatashape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", structuredatashapeIdent, structuredatashape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", structuredatashapeIdent, structuredatashape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", structuredatashapeIdent, structuredatashape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", structuredatashapeIdent, __gong__toRawStringLiteral(structuredatashape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", structuredatashapeIdent, structuredatashape.IsLayoutDirectionDifferent))
+			if structuredatashape.Data != nil {
+				if stage.StructureStage != nil {
+					if extRef, isExt := stage.StructureStage.GetExternalExport(structuredatashape.Data); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					}
+					targetIdent := stage.StructureStage.GongGetExportIdentifier(structuredatashape.Data)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.Data = %s", structuredatashapeIdent, targetIdent))
+				}
+			}
+		}
+	}
+	if stage != nil {
+		for _, structurepartshape := range __gong__sortStageSetInstances(stage.StructurePartShapes, stage.StructurePartShape_stagedOrder) {
+			if stage.IsExternalInstance(structurepartshape) {
+				continue
+			}
+			structurepartshapeIdent := strings.Replace(structurepartshape.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+			isInstExported := stage.IsForcedExportInstance(structurepartshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(structurepartshape)
+				stage.RecordKnownExport(expIdent, "StructurePartShape", structurepartshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.StructurePartShape{Name: %s}", expIdent, __gong__toRawStringLiteral(structurepartshape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", structurepartshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.StructurePartShape{Name: %s}).Stage(stage)", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", structurepartshapeIdent, structurepartshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", structurepartshapeIdent, structurepartshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", structurepartshapeIdent, structurepartshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", structurepartshapeIdent, structurepartshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", structurepartshapeIdent, structurepartshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", structurepartshapeIdent, structurepartshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", structurepartshapeIdent, structurepartshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", structurepartshapeIdent, structurepartshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", structurepartshapeIdent, structurepartshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", structurepartshapeIdent, structurepartshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", structurepartshapeIdent, __gong__toRawStringLiteral(structurepartshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", structurepartshapeIdent, structurepartshape.IsLayoutDirectionDifferent))
+			if structurepartshape.Part != nil {
+				if stage.StructureStage != nil {
+					if extRef, isExt := stage.StructureStage.GetExternalExport(structurepartshape.Part); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					}
+					targetIdent := stage.StructureStage.GongGetExportIdentifier(structurepartshape.Part)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.Part = %s", structurepartshapeIdent, targetIdent))
+				}
+			}
+		}
+	}
+	if stage != nil {
+		for _, structuresystemshape := range __gong__sortStageSetInstances(stage.StructureSystemShapes, stage.StructureSystemShape_stagedOrder) {
+			if stage.IsExternalInstance(structuresystemshape) {
+				continue
+			}
+			structuresystemshapeIdent := strings.Replace(structuresystemshape.GongGetIdentifier(stage), "__models__", "__archi__", 1)
+			isInstExported := stage.IsForcedExportInstance(structuresystemshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(structuresystemshape)
+				stage.RecordKnownExport(expIdent, "StructureSystemShape", structuresystemshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &archi.StructureSystemShape{Name: %s}", expIdent, __gong__toRawStringLiteral(structuresystemshape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", structuresystemshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&archi.StructureSystemShape{Name: %s}).Stage(stage)", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", structuresystemshapeIdent, structuresystemshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", structuresystemshapeIdent, structuresystemshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", structuresystemshapeIdent, structuresystemshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", structuresystemshapeIdent, structuresystemshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", structuresystemshapeIdent, structuresystemshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", structuresystemshapeIdent, structuresystemshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", structuresystemshapeIdent, structuresystemshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", structuresystemshapeIdent, structuresystemshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", structuresystemshapeIdent, structuresystemshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", structuresystemshapeIdent, structuresystemshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", structuresystemshapeIdent, __gong__toRawStringLiteral(structuresystemshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", structuresystemshapeIdent, structuresystemshape.IsLayoutDirectionDifferent))
+			if structuresystemshape.System != nil {
+				if stage.StructureStage != nil {
+					if extRef, isExt := stage.StructureStage.GetExternalExport(structuresystemshape.System); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					}
+					targetIdent := stage.StructureStage.GongGetExportIdentifier(structuresystemshape.System)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.System = %s", structuresystemshapeIdent, targetIdent))
+				}
+			}
+		}
+	}
+	validLocalStructs := map[string]bool{"DataCorrespondence": true, "DataCorrespondenceShape": true, "DiagramArchi": true, "Library": true, "ProcessDataShape": true, "ProcessParticipantShape": true, "ProcessResourceShape": true, "ResourceAllocation": true, "ResourceAllocationShape": true, "StructureDataShape": true, "StructurePartShape": true, "StructureSystemShape": true}
 	if stage != nil {
 		var tombstones []gong_runtime.KnownExportInfo
 		for _, ke := range stage.GetKnownExportsMap() {
@@ -5814,10 +6524,14 @@ func (diagramarchi *DiagramArchi) GongMarshallField(stage *Stage, fieldName stri
 		res = __gong__marshallFloat(ident, "DefaultBoxWidth", diagramarchi.DefaultBoxWidth)
 	case "DefaultBoxHeigth":
 		res = __gong__marshallFloat(ident, "DefaultBoxHeigth", diagramarchi.DefaultBoxHeigth)
+	case "IsProcessElementsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsProcessElementsNodeExpanded", diagramarchi.IsProcessElementsNodeExpanded)
 	case "IsResourceAllocationsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsResourceAllocationsNodeExpanded", diagramarchi.IsResourceAllocationsNodeExpanded)
 	case "IsDataCorrespondencesNodeExpanded":
 		res = __gong__marshallBool(ident, "IsDataCorrespondencesNodeExpanded", diagramarchi.IsDataCorrespondencesNodeExpanded)
+	case "IsStructureElementsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsStructureElementsNodeExpanded", diagramarchi.IsStructureElementsNodeExpanded)
 
 	case "ResourceAllocations":
 		var sb strings.Builder
@@ -5841,6 +6555,42 @@ func (diagramarchi *DiagramArchi) GongMarshallField(stage *Stage, fieldName stri
 		var sb strings.Builder
 		for _, _datacorrespondenceshape := range diagramarchi.DataCorrespondence_Shapes {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "DataCorrespondence_Shapes", _datacorrespondenceshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "ProcessParticipant_Shapes":
+		var sb strings.Builder
+		for _, _processparticipantshape := range diagramarchi.ProcessParticipant_Shapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ProcessParticipant_Shapes", _processparticipantshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "ProcessResource_Shapes":
+		var sb strings.Builder
+		for _, _processresourceshape := range diagramarchi.ProcessResource_Shapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ProcessResource_Shapes", _processresourceshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "ProcessData_Shapes":
+		var sb strings.Builder
+		for _, _processdatashape := range diagramarchi.ProcessData_Shapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ProcessData_Shapes", _processdatashape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "StructureSystem_Shapes":
+		var sb strings.Builder
+		for _, _structuresystemshape := range diagramarchi.StructureSystem_Shapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "StructureSystem_Shapes", _structuresystemshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "StructurePart_Shapes":
+		var sb strings.Builder
+		for _, _structurepartshape := range diagramarchi.StructurePart_Shapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "StructurePart_Shapes", _structurepartshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "StructureData_Shapes":
+		var sb strings.Builder
+		for _, _structuredatashape := range diagramarchi.StructureData_Shapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "StructureData_Shapes", _structuredatashape.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	default:
@@ -5875,6 +6625,10 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallBool(ident, "IsDataCorrespondencesNodeExpanded", library.IsDataCorrespondencesNodeExpanded)
 	case "IsDiagramsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsDiagramsNodeExpanded", library.IsDiagramsNodeExpanded)
+	case "IsStructureToProcessNodeExpanded":
+		res = __gong__marshallBool(ident, "IsStructureToProcessNodeExpanded", library.IsStructureToProcessNodeExpanded)
+	case "IsProcessToStructureNodeExpanded":
+		res = __gong__marshallBool(ident, "IsProcessToStructureNodeExpanded", library.IsProcessToStructureNodeExpanded)
 
 	case "SubLibraries":
 		var sb strings.Builder
@@ -5926,6 +6680,147 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Library", fieldName)
+	}
+	return
+}
+
+func (processdatashape *ProcessDataShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := processdatashape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", processdatashape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", processdatashape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", processdatashape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", processdatashape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", processdatashape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", processdatashape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", processdatashape.IsPresentationOverridden)
+	case "Color":
+		res = __gong__marshallString(ident, "Color", processdatashape.Color)
+	case "FillOpacity":
+		res = __gong__marshallFloat(ident, "FillOpacity", processdatashape.FillOpacity)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", processdatashape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", processdatashape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", processdatashape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", processdatashape.StrokeDashArray)
+	case "RX":
+		res = __gong__marshallFloat(ident, "RX", processdatashape.RX)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", processdatashape.FontSize)
+	case "FontWeight":
+		res = __gong__marshallString(ident, "FontWeight", processdatashape.FontWeight)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", processdatashape.FontColor)
+	case "IsLayoutDirectionDifferent":
+		res = __gong__marshallBool(ident, "IsLayoutDirectionDifferent", processdatashape.IsLayoutDirectionDifferent)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ProcessDataShape", fieldName)
+	}
+	return
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := processparticipantshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", processparticipantshape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", processparticipantshape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", processparticipantshape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", processparticipantshape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", processparticipantshape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", processparticipantshape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", processparticipantshape.IsPresentationOverridden)
+	case "Color":
+		res = __gong__marshallString(ident, "Color", processparticipantshape.Color)
+	case "FillOpacity":
+		res = __gong__marshallFloat(ident, "FillOpacity", processparticipantshape.FillOpacity)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", processparticipantshape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", processparticipantshape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", processparticipantshape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", processparticipantshape.StrokeDashArray)
+	case "RX":
+		res = __gong__marshallFloat(ident, "RX", processparticipantshape.RX)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", processparticipantshape.FontSize)
+	case "FontWeight":
+		res = __gong__marshallString(ident, "FontWeight", processparticipantshape.FontWeight)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", processparticipantshape.FontColor)
+	case "IsLayoutDirectionDifferent":
+		res = __gong__marshallBool(ident, "IsLayoutDirectionDifferent", processparticipantshape.IsLayoutDirectionDifferent)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ProcessParticipantShape", fieldName)
+	}
+	return
+}
+
+func (processresourceshape *ProcessResourceShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := processresourceshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", processresourceshape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", processresourceshape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", processresourceshape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", processresourceshape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", processresourceshape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", processresourceshape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", processresourceshape.IsPresentationOverridden)
+	case "Color":
+		res = __gong__marshallString(ident, "Color", processresourceshape.Color)
+	case "FillOpacity":
+		res = __gong__marshallFloat(ident, "FillOpacity", processresourceshape.FillOpacity)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", processresourceshape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", processresourceshape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", processresourceshape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", processresourceshape.StrokeDashArray)
+	case "RX":
+		res = __gong__marshallFloat(ident, "RX", processresourceshape.RX)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", processresourceshape.FontSize)
+	case "FontWeight":
+		res = __gong__marshallString(ident, "FontWeight", processresourceshape.FontWeight)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", processresourceshape.FontColor)
+	case "IsLayoutDirectionDifferent":
+		res = __gong__marshallBool(ident, "IsLayoutDirectionDifferent", processresourceshape.IsLayoutDirectionDifferent)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ProcessResourceShape", fieldName)
 	}
 	return
 }
@@ -6004,6 +6899,147 @@ func (resourceallocationshape *ResourceAllocationShape) GongMarshallField(stage 
 	return
 }
 
+func (structuredatashape *StructureDataShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := structuredatashape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", structuredatashape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", structuredatashape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", structuredatashape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", structuredatashape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", structuredatashape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", structuredatashape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", structuredatashape.IsPresentationOverridden)
+	case "Color":
+		res = __gong__marshallString(ident, "Color", structuredatashape.Color)
+	case "FillOpacity":
+		res = __gong__marshallFloat(ident, "FillOpacity", structuredatashape.FillOpacity)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", structuredatashape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", structuredatashape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", structuredatashape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", structuredatashape.StrokeDashArray)
+	case "RX":
+		res = __gong__marshallFloat(ident, "RX", structuredatashape.RX)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", structuredatashape.FontSize)
+	case "FontWeight":
+		res = __gong__marshallString(ident, "FontWeight", structuredatashape.FontWeight)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", structuredatashape.FontColor)
+	case "IsLayoutDirectionDifferent":
+		res = __gong__marshallBool(ident, "IsLayoutDirectionDifferent", structuredatashape.IsLayoutDirectionDifferent)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct StructureDataShape", fieldName)
+	}
+	return
+}
+
+func (structurepartshape *StructurePartShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := structurepartshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", structurepartshape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", structurepartshape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", structurepartshape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", structurepartshape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", structurepartshape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", structurepartshape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", structurepartshape.IsPresentationOverridden)
+	case "Color":
+		res = __gong__marshallString(ident, "Color", structurepartshape.Color)
+	case "FillOpacity":
+		res = __gong__marshallFloat(ident, "FillOpacity", structurepartshape.FillOpacity)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", structurepartshape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", structurepartshape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", structurepartshape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", structurepartshape.StrokeDashArray)
+	case "RX":
+		res = __gong__marshallFloat(ident, "RX", structurepartshape.RX)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", structurepartshape.FontSize)
+	case "FontWeight":
+		res = __gong__marshallString(ident, "FontWeight", structurepartshape.FontWeight)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", structurepartshape.FontColor)
+	case "IsLayoutDirectionDifferent":
+		res = __gong__marshallBool(ident, "IsLayoutDirectionDifferent", structurepartshape.IsLayoutDirectionDifferent)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct StructurePartShape", fieldName)
+	}
+	return
+}
+
+func (structuresystemshape *StructureSystemShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := structuresystemshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", structuresystemshape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", structuresystemshape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", structuresystemshape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", structuresystemshape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", structuresystemshape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", structuresystemshape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", structuresystemshape.IsPresentationOverridden)
+	case "Color":
+		res = __gong__marshallString(ident, "Color", structuresystemshape.Color)
+	case "FillOpacity":
+		res = __gong__marshallFloat(ident, "FillOpacity", structuresystemshape.FillOpacity)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", structuresystemshape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", structuresystemshape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", structuresystemshape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", structuresystemshape.StrokeDashArray)
+	case "RX":
+		res = __gong__marshallFloat(ident, "RX", structuresystemshape.RX)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", structuresystemshape.FontSize)
+	case "FontWeight":
+		res = __gong__marshallString(ident, "FontWeight", structuresystemshape.FontWeight)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", structuresystemshape.FontColor)
+	case "IsLayoutDirectionDifferent":
+		res = __gong__marshallBool(ident, "IsLayoutDirectionDifferent", structuresystemshape.IsLayoutDirectionDifferent)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct StructureSystemShape", fieldName)
+	}
+	return
+}
+
 // insertion point for marshall all fields methods
 func (datacorrespondence *DataCorrespondence) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
 
@@ -6070,8 +7106,16 @@ func (diagramarchi *DiagramArchi) GongMarshallAllFields(stage *Stage) (initRes s
 		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "ResourceAllocation_Shapes"))
 		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "DataCorrespondences"))
 		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "DataCorrespondence_Shapes"))
+		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "ProcessParticipant_Shapes"))
+		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "ProcessResource_Shapes"))
+		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "ProcessData_Shapes"))
+		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "StructureSystem_Shapes"))
+		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "StructurePart_Shapes"))
+		pointersInitializesStatements.WriteString(diagramarchi.GongMarshallField(stage, "StructureData_Shapes"))
+		initializerStatements.WriteString(diagramarchi.GongMarshallField(stage, "IsProcessElementsNodeExpanded"))
 		initializerStatements.WriteString(diagramarchi.GongMarshallField(stage, "IsResourceAllocationsNodeExpanded"))
 		initializerStatements.WriteString(diagramarchi.GongMarshallField(stage, "IsDataCorrespondencesNodeExpanded"))
+		initializerStatements.WriteString(diagramarchi.GongMarshallField(stage, "IsStructureElementsNodeExpanded"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -6101,6 +7145,92 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "DataCorrespondencesWhoseNodeIsExpanded"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsDiagramsNodeExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "DiagramsWhoseNodeIsExpanded"))
+		initializerStatements.WriteString(library.GongMarshallField(stage, "IsStructureToProcessNodeExpanded"))
+		initializerStatements.WriteString(library.GongMarshallField(stage, "IsProcessToStructureNodeExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (processdatashape *ProcessDataShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "Color"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "FillOpacity"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "RX"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "FontWeight"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "FontColor"))
+		initializerStatements.WriteString(processdatashape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (processparticipantshape *ProcessParticipantShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "Color"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "FillOpacity"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "RX"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "FontWeight"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "FontColor"))
+		initializerStatements.WriteString(processparticipantshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (processresourceshape *ProcessResourceShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "Color"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "FillOpacity"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "RX"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "FontWeight"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "FontColor"))
+		initializerStatements.WriteString(processresourceshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -6145,6 +7275,90 @@ func (resourceallocationshape *ResourceAllocationShape) GongMarshallAllFields(st
 		initializerStatements.WriteString(resourceallocationshape.GongMarshallField(stage, "FontWeight"))
 		initializerStatements.WriteString(resourceallocationshape.GongMarshallField(stage, "FontColor"))
 		initializerStatements.WriteString(resourceallocationshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (structuredatashape *StructureDataShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "Color"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "FillOpacity"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "RX"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "FontWeight"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "FontColor"))
+		initializerStatements.WriteString(structuredatashape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (structurepartshape *StructurePartShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "Color"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "FillOpacity"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "RX"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "FontWeight"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "FontColor"))
+		initializerStatements.WriteString(structurepartshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (structuresystemshape *StructureSystemShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "Color"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "FillOpacity"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "RX"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "FontWeight"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "FontColor"))
+		initializerStatements.WriteString(structuresystemshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

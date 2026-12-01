@@ -15,7 +15,10 @@ var DataFS *embed.FS
 func (stager *Stager) ux_tree() {
 	stager.treeStage.Reset()
 
-	treeInstance := &tree.Tree{Name: "Library Tree"}
+	treeInstance := &tree.Tree{
+		Name:       "Library Tree",
+		HaveSearch: true,
+	}
 
 	if stager.probeForm != nil && !stager.IsEmbedded() {
 		stager.probeForm.AddCommitNavigationNode(func(gni GongNodeIF) {

@@ -8474,6 +8474,11 @@ func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "MinutePlateScale"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ExtentExtraSpace"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -8635,6 +8640,12 @@ func updateStageSetTable_ClockAbstract_ClockStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "Scale"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Scale)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "MinutePlateScale"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.MinutePlateScale)}
 			row.Cells = append(row.Cells, cell)
 		}
 

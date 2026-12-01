@@ -49,10 +49,22 @@ func (probe *Probe) ux_table() {
 		updateStageSetTable_DiagramArchi_Stage(probe)
 	case "models.Library", "Library":
 		updateStageSetTable_Library_Stage(probe)
+	case "models.ProcessDataShape", "ProcessDataShape":
+		updateStageSetTable_ProcessDataShape_Stage(probe)
+	case "models.ProcessParticipantShape", "ProcessParticipantShape":
+		updateStageSetTable_ProcessParticipantShape_Stage(probe)
+	case "models.ProcessResourceShape", "ProcessResourceShape":
+		updateStageSetTable_ProcessResourceShape_Stage(probe)
 	case "models.ResourceAllocation", "ResourceAllocation":
 		updateStageSetTable_ResourceAllocation_Stage(probe)
 	case "models.ResourceAllocationShape", "ResourceAllocationShape":
 		updateStageSetTable_ResourceAllocationShape_Stage(probe)
+	case "models.StructureDataShape", "StructureDataShape":
+		updateStageSetTable_StructureDataShape_Stage(probe)
+	case "models.StructurePartShape", "StructurePartShape":
+		updateStageSetTable_StructurePartShape_Stage(probe)
+	case "models.StructureSystemShape", "StructureSystemShape":
+		updateStageSetTable_StructureSystemShape_Stage(probe)
 	case "structure.AllocatedResourceShape":
 		updateStageSetTable_AllocatedResourceShape_StructureStage(probe)
 	case "structure.AllocatedSystemShape":
@@ -881,12 +893,52 @@ func updateStageSetTable_DiagramArchi_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "ProcessParticipant_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ProcessResource_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ProcessData_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StructureSystem_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StructurePart_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StructureData_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsProcessElementsNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "IsResourceAllocationsNodeExpanded"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsDataCorrespondencesNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsStructureElementsNodeExpanded"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -1063,6 +1115,84 @@ func updateStageSetTable_DiagramArchi_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "ProcessParticipant_Shapes"}
+			var names []string
+			for _, elem := range structInstance.ProcessParticipant_Shapes {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ProcessResource_Shapes"}
+			var names []string
+			for _, elem := range structInstance.ProcessResource_Shapes {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ProcessData_Shapes"}
+			var names []string
+			for _, elem := range structInstance.ProcessData_Shapes {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StructureSystem_Shapes"}
+			var names []string
+			for _, elem := range structInstance.StructureSystem_Shapes {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StructurePart_Shapes"}
+			var names []string
+			for _, elem := range structInstance.StructurePart_Shapes {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StructureData_Shapes"}
+			var names []string
+			for _, elem := range structInstance.StructureData_Shapes {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsProcessElementsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsProcessElementsNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "IsResourceAllocationsNodeExpanded"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsResourceAllocationsNodeExpanded}
 			row.Cells = append(row.Cells, cell)
@@ -1071,6 +1201,12 @@ func updateStageSetTable_DiagramArchi_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsDataCorrespondencesNodeExpanded"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsDataCorrespondencesNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsStructureElementsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsStructureElementsNodeExpanded}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -1223,6 +1359,16 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "DiagramsWhoseNodeIsExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsStructureToProcessNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsProcessToStructureNodeExpanded"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -1441,6 +1587,18 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsStructureToProcessNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsStructureToProcessNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsProcessToStructureNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsProcessToStructureNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "(models.Library) -> SubLibraries"}
 			var refNames []string
 			for src := range probe.stageOfInterest.Librarys {
@@ -1461,6 +1619,909 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 			var refNames []string
 			for src := range probe.stageOfInterest.Librarys {
 				for _, target := range src.SubLibrariesWhoseNodeIsExpanded {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_ProcessDataShape_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ProcessDataShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Data"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "X"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Y"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Height"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHidden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsPresentationOverridden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Color"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FillOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Stroke"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeDashArray"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RX"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontSize"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontWeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontColor"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLayoutDirectionDifferent"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramArchi) -> ProcessData_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ProcessDataShape]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ProcessDataShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Data"}
+			val := ""
+			if structInstance.Data != nil {
+				val = structInstance.Data.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "X"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.X)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Y"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Y)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Height"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Height)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHidden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHidden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsPresentationOverridden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsPresentationOverridden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Color"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Color)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FillOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FillOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Stroke"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Stroke)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeDashArray"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.StrokeDashArray)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RX"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RX)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontSize"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontSize)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontWeight"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontWeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontColor"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontColor)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLayoutDirectionDifferent"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLayoutDirectionDifferent}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramArchi) -> ProcessData_Shapes"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramArchis {
+				for _, target := range src.ProcessData_Shapes {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_ProcessParticipantShape_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ProcessParticipantShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Participant"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "X"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Y"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Height"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHidden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsPresentationOverridden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Color"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FillOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Stroke"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeDashArray"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RX"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontSize"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontWeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontColor"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLayoutDirectionDifferent"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramArchi) -> ProcessParticipant_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ProcessParticipantShape]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ProcessParticipantShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Participant"}
+			val := ""
+			if structInstance.Participant != nil {
+				val = structInstance.Participant.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "X"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.X)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Y"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Y)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Height"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Height)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHidden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHidden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsPresentationOverridden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsPresentationOverridden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Color"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Color)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FillOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FillOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Stroke"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Stroke)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeDashArray"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.StrokeDashArray)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RX"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RX)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontSize"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontSize)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontWeight"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontWeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontColor"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontColor)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLayoutDirectionDifferent"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLayoutDirectionDifferent}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramArchi) -> ProcessParticipant_Shapes"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramArchis {
+				for _, target := range src.ProcessParticipant_Shapes {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_ProcessResourceShape_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.ProcessResourceShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Resource"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "X"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Y"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Height"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHidden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsPresentationOverridden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Color"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FillOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Stroke"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeDashArray"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RX"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontSize"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontWeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontColor"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLayoutDirectionDifferent"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramArchi) -> ProcessResource_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.ProcessResourceShape]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ProcessResourceShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Resource"}
+			val := ""
+			if structInstance.Resource != nil {
+				val = structInstance.Resource.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "X"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.X)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Y"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Y)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Height"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Height)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHidden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHidden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsPresentationOverridden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsPresentationOverridden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Color"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Color)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FillOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FillOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Stroke"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Stroke)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeDashArray"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.StrokeDashArray)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RX"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RX)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontSize"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontSize)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontWeight"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontWeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontColor"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontColor)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLayoutDirectionDifferent"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLayoutDirectionDifferent}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramArchi) -> ProcessResource_Shapes"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramArchis {
+				for _, target := range src.ProcessResource_Shapes {
 					if target == structInstance {
 						refNames = append(refNames, src.GetName())
 						break
@@ -2033,6 +3094,909 @@ func updateStageSetTable_ResourceAllocationShape_Stage(probe *Probe) {
 			var refNames []string
 			for src := range probe.stageOfInterest.DiagramArchis {
 				for _, target := range src.ResourceAllocation_Shapes {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_StructureDataShape_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.StructureDataShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Data"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "X"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Y"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Height"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHidden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsPresentationOverridden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Color"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FillOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Stroke"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeDashArray"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RX"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontSize"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontWeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontColor"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLayoutDirectionDifferent"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramArchi) -> StructureData_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.StructureDataShape]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_StructureDataShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Data"}
+			val := ""
+			if structInstance.Data != nil {
+				val = structInstance.Data.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "X"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.X)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Y"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Y)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Height"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Height)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHidden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHidden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsPresentationOverridden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsPresentationOverridden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Color"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Color)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FillOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FillOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Stroke"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Stroke)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeDashArray"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.StrokeDashArray)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RX"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RX)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontSize"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontSize)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontWeight"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontWeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontColor"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontColor)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLayoutDirectionDifferent"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLayoutDirectionDifferent}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramArchi) -> StructureData_Shapes"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramArchis {
+				for _, target := range src.StructureData_Shapes {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_StructurePartShape_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.StructurePartShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Part"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "X"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Y"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Height"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHidden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsPresentationOverridden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Color"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FillOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Stroke"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeDashArray"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RX"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontSize"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontWeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontColor"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLayoutDirectionDifferent"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramArchi) -> StructurePart_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.StructurePartShape]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_StructurePartShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Part"}
+			val := ""
+			if structInstance.Part != nil {
+				val = structInstance.Part.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "X"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.X)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Y"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Y)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Height"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Height)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHidden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHidden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsPresentationOverridden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsPresentationOverridden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Color"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Color)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FillOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FillOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Stroke"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Stroke)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeDashArray"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.StrokeDashArray)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RX"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RX)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontSize"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontSize)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontWeight"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontWeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontColor"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontColor)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLayoutDirectionDifferent"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLayoutDirectionDifferent}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramArchi) -> StructurePart_Shapes"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramArchis {
+				for _, target := range src.StructurePart_Shapes {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_StructureSystemShape_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.StructureSystemShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "System"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "X"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Y"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Height"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHidden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsPresentationOverridden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Color"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FillOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Stroke"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeDashArray"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RX"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontSize"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontWeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontColor"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLayoutDirectionDifferent"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramArchi) -> StructureSystem_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.StructureSystemShape]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_StructureSystemShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "System"}
+			val := ""
+			if structInstance.System != nil {
+				val = structInstance.System.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "X"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.X)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Y"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Y)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Height"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Height)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHidden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHidden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsPresentationOverridden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsPresentationOverridden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Color"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Color)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FillOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FillOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Stroke"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Stroke)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeDashArray"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.StrokeDashArray)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RX"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RX)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontSize"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontSize)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontWeight"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontWeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontColor"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontColor)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLayoutDirectionDifferent"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLayoutDirectionDifferent}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramArchi) -> StructureSystem_Shapes"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramArchis {
+				for _, target := range src.StructureSystem_Shapes {
 					if target == structInstance {
 						refNames = append(refNames, src.GetName())
 						break
@@ -3009,6 +4973,11 @@ func updateStageSetTable_Data_StructureStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.StructureDataShape) -> Data"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(structure.Data) -> SubDatas"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -3163,6 +5132,19 @@ func updateStageSetTable_Data_StructureStage(probe *Probe) {
 						refNames = append(refNames, src.GetName())
 						break
 					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.StructureDataShape) -> Data"}
+			var refNames []string
+			for src := range probe.stageOfInterest.StructureDataShapes {
+				if src.Data == structInstance {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
@@ -7976,6 +9958,11 @@ func updateStageSetTable_Part_StructureStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.StructurePartShape) -> Part"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(structure.AllocatedResourceShape) -> Part"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -8283,6 +10270,19 @@ func updateStageSetTable_Part_StructureStage(probe *Probe) {
 						refNames = append(refNames, src.GetName())
 						break
 					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.StructurePartShape) -> Part"}
+			var refNames []string
+			for src := range probe.stageOfInterest.StructurePartShapes {
+				if src.Part == structInstance {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
@@ -11626,6 +13626,11 @@ func updateStageSetTable_System_StructureStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.StructureSystemShape) -> System"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(structure.AllocatedSystemShape) -> System"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -11874,6 +13879,19 @@ func updateStageSetTable_System_StructureStage(probe *Probe) {
 						refNames = append(refNames, src.GetName())
 						break
 					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.StructureSystemShape) -> System"}
+			var refNames []string
+			for src := range probe.stageOfInterest.StructureSystemShapes {
+				if src.System == structInstance {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
@@ -13246,6 +15264,11 @@ func updateStageSetTable_Data_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.ProcessDataShape) -> Data"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(process.ControlFlow) -> Datas"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -13404,6 +15427,19 @@ func updateStageSetTable_Data_ProcessStage(probe *Probe) {
 						refNames = append(refNames, src.GetName())
 						break
 					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.ProcessDataShape) -> Data"}
+			var refNames []string
+			for src := range probe.stageOfInterest.ProcessDataShapes {
+				if src.Data == structInstance {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
@@ -18798,6 +20834,11 @@ func updateStageSetTable_Participant_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.ProcessParticipantShape) -> Participant"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ResourceAllocation) -> ProcessParticipants"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -19029,6 +21070,19 @@ func updateStageSetTable_Participant_ProcessStage(probe *Probe) {
 				}
 			}
 			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.ProcessParticipantShape) -> Participant"}
+			var refNames []string
+			for src := range probe.stageOfInterest.ProcessParticipantShapes {
+				if src.Participant == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -20272,6 +22326,11 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.ProcessResourceShape) -> Resource"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ResourceAllocation) -> ProcessResources"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -20395,6 +22454,19 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 				}
 			}
 			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.ProcessResourceShape) -> Resource"}
+			var refNames []string
+			for src := range probe.stageOfInterest.ProcessResourceShapes {
+				if src.Resource == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
 			row.Cells = append(row.Cells, cell)
 		}
 

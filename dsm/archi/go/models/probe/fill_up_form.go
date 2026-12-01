@@ -45,47 +45,11 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.DataCorrespondenceShape", "DataCorrespondence", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.DiagramArchis {
-				for _, target := range src.DataCorrespondences {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.DiagramArchi", "DataCorrespondences", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "DataCorrespondences", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.DataCorrespondence { return &owner.DataCorrespondences }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.DataCorrespondences {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "DataCorrespondences", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "DataCorrespondences", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DataCorrespondence { return &owner.DataCorrespondences }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.DataCorrespondencesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "DataCorrespondencesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "DataCorrespondencesWhoseNodeIsExpanded", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DataCorrespondence { return &owner.DataCorrespondencesWhoseNodeIsExpanded }, formGroup, probe)
 	case *models.DataCorrespondenceShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DataCorrespondence", inst.DataCorrespondence, formGroup, probe.stageOfInterest.GetInstancesSet[*models.DataCorrespondence](), probe.formStage)
@@ -107,19 +71,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.DiagramArchis {
-				for _, target := range src.DataCorrespondence_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.DiagramArchi", "DataCorrespondence_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "DataCorrespondence_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.DataCorrespondenceShape { return &owner.DataCorrespondence_Shapes }, formGroup, probe)
 	case *models.DiagramArchi:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -137,36 +89,20 @@ func FillUpForm(
 		AssociationSliceToForm("ResourceAllocation_Shapes", inst, &inst.ResourceAllocation_Shapes, formGroup, probe)
 		AssociationSliceToForm("DataCorrespondences", inst, &inst.DataCorrespondences, formGroup, probe)
 		AssociationSliceToForm("DataCorrespondence_Shapes", inst, &inst.DataCorrespondence_Shapes, formGroup, probe)
+		AssociationSliceToForm("ProcessParticipant_Shapes", inst, &inst.ProcessParticipant_Shapes, formGroup, probe)
+		AssociationSliceToForm("ProcessResource_Shapes", inst, &inst.ProcessResource_Shapes, formGroup, probe)
+		AssociationSliceToForm("ProcessData_Shapes", inst, &inst.ProcessData_Shapes, formGroup, probe)
+		AssociationSliceToForm("StructureSystem_Shapes", inst, &inst.StructureSystem_Shapes, formGroup, probe)
+		AssociationSliceToForm("StructurePart_Shapes", inst, &inst.StructurePart_Shapes, formGroup, probe)
+		AssociationSliceToForm("StructureData_Shapes", inst, &inst.StructureData_Shapes, formGroup, probe)
+		StageSetBasicFieldtoForm("IsProcessElementsNodeExpanded", inst.IsProcessElementsNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsResourceAllocationsNodeExpanded", inst.IsResourceAllocationsNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsDataCorrespondencesNodeExpanded", inst.IsDataCorrespondencesNodeExpanded, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsStructureElementsNodeExpanded", inst.IsStructureElementsNodeExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.Diagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "Diagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "Diagrams", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DiagramArchi { return &owner.Diagrams }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.DiagramsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "DiagramsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "DiagramsWhoseNodeIsExpanded", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DiagramArchi { return &owner.DiagramsWhoseNodeIsExpanded }, formGroup, probe)
 	case *models.Library:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -187,34 +123,78 @@ func FillUpForm(
 		AssociationSliceToForm("DataCorrespondencesWhoseNodeIsExpanded", inst, &inst.DataCorrespondencesWhoseNodeIsExpanded, formGroup, probe)
 		StageSetBasicFieldtoForm("IsDiagramsNodeExpanded", inst.IsDiagramsNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("DiagramsWhoseNodeIsExpanded", inst, &inst.DiagramsWhoseNodeIsExpanded, formGroup, probe)
+		StageSetBasicFieldtoForm("IsStructureToProcessNodeExpanded", inst.IsStructureToProcessNodeExpanded, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsProcessToStructureNodeExpanded", inst.IsProcessToStructureNodeExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.SubLibraries {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "SubLibraries", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "SubLibraries", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.Library { return &owner.SubLibraries }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.SubLibrariesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "SubLibrariesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "SubLibrariesWhoseNodeIsExpanded", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formGroup, probe)
+	case *models.ProcessDataShape:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("Data", inst.Data, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Data](), probe.formStage)
+		StageSetBasicFieldtoForm("X", inst.X, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Y", inst.Y, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Height", inst.Height, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHidden", inst.IsHidden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsPresentationOverridden", inst.IsPresentationOverridden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Color", inst.Color, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FillOpacity", inst.FillOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Stroke", inst.Stroke, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeOpacity", inst.StrokeOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RX", inst.RX, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "ProcessData_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ProcessDataShape { return &owner.ProcessData_Shapes }, formGroup, probe)
+	case *models.ProcessParticipantShape:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("Participant", inst.Participant, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Participant](), probe.formStage)
+		StageSetBasicFieldtoForm("X", inst.X, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Y", inst.Y, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Height", inst.Height, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHidden", inst.IsHidden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsPresentationOverridden", inst.IsPresentationOverridden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Color", inst.Color, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FillOpacity", inst.FillOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Stroke", inst.Stroke, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeOpacity", inst.StrokeOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RX", inst.RX, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "ProcessParticipant_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ProcessParticipantShape { return &owner.ProcessParticipant_Shapes }, formGroup, probe)
+	case *models.ProcessResourceShape:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("Resource", inst.Resource, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Resource](), probe.formStage)
+		StageSetBasicFieldtoForm("X", inst.X, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Y", inst.Y, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Height", inst.Height, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHidden", inst.IsHidden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsPresentationOverridden", inst.IsPresentationOverridden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Color", inst.Color, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FillOpacity", inst.FillOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Stroke", inst.Stroke, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeOpacity", inst.StrokeOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RX", inst.RX, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "ProcessResource_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ProcessResourceShape { return &owner.ProcessResource_Shapes }, formGroup, probe)
 	case *models.ResourceAllocation:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Role", inst.Role, formGroup, probe.formStage)
@@ -226,47 +206,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.DiagramArchis {
-				for _, target := range src.ResourceAllocations {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.DiagramArchi", "ResourceAllocations", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "ResourceAllocations", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ResourceAllocation { return &owner.ResourceAllocations }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.ResourceAllocations {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "ResourceAllocations", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "ResourceAllocations", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.ResourceAllocation { return &owner.ResourceAllocations }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.ResourceAllocationsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "ResourceAllocationsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "ResourceAllocationsWhoseNodeIsExpanded", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.ResourceAllocation { return &owner.ResourceAllocationsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -299,55 +243,85 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.DiagramArchis {
-				for _, target := range src.ResourceAllocation_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.DiagramArchi", "ResourceAllocation_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "ResourceAllocation_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ResourceAllocationShape { return &owner.ResourceAllocation_Shapes }, formGroup, probe)
+	case *models.StructureDataShape:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("Data", inst.Data, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Data](), probe.formStage)
+		StageSetBasicFieldtoForm("X", inst.X, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Y", inst.Y, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Height", inst.Height, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHidden", inst.IsHidden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsPresentationOverridden", inst.IsPresentationOverridden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Color", inst.Color, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FillOpacity", inst.FillOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Stroke", inst.Stroke, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeOpacity", inst.StrokeOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RX", inst.RX, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "StructureData_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.StructureDataShape { return &owner.StructureData_Shapes }, formGroup, probe)
+	case *models.StructurePartShape:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("Part", inst.Part, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), probe.formStage)
+		StageSetBasicFieldtoForm("X", inst.X, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Y", inst.Y, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Height", inst.Height, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHidden", inst.IsHidden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsPresentationOverridden", inst.IsPresentationOverridden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Color", inst.Color, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FillOpacity", inst.FillOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Stroke", inst.Stroke, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeOpacity", inst.StrokeOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RX", inst.RX, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "StructurePart_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.StructurePartShape { return &owner.StructurePart_Shapes }, formGroup, probe)
+	case *models.StructureSystemShape:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("System", inst.System, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.System](), probe.formStage)
+		StageSetBasicFieldtoForm("X", inst.X, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Y", inst.Y, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Height", inst.Height, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHidden", inst.IsHidden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsPresentationOverridden", inst.IsPresentationOverridden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Color", inst.Color, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FillOpacity", inst.FillOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Stroke", inst.Stroke, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeOpacity", inst.StrokeOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RX", inst.RX, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramArchi", "StructureSystem_Shapes", inst, func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.StructureSystemShape { return &owner.StructureSystem_Shapes }, formGroup, probe)
 	case *structure.AllocatedResourceShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Part", inst.Part, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), probe.formStage)
 		StageSetAssociationFieldToForm("Resource", inst.Resource, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Resource](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.AllocatedResourceShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "AllocatedResourceShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "AllocatedResourceShapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.AllocatedResourceShape { return &owner.AllocatedResourceShapes }, formGroup, probe)
 	case *structure.AllocatedSystemShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Part", inst.Part, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), probe.formStage)
 		StageSetAssociationFieldToForm("System", inst.System, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.System](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.AllocatedSystemShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "AllocatedSystemShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "AllocatedSystemShapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.AllocatedSystemShape { return &owner.AllocatedSystemShapes }, formGroup, probe)
 	case *structure.ControlFlow:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -367,47 +341,11 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.ControlFlowShape", "ControlFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.ControlFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "ControlFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "ControlFlowsWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Parts {
-				for _, target := range src.ControlFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Part", "ControlFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Part", "ControlFlows", inst, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.ControlFlow { return &owner.ControlFlows }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.PartShapes {
-				for _, target := range src.ControlFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.PartShape", "ControlFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.PartShape", "ControlFlowsWhoseNodeIsExpanded", inst, func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formGroup, probe)
 	case *structure.ControlFlowShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ControlFlow", inst.ControlFlow, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.ControlFlow](), probe.formStage)
@@ -426,38 +364,14 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.ControlFlow_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "ControlFlow_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "ControlFlow_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ControlFlowShape { return &owner.ControlFlow_Shapes }, formGroup, probe)
 	case *structure.ControlPointShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("X_Relative", inst.X_Relative, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Y_Relative", inst.Y_Relative, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsStartShapeTheClosestShape", inst.IsStartShapeTheClosestShape, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DataFlowShapes {
-				for _, target := range src.ControlPointShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DataFlowShape", "ControlPointShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DataFlowShape", "ControlPointShapes", inst, func() []*structure.DataFlowShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DataFlowShape]() }, func(owner *structure.DataFlowShape) *[]*structure.ControlPointShape { return &owner.ControlPointShapes }, formGroup, probe)
 	case *structure.Data:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
@@ -494,47 +408,22 @@ func FillUpForm(
 			}
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.DataCorrespondences {
-				for _, target := range src.StructureDatas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.DataCorrespondence", "StructureDatas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.DataCorrespondence", "StructureDatas", inst, func() []*models.DataCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.DataCorrespondence]() }, func(owner *models.DataCorrespondence) *[]*structure.Data { return &owner.StructureDatas }, formGroup, probe)
 
 		{
 			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Datas {
-				for _, target := range src.SubDatas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
+			for src := range probe.stageOfInterest.StructureDataShapes {
+				if src.Data == inst {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Data", "SubDatas", refNames, formGroup, probe.formStage)
+			StageSetAssociationReverseFieldToForm("models.StructureDataShape", "Data", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DataFlows {
-				for _, target := range src.Datas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DataFlow", "Datas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Data", "SubDatas", inst, func() []*structure.Data { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Data]() }, func(owner *structure.Data) *[]*structure.Data { return &owner.SubDatas }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("structure.DataFlow", "Datas", inst, func() []*structure.DataFlow { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DataFlow]() }, func(owner *structure.DataFlow) *[]*structure.Data { return &owner.Datas }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -547,47 +436,11 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataShape", "Data", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.DatasWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "DatasWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "DatasWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Data { return &owner.DatasWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.RootDatas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "RootDatas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "RootDatas", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Data { return &owner.RootDatas }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.DatasWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "DatasWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "DatasWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Data { return &owner.DatasWhoseNodeIsExpanded }, formGroup, probe)
 	case *structure.DataFlow:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("StartPort", inst.StartPort, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Port](), probe.formStage)
@@ -626,89 +479,17 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataShape", "DataFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.DataFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "DataFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "DataFlowsWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.DataFlowsWhoseDataNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "DataFlowsWhoseDataNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "DataFlowsWhoseDataNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlow { return &owner.DataFlowsWhoseDataNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.DataFlowsWhoseProtocolNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "DataFlowsWhoseProtocolNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "DataFlowsWhoseProtocolNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlow { return &owner.DataFlowsWhoseProtocolNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.RootDataFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "RootDataFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "RootDataFlows", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.DataFlow { return &owner.RootDataFlows }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.DataFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "DataFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "DataFlowsWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Notes {
-				for _, target := range src.DataFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Note", "DataFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Note", "DataFlows", inst, func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, func(owner *structure.Note) *[]*structure.DataFlow { return &owner.DataFlows }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -721,19 +502,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.NoteDataFlowShape", "DataFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.PartShapes {
-				for _, target := range src.DataFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.PartShape", "DataFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.PartShape", "DataFlowsWhoseNodeIsExpanded", inst, func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -757,19 +526,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.ProtocolShape", "DataFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.DataFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "DataFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "DataFlows", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.DataFlow { return &owner.DataFlows }, formGroup, probe)
 	case *structure.DataFlowShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DataFlow", inst.DataFlow, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.DataFlow](), probe.formStage)
@@ -804,19 +561,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataShape", "DataFlowShape", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.DataFlow_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "DataFlow_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "DataFlow_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlowShape { return &owner.DataFlow_Shapes }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -861,19 +606,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.Data_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "Data_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "Data_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataShape { return &owner.Data_Shapes }, formGroup, probe)
 	case *structure.DiagramLayerState:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DiagramStructure", inst.DiagramStructure, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.DiagramStructure](), probe.formStage)
@@ -937,33 +670,9 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DiagramLayerState", "DiagramStructure", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.DiagramStructures {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "DiagramStructures", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "DiagramStructures", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.DiagramStructure { return &owner.DiagramStructures }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.DiagramStructureWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "DiagramStructureWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "DiagramStructureWhoseNodeIsExpanded", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.DiagramStructure { return &owner.DiagramStructureWhoseNodeIsExpanded }, formGroup, probe)
 	case *structure.ExternalPartShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Part", inst.Part, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), probe.formStage)
@@ -986,19 +695,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("TailHeigth", inst.TailHeigth, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.ExternalPart_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "ExternalPart_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "ExternalPart_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ExternalPartShape { return &owner.ExternalPart_Shapes }, formGroup, probe)
 	case *structure.LayerDefinition:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("Query", &inst.Query, func() []*structure.SemanticTag { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.SemanticTag]() }, "structure.SemanticTag", formGroup, probe)
@@ -1050,33 +747,9 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("NotesWhoseNodeIsExpanded", &inst.NotesWhoseNodeIsExpanded, func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, "structure.Note", formGroup, probe)
 		StageSetBasicFieldtoForm("IsExpandedTmp", inst.IsExpandedTmp, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.SubLibraries {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "SubLibraries", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "SubLibraries", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Library { return &owner.SubLibraries }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.SubLibrariesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "SubLibrariesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "SubLibrariesWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formGroup, probe)
 	case *structure.Note:
 		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -1089,47 +762,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsDataFlowsNodeExpanded", inst.IsDataFlowsNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("DataFlows", &inst.DataFlows, func() []*structure.DataFlow { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DataFlow]() }, "structure.DataFlow", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.NotesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "NotesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "NotesWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Note { return &owner.NotesWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.RootNotes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "RootNotes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "RootNotes", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Note { return &owner.RootNotes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.NotesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "NotesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "NotesWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Note { return &owner.NotesWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1192,19 +829,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.NoteDataFlowShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "NoteDataFlowShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "NoteDataFlowShapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NoteDataFlowShape { return &owner.NoteDataFlowShapes }, formGroup, probe)
 	case *structure.NotePartShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Note](), probe.formStage)
@@ -1223,19 +848,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.NotePartShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "NotePartShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "NotePartShapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NotePartShape { return &owner.NotePartShapes }, formGroup, probe)
 	case *structure.NotePortShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Note](), probe.formStage)
@@ -1254,19 +867,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.NotePortShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "NotePortShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "NotePortShapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NotePortShape { return &owner.NotePortShapes }, formGroup, probe)
 	case *structure.NoteShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Note](), probe.formStage)
@@ -1287,19 +888,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.Note_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "Note_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "Note_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NoteShape { return &owner.Note_Shapes }, formGroup, probe)
 	case *structure.Part:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -1344,18 +933,17 @@ func FillUpForm(
 			}
 		}
 
+		StageSetAssociationReverseSliceToForm("models.ResourceAllocation", "StructureParts", inst, func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*structure.Part { return &owner.StructureParts }, formGroup, probe)
+
 		{
 			var refNames []string
-			for src := range probe.stageOfInterest.ResourceAllocations {
-				for _, target := range src.StructureParts {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
+			for src := range probe.stageOfInterest.StructurePartShapes {
+				if src.Part == inst {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.ResourceAllocation", "StructureParts", refNames, formGroup, probe.formStage)
+			StageSetAssociationReverseFieldToForm("models.StructurePartShape", "Part", refNames, formGroup, probe.formStage)
 		}
 
 		{
@@ -1402,61 +990,13 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataFlow", "EndExternalPart", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.PartWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "PartWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "PartWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.PartWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.ExternalPartWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "ExternalPartWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "ExternalPartWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.ExternalPartWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.ExternalPartsWhoseOutDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "ExternalPartsWhoseOutDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "ExternalPartsWhoseOutDataFlowsNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.ExternalPartsWhoseOutDataFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.ExternalPartsWhoseInDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "ExternalPartsWhoseInDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "ExternalPartsWhoseInDataFlowsNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.ExternalPartsWhoseInDataFlowsNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1469,33 +1009,9 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.ExternalPartShape", "Part", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.PartsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "PartsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "PartsWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Part { return &owner.PartsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Notes {
-				for _, target := range src.Parts {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Note", "Parts", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Note", "Parts", inst, func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, func(owner *structure.Note) *[]*structure.Part { return &owner.Parts }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1519,89 +1035,17 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.PartShape", "Part", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.PartShapes {
-				for _, target := range src.SubPartsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.PartShape", "SubPartsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.PartShape", "SubPartsWhoseNodeIsExpanded", inst, func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.Part { return &owner.SubPartsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.SemanticTags {
-				for _, target := range src.Parts {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.SemanticTag", "Parts", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.SemanticTag", "Parts", inst, func() []*structure.SemanticTag { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.SemanticTag]() }, func(owner *structure.SemanticTag) *[]*structure.Part { return &owner.Parts }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.Parts {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "Parts", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "Parts", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.Parts }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.PartWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "PartWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "PartWhoseNodeIsExpanded", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.PartWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.ExternalParts {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "ExternalParts", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "ExternalParts", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.ExternalParts }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.ExternalPartWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "ExternalPartWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "ExternalPartWhoseNodeIsExpanded", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.ExternalPartWhoseNodeIsExpanded }, formGroup, probe)
 	case *structure.PartAnchoredPath:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Definition", inst.Definition, probe.formStage, formGroup)
@@ -1619,19 +1063,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("StrokeDashArrayWhenSelected", inst.StrokeDashArrayWhenSelected, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Transform", inst.Transform, probe.formStage, formGroup, true, true, 600, true, 400, false)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Parts {
-				for _, target := range src.PartAnchoredPath {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Part", "PartAnchoredPath", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Part", "PartAnchoredPath", inst, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.PartAnchoredPath { return &owner.PartAnchoredPath }, formGroup, probe)
 	case *structure.PartShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Part", inst.Part, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), probe.formStage)
@@ -1684,19 +1116,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataFlowShape", "ParentPartShape", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.Part_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "Part_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "Part_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.PartShape { return &owner.Part_Shapes }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1770,33 +1190,9 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataFlow", "EndPort", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.PortsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "PortsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "PortsWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Port { return &owner.PortsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Notes {
-				for _, target := range src.Ports {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Note", "Ports", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Note", "Ports", inst, func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, func(owner *structure.Note) *[]*structure.Port { return &owner.Ports }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1809,89 +1205,17 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.NotePortShape", "Port", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Parts {
-				for _, target := range src.Ports {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Part", "Ports", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Part", "Ports", inst, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.Ports }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Parts {
-				for _, target := range src.PortWhoseOutControlFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Part", "PortWhoseOutControlFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Part", "PortWhoseOutControlFlowsNodeIsExpanded", inst, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseOutControlFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Parts {
-				for _, target := range src.PortWhoseInControlFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Part", "PortWhoseInControlFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Part", "PortWhoseInControlFlowsNodeIsExpanded", inst, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseInControlFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Parts {
-				for _, target := range src.PortWhoseOutDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Part", "PortWhoseOutDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Part", "PortWhoseOutDataFlowsNodeIsExpanded", inst, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseOutDataFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Parts {
-				for _, target := range src.PortWhoseInDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Part", "PortWhoseInDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Part", "PortWhoseInDataFlowsNodeIsExpanded", inst, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseInDataFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.PartShapes {
-				for _, target := range src.PortsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.PartShape", "PortsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.PartShape", "PortsWhoseNodeIsExpanded", inst, func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.Port { return &owner.PortsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1947,19 +1271,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataFlowShape", "EndPortShape", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.Port_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "Port_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "Port_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.PortShape { return &owner.Port_Shapes }, formGroup, probe)
 	case *structure.Protocol:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
@@ -1980,33 +1292,9 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.DataFlow", "Protocol", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.RootProtocols {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "RootProtocols", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "RootProtocols", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Protocol { return &owner.RootProtocols }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.ProtocolsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "ProtocolsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "ProtocolsWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Protocol { return &owner.ProtocolsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -2036,47 +1324,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.RootProtocolLayers {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "RootProtocolLayers", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "RootProtocolLayers", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.ProtocolLayer { return &owner.RootProtocolLayers }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.ProtocolLayersWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "ProtocolLayersWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "ProtocolLayersWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.ProtocolLayer { return &owner.ProtocolLayersWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Protocols {
-				for _, target := range src.ProtocolLayers {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Protocol", "ProtocolLayers", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Protocol", "ProtocolLayers", inst, func() []*structure.Protocol { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Protocol]() }, func(owner *structure.Protocol) *[]*structure.ProtocolLayer { return &owner.ProtocolLayers }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -2110,19 +1362,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.ProtocolLayer_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "ProtocolLayer_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "ProtocolLayer_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ProtocolLayerShape { return &owner.ProtocolLayer_Shapes }, formGroup, probe)
 	case *structure.ProtocolShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Protocol", inst.Protocol, formGroup, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Protocol](), probe.formStage)
@@ -2145,19 +1385,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.Protocol_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "Protocol_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "Protocol_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ProtocolShape { return &owner.Protocol_Shapes }, formGroup, probe)
 	case *structure.Resource:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
@@ -2178,64 +1406,16 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.AllocatedResourceShape", "Resource", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.AllocatedResourcesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "AllocatedResourcesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "AllocatedResourcesWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Resource { return &owner.AllocatedResourcesWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.RootResources {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "RootResources", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "RootResources", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Resource { return &owner.RootResources }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.ResourcesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "ResourcesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "ResourcesWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Resource { return &owner.ResourcesWhoseNodeIsExpanded }, formGroup, probe)
 	case *structure.SemanticTag:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("Parts", &inst.Parts, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, "structure.Part", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.LayerDefinitions {
-				for _, target := range src.Query {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.LayerDefinition", "Query", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.LayerDefinition", "Query", inst, func() []*structure.LayerDefinition { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.LayerDefinition]() }, func(owner *structure.LayerDefinition) *[]*structure.SemanticTag { return &owner.Query }, formGroup, probe)
 	case *structure.System:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -2279,18 +1459,17 @@ func FillUpForm(
 			}
 		}
 
+		StageSetAssociationReverseSliceToForm("models.ResourceAllocation", "StructureSystems", inst, func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*structure.System { return &owner.StructureSystems }, formGroup, probe)
+
 		{
 			var refNames []string
-			for src := range probe.stageOfInterest.ResourceAllocations {
-				for _, target := range src.StructureSystems {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
+			for src := range probe.stageOfInterest.StructureSystemShapes {
+				if src.System == inst {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.ResourceAllocation", "StructureSystems", refNames, formGroup, probe.formStage)
+			StageSetAssociationReverseFieldToForm("models.StructureSystemShape", "System", refNames, formGroup, probe.formStage)
 		}
 
 		{
@@ -2304,61 +1483,13 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.AllocatedSystemShape", "System", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.SystemsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "SystemsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "SystemsWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.System { return &owner.SystemsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.AllocatedSystemesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "AllocatedSystemesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "AllocatedSystemesWhoseNodeIsExpanded", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.System { return &owner.AllocatedSystemesWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.RootSystemes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "RootSystemes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "RootSystemes", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.System { return &owner.RootSystemes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Librarys {
-				for _, target := range src.SystemsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.Library", "SystemsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.Library", "SystemsWhoseNodeIsExpanded", inst, func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.System { return &owner.SystemsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -2371,19 +1502,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("structure.Part", "Type", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.Systems {
-				for _, target := range src.SubSystemes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.System", "SubSystemes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.System", "SubSystemes", inst, func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.System { return &owner.SubSystemes }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -2416,56 +1535,20 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.StructureStage.DiagramStructures {
-				for _, target := range src.System_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("structure.DiagramStructure", "System_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("structure.DiagramStructure", "System_Shapes", inst, func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.SystemShape { return &owner.System_Shapes }, formGroup, probe)
 	case *process.AllocatedProcessShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ExternalParticipant", inst.ExternalParticipant, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.ExternalParticipant](), probe.formStage)
 		StageSetAssociationFieldToForm("Process", inst.Process, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Process](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.AllocatedProcessShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "AllocatedProcessShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "AllocatedProcessShapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.AllocatedProcessShape { return &owner.AllocatedProcessShapes }, formGroup, probe)
 	case *process.AllocatedResourceShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Participant", inst.Participant, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Participant](), probe.formStage)
 		StageSetAssociationFieldToForm("ExternalParticipant", inst.ExternalParticipant, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.ExternalParticipant](), probe.formStage)
 		StageSetAssociationFieldToForm("Resource", inst.Resource, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Resource](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.AllocatedResourceShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "AllocatedResourceShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "AllocatedResourceShapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.AllocatedResourceShape { return &owner.AllocatedResourceShapes }, formGroup, probe)
 	case *process.ControlFlow:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("Datas", &inst.Datas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, "process.Data", formGroup, probe)
@@ -2499,61 +1582,13 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.DataShape", "ControlFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ControlFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ControlFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ControlFlowsWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ControlFlowsWhoseDataNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ControlFlowsWhoseDataNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ControlFlowsWhoseDataNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ControlFlow { return &owner.ControlFlowsWhoseDataNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.ControlFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "ControlFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "ControlFlowsWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Notes {
-				for _, target := range src.ControlFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Note", "ControlFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Note", "ControlFlows", inst, func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, func(owner *process.Note) *[]*process.ControlFlow { return &owner.ControlFlows }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -2566,19 +1601,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.NoteControlFlowShape", "ControlFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Participants {
-				for _, target := range src.ControlFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Participant", "ControlFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Participant", "ControlFlows", inst, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.ControlFlow { return &owner.ControlFlows }, formGroup, probe)
 	case *process.ControlFlowShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ControlFlow", inst.ControlFlow, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.ControlFlow](), probe.formStage)
@@ -2596,19 +1619,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ControlFlow_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ControlFlow_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ControlFlow_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ControlFlowShape { return &owner.ControlFlow_Shapes }, formGroup, probe)
 	case *process.Data:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
@@ -2644,61 +1655,24 @@ func FillUpForm(
 			}
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.DataCorrespondences {
-				for _, target := range src.ProcessDatas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.DataCorrespondence", "ProcessDatas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.DataCorrespondence", "ProcessDatas", inst, func() []*models.DataCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.DataCorrespondence]() }, func(owner *models.DataCorrespondence) *[]*process.Data { return &owner.ProcessDatas }, formGroup, probe)
 
 		{
 			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.ControlFlows {
-				for _, target := range src.Datas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
+			for src := range probe.stageOfInterest.ProcessDataShapes {
+				if src.Data == inst {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.ControlFlow", "Datas", refNames, formGroup, probe.formStage)
+			StageSetAssociationReverseFieldToForm("models.ProcessDataShape", "Data", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Datas {
-				for _, target := range src.SubDatas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Data", "SubDatas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.ControlFlow", "Datas", inst, func() []*process.ControlFlow { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ControlFlow]() }, func(owner *process.ControlFlow) *[]*process.Data { return &owner.Datas }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DataFlows {
-				for _, target := range src.Datas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DataFlow", "Datas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Data", "SubDatas", inst, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, func(owner *process.Data) *[]*process.Data { return &owner.SubDatas }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("process.DataFlow", "Datas", inst, func() []*process.DataFlow { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DataFlow]() }, func(owner *process.DataFlow) *[]*process.Data { return &owner.Datas }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -2711,61 +1685,13 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.DataShape", "Data", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DataStores {
-				for _, target := range src.Datas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DataStore", "Datas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DataStore", "Datas", inst, func() []*process.DataStore { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DataStore]() }, func(owner *process.DataStore) *[]*process.Data { return &owner.Datas }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DatasWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DatasWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DatasWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Data { return &owner.DatasWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.RootDatas {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "RootDatas", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "RootDatas", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Data { return &owner.RootDatas }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.DatasWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "DatasWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "DatasWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Data { return &owner.DatasWhoseNodeIsExpanded }, formGroup, probe)
 	case *process.DataFlow:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("Datas", &inst.Datas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, "process.Data", formGroup, probe)
@@ -2803,75 +1729,15 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.DataShape", "DataFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DataFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DataFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DataFlowsWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DataFlowsWhoseDataNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DataFlowsWhoseDataNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DataFlowsWhoseDataNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataFlow { return &owner.DataFlowsWhoseDataNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.RootDataFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "RootDataFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "RootDataFlows", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataFlow { return &owner.RootDataFlows }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.DataFlowsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "DataFlowsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "DataFlowsWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Notes {
-				for _, target := range src.DataFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Note", "DataFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Note", "DataFlows", inst, func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, func(owner *process.Note) *[]*process.DataFlow { return &owner.DataFlows }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -2884,19 +1750,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.NoteDataFlowShape", "DataFlow", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.DataFlows {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "DataFlows", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "DataFlows", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.DataFlow { return &owner.DataFlows }, formGroup, probe)
 	case *process.DataFlowShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DataFlow", inst.DataFlow, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.DataFlow](), probe.formStage)
@@ -2914,19 +1768,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DataFlow_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DataFlow_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DataFlow_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataFlowShape { return &owner.DataFlow_Shapes }, formGroup, probe)
 	case *process.DataShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Data", inst.Data, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Data](), probe.formStage)
@@ -2949,19 +1791,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.Data_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "Data_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "Data_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataShape { return &owner.Data_Shapes }, formGroup, probe)
 	case *process.DataStore:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
@@ -3005,75 +1835,15 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.DataStoreShape", "DataStore", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DataStoresWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DataStoresWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DataStoresWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStore { return &owner.DataStoresWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DataStoresWhoseOutDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DataStoresWhoseOutDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DataStoresWhoseOutDataFlowsNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStore { return &owner.DataStoresWhoseOutDataFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DataStoresWhoseInDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DataStoresWhoseInDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DataStoresWhoseInDataFlowsNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStore { return &owner.DataStoresWhoseInDataFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.RootDataStores {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "RootDataStores", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "RootDataStores", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataStore { return &owner.RootDataStores }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.DataStoresWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "DataStoresWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "DataStoresWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataStore { return &owner.DataStoresWhoseNodeIsExpanded }, formGroup, probe)
 	case *process.DataStoreShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DataStore", inst.DataStore, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.DataStore](), probe.formStage)
@@ -3094,19 +1864,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.DataStore_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "DataStore_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "DataStore_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStoreShape { return &owner.DataStore_Shapes }, formGroup, probe)
 	case *process.DiagramProcess:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -3157,33 +1915,9 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("NoteDataFlowShapes", &inst.NoteDataFlowShapes, func() []*process.NoteDataFlowShape { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.NoteDataFlowShape]() }, "process.NoteDataFlowShape", formGroup, probe)
 		StageSetAssociationSliceToForm("NoteControlFlowShapes", &inst.NoteControlFlowShapes, func() []*process.NoteControlFlowShape { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.NoteControlFlowShape]() }, "process.NoteControlFlowShape", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.DiagramProcesss {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "DiagramProcesss", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "DiagramProcesss", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.DiagramProcess { return &owner.DiagramProcesss }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.DiagramProcessWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "DiagramProcessWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "DiagramProcessWhoseNodeIsExpanded", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.DiagramProcess { return &owner.DiagramProcessWhoseNodeIsExpanded }, formGroup, probe)
 	case *process.ExternalParticipant:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsProcessResource", inst.IsProcessResource, probe.formStage, formGroup)
@@ -3240,47 +1974,11 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.DataFlow", "EndParticipant", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ExternalParticipantWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ExternalParticipantWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ExternalParticipantWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipant { return &owner.ExternalParticipantWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ExternalParticipantsWhoseOutDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ExternalParticipantsWhoseOutDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ExternalParticipantsWhoseOutDataFlowsNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipant { return &owner.ExternalParticipantsWhoseOutDataFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ExternalParticipantsWhoseInDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ExternalParticipantsWhoseInDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ExternalParticipantsWhoseInDataFlowsNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipant { return &owner.ExternalParticipantsWhoseInDataFlowsNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -3293,47 +1991,11 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.ExternalParticipantShape", "ExternalParticipant", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.ExternalParticipantsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "ExternalParticipantsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "ExternalParticipantsWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.ExternalParticipant { return &owner.ExternalParticipantsWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.ExternalParticipants {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "ExternalParticipants", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "ExternalParticipants", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.ExternalParticipant { return &owner.ExternalParticipants }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.ExternalParticipantWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "ExternalParticipantWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "ExternalParticipantWhoseNodeIsExpanded", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.ExternalParticipant { return &owner.ExternalParticipantWhoseNodeIsExpanded }, formGroup, probe)
 	case *process.ExternalParticipantShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ExternalParticipant", inst.ExternalParticipant, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.ExternalParticipant](), probe.formStage)
@@ -3356,19 +2018,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("TailHeigth", inst.TailHeigth, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ExternalParticipant_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ExternalParticipant_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ExternalParticipant_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipantShape { return &owner.ExternalParticipant_Shapes }, formGroup, probe)
 	case *process.Library:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -3403,33 +2053,9 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("NotesWhoseNodeIsExpanded", &inst.NotesWhoseNodeIsExpanded, func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, "process.Note", formGroup, probe)
 		StageSetBasicFieldtoForm("IsExpandedTmp", inst.IsExpandedTmp, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.SubLibraries {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "SubLibraries", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "SubLibraries", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Library { return &owner.SubLibraries }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.SubLibrariesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "SubLibrariesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "SubLibrariesWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formGroup, probe)
 	case *process.Note:
 		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -3442,47 +2068,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsControlFlowsNodeExpanded", inst.IsControlFlowsNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("ControlFlows", &inst.ControlFlows, func() []*process.ControlFlow { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ControlFlow]() }, "process.ControlFlow", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.NotesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "NotesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "NotesWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Note { return &owner.NotesWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.RootNotes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "RootNotes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "RootNotes", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Note { return &owner.RootNotes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.NotesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "NotesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "NotesWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Note { return &owner.NotesWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -3545,19 +2135,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.NoteControlFlowShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "NoteControlFlowShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "NoteControlFlowShapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteControlFlowShape { return &owner.NoteControlFlowShapes }, formGroup, probe)
 	case *process.NoteDataFlowShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Note](), probe.formStage)
@@ -3576,19 +2154,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.NoteDataFlowShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "NoteDataFlowShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "NoteDataFlowShapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteDataFlowShape { return &owner.NoteDataFlowShapes }, formGroup, probe)
 	case *process.NoteShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Note](), probe.formStage)
@@ -3609,19 +2175,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.Note_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "Note_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "Note_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteShape { return &owner.Note_Shapes }, formGroup, probe)
 	case *process.NoteTaskShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Note](), probe.formStage)
@@ -3640,19 +2194,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.NoteTaskShapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "NoteTaskShapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "NoteTaskShapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteTaskShape { return &owner.NoteTaskShapes }, formGroup, probe)
 	case *process.Participant:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsProcessResource", inst.IsProcessResource, probe.formStage, formGroup)
@@ -3699,17 +2241,16 @@ func FillUpForm(
 
 		{
 			var refNames []string
-			for src := range probe.stageOfInterest.ResourceAllocations {
-				for _, target := range src.ProcessParticipants {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
+			for src := range probe.stageOfInterest.ProcessParticipantShapes {
+				if src.Participant == inst {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.ResourceAllocation", "ProcessParticipants", refNames, formGroup, probe.formStage)
+			StageSetAssociationReverseFieldToForm("models.ProcessParticipantShape", "Participant", refNames, formGroup, probe.formStage)
 		}
+
+		StageSetAssociationReverseSliceToForm("models.ResourceAllocation", "ProcessParticipants", inst, func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*process.Participant { return &owner.ProcessParticipants }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -3722,33 +2263,9 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.AllocatedResourceShape", "Participant", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ParticipantWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ParticipantWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ParticipantWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Participant { return &owner.ParticipantWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.ParticipantsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "ParticipantsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "ParticipantsWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Participant { return &owner.ParticipantsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -3761,33 +2278,9 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.ParticipantShape", "Participant", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.Participants {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "Participants", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "Participants", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.Participant { return &owner.Participants }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.ParticipantWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "ParticipantWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "ParticipantWhoseNodeIsExpanded", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.Participant { return &owner.ParticipantWhoseNodeIsExpanded }, formGroup, probe)
 	case *process.ParticipantShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Participant", inst.Participant, formGroup, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Participant](), probe.formStage)
@@ -3810,19 +2303,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("WidthWeight", inst.WidthWeight, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.Participant_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "Participant_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "Participant_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ParticipantShape { return &owner.Participant_Shapes }, formGroup, probe)
 	case *process.Process:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -3851,89 +2332,17 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.AllocatedProcessShape", "Process", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.ProcesssWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "ProcesssWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "ProcesssWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Process { return &owner.ProcesssWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.AllocatedProcessesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "AllocatedProcessesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "AllocatedProcessesWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Process { return &owner.AllocatedProcessesWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.ExternalParticipants {
-				for _, target := range src.Processes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.ExternalParticipant", "Processes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.ExternalParticipant", "Processes", inst, func() []*process.ExternalParticipant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ExternalParticipant]() }, func(owner *process.ExternalParticipant) *[]*process.Process { return &owner.Processes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.RootProcesses {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "RootProcesses", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "RootProcesses", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Process { return &owner.RootProcesses }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.ProcesssWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "ProcesssWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "ProcesssWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Process { return &owner.ProcesssWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Processs {
-				for _, target := range src.SubProcesses {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Process", "SubProcesses", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Process", "SubProcesses", inst, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.Process { return &owner.SubProcesses }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -3977,19 +2386,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.Process_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "Process_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "Process_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ProcessShape { return &owner.Process_Shapes }, formGroup, probe)
 	case *process.Resource:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Acronym", inst.Acronym, probe.formStage, formGroup)
@@ -4025,17 +2422,16 @@ func FillUpForm(
 
 		{
 			var refNames []string
-			for src := range probe.stageOfInterest.ResourceAllocations {
-				for _, target := range src.ProcessResources {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
+			for src := range probe.stageOfInterest.ProcessResourceShapes {
+				if src.Resource == inst {
+					refNames = append(refNames, src.GetName())
 				}
 			}
 			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.ResourceAllocation", "ProcessResources", refNames, formGroup, probe.formStage)
+			StageSetAssociationReverseFieldToForm("models.ProcessResourceShape", "Resource", refNames, formGroup, probe.formStage)
 		}
+
+		StageSetAssociationReverseSliceToForm("models.ResourceAllocation", "ProcessResources", inst, func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*process.Resource { return &owner.ProcessResources }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -4048,75 +2444,15 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.AllocatedResourceShape", "Resource", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.AllocatedResourcesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "AllocatedResourcesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "AllocatedResourcesWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Resource { return &owner.AllocatedResourcesWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.ExternalParticipants {
-				for _, target := range src.Resources {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.ExternalParticipant", "Resources", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.ExternalParticipant", "Resources", inst, func() []*process.ExternalParticipant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ExternalParticipant]() }, func(owner *process.ExternalParticipant) *[]*process.Resource { return &owner.Resources }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.RootResources {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "RootResources", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "RootResources", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Resource { return &owner.RootResources }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Librarys {
-				for _, target := range src.ResourcesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Library", "ResourcesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Library", "ResourcesWhoseNodeIsExpanded", inst, func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Resource { return &owner.ResourcesWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Participants {
-				for _, target := range src.Resources {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Participant", "Resources", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Participant", "Resources", inst, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Resource { return &owner.Resources }, formGroup, probe)
 	case *process.Task:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
@@ -4173,33 +2509,9 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.DataFlow", "EndTask", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.TasksWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "TasksWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "TasksWhoseNodeIsExpanded", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Task { return &owner.TasksWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Notes {
-				for _, target := range src.Tasks {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Note", "Tasks", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Note", "Tasks", inst, func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, func(owner *process.Note) *[]*process.Task { return &owner.Tasks }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -4212,75 +2524,15 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("process.NoteTaskShape", "Task", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Participants {
-				for _, target := range src.Tasks {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Participant", "Tasks", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Participant", "Tasks", inst, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.Tasks }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Participants {
-				for _, target := range src.TaskWhoseOutControlFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Participant", "TaskWhoseOutControlFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Participant", "TaskWhoseOutControlFlowsNodeIsExpanded", inst, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseOutControlFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Participants {
-				for _, target := range src.TaskWhoseInControlFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Participant", "TaskWhoseInControlFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Participant", "TaskWhoseInControlFlowsNodeIsExpanded", inst, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseInControlFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Participants {
-				for _, target := range src.TaskWhoseOutDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Participant", "TaskWhoseOutDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Participant", "TaskWhoseOutDataFlowsNodeIsExpanded", inst, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseOutDataFlowsNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.Participants {
-				for _, target := range src.TaskWhoseInDataFlowsNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.Participant", "TaskWhoseInDataFlowsNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.Participant", "TaskWhoseInDataFlowsNodeIsExpanded", inst, func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseInDataFlowsNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -4315,19 +2567,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ProcessStage.DiagramProcesss {
-				for _, target := range src.Task_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("process.DiagramProcess", "Task_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("process.DiagramProcess", "Task_Shapes", inst, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.TaskShape { return &owner.Task_Shapes }, formGroup, probe)
 	default:
 		_ = inst
 	}

@@ -74,6 +74,9 @@ type Stager struct {
 
 	// previous Datas slice on DataFlow to detect newly added Datas in probe callbacks
 	map_DataFlow_PrevDatas map[*DataFlow][]*Data
+
+	// transient UX tree state tracking which "Parts" nodes have their System-type picker expanded
+	openPartsTypePickers map[partsTypePickerKey]bool
 }
 
 func NewStager(

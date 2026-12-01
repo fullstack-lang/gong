@@ -359,6 +359,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
 			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
 			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinutePlateScale = %f", clockabstractIdent, clockabstract.MinutePlateScale))
 			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
 			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
@@ -2656,7 +2657,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Angle0Shape", angle0shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Angle0Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Angle0Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(angle0shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", angle0shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Angle0Shape{Name: %s}).Stage(stage)", angle0shapeIdent, __gong__toRawStringLiteral(angle0shape.Name)))
@@ -2676,7 +2677,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "BottomCurvePlane1Shape", bottomcurveplane1shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.BottomCurvePlane1Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.BottomCurvePlane1Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(bottomcurveplane1shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bottomcurveplane1shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.BottomCurvePlane1Shape{Name: %s}).Stage(stage)", bottomcurveplane1shapeIdent, __gong__toRawStringLiteral(bottomcurveplane1shape.Name)))
@@ -2696,7 +2697,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "BottomCurvePlane2Shape", bottomcurveplane2shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.BottomCurvePlane2Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.BottomCurvePlane2Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(bottomcurveplane2shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bottomcurveplane2shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.BottomCurvePlane2Shape{Name: %s}).Stage(stage)", bottomcurveplane2shapeIdent, __gong__toRawStringLiteral(bottomcurveplane2shape.Name)))
@@ -2716,7 +2717,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CarvedOutBottomCurvePlane1Shape", carvedoutbottomcurveplane1shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutBottomCurvePlane1Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutBottomCurvePlane1Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(carvedoutbottomcurveplane1shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", carvedoutbottomcurveplane1shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutBottomCurvePlane1Shape{Name: %s}).Stage(stage)", carvedoutbottomcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedoutbottomcurveplane1shape.Name)))
@@ -2736,7 +2737,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CarvedOutTopCurvePlane1Shape", carvedouttopcurveplane1shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutTopCurvePlane1Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutTopCurvePlane1Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(carvedouttopcurveplane1shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", carvedouttopcurveplane1shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutTopCurvePlane1Shape{Name: %s}).Stage(stage)", carvedouttopcurveplane1shapeIdent, __gong__toRawStringLiteral(carvedouttopcurveplane1shape.Name)))
@@ -2756,7 +2757,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CarvedOutVaseTrapezeRingShape", carvedoutvasetrapezeringshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutVaseTrapezeRingShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CarvedOutVaseTrapezeRingShape{Name: %s}", expIdent, __gong__toRawStringLiteral(carvedoutvasetrapezeringshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", carvedoutvasetrapezeringshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CarvedOutVaseTrapezeRingShape{Name: %s}).Stage(stage)", carvedoutvasetrapezeringshapeIdent, __gong__toRawStringLiteral(carvedoutvasetrapezeringshape.Name)))
@@ -2776,7 +2777,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Circumference3DShape", circumference3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Circumference3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Circumference3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(circumference3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", circumference3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Circumference3DShape{Name: %s}).Stage(stage)", circumference3dshapeIdent, __gong__toRawStringLiteral(circumference3dshape.Name)))
@@ -2796,7 +2797,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Clock2DDiagram", clock2ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Clock2DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Clock2DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(clock2ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clock2ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Clock2DDiagram{Name: %s}).Stage(stage)", clock2ddiagramIdent, __gong__toRawStringLiteral(clock2ddiagram.Name)))
@@ -2821,7 +2822,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Clock3DDiagram", clock3ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Clock3DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Clock3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(clock3ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clock3ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Clock3DDiagram{Name: %s}).Stage(stage)", clock3ddiagramIdent, __gong__toRawStringLiteral(clock3ddiagram.Name)))
@@ -2859,7 +2860,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ClockLegacy3DDiagram", clocklegacy3ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ClockLegacy3DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ClockLegacy3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clocklegacy3ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ClockLegacy3DDiagram{Name: %s}).Stage(stage)", clocklegacy3ddiagramIdent, __gong__toRawStringLiteral(clocklegacy3ddiagram.Name)))
@@ -2908,7 +2909,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CutLine3DShape", cutline3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CutLine3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.CutLine3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(cutline3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", cutline3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.CutLine3DShape{Name: %s}).Stage(stage)", cutline3dshapeIdent, __gong__toRawStringLiteral(cutline3dshape.Name)))
@@ -2928,7 +2929,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Leaves3DShape", leaves3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Leaves3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Leaves3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(leaves3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", leaves3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Leaves3DShape{Name: %s}).Stage(stage)", leaves3dshapeIdent, __gong__toRawStringLiteral(leaves3dshape.Name)))
@@ -2948,7 +2949,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Library", library.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Library{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Library{Name: %s}", expIdent, __gong__toRawStringLiteral(library.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
@@ -3001,7 +3002,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Mirror3DDiagram", mirror3ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Mirror3DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Mirror3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", mirror3ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Mirror3DDiagram{Name: %s}).Stage(stage)", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
@@ -3038,7 +3039,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "OriginalPoints3DShape", originalpoints3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.OriginalPoints3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.OriginalPoints3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(originalpoints3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", originalpoints3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.OriginalPoints3DShape{Name: %s}).Stage(stage)", originalpoints3dshapeIdent, __gong__toRawStringLiteral(originalpoints3dshape.Name)))
@@ -3058,7 +3059,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ParastichyMCurves3DShape", parastichymcurves3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ParastichyMCurves3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ParastichyMCurves3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(parastichymcurves3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parastichymcurves3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ParastichyMCurves3DShape{Name: %s}).Stage(stage)", parastichymcurves3dshapeIdent, __gong__toRawStringLiteral(parastichymcurves3dshape.Name)))
@@ -3078,7 +3079,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ParastichyNCurves3DShape", parastichyncurves3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ParastichyNCurves3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.ParastichyNCurves3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(parastichyncurves3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", parastichyncurves3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.ParastichyNCurves3DShape{Name: %s}).Stage(stage)", parastichyncurves3dshapeIdent, __gong__toRawStringLiteral(parastichyncurves3dshape.Name)))
@@ -3098,7 +3099,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Plant2DDiagram", plant2ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Plant2DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Plant2DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(plant2ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", plant2ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Plant2DDiagram{Name: %s}).Stage(stage)", plant2ddiagramIdent, __gong__toRawStringLiteral(plant2ddiagram.Name)))
@@ -3146,7 +3147,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Plant3DDiagram", plant3ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Plant3DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Plant3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(plant3ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", plant3ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Plant3DDiagram{Name: %s}).Stage(stage)", plant3ddiagramIdent, __gong__toRawStringLiteral(plant3ddiagram.Name)))
@@ -3253,7 +3254,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PlantAbstract", plantabstract.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.PlantAbstract{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.PlantAbstract{Name: %s}", expIdent, __gong__toRawStringLiteral(plantabstract.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", plantabstractIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.PlantAbstract{Name: %s}).Stage(stage)", plantabstractIdent, __gong__toRawStringLiteral(plantabstract.Name)))
@@ -3527,7 +3528,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Rendered3DShape", rendered3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Rendered3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Rendered3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(rendered3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rendered3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Rendered3DShape{Name: %s}).Stage(stage)", rendered3dshapeIdent, __gong__toRawStringLiteral(rendered3dshape.Name)))
@@ -3554,7 +3555,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SampledPoints3DShape", sampledpoints3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.SampledPoints3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.SampledPoints3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", sampledpoints3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.SampledPoints3DShape{Name: %s}).Stage(stage)", sampledpoints3dshapeIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
@@ -3574,7 +3575,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "StackOfRotatedCarvedOutVaseTrapezeRingsShape", stackofrotatedcarvedoutvasetrapezeringsshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.StackOfRotatedCarvedOutVaseTrapezeRingsShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: %s}", expIdent, __gong__toRawStringLiteral(stackofrotatedcarvedoutvasetrapezeringsshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stackofrotatedcarvedoutvasetrapezeringsshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: %s}).Stage(stage)", stackofrotatedcarvedoutvasetrapezeringsshapeIdent, __gong__toRawStringLiteral(stackofrotatedcarvedoutvasetrapezeringsshape.Name)))
@@ -3594,7 +3595,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "StemCylinder3DShape", stemcylinder3dshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.StemCylinder3DShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.StemCylinder3DShape{Name: %s}", expIdent, __gong__toRawStringLiteral(stemcylinder3dshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stemcylinder3dshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.StemCylinder3DShape{Name: %s}).Stage(stage)", stemcylinder3dshapeIdent, __gong__toRawStringLiteral(stemcylinder3dshape.Name)))
@@ -3615,7 +3616,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Stool2DDiagram", stool2ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Stool2DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Stool2DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(stool2ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stool2ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Stool2DDiagram{Name: %s}).Stage(stage)", stool2ddiagramIdent, __gong__toRawStringLiteral(stool2ddiagram.Name)))
@@ -3640,7 +3641,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Stool3DDiagram", stool3ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Stool3DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Stool3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(stool3ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stool3ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Stool3DDiagram{Name: %s}).Stage(stage)", stool3ddiagramIdent, __gong__toRawStringLiteral(stool3ddiagram.Name)))
@@ -3703,7 +3704,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Table3DDiagram", table3ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Table3DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Table3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", table3ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Table3DDiagram{Name: %s}).Stage(stage)", table3ddiagramIdent, __gong__toRawStringLiteral(table3ddiagram.Name)))
@@ -3741,7 +3742,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TopCurvePlane1Shape", topcurveplane1shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TopCurvePlane1Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TopCurvePlane1Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(topcurveplane1shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", topcurveplane1shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TopCurvePlane1Shape{Name: %s}).Stage(stage)", topcurveplane1shapeIdent, __gong__toRawStringLiteral(topcurveplane1shape.Name)))
@@ -3761,7 +3762,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TopCurvePlane2Shape", topcurveplane2shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TopCurvePlane2Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TopCurvePlane2Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(topcurveplane2shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", topcurveplane2shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TopCurvePlane2Shape{Name: %s}).Stage(stage)", topcurveplane2shapeIdent, __gong__toRawStringLiteral(topcurveplane2shape.Name)))
@@ -3781,7 +3782,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TubeVase3DDiagram", tubevase3ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TubeVase3DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TubeVase3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(tubevase3ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tubevase3ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TubeVase3DDiagram{Name: %s}).Stage(stage)", tubevase3ddiagramIdent, __gong__toRawStringLiteral(tubevase3ddiagram.Name)))
@@ -3993,7 +3994,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TubeVaseAbstract", tubevaseabstract.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TubeVaseAbstract{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.TubeVaseAbstract{Name: %s}", expIdent, __gong__toRawStringLiteral(tubevaseabstract.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tubevaseabstractIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.TubeVaseAbstract{Name: %s}).Stage(stage)", tubevaseabstractIdent, __gong__toRawStringLiteral(tubevaseabstract.Name)))
@@ -4058,7 +4059,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Vase2DDiagram", vase2ddiagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Vase2DDiagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Vase2DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(vase2ddiagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vase2ddiagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Vase2DDiagram{Name: %s}).Stage(stage)", vase2ddiagramIdent, __gong__toRawStringLiteral(vase2ddiagram.Name)))
@@ -4116,7 +4117,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "VaseTrapezeBasePlateShape", vasetrapezebaseplateshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.VaseTrapezeBasePlateShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.VaseTrapezeBasePlateShape{Name: %s}", expIdent, __gong__toRawStringLiteral(vasetrapezebaseplateshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vasetrapezebaseplateshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.VaseTrapezeBasePlateShape{Name: %s}).Stage(stage)", vasetrapezebaseplateshapeIdent, __gong__toRawStringLiteral(vasetrapezebaseplateshape.Name)))
@@ -4136,7 +4137,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "VaseTrapezeRingShape", vasetrapezeringshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.VaseTrapezeRingShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.VaseTrapezeRingShape{Name: %s}", expIdent, __gong__toRawStringLiteral(vasetrapezeringshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vasetrapezeringshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.VaseTrapezeRingShape{Name: %s}).Stage(stage)", vasetrapezeringshapeIdent, __gong__toRawStringLiteral(vasetrapezeringshape.Name)))

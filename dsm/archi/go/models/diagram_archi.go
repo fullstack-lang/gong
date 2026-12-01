@@ -27,8 +27,18 @@ type DiagramArchi struct {
 	DataCorrespondences       []*DataCorrespondence
 	DataCorrespondence_Shapes []*DataCorrespondenceShape
 
+	ProcessParticipant_Shapes []*ProcessParticipantShape
+	ProcessResource_Shapes    []*ProcessResourceShape
+	ProcessData_Shapes        []*ProcessDataShape
+
+	StructureSystem_Shapes []*StructureSystemShape
+	StructurePart_Shapes   []*StructurePartShape
+	StructureData_Shapes   []*StructureDataShape
+
+	IsProcessElementsNodeExpanded     bool
 	IsResourceAllocationsNodeExpanded bool
 	IsDataCorrespondencesNodeExpanded bool
+	IsStructureElementsNodeExpanded   bool
 
 	diagramListElement AbstractType
 }

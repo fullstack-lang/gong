@@ -8,11 +8,34 @@ import (
 	"slices"
 	"strings"
 
+	process "github.com/fullstack-lang/gong/dsm/process/go/models"
+	structure "github.com/fullstack-lang/gong/dsm/structure/go/models"
 	tree_buttons "github.com/fullstack-lang/gong/lib/tree/go/buttons"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 )
 
 var DataFS *embed.FS
+
+func (stager *Stager) isTreeKeyExpanded(key string, defaultOpen bool) bool {
+	if stager.expandedTreeKeys == nil {
+		return defaultOpen
+	}
+	v, exists := stager.expandedTreeKeys[key]
+	if !exists {
+		return defaultOpen
+	}
+	return v
+}
+
+func (stager *Stager) onTreeKeyExpandedChange(key string) func(bool) {
+	return func(isExpanded bool) {
+		if stager.expandedTreeKeys == nil {
+			stager.expandedTreeKeys = make(map[string]bool)
+		}
+		stager.expandedTreeKeys[key] = isExpanded
+		stager.ux_tree()
+	}
+}
 
 func (stager *Stager) ux_tree() {
 	stager.treeStage.Reset()
@@ -108,6 +131,8 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 	stager.treeDiagramsFolder(library, &libraryNode.Children)
 	stager.treeResourceAllocationsFolder(library, &libraryNode.Children)
 	stager.treeDataCorrespondencesFolder(library, &libraryNode.Children)
+	stager.treeStructureToProcessFolder(library, &libraryNode.Children)
+	stager.treeProcessToStructureFolder(library, &libraryNode.Children)
 
 	confSubLibraries := ItemButtonConfiguration[
 		Library, *Library,
@@ -127,6 +152,34 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 	}
 
 	EnsureRenameIsFirst(libraryNode)
+}
+
+func isEndpointReferencedOnDiagram(d *DiagramArchi, ep any) bool {
+	if d == nil || ep == nil {
+		return false
+	}
+	for _, sh := range d.ResourceAllocation_Shapes {
+		if sh != nil && sh.ResourceAllocation != nil && !sh.GetIsHidden() {
+			if allocContainsEndpoint(sh.ResourceAllocation, ep) {
+				return true
+			}
+		}
+	}
+	for _, sh := range d.DataCorrespondence_Shapes {
+		if sh != nil && sh.DataCorrespondence != nil && !sh.GetIsHidden() {
+			switch x := ep.(type) {
+			case *process.Data:
+				if slices.Contains(sh.DataCorrespondence.ProcessDatas, x) {
+					return true
+				}
+			case *structure.Data:
+				if slices.Contains(sh.DataCorrespondence.StructureDatas, x) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tree.Node) {
@@ -154,8 +207,10 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 				Height:                            880,
 				DefaultBoxWidth:                   310,
 				DefaultBoxHeigth:                  96,
+				IsProcessElementsNodeExpanded:     true,
 				IsResourceAllocationsNodeExpanded: true,
 				IsDataCorrespondencesNodeExpanded: true,
+				IsStructureElementsNodeExpanded:   true,
 			}).Stage(stager.stage)
 			diag.SetIsInRenameMode(true)
 			library.Diagrams = append(library.Diagrams, diag)
@@ -180,18 +235,42 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			OnClick:            onNodeClicked(stager, d),
 			OnNameChange:       stager.onNameChange(d),
 			OnIsExpandedChange: onIsExpandedChangeSlice(stager, d, &library.DiagramsWhoseNodeIsExpanded),
-			OnUpdate: func(treeStage *tree.Stage, stagedNode, frontNode *tree.Node) {
-				if frontNode.IsChecked {
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
 					for _, other := range library.Diagrams {
 						other.IsChecked = (other == d)
 					}
+				} else {
+					d.IsChecked = false
 				}
 				stager.stage.Commit()
 			},
 		}
 		addRenameButton(d, dNode, stager)
+
+		editButton := &tree.Button{
+			Name:            "Diagram Editability",
+			Icon:            string(tree_buttons.BUTTON_edit),
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			ToolTipText:     "Edit diagram",
+			OnClick: func() {
+				d.IsEditable_ = !d.IsEditable_
+				stager.stage.Commit()
+			},
+		}
+		if d.IsEditable_ {
+			editButton.Icon = string(tree_buttons.BUTTON_edit_off)
+			editButton.ToolTipText = "Stop editing diagram"
+		}
+		dNode.Buttons = append(dNode.Buttons, editButton)
+
 		folder.Children = append(folder.Children, dNode)
 
+		// 1. Process Elements on Diagram
+		stager.treeDiagramProcessElements(d, &dNode.Children)
+
+		// 2. Resource Allocations on Diagram
 		allocsInDiag := make(map[*ResourceAllocation]*ResourceAllocationShape)
 		for _, sh := range d.ResourceAllocation_Shapes {
 			if sh != nil && sh.ResourceAllocation != nil {
@@ -213,7 +292,7 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			chkNode := &tree.Node{
 				Name:              resourceAllocationDisplayLabel(a, false),
 				HasCheckboxButton: true,
-				IsChecked:         existingShape != nil,
+				IsChecked:         existingShape != nil && !existingShape.GetIsHidden(),
 				IsNodeClickable:   true,
 				OnClick: func(frontNode *tree.Node) {
 					if stager.probeForm != nil {
@@ -226,23 +305,26 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 					}
 					stager.stage.CommitWithSuspendedCallbacks()
 				},
-				OnUpdate: func(treeStage *tree.Stage, stagedNode, frontNode *tree.Node) {
-					if frontNode.IsChecked && allocsInDiag[a] == nil {
-						sh := (&ResourceAllocationShape{
-							Name:               a.Name + "-" + d.Name,
-							ResourceAllocation: a,
-						}).Stage(stager.stage)
-						sh.SetX(495)
-						sh.SetY(90 + float64(rowIdx)*126)
-						sh.SetWidth(d.GetDefaultBoxWidth())
-						sh.SetHeight(d.GetDefaultBoxHeigth())
-						d.ResourceAllocation_Shapes = append(d.ResourceAllocation_Shapes, sh)
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						if existingShape != nil {
+							existingShape.SetIsHidden(false)
+						} else {
+							sh := (&ResourceAllocationShape{
+								Name:               a.Name + "-" + d.Name,
+								ResourceAllocation: a,
+							}).Stage(stager.stage)
+							sh.SetX(485)
+							sh.SetY(90 + float64(rowIdx)*126)
+							sh.SetWidth(d.GetDefaultBoxWidth())
+							sh.SetHeight(d.GetDefaultBoxHeigth())
+							d.ResourceAllocation_Shapes = append(d.ResourceAllocation_Shapes, sh)
+						}
 						stager.stage.Commit()
-					} else if !frontNode.IsChecked && allocsInDiag[a] != nil {
-						sh := allocsInDiag[a]
-						sh.Unstage(stager.stage)
+					} else if existingShape != nil {
+						existingShape.Unstage(stager.stage)
 						d.ResourceAllocation_Shapes = slices.DeleteFunc(d.ResourceAllocation_Shapes, func(cand *ResourceAllocationShape) bool {
-							return cand == sh
+							return cand == existingShape
 						})
 						stager.stage.Commit()
 					}
@@ -251,6 +333,7 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			allocsSub.Children = append(allocsSub.Children, chkNode)
 		}
 
+		// 3. Data Correspondences on Diagram
 		corrsInDiag := make(map[*DataCorrespondence]*DataCorrespondenceShape)
 		for _, sh := range d.DataCorrespondence_Shapes {
 			if sh != nil && sh.DataCorrespondence != nil {
@@ -273,7 +356,7 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			chkNode := &tree.Node{
 				Name:              dataCorrespondenceDisplayLabel(c, false),
 				HasCheckboxButton: true,
-				IsChecked:         existingShape != nil,
+				IsChecked:         existingShape != nil && !existingShape.GetIsHidden(),
 				IsNodeClickable:   true,
 				OnClick: func(frontNode *tree.Node) {
 					if stager.probeForm != nil {
@@ -286,23 +369,26 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 					}
 					stager.stage.CommitWithSuspendedCallbacks()
 				},
-				OnUpdate: func(treeStage *tree.Stage, stagedNode, frontNode *tree.Node) {
-					if frontNode.IsChecked && corrsInDiag[c] == nil {
-						sh := (&DataCorrespondenceShape{
-							Name:               c.Name + "-" + d.Name,
-							DataCorrespondence: c,
-						}).Stage(stager.stage)
-						sh.SetX(495)
-						sh.SetY(baseY + float64(rowIdx)*126)
-						sh.SetWidth(d.GetDefaultBoxWidth())
-						sh.SetHeight(d.GetDefaultBoxHeigth())
-						d.DataCorrespondence_Shapes = append(d.DataCorrespondence_Shapes, sh)
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						if existingShape != nil {
+							existingShape.SetIsHidden(false)
+						} else {
+							sh := (&DataCorrespondenceShape{
+								Name:               c.Name + "-" + d.Name,
+								DataCorrespondence: c,
+							}).Stage(stager.stage)
+							sh.SetX(485)
+							sh.SetY(baseY + float64(rowIdx)*126)
+							sh.SetWidth(d.GetDefaultBoxWidth())
+							sh.SetHeight(d.GetDefaultBoxHeigth())
+							d.DataCorrespondence_Shapes = append(d.DataCorrespondence_Shapes, sh)
+						}
 						stager.stage.Commit()
-					} else if !frontNode.IsChecked && corrsInDiag[c] != nil {
-						sh := corrsInDiag[c]
-						sh.Unstage(stager.stage)
+					} else if existingShape != nil {
+						existingShape.Unstage(stager.stage)
 						d.DataCorrespondence_Shapes = slices.DeleteFunc(d.DataCorrespondence_Shapes, func(cand *DataCorrespondenceShape) bool {
-							return cand == sh
+							return cand == existingShape
 						})
 						stager.stage.Commit()
 					}
@@ -310,6 +396,393 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			}
 			corrsSub.Children = append(corrsSub.Children, chkNode)
 		}
+
+		// 4. Structure Elements on Diagram
+		stager.treeDiagramStructureElements(d, &dNode.Children)
+	}
+}
+
+func (stager *Stager) treeDiagramProcessElements(d *DiagramArchi, parentChildren *[]*tree.Node) {
+	if stager.stage.ProcessStage == nil {
+		return
+	}
+	pStage := stager.stage.ProcessStage
+	participants := pStage.GetInstancesByOrder[*process.Participant]()
+	resources := pStage.GetInstancesByOrder[*process.Resource]()
+	datas := pStage.GetInstancesByOrder[*process.Data]()
+
+	partShapes := make(map[*process.Participant]*ProcessParticipantShape)
+	visibleCount := 0
+	for _, sh := range d.ProcessParticipant_Shapes {
+		if sh != nil && sh.Participant != nil {
+			partShapes[sh.Participant] = sh
+			if !sh.GetIsHidden() {
+				visibleCount++
+			}
+		}
+	}
+	resShapes := make(map[*process.Resource]*ProcessResourceShape)
+	for _, sh := range d.ProcessResource_Shapes {
+		if sh != nil && sh.Resource != nil {
+			resShapes[sh.Resource] = sh
+			if !sh.GetIsHidden() {
+				visibleCount++
+			}
+		}
+	}
+	dataShapes := make(map[*process.Data]*ProcessDataShape)
+	for _, sh := range d.ProcessData_Shapes {
+		if sh != nil && sh.Data != nil {
+			dataShapes[sh.Data] = sh
+			if !sh.GetIsHidden() {
+				visibleCount++
+			}
+		}
+	}
+
+	totalCount := len(participants) + len(resources) + len(datas)
+	procSub := &tree.Node{
+		Name:               fmt.Sprintf("Process Elements on Diagram (%d/%d)", visibleCount, totalCount),
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         d.IsProcessElementsNodeExpanded,
+		OnIsExpandedChange: stager.onIsExpandedChangeBool(&d.IsProcessElementsNodeExpanded),
+	}
+	*parentChildren = append(*parentChildren, procSub)
+
+	for _, p := range participants {
+		item := p
+		existing := partShapes[item]
+		procSub.Children = append(procSub.Children, &tree.Node{
+			Name:              "Participant: " + item.Name,
+			HasCheckboxButton: true,
+			IsChecked:         existing != nil && !existing.GetIsHidden(),
+			IsNodeClickable:   true,
+			OnClick: func(*tree.Node) {
+				if stager.probeForm != nil {
+					stager.probeForm.FillUpFormFromGongstruct(item, "Participant")
+				}
+				if existing != nil {
+					fillUpShapeAppearanceForm(stager, existing)
+				} else {
+					clearShapeAppearanceForm(stager)
+				}
+			},
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
+					if existing != nil {
+						existing.SetIsHidden(false)
+					} else {
+						sh := (&ProcessParticipantShape{
+							Name:        item.Name + "-" + d.Name,
+							Participant: item,
+						}).Stage(stager.stage)
+						sh.SetX(defaultLeftEndpointX)
+						sh.SetY(nextLeftSlotY(d))
+						sh.SetWidth(defaultEndpointWidth)
+						sh.SetHeight(defaultEndpointHeight)
+						d.ProcessParticipant_Shapes = append(d.ProcessParticipant_Shapes, sh)
+					}
+					stager.stage.Commit()
+				} else if existing != nil {
+					if isEndpointReferencedOnDiagram(d, item) {
+						existing.SetIsHidden(true)
+					} else {
+						existing.Unstage(stager.stage)
+						d.ProcessParticipant_Shapes = slices.DeleteFunc(d.ProcessParticipant_Shapes, func(c *ProcessParticipantShape) bool { return c == existing })
+					}
+					stager.stage.Commit()
+				}
+			},
+		})
+	}
+
+	for _, r := range resources {
+		item := r
+		existing := resShapes[item]
+		procSub.Children = append(procSub.Children, &tree.Node{
+			Name:              "Resource: " + item.Name,
+			HasCheckboxButton: true,
+			IsChecked:         existing != nil && !existing.GetIsHidden(),
+			IsNodeClickable:   true,
+			OnClick: func(*tree.Node) {
+				if stager.probeForm != nil {
+					stager.probeForm.FillUpFormFromGongstruct(item, "Resource")
+				}
+				if existing != nil {
+					fillUpShapeAppearanceForm(stager, existing)
+				} else {
+					clearShapeAppearanceForm(stager)
+				}
+			},
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
+					if existing != nil {
+						existing.SetIsHidden(false)
+					} else {
+						sh := (&ProcessResourceShape{
+							Name:     item.Name + "-" + d.Name,
+							Resource: item,
+						}).Stage(stager.stage)
+						sh.SetX(defaultLeftEndpointX)
+						sh.SetY(nextLeftSlotY(d))
+						sh.SetWidth(defaultEndpointWidth)
+						sh.SetHeight(defaultEndpointHeight)
+						d.ProcessResource_Shapes = append(d.ProcessResource_Shapes, sh)
+					}
+					stager.stage.Commit()
+				} else if existing != nil {
+					if isEndpointReferencedOnDiagram(d, item) {
+						existing.SetIsHidden(true)
+					} else {
+						existing.Unstage(stager.stage)
+						d.ProcessResource_Shapes = slices.DeleteFunc(d.ProcessResource_Shapes, func(c *ProcessResourceShape) bool { return c == existing })
+					}
+					stager.stage.Commit()
+				}
+			},
+		})
+	}
+
+	for _, pd := range datas {
+		item := pd
+		existing := dataShapes[item]
+		procSub.Children = append(procSub.Children, &tree.Node{
+			Name:              "Data: " + item.Name,
+			HasCheckboxButton: true,
+			IsChecked:         existing != nil && !existing.GetIsHidden(),
+			IsNodeClickable:   true,
+			OnClick: func(*tree.Node) {
+				if stager.probeForm != nil {
+					stager.probeForm.FillUpFormFromGongstruct(item, "Data")
+				}
+				if existing != nil {
+					fillUpShapeAppearanceForm(stager, existing)
+				} else {
+					clearShapeAppearanceForm(stager)
+				}
+			},
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
+					if existing != nil {
+						existing.SetIsHidden(false)
+					} else {
+						sh := (&ProcessDataShape{
+							Name: item.Name + "-" + d.Name,
+							Data: item,
+						}).Stage(stager.stage)
+						sh.SetX(defaultLeftEndpointX)
+						sh.SetY(nextLeftSlotY(d))
+						sh.SetWidth(defaultEndpointWidth)
+						sh.SetHeight(defaultEndpointHeight)
+						d.ProcessData_Shapes = append(d.ProcessData_Shapes, sh)
+					}
+					stager.stage.Commit()
+				} else if existing != nil {
+					if isEndpointReferencedOnDiagram(d, item) {
+						existing.SetIsHidden(true)
+					} else {
+						existing.Unstage(stager.stage)
+						d.ProcessData_Shapes = slices.DeleteFunc(d.ProcessData_Shapes, func(c *ProcessDataShape) bool { return c == existing })
+					}
+					stager.stage.Commit()
+				}
+			},
+		})
+	}
+}
+
+func (stager *Stager) treeDiagramStructureElements(d *DiagramArchi, parentChildren *[]*tree.Node) {
+	if stager.stage.StructureStage == nil {
+		return
+	}
+	sStage := stager.stage.StructureStage
+	systems := sStage.GetInstancesByOrder[*structure.System]()
+	parts := sStage.GetInstancesByOrder[*structure.Part]()
+	datas := sStage.GetInstancesByOrder[*structure.Data]()
+
+	sysShapes := make(map[*structure.System]*StructureSystemShape)
+	visibleCount := 0
+	for _, sh := range d.StructureSystem_Shapes {
+		if sh != nil && sh.System != nil {
+			sysShapes[sh.System] = sh
+			if !sh.GetIsHidden() {
+				visibleCount++
+			}
+		}
+	}
+	partShapes := make(map[*structure.Part]*StructurePartShape)
+	for _, sh := range d.StructurePart_Shapes {
+		if sh != nil && sh.Part != nil {
+			partShapes[sh.Part] = sh
+			if !sh.GetIsHidden() {
+				visibleCount++
+			}
+		}
+	}
+	dataShapes := make(map[*structure.Data]*StructureDataShape)
+	for _, sh := range d.StructureData_Shapes {
+		if sh != nil && sh.Data != nil {
+			dataShapes[sh.Data] = sh
+			if !sh.GetIsHidden() {
+				visibleCount++
+			}
+		}
+	}
+
+	totalCount := len(systems) + len(parts) + len(datas)
+	structSub := &tree.Node{
+		Name:               fmt.Sprintf("Structure Elements on Diagram (%d/%d)", visibleCount, totalCount),
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         d.IsStructureElementsNodeExpanded,
+		OnIsExpandedChange: stager.onIsExpandedChangeBool(&d.IsStructureElementsNodeExpanded),
+	}
+	*parentChildren = append(*parentChildren, structSub)
+
+	rightX := defaultRightEndpointX(d.Width)
+
+	for _, s := range systems {
+		item := s
+		existing := sysShapes[item]
+		structSub.Children = append(structSub.Children, &tree.Node{
+			Name:              "System: " + item.Name,
+			HasCheckboxButton: true,
+			IsChecked:         existing != nil && !existing.GetIsHidden(),
+			IsNodeClickable:   true,
+			OnClick: func(*tree.Node) {
+				if stager.probeForm != nil {
+					stager.probeForm.FillUpFormFromGongstruct(item, "System")
+				}
+				if existing != nil {
+					fillUpShapeAppearanceForm(stager, existing)
+				} else {
+					clearShapeAppearanceForm(stager)
+				}
+			},
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
+					if existing != nil {
+						existing.SetIsHidden(false)
+					} else {
+						sh := (&StructureSystemShape{
+							Name:   item.Name + "-" + d.Name,
+							System: item,
+						}).Stage(stager.stage)
+						sh.SetX(rightX)
+						sh.SetY(nextRightSlotY(d))
+						sh.SetWidth(defaultEndpointWidth)
+						sh.SetHeight(defaultEndpointHeight)
+						d.StructureSystem_Shapes = append(d.StructureSystem_Shapes, sh)
+					}
+					stager.stage.Commit()
+				} else if existing != nil {
+					if isEndpointReferencedOnDiagram(d, item) {
+						existing.SetIsHidden(true)
+					} else {
+						existing.Unstage(stager.stage)
+						d.StructureSystem_Shapes = slices.DeleteFunc(d.StructureSystem_Shapes, func(c *StructureSystemShape) bool { return c == existing })
+					}
+					stager.stage.Commit()
+				}
+			},
+		})
+	}
+
+	for _, pt := range parts {
+		item := pt
+		existing := partShapes[item]
+		lbl := item.Name
+		if item.Type != nil && item.Type.Name != "" {
+			lbl += " : " + item.Type.Name
+		}
+		structSub.Children = append(structSub.Children, &tree.Node{
+			Name:              "Part: " + lbl,
+			HasCheckboxButton: true,
+			IsChecked:         existing != nil && !existing.GetIsHidden(),
+			IsNodeClickable:   true,
+			OnClick: func(*tree.Node) {
+				if stager.probeForm != nil {
+					stager.probeForm.FillUpFormFromGongstruct(item, "Part")
+				}
+				if existing != nil {
+					fillUpShapeAppearanceForm(stager, existing)
+				} else {
+					clearShapeAppearanceForm(stager)
+				}
+			},
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
+					if existing != nil {
+						existing.SetIsHidden(false)
+					} else {
+						sh := (&StructurePartShape{
+							Name: item.Name + "-" + d.Name,
+							Part: item,
+						}).Stage(stager.stage)
+						sh.SetX(rightX)
+						sh.SetY(nextRightSlotY(d))
+						sh.SetWidth(defaultEndpointWidth)
+						sh.SetHeight(defaultEndpointHeight)
+						d.StructurePart_Shapes = append(d.StructurePart_Shapes, sh)
+					}
+					stager.stage.Commit()
+				} else if existing != nil {
+					if isEndpointReferencedOnDiagram(d, item) {
+						existing.SetIsHidden(true)
+					} else {
+						existing.Unstage(stager.stage)
+						d.StructurePart_Shapes = slices.DeleteFunc(d.StructurePart_Shapes, func(c *StructurePartShape) bool { return c == existing })
+					}
+					stager.stage.Commit()
+				}
+			},
+		})
+	}
+
+	for _, sd := range datas {
+		item := sd
+		existing := dataShapes[item]
+		structSub.Children = append(structSub.Children, &tree.Node{
+			Name:              "Data: " + item.Name,
+			HasCheckboxButton: true,
+			IsChecked:         existing != nil && !existing.GetIsHidden(),
+			IsNodeClickable:   true,
+			OnClick: func(*tree.Node) {
+				if stager.probeForm != nil {
+					stager.probeForm.FillUpFormFromGongstruct(item, "Data")
+				}
+				if existing != nil {
+					fillUpShapeAppearanceForm(stager, existing)
+				} else {
+					clearShapeAppearanceForm(stager)
+				}
+			},
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
+					if existing != nil {
+						existing.SetIsHidden(false)
+					} else {
+						sh := (&StructureDataShape{
+							Name: item.Name + "-" + d.Name,
+							Data: item,
+						}).Stage(stager.stage)
+						sh.SetX(rightX)
+						sh.SetY(nextRightSlotY(d))
+						sh.SetWidth(defaultEndpointWidth)
+						sh.SetHeight(defaultEndpointHeight)
+						d.StructureData_Shapes = append(d.StructureData_Shapes, sh)
+					}
+					stager.stage.Commit()
+				} else if existing != nil {
+					if isEndpointReferencedOnDiagram(d, item) {
+						existing.SetIsHidden(true)
+					} else {
+						existing.Unstage(stager.stage)
+						d.StructureData_Shapes = slices.DeleteFunc(d.StructureData_Shapes, func(c *StructureDataShape) bool { return c == existing })
+					}
+					stager.stage.Commit()
+				}
+			},
+		})
 	}
 }
 
@@ -343,7 +816,7 @@ func (stager *Stager) treeResourceAllocationsFolder(library *Library, parentChil
 					Name:               cbAlloc.createdItem.Name + "-" + diag.Name,
 					ResourceAllocation: cbAlloc.createdItem,
 				}).Stage(stager.stage)
-				sh.SetX(495)
+				sh.SetX(485)
 				sh.SetY(90 + float64(len(diag.ResourceAllocation_Shapes))*126)
 				sh.SetWidth(diag.GetDefaultBoxWidth())
 				sh.SetHeight(diag.GetDefaultBoxHeigth())
@@ -352,8 +825,22 @@ func (stager *Stager) treeResourceAllocationsFolder(library *Library, parentChil
 		}
 	}
 
-	for _, alloc := range library.ResourceAllocations {
+	var allParticipants []*process.Participant
+	var allResources []*process.Resource
+	if stager.stage.ProcessStage != nil {
+		allParticipants = stager.stage.ProcessStage.GetInstancesByOrder[*process.Participant]()
+		allResources = stager.stage.ProcessStage.GetInstancesByOrder[*process.Resource]()
+	}
+	var allSystems []*structure.System
+	var allParts []*structure.Part
+	if stager.stage.StructureStage != nil {
+		allSystems = stager.stage.StructureStage.GetInstancesByOrder[*structure.System]()
+		allParts = stager.stage.StructureStage.GetInstancesByOrder[*structure.Part]()
+	}
+
+	for idx, alloc := range library.ResourceAllocations {
 		a := alloc
+		keyPrefix := fmt.Sprintf("alloc-%d-", idx)
 		aNode := &tree.Node{
 			Name:               resourceAllocationDisplayLabel(a, a.GetIsInRenameMode()),
 			IsExpanded:         slices.Contains(library.ResourceAllocationsWhoseNodeIsExpanded, a),
@@ -372,56 +859,127 @@ func (stager *Stager) treeResourceAllocationsFolder(library *Library, parentChil
 		})
 		folder.Children = append(folder.Children, aNode)
 
-		for _, p := range a.ProcessParticipants {
-			if p == nil {
-				continue
-			}
+		partSubKey := keyPrefix + "pp"
+		partSub := &tree.Node{
+			Name:               fmt.Sprintf("Process Participants (%d/%d)", len(a.ProcessParticipants), len(allParticipants)),
+			FontStyle:          tree.ITALIC,
+			IsExpanded:         stager.isTreeKeyExpanded(partSubKey, len(a.ProcessParticipants) > 0),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(partSubKey),
+		}
+		aNode.Children = append(aNode.Children, partSub)
+		for _, p := range allParticipants {
 			partInst := p
-			aNode.Children = append(aNode.Children, &tree.Node{
-				Name:            "Process Participant: " + partInst.Name,
-				FontStyle:       tree.ITALIC,
-				IsNodeClickable: true,
-				OnClick:         onForeignNodeClicked(stager, partInst, "Participant"),
+			checked := slices.Contains(a.ProcessParticipants, partInst)
+			partSub.Children = append(partSub.Children, &tree.Node{
+				Name:              partInst.Name,
+				HasCheckboxButton: true,
+				IsChecked:         checked,
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, partInst, "Participant"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && !slices.Contains(a.ProcessParticipants, partInst) {
+						a.ProcessParticipants = append(a.ProcessParticipants, partInst)
+						unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), partInst)
+						stager.stage.Commit()
+					} else if !isChecked && slices.Contains(a.ProcessParticipants, partInst) {
+						a.ProcessParticipants = slices.DeleteFunc(a.ProcessParticipants, func(cand *process.Participant) bool { return cand == partInst })
+						stager.stage.Commit()
+					}
+				},
 			})
 		}
-		for _, r := range a.ProcessResources {
-			if r == nil {
-				continue
-			}
+
+		resSubKey := keyPrefix + "pr"
+		resSub := &tree.Node{
+			Name:               fmt.Sprintf("Process Resources (%d/%d)", len(a.ProcessResources), len(allResources)),
+			FontStyle:          tree.ITALIC,
+			IsExpanded:         stager.isTreeKeyExpanded(resSubKey, len(a.ProcessResources) > 0),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(resSubKey),
+		}
+		aNode.Children = append(aNode.Children, resSub)
+		for _, r := range allResources {
 			resInst := r
-			aNode.Children = append(aNode.Children, &tree.Node{
-				Name:            "Process Resource: " + resInst.Name,
-				FontStyle:       tree.ITALIC,
-				IsNodeClickable: true,
-				OnClick:         onForeignNodeClicked(stager, resInst, "Resource"),
+			checked := slices.Contains(a.ProcessResources, resInst)
+			resSub.Children = append(resSub.Children, &tree.Node{
+				Name:              resInst.Name,
+				HasCheckboxButton: true,
+				IsChecked:         checked,
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, resInst, "Resource"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && !slices.Contains(a.ProcessResources, resInst) {
+						a.ProcessResources = append(a.ProcessResources, resInst)
+						unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), resInst)
+						stager.stage.Commit()
+					} else if !isChecked && slices.Contains(a.ProcessResources, resInst) {
+						a.ProcessResources = slices.DeleteFunc(a.ProcessResources, func(cand *process.Resource) bool { return cand == resInst })
+						stager.stage.Commit()
+					}
+				},
 			})
 		}
-		for _, s := range a.StructureSystems {
-			if s == nil {
-				continue
-			}
+
+		sysSubKey := keyPrefix + "ss"
+		sysSub := &tree.Node{
+			Name:               fmt.Sprintf("Structure Systems (%d/%d)", len(a.StructureSystems), len(allSystems)),
+			FontStyle:          tree.ITALIC,
+			IsExpanded:         stager.isTreeKeyExpanded(sysSubKey, len(a.StructureSystems) > 0),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(sysSubKey),
+		}
+		aNode.Children = append(aNode.Children, sysSub)
+		for _, s := range allSystems {
 			sysInst := s
-			aNode.Children = append(aNode.Children, &tree.Node{
-				Name:            "Structure System: " + sysInst.Name,
-				FontStyle:       tree.ITALIC,
-				IsNodeClickable: true,
-				OnClick:         onForeignNodeClicked(stager, sysInst, "System"),
+			checked := slices.Contains(a.StructureSystems, sysInst)
+			sysSub.Children = append(sysSub.Children, &tree.Node{
+				Name:              sysInst.Name,
+				HasCheckboxButton: true,
+				IsChecked:         checked,
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, sysInst, "System"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && !slices.Contains(a.StructureSystems, sysInst) {
+						a.StructureSystems = append(a.StructureSystems, sysInst)
+						unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), sysInst)
+						stager.stage.Commit()
+					} else if !isChecked && slices.Contains(a.StructureSystems, sysInst) {
+						a.StructureSystems = slices.DeleteFunc(a.StructureSystems, func(cand *structure.System) bool { return cand == sysInst })
+						stager.stage.Commit()
+					}
+				},
 			})
 		}
-		for _, pt := range a.StructureParts {
-			if pt == nil {
-				continue
-			}
+
+		ptSubKey := keyPrefix + "sp"
+		ptSub := &tree.Node{
+			Name:               fmt.Sprintf("Structure Parts (%d/%d)", len(a.StructureParts), len(allParts)),
+			FontStyle:          tree.ITALIC,
+			IsExpanded:         stager.isTreeKeyExpanded(ptSubKey, len(a.StructureParts) > 0),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(ptSubKey),
+		}
+		aNode.Children = append(aNode.Children, ptSub)
+		for _, pt := range allParts {
 			ptInst := pt
 			lbl := ptInst.Name
 			if ptInst.Type != nil && ptInst.Type.Name != "" {
 				lbl += " : " + ptInst.Type.Name
 			}
-			aNode.Children = append(aNode.Children, &tree.Node{
-				Name:            "Structure Part: " + lbl,
-				FontStyle:       tree.ITALIC,
-				IsNodeClickable: true,
-				OnClick:         onForeignNodeClicked(stager, ptInst, "Part"),
+			checked := slices.Contains(a.StructureParts, ptInst)
+			ptSub.Children = append(ptSub.Children, &tree.Node{
+				Name:              lbl,
+				HasCheckboxButton: true,
+				IsChecked:         checked,
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, ptInst, "Part"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && !slices.Contains(a.StructureParts, ptInst) {
+						a.StructureParts = append(a.StructureParts, ptInst)
+						unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), ptInst)
+						stager.stage.Commit()
+					} else if !isChecked && slices.Contains(a.StructureParts, ptInst) {
+						a.StructureParts = slices.DeleteFunc(a.StructureParts, func(cand *structure.Part) bool { return cand == ptInst })
+						stager.stage.Commit()
+					}
+				},
 			})
 		}
 	}
@@ -457,7 +1015,7 @@ func (stager *Stager) treeDataCorrespondencesFolder(library *Library, parentChil
 					Name:               cbCorr.createdItem.Name + "-" + diag.Name,
 					DataCorrespondence: cbCorr.createdItem,
 				}).Stage(stager.stage)
-				sh.SetX(495)
+				sh.SetX(485)
 				sh.SetY(90 + float64(len(diag.ResourceAllocation_Shapes)+len(diag.DataCorrespondence_Shapes))*126)
 				sh.SetWidth(diag.GetDefaultBoxWidth())
 				sh.SetHeight(diag.GetDefaultBoxHeigth())
@@ -466,8 +1024,18 @@ func (stager *Stager) treeDataCorrespondencesFolder(library *Library, parentChil
 		}
 	}
 
-	for _, corr := range library.DataCorrespondences {
+	var allProcDatas []*process.Data
+	if stager.stage.ProcessStage != nil {
+		allProcDatas = stager.stage.ProcessStage.GetInstancesByOrder[*process.Data]()
+	}
+	var allStructDatas []*structure.Data
+	if stager.stage.StructureStage != nil {
+		allStructDatas = stager.stage.StructureStage.GetInstancesByOrder[*structure.Data]()
+	}
+
+	for idx, corr := range library.DataCorrespondences {
 		c := corr
+		keyPrefix := fmt.Sprintf("corr-%d-", idx)
 		cNode := &tree.Node{
 			Name:               dataCorrespondenceDisplayLabel(c, c.GetIsInRenameMode()),
 			IsExpanded:         slices.Contains(library.DataCorrespondencesWhoseNodeIsExpanded, c),
@@ -486,36 +1054,409 @@ func (stager *Stager) treeDataCorrespondencesFolder(library *Library, parentChil
 		})
 		folder.Children = append(folder.Children, cNode)
 
-		for _, pd := range c.ProcessDatas {
-			if pd == nil {
-				continue
-			}
+		pdSubKey := keyPrefix + "pd"
+		pdSub := &tree.Node{
+			Name:               fmt.Sprintf("Process Datas (%d/%d)", len(c.ProcessDatas), len(allProcDatas)),
+			FontStyle:          tree.ITALIC,
+			IsExpanded:         stager.isTreeKeyExpanded(pdSubKey, len(c.ProcessDatas) > 0),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(pdSubKey),
+		}
+		cNode.Children = append(cNode.Children, pdSub)
+		for _, pd := range allProcDatas {
 			pdInst := pd
 			lbl := pdInst.Name
 			if pdInst.Acronym != "" {
 				lbl = pdInst.Acronym + " (" + pdInst.Name + ")"
 			}
-			cNode.Children = append(cNode.Children, &tree.Node{
-				Name:            "Process Data: " + lbl,
-				FontStyle:       tree.ITALIC,
-				IsNodeClickable: true,
-				OnClick:         onForeignNodeClicked(stager, pdInst, "Data"),
+			checked := slices.Contains(c.ProcessDatas, pdInst)
+			pdSub.Children = append(pdSub.Children, &tree.Node{
+				Name:              lbl,
+				HasCheckboxButton: true,
+				IsChecked:         checked,
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, pdInst, "Data"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && !slices.Contains(c.ProcessDatas, pdInst) {
+						c.ProcessDatas = append(c.ProcessDatas, pdInst)
+						unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), pdInst)
+						stager.stage.Commit()
+					} else if !isChecked && slices.Contains(c.ProcessDatas, pdInst) {
+						c.ProcessDatas = slices.DeleteFunc(c.ProcessDatas, func(cand *process.Data) bool { return cand == pdInst })
+						stager.stage.Commit()
+					}
+				},
 			})
 		}
-		for _, sd := range c.StructureDatas {
-			if sd == nil {
-				continue
-			}
+
+		sdSubKey := keyPrefix + "sd"
+		sdSub := &tree.Node{
+			Name:               fmt.Sprintf("Structure Datas (%d/%d)", len(c.StructureDatas), len(allStructDatas)),
+			FontStyle:          tree.ITALIC,
+			IsExpanded:         stager.isTreeKeyExpanded(sdSubKey, len(c.StructureDatas) > 0),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(sdSubKey),
+		}
+		cNode.Children = append(cNode.Children, sdSub)
+		for _, sd := range allStructDatas {
 			sdInst := sd
 			lbl := sdInst.Name
 			if sdInst.Acronym != "" {
 				lbl = sdInst.Acronym + " (" + sdInst.Name + ")"
 			}
-			cNode.Children = append(cNode.Children, &tree.Node{
-				Name:            "Structure Data: " + lbl,
-				FontStyle:       tree.ITALIC,
-				IsNodeClickable: true,
-				OnClick:         onForeignNodeClicked(stager, sdInst, "Data"),
+			checked := slices.Contains(c.StructureDatas, sdInst)
+			sdSub.Children = append(sdSub.Children, &tree.Node{
+				Name:              lbl,
+				HasCheckboxButton: true,
+				IsChecked:         checked,
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, sdInst, "Data"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && !slices.Contains(c.StructureDatas, sdInst) {
+						c.StructureDatas = append(c.StructureDatas, sdInst)
+						unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), sdInst)
+						stager.stage.Commit()
+					} else if !isChecked && slices.Contains(c.StructureDatas, sdInst) {
+						c.StructureDatas = slices.DeleteFunc(c.StructureDatas, func(cand *structure.Data) bool { return cand == sdInst })
+						stager.stage.Commit()
+					}
+				},
+			})
+		}
+	}
+}
+
+func areAllocEndpointsPaired(stage *Stage, procItem any, structItem any) bool {
+	for _, a := range stage.GetInstancesByOrder[*ResourceAllocation]() {
+		if allocContainsEndpoint(a, procItem) && allocContainsEndpoint(a, structItem) {
+			return true
+		}
+	}
+	return false
+}
+
+func areDataEndpointsPaired(stage *Stage, pd *process.Data, sd *structure.Data) bool {
+	for _, c := range stage.GetInstancesByOrder[*DataCorrespondence]() {
+		if slices.Contains(c.ProcessDatas, pd) && slices.Contains(c.StructureDatas, sd) {
+			return true
+		}
+	}
+	return false
+}
+
+// treeStructureToProcessFolder provides direct Structure -> Process mapping checkboxes in the Archi tree.
+func (stager *Stager) treeStructureToProcessFolder(library *Library, parentChildren *[]*tree.Node) {
+	if stager.stage.StructureStage == nil || stager.stage.ProcessStage == nil {
+		return
+	}
+	systems := stager.stage.StructureStage.GetInstancesByOrder[*structure.System]()
+	parts := stager.stage.StructureStage.GetInstancesByOrder[*structure.Part]()
+	sDatas := stager.stage.StructureStage.GetInstancesByOrder[*structure.Data]()
+
+	participants := stager.stage.ProcessStage.GetInstancesByOrder[*process.Participant]()
+	resources := stager.stage.ProcessStage.GetInstancesByOrder[*process.Resource]()
+	pDatas := stager.stage.ProcessStage.GetInstancesByOrder[*process.Data]()
+
+	folder := &tree.Node{
+		Name:               "Structure -> Process Mappings",
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         library.IsStructureToProcessNodeExpanded,
+		OnIsExpandedChange: stager.onIsExpandedChangeBool(&library.IsStructureToProcessNodeExpanded),
+	}
+	*parentChildren = append(*parentChildren, folder)
+
+	for idx, s := range systems {
+		sys := s
+		key := fmt.Sprintf("s2p-sys-%d", idx)
+		sNode := &tree.Node{
+			Name:               "System: " + sys.Name,
+			IsExpanded:         stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:    true,
+			OnClick:            onForeignNodeClicked(stager, sys, "System"),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
+		}
+		folder.Children = append(folder.Children, sNode)
+
+		for _, p := range participants {
+			part := p
+			sNode.Children = append(sNode.Children, &tree.Node{
+				Name:              "Process Participant: " + part.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, part, sys),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, part, "Participant"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(part, sys, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(part, sys, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, r := range resources {
+			res := r
+			sNode.Children = append(sNode.Children, &tree.Node{
+				Name:              "Process Resource: " + res.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, res, sys),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, res, "Resource"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(res, sys, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(res, sys, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+	}
+
+	for idx, pt := range parts {
+		partStruct := pt
+		key := fmt.Sprintf("s2p-part-%d", idx)
+		lbl := partStruct.Name
+		if partStruct.Type != nil && partStruct.Type.Name != "" {
+			lbl += " : " + partStruct.Type.Name
+		}
+		ptNode := &tree.Node{
+			Name:               "Part: " + lbl,
+			IsExpanded:         stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:    true,
+			OnClick:            onForeignNodeClicked(stager, partStruct, "Part"),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
+		}
+		folder.Children = append(folder.Children, ptNode)
+
+		for _, p := range participants {
+			procPart := p
+			ptNode.Children = append(ptNode.Children, &tree.Node{
+				Name:              "Process Participant: " + procPart.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, procPart, partStruct),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, procPart, "Participant"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(procPart, partStruct, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(procPart, partStruct, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, r := range resources {
+			res := r
+			ptNode.Children = append(ptNode.Children, &tree.Node{
+				Name:              "Process Resource: " + res.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, res, partStruct),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, res, "Resource"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(res, partStruct, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(res, partStruct, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+	}
+
+	for idx, sd := range sDatas {
+		sData := sd
+		key := fmt.Sprintf("s2p-data-%d", idx)
+		sdNode := &tree.Node{
+			Name:               "Data: " + sData.Name,
+			IsExpanded:         stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:    true,
+			OnClick:            onForeignNodeClicked(stager, sData, "Data"),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
+		}
+		folder.Children = append(folder.Children, sdNode)
+
+		for _, pd := range pDatas {
+			pData := pd
+			sdNode.Children = append(sdNode.Children, &tree.Node{
+				Name:              "Process Data: " + pData.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areDataEndpointsPaired(stager.stage, pData, sData),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, pData, "Data"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureData(pData, sData, 0)
+					} else {
+						stager.unmapProcessAndStructureData(pData, sData, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+	}
+}
+
+// treeProcessToStructureFolder provides direct Process -> Structure mapping checkboxes in the Archi tree.
+func (stager *Stager) treeProcessToStructureFolder(library *Library, parentChildren *[]*tree.Node) {
+	if stager.stage.StructureStage == nil || stager.stage.ProcessStage == nil {
+		return
+	}
+	systems := stager.stage.StructureStage.GetInstancesByOrder[*structure.System]()
+	parts := stager.stage.StructureStage.GetInstancesByOrder[*structure.Part]()
+	sDatas := stager.stage.StructureStage.GetInstancesByOrder[*structure.Data]()
+
+	participants := stager.stage.ProcessStage.GetInstancesByOrder[*process.Participant]()
+	resources := stager.stage.ProcessStage.GetInstancesByOrder[*process.Resource]()
+	pDatas := stager.stage.ProcessStage.GetInstancesByOrder[*process.Data]()
+
+	folder := &tree.Node{
+		Name:               "Process -> Structure Mappings",
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         library.IsProcessToStructureNodeExpanded,
+		OnIsExpandedChange: stager.onIsExpandedChangeBool(&library.IsProcessToStructureNodeExpanded),
+	}
+	*parentChildren = append(*parentChildren, folder)
+
+	for idx, p := range participants {
+		procPart := p
+		key := fmt.Sprintf("p2s-part-%d", idx)
+		pNode := &tree.Node{
+			Name:               "Participant: " + procPart.Name,
+			IsExpanded:         stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:    true,
+			OnClick:            onForeignNodeClicked(stager, procPart, "Participant"),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
+		}
+		folder.Children = append(folder.Children, pNode)
+
+		for _, s := range systems {
+			sys := s
+			pNode.Children = append(pNode.Children, &tree.Node{
+				Name:              "Structure System: " + sys.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, procPart, sys),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, sys, "System"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(procPart, sys, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(procPart, sys, false)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, pt := range parts {
+			partStruct := pt
+			lbl := partStruct.Name
+			if partStruct.Type != nil && partStruct.Type.Name != "" {
+				lbl += " : " + partStruct.Type.Name
+			}
+			pNode.Children = append(pNode.Children, &tree.Node{
+				Name:              "Structure Part: " + lbl,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, procPart, partStruct),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, partStruct, "Part"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(procPart, partStruct, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(procPart, partStruct, false)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+	}
+
+	for idx, r := range resources {
+		res := r
+		key := fmt.Sprintf("p2s-res-%d", idx)
+		rNode := &tree.Node{
+			Name:               "Resource: " + res.Name,
+			IsExpanded:         stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:    true,
+			OnClick:            onForeignNodeClicked(stager, res, "Resource"),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
+		}
+		folder.Children = append(folder.Children, rNode)
+
+		for _, s := range systems {
+			sys := s
+			rNode.Children = append(rNode.Children, &tree.Node{
+				Name:              "Structure System: " + sys.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, res, sys),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, sys, "System"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(res, sys, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(res, sys, false)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, pt := range parts {
+			partStruct := pt
+			lbl := partStruct.Name
+			if partStruct.Type != nil && partStruct.Type.Name != "" {
+				lbl += " : " + partStruct.Type.Name
+			}
+			rNode.Children = append(rNode.Children, &tree.Node{
+				Name:              "Structure Part: " + lbl,
+				HasCheckboxButton: true,
+				IsChecked:         areAllocEndpointsPaired(stager.stage, res, partStruct),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, partStruct, "Part"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureAllocation(res, partStruct, 0)
+					} else {
+						stager.unmapProcessAndStructureAllocation(res, partStruct, false)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+	}
+
+	for idx, pd := range pDatas {
+		pData := pd
+		key := fmt.Sprintf("p2s-data-%d", idx)
+		pdNode := &tree.Node{
+			Name:               "Data: " + pData.Name,
+			IsExpanded:         stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:    true,
+			OnClick:            onForeignNodeClicked(stager, pData, "Data"),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
+		}
+		folder.Children = append(folder.Children, pdNode)
+
+		for _, sd := range sDatas {
+			sData := sd
+			pdNode.Children = append(pdNode.Children, &tree.Node{
+				Name:              "Structure Data: " + sData.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areDataEndpointsPaired(stager.stage, pData, sData),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, sData, "Data"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapProcessAndStructureData(pData, sData, 0)
+					} else {
+						stager.unmapProcessAndStructureData(pData, sData, false)
+					}
+					stager.stage.Commit()
+				},
 			})
 		}
 	}

@@ -35,6 +35,21 @@ func (library *Library) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (processdatashape *ProcessDataShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ProcessDataShapes[processdatashape]
+	return ok
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ProcessParticipantShapes[processparticipantshape]
+	return ok
+}
+
+func (processresourceshape *ProcessResourceShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ProcessResourceShapes[processresourceshape]
+	return ok
+}
+
 func (resourceallocation *ResourceAllocation) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.ResourceAllocations[resourceallocation]
 	return ok
@@ -42,6 +57,21 @@ func (resourceallocation *ResourceAllocation) GongIsStaged(stage *Stage) bool {
 
 func (resourceallocationshape *ResourceAllocationShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.ResourceAllocationShapes[resourceallocationshape]
+	return ok
+}
+
+func (structuredatashape *StructureDataShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.StructureDataShapes[structuredatashape]
+	return ok
+}
+
+func (structurepartshape *StructurePartShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.StructurePartShapes[structurepartshape]
+	return ok
+}
+
+func (structuresystemshape *StructureSystemShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.StructureSystemShapes[structuresystemshape]
 	return ok
 }
 
@@ -110,6 +140,24 @@ func (diagramarchi *DiagramArchi) GongStageBranch(stage *Stage) {
 	for _, _datacorrespondenceshape := range diagramarchi.DataCorrespondence_Shapes {
 		stage.StageBranch(_datacorrespondenceshape)
 	}
+	for _, _processparticipantshape := range diagramarchi.ProcessParticipant_Shapes {
+		stage.StageBranch(_processparticipantshape)
+	}
+	for _, _processresourceshape := range diagramarchi.ProcessResource_Shapes {
+		stage.StageBranch(_processresourceshape)
+	}
+	for _, _processdatashape := range diagramarchi.ProcessData_Shapes {
+		stage.StageBranch(_processdatashape)
+	}
+	for _, _structuresystemshape := range diagramarchi.StructureSystem_Shapes {
+		stage.StageBranch(_structuresystemshape)
+	}
+	for _, _structurepartshape := range diagramarchi.StructurePart_Shapes {
+		stage.StageBranch(_structurepartshape)
+	}
+	for _, _structuredatashape := range diagramarchi.StructureData_Shapes {
+		stage.StageBranch(_structuredatashape)
+	}
 
 }
 
@@ -152,6 +200,51 @@ func (library *Library) GongStageBranch(stage *Stage) {
 
 }
 
+func (processdatashape *ProcessDataShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(processdatashape) {
+		return
+	}
+
+	processdatashape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(processparticipantshape) {
+		return
+	}
+
+	processparticipantshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (processresourceshape *ProcessResourceShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(processresourceshape) {
+		return
+	}
+
+	processresourceshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (resourceallocation *ResourceAllocation) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -185,6 +278,51 @@ func (resourceallocationshape *ResourceAllocationShape) GongStageBranch(stage *S
 
 }
 
+func (structuredatashape *StructureDataShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(structuredatashape) {
+		return
+	}
+
+	structuredatashape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (structurepartshape *StructurePartShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(structurepartshape) {
+		return
+	}
+
+	structurepartshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (structuresystemshape *StructureSystemShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(structuresystemshape) {
+		return
+	}
+
+	structuresystemshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 // GongCopyBranch stages instance and apply GongCopyBranch on all gongstruct instances that are
 // referenced by pointers or slices of pointers of the instance
 //
@@ -212,12 +350,36 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchLibrary(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *ProcessDataShape:
+		toT := GongCopyBranchProcessDataShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *ProcessParticipantShape:
+		toT := GongCopyBranchProcessParticipantShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *ProcessResourceShape:
+		toT := GongCopyBranchProcessResourceShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *ResourceAllocation:
 		toT := GongCopyBranchResourceAllocation(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *ResourceAllocationShape:
 		toT := GongCopyBranchResourceAllocationShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *StructureDataShape:
+		toT := GongCopyBranchStructureDataShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *StructurePartShape:
+		toT := GongCopyBranchStructurePartShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *StructureSystemShape:
+		toT := GongCopyBranchStructureSystemShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	default:
@@ -283,6 +445,24 @@ func GongCopyBranchDiagramArchi(mapOrigCopy map[any]any, diagramarchiFrom *Diagr
 	for _, _datacorrespondenceshape := range diagramarchiFrom.DataCorrespondence_Shapes {
 		diagramarchiTo.DataCorrespondence_Shapes = append(diagramarchiTo.DataCorrespondence_Shapes, GongCopyBranchDataCorrespondenceShape(mapOrigCopy, _datacorrespondenceshape))
 	}
+	for _, _processparticipantshape := range diagramarchiFrom.ProcessParticipant_Shapes {
+		diagramarchiTo.ProcessParticipant_Shapes = append(diagramarchiTo.ProcessParticipant_Shapes, GongCopyBranchProcessParticipantShape(mapOrigCopy, _processparticipantshape))
+	}
+	for _, _processresourceshape := range diagramarchiFrom.ProcessResource_Shapes {
+		diagramarchiTo.ProcessResource_Shapes = append(diagramarchiTo.ProcessResource_Shapes, GongCopyBranchProcessResourceShape(mapOrigCopy, _processresourceshape))
+	}
+	for _, _processdatashape := range diagramarchiFrom.ProcessData_Shapes {
+		diagramarchiTo.ProcessData_Shapes = append(diagramarchiTo.ProcessData_Shapes, GongCopyBranchProcessDataShape(mapOrigCopy, _processdatashape))
+	}
+	for _, _structuresystemshape := range diagramarchiFrom.StructureSystem_Shapes {
+		diagramarchiTo.StructureSystem_Shapes = append(diagramarchiTo.StructureSystem_Shapes, GongCopyBranchStructureSystemShape(mapOrigCopy, _structuresystemshape))
+	}
+	for _, _structurepartshape := range diagramarchiFrom.StructurePart_Shapes {
+		diagramarchiTo.StructurePart_Shapes = append(diagramarchiTo.StructurePart_Shapes, GongCopyBranchStructurePartShape(mapOrigCopy, _structurepartshape))
+	}
+	for _, _structuredatashape := range diagramarchiFrom.StructureData_Shapes {
+		diagramarchiTo.StructureData_Shapes = append(diagramarchiTo.StructureData_Shapes, GongCopyBranchStructureDataShape(mapOrigCopy, _structuredatashape))
+	}
 
 	return
 }
@@ -326,6 +506,51 @@ func GongCopyBranchLibrary(mapOrigCopy map[any]any, libraryFrom *Library) (libra
 	return
 }
 
+func GongCopyBranchProcessDataShape(mapOrigCopy map[any]any, processdatashapeFrom *ProcessDataShape) (processdatashapeTo *ProcessDataShape) {
+	var alreadyCopied bool
+	processdatashapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, processdatashapeFrom)
+	if alreadyCopied {
+		return
+	}
+	processdatashapeFrom.GongCopyBasicFields(processdatashapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchProcessParticipantShape(mapOrigCopy map[any]any, processparticipantshapeFrom *ProcessParticipantShape) (processparticipantshapeTo *ProcessParticipantShape) {
+	var alreadyCopied bool
+	processparticipantshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, processparticipantshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	processparticipantshapeFrom.GongCopyBasicFields(processparticipantshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchProcessResourceShape(mapOrigCopy map[any]any, processresourceshapeFrom *ProcessResourceShape) (processresourceshapeTo *ProcessResourceShape) {
+	var alreadyCopied bool
+	processresourceshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, processresourceshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	processresourceshapeFrom.GongCopyBasicFields(processresourceshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
 func GongCopyBranchResourceAllocation(mapOrigCopy map[any]any, resourceallocationFrom *ResourceAllocation) (resourceallocationTo *ResourceAllocation) {
 	var alreadyCopied bool
 	resourceallocationTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, resourceallocationFrom)
@@ -353,6 +578,51 @@ func GongCopyBranchResourceAllocationShape(mapOrigCopy map[any]any, resourceallo
 	if resourceallocationshapeFrom.ResourceAllocation != nil {
 		resourceallocationshapeTo.ResourceAllocation = GongCopyBranchResourceAllocation(mapOrigCopy, resourceallocationshapeFrom.ResourceAllocation)
 	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchStructureDataShape(mapOrigCopy map[any]any, structuredatashapeFrom *StructureDataShape) (structuredatashapeTo *StructureDataShape) {
+	var alreadyCopied bool
+	structuredatashapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, structuredatashapeFrom)
+	if alreadyCopied {
+		return
+	}
+	structuredatashapeFrom.GongCopyBasicFields(structuredatashapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchStructurePartShape(mapOrigCopy map[any]any, structurepartshapeFrom *StructurePartShape) (structurepartshapeTo *StructurePartShape) {
+	var alreadyCopied bool
+	structurepartshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, structurepartshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	structurepartshapeFrom.GongCopyBasicFields(structurepartshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchStructureSystemShape(mapOrigCopy map[any]any, structuresystemshapeFrom *StructureSystemShape) (structuresystemshapeTo *StructureSystemShape) {
+	var alreadyCopied bool
+	structuresystemshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, structuresystemshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	structuresystemshapeFrom.GongCopyBasicFields(structuresystemshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
 
@@ -428,6 +698,24 @@ func (diagramarchi *DiagramArchi) GongUnstageBranch(stage *Stage) {
 	for _, _datacorrespondenceshape := range diagramarchi.DataCorrespondence_Shapes {
 		stage.UnstageBranch(_datacorrespondenceshape)
 	}
+	for _, _processparticipantshape := range diagramarchi.ProcessParticipant_Shapes {
+		stage.UnstageBranch(_processparticipantshape)
+	}
+	for _, _processresourceshape := range diagramarchi.ProcessResource_Shapes {
+		stage.UnstageBranch(_processresourceshape)
+	}
+	for _, _processdatashape := range diagramarchi.ProcessData_Shapes {
+		stage.UnstageBranch(_processdatashape)
+	}
+	for _, _structuresystemshape := range diagramarchi.StructureSystem_Shapes {
+		stage.UnstageBranch(_structuresystemshape)
+	}
+	for _, _structurepartshape := range diagramarchi.StructurePart_Shapes {
+		stage.UnstageBranch(_structurepartshape)
+	}
+	for _, _structuredatashape := range diagramarchi.StructureData_Shapes {
+		stage.UnstageBranch(_structuredatashape)
+	}
 
 }
 
@@ -470,6 +758,51 @@ func (library *Library) GongUnstageBranch(stage *Stage) {
 
 }
 
+func (processdatashape *ProcessDataShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(processdatashape) {
+		return
+	}
+
+	processdatashape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(processparticipantshape) {
+		return
+	}
+
+	processparticipantshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (processresourceshape *ProcessResourceShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(processresourceshape) {
+		return
+	}
+
+	processresourceshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (resourceallocation *ResourceAllocation) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -503,6 +836,51 @@ func (resourceallocationshape *ResourceAllocationShape) GongUnstageBranch(stage 
 
 }
 
+func (structuredatashape *StructureDataShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(structuredatashape) {
+		return
+	}
+
+	structuredatashape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (structurepartshape *StructurePartShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(structurepartshape) {
+		return
+	}
+
+	structurepartshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (structuresystemshape *StructureSystemShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(structuresystemshape) {
+		return
+	}
+
+	structuresystemshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 // insertion point for pointer reconstruction from references
 func (reference *DataCorrespondence) GongReconstructPointersFromReferences(stage *Stage, instance *DataCorrespondence) {
 	// insertion point for pointers field
@@ -522,6 +900,12 @@ func (reference *DiagramArchi) GongReconstructPointersFromReferences(stage *Stag
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourceAllocation_Shapes, stage.ResourceAllocationShapes_reference, instance.ResourceAllocation_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DataCorrespondences, stage.DataCorrespondences_reference, instance.DataCorrespondences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DataCorrespondence_Shapes, stage.DataCorrespondenceShapes_reference, instance.DataCorrespondence_Shapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ProcessParticipant_Shapes, stage.ProcessParticipantShapes_reference, instance.ProcessParticipant_Shapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ProcessResource_Shapes, stage.ProcessResourceShapes_reference, instance.ProcessResource_Shapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ProcessData_Shapes, stage.ProcessDataShapes_reference, instance.ProcessData_Shapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.StructureSystem_Shapes, stage.StructureSystemShapes_reference, instance.StructureSystem_Shapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.StructurePart_Shapes, stage.StructurePartShapes_reference, instance.StructurePart_Shapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.StructureData_Shapes, stage.StructureDataShapes_reference, instance.StructureData_Shapes)
 }
 
 func (reference *Library) GongReconstructPointersFromReferences(stage *Stage, instance *Library) {
@@ -537,6 +921,21 @@ func (reference *Library) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DiagramsWhoseNodeIsExpanded, stage.DiagramArchis_reference, instance.DiagramsWhoseNodeIsExpanded)
 }
 
+func (reference *ProcessDataShape) GongReconstructPointersFromReferences(stage *Stage, instance *ProcessDataShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *ProcessParticipantShape) GongReconstructPointersFromReferences(stage *Stage, instance *ProcessParticipantShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *ProcessResourceShape) GongReconstructPointersFromReferences(stage *Stage, instance *ProcessResourceShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *ResourceAllocation) GongReconstructPointersFromReferences(stage *Stage, instance *ResourceAllocation) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -545,6 +944,21 @@ func (reference *ResourceAllocation) GongReconstructPointersFromReferences(stage
 func (reference *ResourceAllocationShape) GongReconstructPointersFromReferences(stage *Stage, instance *ResourceAllocationShape) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.ResourceAllocation, stage.ResourceAllocations_reference, instance.ResourceAllocation)
+	// insertion point for slice of pointers field
+}
+
+func (reference *StructureDataShape) GongReconstructPointersFromReferences(stage *Stage, instance *StructureDataShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *StructurePartShape) GongReconstructPointersFromReferences(stage *Stage, instance *StructurePartShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *StructureSystemShape) GongReconstructPointersFromReferences(stage *Stage, instance *StructureSystemShape) {
+	// insertion point for pointers field
 	// insertion point for slice of pointers field
 }
 
@@ -567,6 +981,12 @@ func (reference *DiagramArchi) GongReconstructPointersFromInstances(stage *Stage
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourceAllocation_Shapes, stage.ResourceAllocationShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DataCorrespondences, stage.DataCorrespondences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DataCorrespondence_Shapes, stage.DataCorrespondenceShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ProcessParticipant_Shapes, stage.ProcessParticipantShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ProcessResource_Shapes, stage.ProcessResourceShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ProcessData_Shapes, stage.ProcessDataShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.StructureSystem_Shapes, stage.StructureSystemShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.StructurePart_Shapes, stage.StructurePartShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.StructureData_Shapes, stage.StructureDataShapes_instance)
 }
 
 func (reference *Library) GongReconstructPointersFromInstances(stage *Stage) {
@@ -582,6 +1002,21 @@ func (reference *Library) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DiagramsWhoseNodeIsExpanded, stage.DiagramArchis_instance)
 }
 
+func (reference *ProcessDataShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *ProcessParticipantShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *ProcessResourceShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
 func (reference *ResourceAllocation) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
@@ -590,6 +1025,21 @@ func (reference *ResourceAllocation) GongReconstructPointersFromInstances(stage 
 func (reference *ResourceAllocationShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.ResourceAllocation, stage.ResourceAllocations_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *StructureDataShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *StructurePartShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *StructureSystemShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
 
@@ -734,11 +1184,35 @@ func (diagramarchi *DiagramArchi) GongDiff(stage *Stage, diagramarchiOther *Diag
 	if ops := __gong__diffSliceOfPointers(stage, diagramarchi, "DataCorrespondence_Shapes", diagramarchiOther.DataCorrespondence_Shapes, diagramarchi.DataCorrespondence_Shapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, diagramarchi, "ProcessParticipant_Shapes", diagramarchiOther.ProcessParticipant_Shapes, diagramarchi.ProcessParticipant_Shapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagramarchi, "ProcessResource_Shapes", diagramarchiOther.ProcessResource_Shapes, diagramarchi.ProcessResource_Shapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagramarchi, "ProcessData_Shapes", diagramarchiOther.ProcessData_Shapes, diagramarchi.ProcessData_Shapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagramarchi, "StructureSystem_Shapes", diagramarchiOther.StructureSystem_Shapes, diagramarchi.StructureSystem_Shapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagramarchi, "StructurePart_Shapes", diagramarchiOther.StructurePart_Shapes, diagramarchi.StructurePart_Shapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagramarchi, "StructureData_Shapes", diagramarchiOther.StructureData_Shapes, diagramarchi.StructureData_Shapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if diagramarchi.IsProcessElementsNodeExpanded != diagramarchiOther.IsProcessElementsNodeExpanded {
+		diffs = append(diffs, diagramarchi.GongMarshallField(stage, "IsProcessElementsNodeExpanded"))
+	}
 	if diagramarchi.IsResourceAllocationsNodeExpanded != diagramarchiOther.IsResourceAllocationsNodeExpanded {
 		diffs = append(diffs, diagramarchi.GongMarshallField(stage, "IsResourceAllocationsNodeExpanded"))
 	}
 	if diagramarchi.IsDataCorrespondencesNodeExpanded != diagramarchiOther.IsDataCorrespondencesNodeExpanded {
 		diffs = append(diffs, diagramarchi.GongMarshallField(stage, "IsDataCorrespondencesNodeExpanded"))
+	}
+	if diagramarchi.IsStructureElementsNodeExpanded != diagramarchiOther.IsStructureElementsNodeExpanded {
+		diffs = append(diffs, diagramarchi.GongMarshallField(stage, "IsStructureElementsNodeExpanded"))
 	}
 
 	return
@@ -804,6 +1278,198 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 	}
 	if ops := __gong__diffSliceOfPointers(stage, library, "DiagramsWhoseNodeIsExpanded", libraryOther.DiagramsWhoseNodeIsExpanded, library.DiagramsWhoseNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
+	}
+	if library.IsStructureToProcessNodeExpanded != libraryOther.IsStructureToProcessNodeExpanded {
+		diffs = append(diffs, library.GongMarshallField(stage, "IsStructureToProcessNodeExpanded"))
+	}
+	if library.IsProcessToStructureNodeExpanded != libraryOther.IsProcessToStructureNodeExpanded {
+		diffs = append(diffs, library.GongMarshallField(stage, "IsProcessToStructureNodeExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (processdatashape *ProcessDataShape) GongDiff(stage *Stage, processdatashapeOther *ProcessDataShape) (diffs []string) {
+	// insertion point for field diffs
+	if processdatashape.Name != processdatashapeOther.Name {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "Name"))
+	}
+	if processdatashape.X != processdatashapeOther.X {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "X"))
+	}
+	if processdatashape.Y != processdatashapeOther.Y {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "Y"))
+	}
+	if processdatashape.Width != processdatashapeOther.Width {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "Width"))
+	}
+	if processdatashape.Height != processdatashapeOther.Height {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "Height"))
+	}
+	if processdatashape.IsHidden != processdatashapeOther.IsHidden {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "IsHidden"))
+	}
+	if processdatashape.IsPresentationOverridden != processdatashapeOther.IsPresentationOverridden {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if processdatashape.Color != processdatashapeOther.Color {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "Color"))
+	}
+	if processdatashape.FillOpacity != processdatashapeOther.FillOpacity {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "FillOpacity"))
+	}
+	if processdatashape.Stroke != processdatashapeOther.Stroke {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "Stroke"))
+	}
+	if processdatashape.StrokeWidth != processdatashapeOther.StrokeWidth {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if processdatashape.StrokeOpacity != processdatashapeOther.StrokeOpacity {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if processdatashape.StrokeDashArray != processdatashapeOther.StrokeDashArray {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if processdatashape.RX != processdatashapeOther.RX {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "RX"))
+	}
+	if processdatashape.FontSize != processdatashapeOther.FontSize {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "FontSize"))
+	}
+	if processdatashape.FontWeight != processdatashapeOther.FontWeight {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "FontWeight"))
+	}
+	if processdatashape.FontColor != processdatashapeOther.FontColor {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "FontColor"))
+	}
+	if processdatashape.IsLayoutDirectionDifferent != processdatashapeOther.IsLayoutDirectionDifferent {
+		diffs = append(diffs, processdatashape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (processparticipantshape *ProcessParticipantShape) GongDiff(stage *Stage, processparticipantshapeOther *ProcessParticipantShape) (diffs []string) {
+	// insertion point for field diffs
+	if processparticipantshape.Name != processparticipantshapeOther.Name {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "Name"))
+	}
+	if processparticipantshape.X != processparticipantshapeOther.X {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "X"))
+	}
+	if processparticipantshape.Y != processparticipantshapeOther.Y {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "Y"))
+	}
+	if processparticipantshape.Width != processparticipantshapeOther.Width {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "Width"))
+	}
+	if processparticipantshape.Height != processparticipantshapeOther.Height {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "Height"))
+	}
+	if processparticipantshape.IsHidden != processparticipantshapeOther.IsHidden {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if processparticipantshape.IsPresentationOverridden != processparticipantshapeOther.IsPresentationOverridden {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if processparticipantshape.Color != processparticipantshapeOther.Color {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "Color"))
+	}
+	if processparticipantshape.FillOpacity != processparticipantshapeOther.FillOpacity {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "FillOpacity"))
+	}
+	if processparticipantshape.Stroke != processparticipantshapeOther.Stroke {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "Stroke"))
+	}
+	if processparticipantshape.StrokeWidth != processparticipantshapeOther.StrokeWidth {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if processparticipantshape.StrokeOpacity != processparticipantshapeOther.StrokeOpacity {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if processparticipantshape.StrokeDashArray != processparticipantshapeOther.StrokeDashArray {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if processparticipantshape.RX != processparticipantshapeOther.RX {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "RX"))
+	}
+	if processparticipantshape.FontSize != processparticipantshapeOther.FontSize {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "FontSize"))
+	}
+	if processparticipantshape.FontWeight != processparticipantshapeOther.FontWeight {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "FontWeight"))
+	}
+	if processparticipantshape.FontColor != processparticipantshapeOther.FontColor {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "FontColor"))
+	}
+	if processparticipantshape.IsLayoutDirectionDifferent != processparticipantshapeOther.IsLayoutDirectionDifferent {
+		diffs = append(diffs, processparticipantshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (processresourceshape *ProcessResourceShape) GongDiff(stage *Stage, processresourceshapeOther *ProcessResourceShape) (diffs []string) {
+	// insertion point for field diffs
+	if processresourceshape.Name != processresourceshapeOther.Name {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "Name"))
+	}
+	if processresourceshape.X != processresourceshapeOther.X {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "X"))
+	}
+	if processresourceshape.Y != processresourceshapeOther.Y {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "Y"))
+	}
+	if processresourceshape.Width != processresourceshapeOther.Width {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "Width"))
+	}
+	if processresourceshape.Height != processresourceshapeOther.Height {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "Height"))
+	}
+	if processresourceshape.IsHidden != processresourceshapeOther.IsHidden {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if processresourceshape.IsPresentationOverridden != processresourceshapeOther.IsPresentationOverridden {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if processresourceshape.Color != processresourceshapeOther.Color {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "Color"))
+	}
+	if processresourceshape.FillOpacity != processresourceshapeOther.FillOpacity {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "FillOpacity"))
+	}
+	if processresourceshape.Stroke != processresourceshapeOther.Stroke {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "Stroke"))
+	}
+	if processresourceshape.StrokeWidth != processresourceshapeOther.StrokeWidth {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if processresourceshape.StrokeOpacity != processresourceshapeOther.StrokeOpacity {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if processresourceshape.StrokeDashArray != processresourceshapeOther.StrokeDashArray {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if processresourceshape.RX != processresourceshapeOther.RX {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "RX"))
+	}
+	if processresourceshape.FontSize != processresourceshapeOther.FontSize {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "FontSize"))
+	}
+	if processresourceshape.FontWeight != processresourceshapeOther.FontWeight {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "FontWeight"))
+	}
+	if processresourceshape.FontColor != processresourceshapeOther.FontColor {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "FontColor"))
+	}
+	if processresourceshape.IsLayoutDirectionDifferent != processresourceshapeOther.IsLayoutDirectionDifferent {
+		diffs = append(diffs, processresourceshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
 	}
 
 	return
@@ -892,6 +1558,192 @@ func (resourceallocationshape *ResourceAllocationShape) GongDiff(stage *Stage, r
 	}
 	if resourceallocationshape.IsLayoutDirectionDifferent != resourceallocationshapeOther.IsLayoutDirectionDifferent {
 		diffs = append(diffs, resourceallocationshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (structuredatashape *StructureDataShape) GongDiff(stage *Stage, structuredatashapeOther *StructureDataShape) (diffs []string) {
+	// insertion point for field diffs
+	if structuredatashape.Name != structuredatashapeOther.Name {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "Name"))
+	}
+	if structuredatashape.X != structuredatashapeOther.X {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "X"))
+	}
+	if structuredatashape.Y != structuredatashapeOther.Y {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "Y"))
+	}
+	if structuredatashape.Width != structuredatashapeOther.Width {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "Width"))
+	}
+	if structuredatashape.Height != structuredatashapeOther.Height {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "Height"))
+	}
+	if structuredatashape.IsHidden != structuredatashapeOther.IsHidden {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "IsHidden"))
+	}
+	if structuredatashape.IsPresentationOverridden != structuredatashapeOther.IsPresentationOverridden {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if structuredatashape.Color != structuredatashapeOther.Color {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "Color"))
+	}
+	if structuredatashape.FillOpacity != structuredatashapeOther.FillOpacity {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "FillOpacity"))
+	}
+	if structuredatashape.Stroke != structuredatashapeOther.Stroke {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "Stroke"))
+	}
+	if structuredatashape.StrokeWidth != structuredatashapeOther.StrokeWidth {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if structuredatashape.StrokeOpacity != structuredatashapeOther.StrokeOpacity {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if structuredatashape.StrokeDashArray != structuredatashapeOther.StrokeDashArray {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if structuredatashape.RX != structuredatashapeOther.RX {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "RX"))
+	}
+	if structuredatashape.FontSize != structuredatashapeOther.FontSize {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "FontSize"))
+	}
+	if structuredatashape.FontWeight != structuredatashapeOther.FontWeight {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "FontWeight"))
+	}
+	if structuredatashape.FontColor != structuredatashapeOther.FontColor {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "FontColor"))
+	}
+	if structuredatashape.IsLayoutDirectionDifferent != structuredatashapeOther.IsLayoutDirectionDifferent {
+		diffs = append(diffs, structuredatashape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (structurepartshape *StructurePartShape) GongDiff(stage *Stage, structurepartshapeOther *StructurePartShape) (diffs []string) {
+	// insertion point for field diffs
+	if structurepartshape.Name != structurepartshapeOther.Name {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "Name"))
+	}
+	if structurepartshape.X != structurepartshapeOther.X {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "X"))
+	}
+	if structurepartshape.Y != structurepartshapeOther.Y {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "Y"))
+	}
+	if structurepartshape.Width != structurepartshapeOther.Width {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "Width"))
+	}
+	if structurepartshape.Height != structurepartshapeOther.Height {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "Height"))
+	}
+	if structurepartshape.IsHidden != structurepartshapeOther.IsHidden {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if structurepartshape.IsPresentationOverridden != structurepartshapeOther.IsPresentationOverridden {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if structurepartshape.Color != structurepartshapeOther.Color {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "Color"))
+	}
+	if structurepartshape.FillOpacity != structurepartshapeOther.FillOpacity {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "FillOpacity"))
+	}
+	if structurepartshape.Stroke != structurepartshapeOther.Stroke {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "Stroke"))
+	}
+	if structurepartshape.StrokeWidth != structurepartshapeOther.StrokeWidth {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if structurepartshape.StrokeOpacity != structurepartshapeOther.StrokeOpacity {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if structurepartshape.StrokeDashArray != structurepartshapeOther.StrokeDashArray {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if structurepartshape.RX != structurepartshapeOther.RX {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "RX"))
+	}
+	if structurepartshape.FontSize != structurepartshapeOther.FontSize {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "FontSize"))
+	}
+	if structurepartshape.FontWeight != structurepartshapeOther.FontWeight {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "FontWeight"))
+	}
+	if structurepartshape.FontColor != structurepartshapeOther.FontColor {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "FontColor"))
+	}
+	if structurepartshape.IsLayoutDirectionDifferent != structurepartshapeOther.IsLayoutDirectionDifferent {
+		diffs = append(diffs, structurepartshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (structuresystemshape *StructureSystemShape) GongDiff(stage *Stage, structuresystemshapeOther *StructureSystemShape) (diffs []string) {
+	// insertion point for field diffs
+	if structuresystemshape.Name != structuresystemshapeOther.Name {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "Name"))
+	}
+	if structuresystemshape.X != structuresystemshapeOther.X {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "X"))
+	}
+	if structuresystemshape.Y != structuresystemshapeOther.Y {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "Y"))
+	}
+	if structuresystemshape.Width != structuresystemshapeOther.Width {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "Width"))
+	}
+	if structuresystemshape.Height != structuresystemshapeOther.Height {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "Height"))
+	}
+	if structuresystemshape.IsHidden != structuresystemshapeOther.IsHidden {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if structuresystemshape.IsPresentationOverridden != structuresystemshapeOther.IsPresentationOverridden {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if structuresystemshape.Color != structuresystemshapeOther.Color {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "Color"))
+	}
+	if structuresystemshape.FillOpacity != structuresystemshapeOther.FillOpacity {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "FillOpacity"))
+	}
+	if structuresystemshape.Stroke != structuresystemshapeOther.Stroke {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "Stroke"))
+	}
+	if structuresystemshape.StrokeWidth != structuresystemshapeOther.StrokeWidth {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if structuresystemshape.StrokeOpacity != structuresystemshapeOther.StrokeOpacity {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if structuresystemshape.StrokeDashArray != structuresystemshapeOther.StrokeDashArray {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if structuresystemshape.RX != structuresystemshapeOther.RX {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "RX"))
+	}
+	if structuresystemshape.FontSize != structuresystemshapeOther.FontSize {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "FontSize"))
+	}
+	if structuresystemshape.FontWeight != structuresystemshapeOther.FontWeight {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "FontWeight"))
+	}
+	if structuresystemshape.FontColor != structuresystemshapeOther.FontColor {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "FontColor"))
+	}
+	if structuresystemshape.IsLayoutDirectionDifferent != structuresystemshapeOther.IsLayoutDirectionDifferent {
+		diffs = append(diffs, structuresystemshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
 	}
 
 	return
@@ -1063,6 +1915,18 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 		if inst != nil {
 			return stage.Librarys_reference[inst]
 		}
+	case *ProcessDataShape:
+		if inst != nil {
+			return stage.ProcessDataShapes_reference[inst]
+		}
+	case *ProcessParticipantShape:
+		if inst != nil {
+			return stage.ProcessParticipantShapes_reference[inst]
+		}
+	case *ProcessResourceShape:
+		if inst != nil {
+			return stage.ProcessResourceShapes_reference[inst]
+		}
 	case *ResourceAllocation:
 		if inst != nil {
 			return stage.ResourceAllocations_reference[inst]
@@ -1070,6 +1934,18 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 	case *ResourceAllocationShape:
 		if inst != nil {
 			return stage.ResourceAllocationShapes_reference[inst]
+		}
+	case *StructureDataShape:
+		if inst != nil {
+			return stage.StructureDataShapes_reference[inst]
+		}
+	case *StructurePartShape:
+		if inst != nil {
+			return stage.StructurePartShapes_reference[inst]
+		}
+	case *StructureSystemShape:
+		if inst != nil {
+			return stage.StructureSystemShapes_reference[inst]
 		}
 	default:
 		_ = inst
@@ -1103,6 +1979,24 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 				return inst
 			}
 		}
+	case *ProcessDataShape:
+		if ref != nil {
+			if inst, ok := stage.ProcessDataShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ProcessParticipantShape:
+		if ref != nil {
+			if inst, ok := stage.ProcessParticipantShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ProcessResourceShape:
+		if ref != nil {
+			if inst, ok := stage.ProcessResourceShapes_instance[ref]; ok {
+				return inst
+			}
+		}
 	case *ResourceAllocation:
 		if ref != nil {
 			if inst, ok := stage.ResourceAllocations_instance[ref]; ok {
@@ -1112,6 +2006,24 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *ResourceAllocationShape:
 		if ref != nil {
 			if inst, ok := stage.ResourceAllocationShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StructureDataShape:
+		if ref != nil {
+			if inst, ok := stage.StructureDataShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StructurePartShape:
+		if ref != nil {
+			if inst, ok := stage.StructurePartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StructureSystemShape:
+		if ref != nil {
+			if inst, ok := stage.StructureSystemShapes_instance[ref]; ok {
 				return inst
 			}
 		}

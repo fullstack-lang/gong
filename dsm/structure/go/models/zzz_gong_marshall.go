@@ -2811,7 +2811,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AllocatedResourceShape", allocatedresourceshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.AllocatedResourceShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.AllocatedResourceShape{Name: %s}", expIdent, __gong__toRawStringLiteral(allocatedresourceshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", allocatedresourceshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.AllocatedResourceShape{Name: %s}).Stage(stage)", allocatedresourceshapeIdent, __gong__toRawStringLiteral(allocatedresourceshape.Name)))
@@ -2853,7 +2853,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AllocatedSystemShape", allocatedsystemshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.AllocatedSystemShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.AllocatedSystemShape{Name: %s}", expIdent, __gong__toRawStringLiteral(allocatedsystemshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", allocatedsystemshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.AllocatedSystemShape{Name: %s}).Stage(stage)", allocatedsystemshapeIdent, __gong__toRawStringLiteral(allocatedsystemshape.Name)))
@@ -2895,7 +2895,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ControlFlow", controlflow.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ControlFlow{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ControlFlow{Name: %s}", expIdent, __gong__toRawStringLiteral(controlflow.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", controlflowIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.ControlFlow{Name: %s}).Stage(stage)", controlflowIdent, __gong__toRawStringLiteral(controlflow.Name)))
@@ -2940,7 +2940,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ControlFlowShape", controlflowshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ControlFlowShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ControlFlowShape{Name: %s}", expIdent, __gong__toRawStringLiteral(controlflowshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", controlflowshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.ControlFlowShape{Name: %s}).Stage(stage)", controlflowshapeIdent, __gong__toRawStringLiteral(controlflowshape.Name)))
@@ -3003,7 +3003,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ControlPointShape", controlpointshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ControlPointShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ControlPointShape{Name: %s}", expIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", controlpointshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.ControlPointShape{Name: %s}).Stage(stage)", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
@@ -3026,7 +3026,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Data", data.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Data{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Data{Name: %s}", expIdent, __gong__toRawStringLiteral(data.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dataIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.Data{Name: %s}).Stage(stage)", dataIdent, __gong__toRawStringLiteral(data.Name)))
@@ -3067,7 +3067,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DataFlow", dataflow.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DataFlow{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DataFlow{Name: %s}", expIdent, __gong__toRawStringLiteral(dataflow.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dataflowIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.DataFlow{Name: %s}).Stage(stage)", dataflowIdent, __gong__toRawStringLiteral(dataflow.Name)))
@@ -3171,7 +3171,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DataFlowShape", dataflowshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DataFlowShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DataFlowShape{Name: %s}", expIdent, __gong__toRawStringLiteral(dataflowshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dataflowshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.DataFlowShape{Name: %s}).Stage(stage)", dataflowshapeIdent, __gong__toRawStringLiteral(dataflowshape.Name)))
@@ -3272,7 +3272,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DataShape", datashape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DataShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DataShape{Name: %s}", expIdent, __gong__toRawStringLiteral(datashape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datashapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.DataShape{Name: %s}).Stage(stage)", datashapeIdent, __gong__toRawStringLiteral(datashape.Name)))
@@ -3341,7 +3341,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DiagramLayerState", diagramlayerstate.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DiagramLayerState{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DiagramLayerState{Name: %s}", expIdent, __gong__toRawStringLiteral(diagramlayerstate.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", diagramlayerstateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.DiagramLayerState{Name: %s}).Stage(stage)", diagramlayerstateIdent, __gong__toRawStringLiteral(diagramlayerstate.Name)))
@@ -3383,7 +3383,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DiagramStructure", diagramstructure.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DiagramStructure{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.DiagramStructure{Name: %s}", expIdent, __gong__toRawStringLiteral(diagramstructure.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", diagramstructureIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.DiagramStructure{Name: %s}).Stage(stage)", diagramstructureIdent, __gong__toRawStringLiteral(diagramstructure.Name)))
@@ -3825,7 +3825,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ExternalPartShape", externalpartshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ExternalPartShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ExternalPartShape{Name: %s}", expIdent, __gong__toRawStringLiteral(externalpartshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", externalpartshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.ExternalPartShape{Name: %s}).Stage(stage)", externalpartshapeIdent, __gong__toRawStringLiteral(externalpartshape.Name)))
@@ -3874,7 +3874,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LayerDefinition", layerdefinition.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.LayerDefinition{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.LayerDefinition{Name: %s}", expIdent, __gong__toRawStringLiteral(layerdefinition.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", layerdefinitionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.LayerDefinition{Name: %s}).Stage(stage)", layerdefinitionIdent, __gong__toRawStringLiteral(layerdefinition.Name)))
@@ -3908,7 +3908,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Library", library.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Library{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Library{Name: %s}", expIdent, __gong__toRawStringLiteral(library.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
@@ -4183,7 +4183,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Note", note.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Note{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Note{Name: %s}", expIdent, __gong__toRawStringLiteral(note.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.Note{Name: %s}).Stage(stage)", noteIdent, __gong__toRawStringLiteral(note.Name)))
@@ -4251,7 +4251,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NoteDataFlowShape", notedataflowshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NoteDataFlowShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NoteDataFlowShape{Name: %s}", expIdent, __gong__toRawStringLiteral(notedataflowshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notedataflowshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.NoteDataFlowShape{Name: %s}).Stage(stage)", notedataflowshapeIdent, __gong__toRawStringLiteral(notedataflowshape.Name)))
@@ -4314,7 +4314,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NotePartShape", notepartshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NotePartShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NotePartShape{Name: %s}", expIdent, __gong__toRawStringLiteral(notepartshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notepartshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.NotePartShape{Name: %s}).Stage(stage)", notepartshapeIdent, __gong__toRawStringLiteral(notepartshape.Name)))
@@ -4377,7 +4377,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NotePortShape", noteportshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NotePortShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NotePortShape{Name: %s}", expIdent, __gong__toRawStringLiteral(noteportshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteportshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.NotePortShape{Name: %s}).Stage(stage)", noteportshapeIdent, __gong__toRawStringLiteral(noteportshape.Name)))
@@ -4440,7 +4440,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NoteShape", noteshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NoteShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.NoteShape{Name: %s}", expIdent, __gong__toRawStringLiteral(noteshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.NoteShape{Name: %s}).Stage(stage)", noteshapeIdent, __gong__toRawStringLiteral(noteshape.Name)))
@@ -4487,7 +4487,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part", part.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Part{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Part{Name: %s}", expIdent, __gong__toRawStringLiteral(part.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", partIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.Part{Name: %s}).Stage(stage)", partIdent, __gong__toRawStringLiteral(part.Name)))
@@ -4624,7 +4624,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PartAnchoredPath", partanchoredpath.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.PartAnchoredPath{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.PartAnchoredPath{Name: %s}", expIdent, __gong__toRawStringLiteral(partanchoredpath.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", partanchoredpathIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.PartAnchoredPath{Name: %s}).Stage(stage)", partanchoredpathIdent, __gong__toRawStringLiteral(partanchoredpath.Name)))
@@ -4662,7 +4662,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PartShape", partshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.PartShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.PartShape{Name: %s}", expIdent, __gong__toRawStringLiteral(partshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", partshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.PartShape{Name: %s}).Stage(stage)", partshapeIdent, __gong__toRawStringLiteral(partshape.Name)))
@@ -4781,7 +4781,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Port", port.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Port{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Port{Name: %s}", expIdent, __gong__toRawStringLiteral(port.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", portIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.Port{Name: %s}).Stage(stage)", portIdent, __gong__toRawStringLiteral(port.Name)))
@@ -4815,7 +4815,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PortShape", portshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.PortShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.PortShape{Name: %s}", expIdent, __gong__toRawStringLiteral(portshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", portshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.PortShape{Name: %s}).Stage(stage)", portshapeIdent, __gong__toRawStringLiteral(portshape.Name)))
@@ -4874,7 +4874,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Protocol", protocol.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Protocol{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Protocol{Name: %s}", expIdent, __gong__toRawStringLiteral(protocol.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", protocolIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.Protocol{Name: %s}).Stage(stage)", protocolIdent, __gong__toRawStringLiteral(protocol.Name)))
@@ -4913,7 +4913,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ProtocolLayer", protocollayer.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ProtocolLayer{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ProtocolLayer{Name: %s}", expIdent, __gong__toRawStringLiteral(protocollayer.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", protocollayerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.ProtocolLayer{Name: %s}).Stage(stage)", protocollayerIdent, __gong__toRawStringLiteral(protocollayer.Name)))
@@ -4937,7 +4937,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ProtocolLayerShape", protocollayershape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ProtocolLayerShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ProtocolLayerShape{Name: %s}", expIdent, __gong__toRawStringLiteral(protocollayershape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", protocollayershapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.ProtocolLayerShape{Name: %s}).Stage(stage)", protocollayershapeIdent, __gong__toRawStringLiteral(protocollayershape.Name)))
@@ -5006,7 +5006,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ProtocolShape", protocolshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ProtocolShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.ProtocolShape{Name: %s}", expIdent, __gong__toRawStringLiteral(protocolshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", protocolshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.ProtocolShape{Name: %s}).Stage(stage)", protocolshapeIdent, __gong__toRawStringLiteral(protocolshape.Name)))
@@ -5075,7 +5075,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Resource", resource.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Resource{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.Resource{Name: %s}", expIdent, __gong__toRawStringLiteral(resource.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", resourceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.Resource{Name: %s}).Stage(stage)", resourceIdent, __gong__toRawStringLiteral(resource.Name)))
@@ -5101,7 +5101,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SemanticTag", semantictag.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.SemanticTag{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.SemanticTag{Name: %s}", expIdent, __gong__toRawStringLiteral(semantictag.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", semantictagIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.SemanticTag{Name: %s}).Stage(stage)", semantictagIdent, __gong__toRawStringLiteral(semantictag.Name)))
@@ -5135,7 +5135,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "System", system.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.System{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.System{Name: %s}", expIdent, __gong__toRawStringLiteral(system.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", systemIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.System{Name: %s}).Stage(stage)", systemIdent, __gong__toRawStringLiteral(system.Name)))
@@ -5274,7 +5274,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SystemShape", systemshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.SystemShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &structure.SystemShape{Name: %s}", expIdent, __gong__toRawStringLiteral(systemshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", systemshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&structure.SystemShape{Name: %s}).Stage(stage)", systemshapeIdent, __gong__toRawStringLiteral(systemshape.Name)))

@@ -34,6 +34,9 @@ type Library struct {
 
 	IsDiagramsNodeExpanded      bool
 	DiagramsWhoseNodeIsExpanded []*DiagramArchi
+
+	IsStructureToProcessNodeExpanded bool
+	IsProcessToStructureNodeExpanded bool
 }
 
 var _ AbstractType = (*Library)(nil)

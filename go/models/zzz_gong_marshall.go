@@ -1211,7 +1211,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongBasicField", gongbasicfield.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongBasicField{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongBasicField{Name: %s}", expIdent, __gong__toRawStringLiteral(gongbasicfield.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gongbasicfieldIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongBasicField{Name: %s}).Stage(stage)", gongbasicfieldIdent, __gong__toRawStringLiteral(gongbasicfield.Name)))
@@ -1254,7 +1254,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongEnum", gongenum.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongEnum{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongEnum{Name: %s}", expIdent, __gong__toRawStringLiteral(gongenum.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gongenumIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongEnum{Name: %s}).Stage(stage)", gongenumIdent, __gong__toRawStringLiteral(gongenum.Name)))
@@ -1293,7 +1293,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongEnumValue", gongenumvalue.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongEnumValue{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongEnumValue{Name: %s}", expIdent, __gong__toRawStringLiteral(gongenumvalue.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gongenumvalueIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongEnumValue{Name: %s}).Stage(stage)", gongenumvalueIdent, __gong__toRawStringLiteral(gongenumvalue.Name)))
@@ -1314,7 +1314,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongInterface", gonginterface.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongInterface{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongInterface{Name: %s}", expIdent, __gong__toRawStringLiteral(gonginterface.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gonginterfaceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongInterface{Name: %s}).Stage(stage)", gonginterfaceIdent, __gong__toRawStringLiteral(gonginterface.Name)))
@@ -1373,7 +1373,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongInterfaceField", gonginterfacefield.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongInterfaceField{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongInterfaceField{Name: %s}", expIdent, __gong__toRawStringLiteral(gonginterfacefield.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gonginterfacefieldIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongInterfaceField{Name: %s}).Stage(stage)", gonginterfacefieldIdent, __gong__toRawStringLiteral(gonginterfacefield.Name)))
@@ -1426,7 +1426,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongInterfaceMethod", gonginterfacemethod.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongInterfaceMethod{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongInterfaceMethod{Name: %s}", expIdent, __gong__toRawStringLiteral(gonginterfacemethod.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gonginterfacemethodIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongInterfaceMethod{Name: %s}).Stage(stage)", gonginterfacemethodIdent, __gong__toRawStringLiteral(gonginterfacemethod.Name)))
@@ -1447,7 +1447,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongLink", gonglink.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongLink{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongLink{Name: %s}", expIdent, __gong__toRawStringLiteral(gonglink.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gonglinkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongLink{Name: %s}).Stage(stage)", gonglinkIdent, __gong__toRawStringLiteral(gonglink.Name)))
@@ -1469,7 +1469,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongNote", gongnote.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongNote{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongNote{Name: %s}", expIdent, __gong__toRawStringLiteral(gongnote.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gongnoteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongNote{Name: %s}).Stage(stage)", gongnoteIdent, __gong__toRawStringLiteral(gongnote.Name)))
@@ -1505,7 +1505,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongStruct", gongstruct.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongStruct{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongStruct{Name: %s}", expIdent, __gong__toRawStringLiteral(gongstruct.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gongstructIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongStruct{Name: %s}).Stage(stage)", gongstructIdent, __gong__toRawStringLiteral(gongstruct.Name)))
@@ -1599,7 +1599,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GongTimeField", gongtimefield.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongTimeField{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.GongTimeField{Name: %s}", expIdent, __gong__toRawStringLiteral(gongtimefield.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", gongtimefieldIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.GongTimeField{Name: %s}).Stage(stage)", gongtimefieldIdent, __gong__toRawStringLiteral(gongtimefield.Name)))
@@ -1626,7 +1626,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "MetaReference", metareference.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.MetaReference{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.MetaReference{Name: %s}", expIdent, __gong__toRawStringLiteral(metareference.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metareferenceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.MetaReference{Name: %s}).Stage(stage)", metareferenceIdent, __gong__toRawStringLiteral(metareference.Name)))
@@ -1646,7 +1646,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ModelPkg", modelpkg.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.ModelPkg{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.ModelPkg{Name: %s}", expIdent, __gong__toRawStringLiteral(modelpkg.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", modelpkgIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.ModelPkg{Name: %s}).Stage(stage)", modelpkgIdent, __gong__toRawStringLiteral(modelpkg.Name)))
@@ -1684,7 +1684,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PointerToGongStructField", pointertogongstructfield.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.PointerToGongStructField{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.PointerToGongStructField{Name: %s}", expIdent, __gong__toRawStringLiteral(pointertogongstructfield.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pointertogongstructfieldIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.PointerToGongStructField{Name: %s}).Stage(stage)", pointertogongstructfieldIdent, __gong__toRawStringLiteral(pointertogongstructfield.Name)))
@@ -1721,7 +1721,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SliceOfPointerToGongStructField", sliceofpointertogongstructfield.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.SliceOfPointerToGongStructField{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.SliceOfPointerToGongStructField{Name: %s}", expIdent, __gong__toRawStringLiteral(sliceofpointertogongstructfield.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", sliceofpointertogongstructfieldIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.SliceOfPointerToGongStructField{Name: %s}).Stage(stage)", sliceofpointertogongstructfieldIdent, __gong__toRawStringLiteral(sliceofpointertogongstructfield.Name)))
@@ -1757,7 +1757,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "StageSetField", stagesetfield.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.StageSetField{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.StageSetField{Name: %s}", expIdent, __gong__toRawStringLiteral(stagesetfield.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stagesetfieldIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.StageSetField{Name: %s}).Stage(stage)", stagesetfieldIdent, __gong__toRawStringLiteral(stagesetfield.Name)))
@@ -1781,7 +1781,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "StageSetModel", stagesetmodel.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.StageSetModel{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gong.StageSetModel{Name: %s}", expIdent, __gong__toRawStringLiteral(stagesetmodel.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stagesetmodelIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gong.StageSetModel{Name: %s}).Stage(stage)", stagesetmodelIdent, __gong__toRawStringLiteral(stagesetmodel.Name)))

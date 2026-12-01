@@ -90,6 +90,12 @@ func (diagramarchi *DiagramArchi) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&diagramarchi.ResourceAllocation_Shapes) || modified
 	modified = stage.CleanSlice(&diagramarchi.DataCorrespondences) || modified
 	modified = stage.CleanSlice(&diagramarchi.DataCorrespondence_Shapes) || modified
+	modified = stage.CleanSlice(&diagramarchi.ProcessParticipant_Shapes) || modified
+	modified = stage.CleanSlice(&diagramarchi.ProcessResource_Shapes) || modified
+	modified = stage.CleanSlice(&diagramarchi.ProcessData_Shapes) || modified
+	modified = stage.CleanSlice(&diagramarchi.StructureSystem_Shapes) || modified
+	modified = stage.CleanSlice(&diagramarchi.StructurePart_Shapes) || modified
+	modified = stage.CleanSlice(&diagramarchi.StructureData_Shapes) || modified
 	// insertion point per field
 	return
 }
@@ -149,6 +155,21 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 			modified = stage.StructureStage.CleanSlice(&inst.StructureDatas) || modified
 		}
 	}
+	for inst := range stage.ProcessDataShapes {
+		if stage.ProcessStage != nil {
+			modified = stage.ProcessStage.CleanPointer(&inst.Data) || modified
+		}
+	}
+	for inst := range stage.ProcessParticipantShapes {
+		if stage.ProcessStage != nil {
+			modified = stage.ProcessStage.CleanPointer(&inst.Participant) || modified
+		}
+	}
+	for inst := range stage.ProcessResourceShapes {
+		if stage.ProcessStage != nil {
+			modified = stage.ProcessStage.CleanPointer(&inst.Resource) || modified
+		}
+	}
 	for inst := range stage.ResourceAllocations {
 		if stage.ProcessStage != nil {
 			modified = stage.ProcessStage.CleanSlice(&inst.ProcessParticipants) || modified
@@ -161,6 +182,21 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 		}
 		if stage.StructureStage != nil {
 			modified = stage.StructureStage.CleanSlice(&inst.StructureParts) || modified
+		}
+	}
+	for inst := range stage.StructureDataShapes {
+		if stage.StructureStage != nil {
+			modified = stage.StructureStage.CleanPointer(&inst.Data) || modified
+		}
+	}
+	for inst := range stage.StructurePartShapes {
+		if stage.StructureStage != nil {
+			modified = stage.StructureStage.CleanPointer(&inst.Part) || modified
+		}
+	}
+	for inst := range stage.StructureSystemShapes {
+		if stage.StructureStage != nil {
+			modified = stage.StructureStage.CleanPointer(&inst.System) || modified
 		}
 	}
 	for _, instance := range stage.GetInstances() {

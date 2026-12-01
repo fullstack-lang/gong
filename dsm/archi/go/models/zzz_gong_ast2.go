@@ -537,6 +537,27 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
 			}
 		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ProcessDataShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ProcessParticipantShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ProcessResourceShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*ResourceAllocation]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
@@ -545,6 +566,27 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 			}
 		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*ResourceAllocationShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StructureDataShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StructurePartShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*StructureSystemShape]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
 				inst.StagePreserveOrder(stage, 1000000+ord)
@@ -1922,6 +1964,63 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
 					}
 				}
+			case "ProcessDataShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ProcessDataShapeOrder {
+							stage.ProcessDataShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ProcessDataShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ProcessParticipantShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ProcessParticipantShapeOrder {
+							stage.ProcessParticipantShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ProcessParticipantShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "ProcessResourceShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ProcessResourceShapeOrder {
+							stage.ProcessResourceShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ProcessResourceShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
 			case "ResourceAllocation":
 				if ev.IsTombstone {
 					if stage != nil {
@@ -1951,6 +2050,63 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					}
 				} else {
 					ptr := new(ResourceAllocationShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StructureDataShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StructureDataShapeOrder {
+							stage.StructureDataShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StructureDataShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StructurePartShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StructurePartShapeOrder {
+							stage.StructurePartShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StructurePartShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "StructureSystemShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.StructureSystemShapeOrder {
+							stage.StructureSystemShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(StructureSystemShape)
 					if ev.InstanceName != "" {
 						ptr.SetName(ev.InstanceName)
 					}
@@ -2218,11 +2374,35 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
+		case *ProcessDataShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ProcessParticipantShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *ProcessResourceShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
 		case *ResourceAllocation:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
 		case *ResourceAllocationShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StructureDataShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StructurePartShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *StructureSystemShape:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
@@ -2421,10 +2601,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(DiagramArchi), stage, ident.Name, instanceName, preserveOrder)
 				case "Library":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Library), stage, ident.Name, instanceName, preserveOrder)
+				case "ProcessDataShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(ProcessDataShape), stage, ident.Name, instanceName, preserveOrder)
+				case "ProcessParticipantShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(ProcessParticipantShape), stage, ident.Name, instanceName, preserveOrder)
+				case "ProcessResourceShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(ProcessResourceShape), stage, ident.Name, instanceName, preserveOrder)
 				case "ResourceAllocation":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(ResourceAllocation), stage, ident.Name, instanceName, preserveOrder)
 				case "ResourceAllocationShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(ResourceAllocationShape), stage, ident.Name, instanceName, preserveOrder)
+				case "StructureDataShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(StructureDataShape), stage, ident.Name, instanceName, preserveOrder)
+				case "StructurePartShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(StructurePartShape), stage, ident.Name, instanceName, preserveOrder)
+				case "StructureSystemShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(StructureSystemShape), stage, ident.Name, instanceName, preserveOrder)
 				}
 					}
 				}
@@ -4449,10 +4641,26 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.DataCorrespondences, rhs, identifierMap)
 					case "DataCorrespondence_Shapes":
 						__gong__assignSliceOfPointers(&inst.DataCorrespondence_Shapes, rhs, identifierMap)
+					case "ProcessParticipant_Shapes":
+						__gong__assignSliceOfPointers(&inst.ProcessParticipant_Shapes, rhs, identifierMap)
+					case "ProcessResource_Shapes":
+						__gong__assignSliceOfPointers(&inst.ProcessResource_Shapes, rhs, identifierMap)
+					case "ProcessData_Shapes":
+						__gong__assignSliceOfPointers(&inst.ProcessData_Shapes, rhs, identifierMap)
+					case "StructureSystem_Shapes":
+						__gong__assignSliceOfPointers(&inst.StructureSystem_Shapes, rhs, identifierMap)
+					case "StructurePart_Shapes":
+						__gong__assignSliceOfPointers(&inst.StructurePart_Shapes, rhs, identifierMap)
+					case "StructureData_Shapes":
+						__gong__assignSliceOfPointers(&inst.StructureData_Shapes, rhs, identifierMap)
+					case "IsProcessElementsNodeExpanded":
+						inst.IsProcessElementsNodeExpanded = GongExtractBool(rhs)
 					case "IsResourceAllocationsNodeExpanded":
 						inst.IsResourceAllocationsNodeExpanded = GongExtractBool(rhs)
 					case "IsDataCorrespondencesNodeExpanded":
 						inst.IsDataCorrespondencesNodeExpanded = GongExtractBool(rhs)
+					case "IsStructureElementsNodeExpanded":
+						inst.IsStructureElementsNodeExpanded = GongExtractBool(rhs)
 					}
 				case *Library:
 					switch fieldName {
@@ -4494,6 +4702,133 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsDiagramsNodeExpanded = GongExtractBool(rhs)
 					case "DiagramsWhoseNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.DiagramsWhoseNodeIsExpanded, rhs, identifierMap)
+					case "IsStructureToProcessNodeExpanded":
+						inst.IsStructureToProcessNodeExpanded = GongExtractBool(rhs)
+					case "IsProcessToStructureNodeExpanded":
+						inst.IsProcessToStructureNodeExpanded = GongExtractBool(rhs)
+					}
+				case *ProcessDataShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Data":
+						__gong__assignPointer(&inst.Data, rhs, identifierMap)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Color":
+						inst.Color = GongExtractString(rhs)
+					case "FillOpacity":
+						inst.FillOpacity = GongExtractFloat(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "RX":
+						inst.RX = GongExtractFloat(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontWeight":
+						inst.FontWeight = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "IsLayoutDirectionDifferent":
+						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
+					}
+				case *ProcessParticipantShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Participant":
+						__gong__assignPointer(&inst.Participant, rhs, identifierMap)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Color":
+						inst.Color = GongExtractString(rhs)
+					case "FillOpacity":
+						inst.FillOpacity = GongExtractFloat(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "RX":
+						inst.RX = GongExtractFloat(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontWeight":
+						inst.FontWeight = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "IsLayoutDirectionDifferent":
+						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
+					}
+				case *ProcessResourceShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Resource":
+						__gong__assignPointer(&inst.Resource, rhs, identifierMap)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Color":
+						inst.Color = GongExtractString(rhs)
+					case "FillOpacity":
+						inst.FillOpacity = GongExtractFloat(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "RX":
+						inst.RX = GongExtractFloat(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontWeight":
+						inst.FontWeight = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "IsLayoutDirectionDifferent":
+						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
 					}
 				case *ResourceAllocation:
 					switch fieldName {
@@ -4522,6 +4857,129 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "ResourceAllocation":
 						__gong__assignPointer(&inst.ResourceAllocation, rhs, identifierMap)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Color":
+						inst.Color = GongExtractString(rhs)
+					case "FillOpacity":
+						inst.FillOpacity = GongExtractFloat(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "RX":
+						inst.RX = GongExtractFloat(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontWeight":
+						inst.FontWeight = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "IsLayoutDirectionDifferent":
+						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
+					}
+				case *StructureDataShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Data":
+						__gong__assignPointer(&inst.Data, rhs, identifierMap)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Color":
+						inst.Color = GongExtractString(rhs)
+					case "FillOpacity":
+						inst.FillOpacity = GongExtractFloat(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "RX":
+						inst.RX = GongExtractFloat(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontWeight":
+						inst.FontWeight = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "IsLayoutDirectionDifferent":
+						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
+					}
+				case *StructurePartShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Part":
+						__gong__assignPointer(&inst.Part, rhs, identifierMap)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Color":
+						inst.Color = GongExtractString(rhs)
+					case "FillOpacity":
+						inst.FillOpacity = GongExtractFloat(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "RX":
+						inst.RX = GongExtractFloat(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontWeight":
+						inst.FontWeight = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "IsLayoutDirectionDifferent":
+						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
+					}
+				case *StructureSystemShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "System":
+						__gong__assignPointer(&inst.System, rhs, identifierMap)
 					case "X":
 						inst.X = GongExtractFloat(rhs)
 					case "Y":
@@ -4862,10 +5320,26 @@ func (u *DiagramArchiUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF,
 		GongUnmarshallSliceOfPointers(&instance.DataCorrespondences, valueExpr, identifierMap)
 	case "DataCorrespondence_Shapes":
 		GongUnmarshallSliceOfPointers(&instance.DataCorrespondence_Shapes, valueExpr, identifierMap)
+	case "ProcessParticipant_Shapes":
+		GongUnmarshallSliceOfPointers(&instance.ProcessParticipant_Shapes, valueExpr, identifierMap)
+	case "ProcessResource_Shapes":
+		GongUnmarshallSliceOfPointers(&instance.ProcessResource_Shapes, valueExpr, identifierMap)
+	case "ProcessData_Shapes":
+		GongUnmarshallSliceOfPointers(&instance.ProcessData_Shapes, valueExpr, identifierMap)
+	case "StructureSystem_Shapes":
+		GongUnmarshallSliceOfPointers(&instance.StructureSystem_Shapes, valueExpr, identifierMap)
+	case "StructurePart_Shapes":
+		GongUnmarshallSliceOfPointers(&instance.StructurePart_Shapes, valueExpr, identifierMap)
+	case "StructureData_Shapes":
+		GongUnmarshallSliceOfPointers(&instance.StructureData_Shapes, valueExpr, identifierMap)
+	case "IsProcessElementsNodeExpanded":
+		instance.IsProcessElementsNodeExpanded = GongExtractBool(valueExpr)
 	case "IsResourceAllocationsNodeExpanded":
 		instance.IsResourceAllocationsNodeExpanded = GongExtractBool(valueExpr)
 	case "IsDataCorrespondencesNodeExpanded":
 		instance.IsDataCorrespondencesNodeExpanded = GongExtractBool(valueExpr)
+	case "IsStructureElementsNodeExpanded":
+		instance.IsStructureElementsNodeExpanded = GongExtractBool(valueExpr)
 	}
 	return nil
 }
@@ -4919,6 +5393,163 @@ func (u *LibraryUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.IsDiagramsNodeExpanded = GongExtractBool(valueExpr)
 	case "DiagramsWhoseNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.DiagramsWhoseNodeIsExpanded, valueExpr, identifierMap)
+	case "IsStructureToProcessNodeExpanded":
+		instance.IsStructureToProcessNodeExpanded = GongExtractBool(valueExpr)
+	case "IsProcessToStructureNodeExpanded":
+		instance.IsProcessToStructureNodeExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type ProcessDataShapeUnmarshaller struct{}
+
+func (u *ProcessDataShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ProcessDataShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ProcessDataShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ProcessDataShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Color":
+		instance.Color = GongExtractString(valueExpr)
+	case "FillOpacity":
+		instance.FillOpacity = GongExtractFloat(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "RX":
+		instance.RX = GongExtractFloat(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontWeight":
+		instance.FontWeight = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "IsLayoutDirectionDifferent":
+		instance.IsLayoutDirectionDifferent = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type ProcessParticipantShapeUnmarshaller struct{}
+
+func (u *ProcessParticipantShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ProcessParticipantShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ProcessParticipantShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ProcessParticipantShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Color":
+		instance.Color = GongExtractString(valueExpr)
+	case "FillOpacity":
+		instance.FillOpacity = GongExtractFloat(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "RX":
+		instance.RX = GongExtractFloat(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontWeight":
+		instance.FontWeight = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "IsLayoutDirectionDifferent":
+		instance.IsLayoutDirectionDifferent = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type ProcessResourceShapeUnmarshaller struct{}
+
+func (u *ProcessResourceShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ProcessResourceShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ProcessResourceShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ProcessResourceShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Color":
+		instance.Color = GongExtractString(valueExpr)
+	case "FillOpacity":
+		instance.FillOpacity = GongExtractFloat(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "RX":
+		instance.RX = GongExtractFloat(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontWeight":
+		instance.FontWeight = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "IsLayoutDirectionDifferent":
+		instance.IsLayoutDirectionDifferent = GongExtractBool(valueExpr)
 	}
 	return nil
 }
@@ -4963,6 +5594,159 @@ func (u *ResourceAllocationShapeUnmarshaller) UnmarshallField(stage *Stage, i Go
 		instance.Name = GongExtractString(valueExpr)
 	case "ResourceAllocation":
 		GongUnmarshallPointer(&instance.ResourceAllocation, valueExpr, identifierMap)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Color":
+		instance.Color = GongExtractString(valueExpr)
+	case "FillOpacity":
+		instance.FillOpacity = GongExtractFloat(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "RX":
+		instance.RX = GongExtractFloat(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontWeight":
+		instance.FontWeight = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "IsLayoutDirectionDifferent":
+		instance.IsLayoutDirectionDifferent = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type StructureDataShapeUnmarshaller struct{}
+
+func (u *StructureDataShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(StructureDataShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *StructureDataShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*StructureDataShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Color":
+		instance.Color = GongExtractString(valueExpr)
+	case "FillOpacity":
+		instance.FillOpacity = GongExtractFloat(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "RX":
+		instance.RX = GongExtractFloat(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontWeight":
+		instance.FontWeight = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "IsLayoutDirectionDifferent":
+		instance.IsLayoutDirectionDifferent = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type StructurePartShapeUnmarshaller struct{}
+
+func (u *StructurePartShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(StructurePartShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *StructurePartShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*StructurePartShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Color":
+		instance.Color = GongExtractString(valueExpr)
+	case "FillOpacity":
+		instance.FillOpacity = GongExtractFloat(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "RX":
+		instance.RX = GongExtractFloat(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontWeight":
+		instance.FontWeight = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "IsLayoutDirectionDifferent":
+		instance.IsLayoutDirectionDifferent = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type StructureSystemShapeUnmarshaller struct{}
+
+func (u *StructureSystemShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(StructureSystemShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *StructureSystemShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*StructureSystemShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
 	case "X":
 		instance.X = GongExtractFloat(valueExpr)
 	case "Y":

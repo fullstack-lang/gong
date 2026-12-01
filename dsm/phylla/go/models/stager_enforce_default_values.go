@@ -236,6 +236,13 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				needCommit = true
 				ca.Scale = 76.96
 			}
+			if ca.MinutePlateScale < 1.0 {
+				needCommit = true
+				ca.MinutePlateScale = 1.0
+			} else if ca.MinutePlateScale > 1.4 {
+				needCommit = true
+				ca.MinutePlateScale = 1.4
+			}
 			if ca.ExtentExtraSpace <= 0.0 {
 				needCommit = true
 				ca.ExtentExtraSpace = 1.6788

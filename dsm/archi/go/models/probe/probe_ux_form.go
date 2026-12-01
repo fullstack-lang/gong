@@ -19,10 +19,22 @@ func FillUpFormFromGongstructName(
 		StageSetNewInstance_DiagramArchi_Stage(probe)
 	case "Library", "models.Library":
 		StageSetNewInstance_Library_Stage(probe)
+	case "ProcessDataShape", "models.ProcessDataShape":
+		StageSetNewInstance_ProcessDataShape_Stage(probe)
+	case "ProcessParticipantShape", "models.ProcessParticipantShape":
+		StageSetNewInstance_ProcessParticipantShape_Stage(probe)
+	case "ProcessResourceShape", "models.ProcessResourceShape":
+		StageSetNewInstance_ProcessResourceShape_Stage(probe)
 	case "ResourceAllocation", "models.ResourceAllocation":
 		StageSetNewInstance_ResourceAllocation_Stage(probe)
 	case "ResourceAllocationShape", "models.ResourceAllocationShape":
 		StageSetNewInstance_ResourceAllocationShape_Stage(probe)
+	case "StructureDataShape", "models.StructureDataShape":
+		StageSetNewInstance_StructureDataShape_Stage(probe)
+	case "StructurePartShape", "models.StructurePartShape":
+		StageSetNewInstance_StructurePartShape_Stage(probe)
+	case "StructureSystemShape", "models.StructureSystemShape":
+		StageSetNewInstance_StructureSystemShape_Stage(probe)
 	case "structure.AllocatedResourceShape":
 		StageSetNewInstance_AllocatedResourceShape_StructureStage(probe)
 	case "structure.AllocatedSystemShape":

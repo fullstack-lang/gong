@@ -48,6 +48,8 @@ type Stager struct {
 	fileName     string
 
 	map_Element_Diagrams map[AbstractType][]DiagramIF
+	map_SvgRect_Target   map[*svg.Rect]any
+	expandedTreeKeys     map[string]bool
 }
 
 func (stager *Stager) GetShapeFormStage() *form.Stage {
@@ -123,6 +125,8 @@ func newStager(
 	stager = new(Stager)
 
 	stager.stage = stage
+	stager.map_SvgRect_Target = make(map[*svg.Rect]any)
+	stager.expandedTreeKeys = make(map[string]bool)
 	stager.SetEmbedded(embedded)
 	if embedded {
 		stager.probeForm = stager.WrapEmbeddedProbe(probeForm)

@@ -12,6 +12,7 @@ import (
 
 func (stager *Stager) svg() {
 	stager.svgStage.Reset()
+	stager.map_SvgRect_Target = make(map[*svg.Rect]any)
 
 	activeDiag := stager.getCurrentDiagram()
 	stager.diagramArchi = activeDiag
@@ -19,6 +20,7 @@ func (stager *Stager) svg() {
 	svgObj := &svg.SVG{
 		Name:       "Process-Structure Correspondence Diagram",
 		IsEditable: activeDiag != nil && activeDiag.IsEditable(),
+		OnUpdate:   stager.onUpdateSVG,
 	}
 	stager.svgObject = svgObj
 
@@ -48,37 +50,7 @@ func (stager *Stager) svg() {
 
 	stager.drawCorrespondenceBackdrop(bgLayer, canvasW, canvasH)
 
-	type endpointSpec struct {
-		key      any
-		badge    string
-		title    string
-		subtitle string
-		fill     string
-		stroke   string
-		typeName string
-	}
-
-	var leftEndpoints []endpointSpec
-	seenLeft := make(map[any]bool)
-	addLeft := func(spec endpointSpec) {
-		if spec.key == nil || seenLeft[spec.key] {
-			return
-		}
-		seenLeft[spec.key] = true
-		leftEndpoints = append(leftEndpoints, spec)
-	}
-
-	var rightEndpoints []endpointSpec
-	seenRight := make(map[any]bool)
-	addRight := func(spec endpointSpec) {
-		if spec.key == nil || seenRight[spec.key] {
-			return
-		}
-		seenRight[spec.key] = true
-		rightEndpoints = append(rightEndpoints, spec)
-	}
-
-	// 1. Build center ResourceAllocationShapes & collect referenced Process/Structure endpoints
+	// 1. Build center ResourceAllocationShapes & DataCorrespondenceShapes
 	allocRects := make(map[*ResourceAllocation]*svg.Rect)
 	for _, sh := range activeDiag.ResourceAllocation_Shapes {
 		if sh == nil || sh.ResourceAllocation == nil || sh.GetIsHidden() {
@@ -87,68 +59,9 @@ func (stager *Stager) svg() {
 		a := sh.ResourceAllocation
 		rect := stager.buildResourceAllocationSvgRect(activeDiag, sh, nodesLayer)
 		allocRects[a] = rect
-
-		for _, p := range a.ProcessParticipants {
-			if p != nil && (stager.stage.ProcessStage == nil || stager.stage.ProcessStage.IsStaged(p)) {
-				addLeft(endpointSpec{
-					key:      p,
-					badge:    "Process Participant",
-					title:    p.Name,
-					fill:     "#FFFBEB",
-					stroke:   "#D97706",
-					typeName: "Participant",
-				})
-			}
-		}
-		for _, r := range a.ProcessResources {
-			if r != nil && (stager.stage.ProcessStage == nil || stager.stage.ProcessStage.IsStaged(r)) {
-				sub := ""
-				if r.Acronym != "" {
-					sub = "Acronym: " + r.Acronym
-				}
-				addLeft(endpointSpec{
-					key:      r,
-					badge:    "Process Resource",
-					title:    r.Name,
-					subtitle: sub,
-					fill:     "#EFF6FF",
-					stroke:   "#2563EB",
-					typeName: "Resource",
-				})
-			}
-		}
-		for _, s := range a.StructureSystems {
-			if s != nil && (stager.stage.StructureStage == nil || stager.stage.StructureStage.IsStaged(s)) {
-				addRight(endpointSpec{
-					key:      s,
-					badge:    "Structure System",
-					title:    s.Name,
-					fill:     "#F3E8FF",
-					stroke:   "#7C3AED",
-					typeName: "System",
-				})
-			}
-		}
-		for _, pt := range a.StructureParts {
-			if pt != nil && (stager.stage.StructureStage == nil || stager.stage.StructureStage.IsStaged(pt)) {
-				sub := ""
-				if pt.Type != nil && pt.Type.Name != "" {
-					sub = "Type: " + pt.Type.Name
-				}
-				addRight(endpointSpec{
-					key:      pt,
-					badge:    "Structure Part",
-					title:    pt.Name,
-					subtitle: sub,
-					fill:     "#EEF2FF",
-					stroke:   "#4338CA",
-					typeName: "Part",
-				})
-			}
-		}
+		stager.map_SvgRect_Target[rect] = a
 	}
 
-	// 2. Build center DataCorrespondenceShapes & collect referenced Process/Structure Data endpoints
 	corrRects := make(map[*DataCorrespondence]*svg.Rect)
 	for _, sh := range activeDiag.DataCorrespondence_Shapes {
 		if sh == nil || sh.DataCorrespondence == nil || sh.GetIsHidden() {
@@ -157,95 +70,194 @@ func (stager *Stager) svg() {
 		c := sh.DataCorrespondence
 		rect := stager.buildDataCorrespondenceSvgRect(activeDiag, sh, nodesLayer)
 		corrRects[c] = rect
-
-		for _, pd := range c.ProcessDatas {
-			if pd != nil && (stager.stage.ProcessStage == nil || stager.stage.ProcessStage.IsStaged(pd)) {
-				sub := ""
-				if pd.Acronym != "" {
-					sub = "Acronym: " + pd.Acronym
-				}
-				addLeft(endpointSpec{
-					key:      pd,
-					badge:    "Process Data",
-					title:    pd.Name,
-					subtitle: sub,
-					fill:     "#F0FDF4",
-					stroke:   "#16A34A",
-					typeName: "Data",
-				})
-			}
-		}
-		for _, sd := range c.StructureDatas {
-			if sd != nil && (stager.stage.StructureStage == nil || stager.stage.StructureStage.IsStaged(sd)) {
-				sub := ""
-				if sd.Acronym != "" {
-					sub = "Acronym: " + sd.Acronym
-				}
-				addRight(endpointSpec{
-					key:      sd,
-					badge:    "Structure Data",
-					title:    sd.Name,
-					subtitle: sub,
-					fill:     "#ECFDF5",
-					stroke:   "#0D9488",
-					typeName: "Data",
-				})
-			}
-		}
+		stager.map_SvgRect_Target[rect] = c
 	}
 
-	// 3. Render left (Process) and right (Structure) endpoint cards
+	// 2. Render concrete movable Process & Structure endpoint shapes
 	endpointRects := make(map[any]*svg.Rect)
-	const endpointW = 285.0
-	const endpointH = 66.0
-	const endpointGap = 18.0
-	const leftX = 48.0
-	rightX := canvasW - endpointW - 48.0
-	if rightX < 900 {
-		rightX = 900
-	}
 
-	for idx, spec := range leftEndpoints {
-		y := 92.0 + float64(idx)*(endpointH+endpointGap)
-		endpointRects[spec.key] = stager.buildEndpointCardRect(
-			fmt.Sprintf("proc-ep-%d-%s", idx, spec.title),
-			leftX, y, endpointW, endpointH,
-			spec.badge, spec.title, spec.subtitle,
-			spec.fill, spec.stroke,
-			spec.key, spec.typeName,
+	for _, sh := range activeDiag.ProcessParticipant_Shapes {
+		if sh == nil || sh.Participant == nil || sh.GetIsHidden() {
+			continue
+		}
+		if stager.stage.ProcessStage != nil && !stager.stage.ProcessStage.IsStaged(sh.Participant) {
+			continue
+		}
+		p := sh.Participant
+		rect := buildEndpointShapeRect(
+			stager, activeDiag, sh,
+			"Process Participant", p.Name, "",
+			"#FFFBEB", "#D97706",
+			p, "Participant",
 			nodesLayer,
 		)
+		endpointRects[p] = rect
+		stager.map_SvgRect_Target[rect] = p
 	}
 
-	for idx, spec := range rightEndpoints {
-		y := 92.0 + float64(idx)*(endpointH+endpointGap)
-		endpointRects[spec.key] = stager.buildEndpointCardRect(
-			fmt.Sprintf("struct-ep-%d-%s", idx, spec.title),
-			rightX, y, endpointW, endpointH,
-			spec.badge, spec.title, spec.subtitle,
-			spec.fill, spec.stroke,
-			spec.key, spec.typeName,
+	for _, sh := range activeDiag.ProcessResource_Shapes {
+		if sh == nil || sh.Resource == nil || sh.GetIsHidden() {
+			continue
+		}
+		if stager.stage.ProcessStage != nil && !stager.stage.ProcessStage.IsStaged(sh.Resource) {
+			continue
+		}
+		r := sh.Resource
+		sub := ""
+		if r.Acronym != "" {
+			sub = "Acronym: " + r.Acronym
+		}
+		rect := buildEndpointShapeRect(
+			stager, activeDiag, sh,
+			"Process Resource", r.Name, sub,
+			"#EFF6FF", "#2563EB",
+			r, "Resource",
 			nodesLayer,
 		)
+		endpointRects[r] = rect
+		stager.map_SvgRect_Target[rect] = r
 	}
 
-	// 4. Connect endpoints <-> center pivot cards with orthogonal SVG links
+	for _, sh := range activeDiag.ProcessData_Shapes {
+		if sh == nil || sh.Data == nil || sh.GetIsHidden() {
+			continue
+		}
+		if stager.stage.ProcessStage != nil && !stager.stage.ProcessStage.IsStaged(sh.Data) {
+			continue
+		}
+		pd := sh.Data
+		sub := ""
+		if pd.Acronym != "" {
+			sub = "Acronym: " + pd.Acronym
+		}
+		rect := buildEndpointShapeRect(
+			stager, activeDiag, sh,
+			"Process Data", pd.Name, sub,
+			"#F0FDF4", "#16A34A",
+			pd, "Data",
+			nodesLayer,
+		)
+		endpointRects[pd] = rect
+		stager.map_SvgRect_Target[rect] = pd
+	}
+
+	for _, sh := range activeDiag.StructureSystem_Shapes {
+		if sh == nil || sh.System == nil || sh.GetIsHidden() {
+			continue
+		}
+		if stager.stage.StructureStage != nil && !stager.stage.StructureStage.IsStaged(sh.System) {
+			continue
+		}
+		s := sh.System
+		rect := buildEndpointShapeRect(
+			stager, activeDiag, sh,
+			"Structure System", s.Name, "",
+			"#F3E8FF", "#7C3AED",
+			s, "System",
+			nodesLayer,
+		)
+		endpointRects[s] = rect
+		stager.map_SvgRect_Target[rect] = s
+	}
+
+	for _, sh := range activeDiag.StructurePart_Shapes {
+		if sh == nil || sh.Part == nil || sh.GetIsHidden() {
+			continue
+		}
+		if stager.stage.StructureStage != nil && !stager.stage.StructureStage.IsStaged(sh.Part) {
+			continue
+		}
+		pt := sh.Part
+		sub := ""
+		if pt.Type != nil && pt.Type.Name != "" {
+			sub = "Type: " + pt.Type.Name
+		}
+		rect := buildEndpointShapeRect(
+			stager, activeDiag, sh,
+			"Structure Part", pt.Name, sub,
+			"#EEF2FF", "#4338CA",
+			pt, "Part",
+			nodesLayer,
+		)
+		endpointRects[pt] = rect
+		stager.map_SvgRect_Target[rect] = pt
+	}
+
+	for _, sh := range activeDiag.StructureData_Shapes {
+		if sh == nil || sh.Data == nil || sh.GetIsHidden() {
+			continue
+		}
+		if stager.stage.StructureStage != nil && !stager.stage.StructureStage.IsStaged(sh.Data) {
+			continue
+		}
+		sd := sh.Data
+		sub := ""
+		if sd.Acronym != "" {
+			sub = "Acronym: " + sd.Acronym
+		}
+		rect := buildEndpointShapeRect(
+			stager, activeDiag, sh,
+			"Structure Data", sd.Name, sub,
+			"#ECFDF5", "#0D9488",
+			sd, "Data",
+			nodesLayer,
+		)
+		endpointRects[sd] = rect
+		stager.map_SvgRect_Target[rect] = sd
+	}
+
+	// 3. Connect center correspondence cards -> Process and Structure endpoint cards
+	// (arrows always originate FROM the correspondence TO its Process and Structure targets)
 	linkSeq := 0
 	addOrthogonalLink := func(startRect, endRect *svg.Rect, stroke, dash string) {
 		if startRect == nil || endRect == nil {
 			return
 		}
 		linkSeq++
+
+		startOrient := svg.ORIENTATION_HORIZONTAL
+		endOrient := svg.ORIENTATION_HORIZONTAL
+		cornerOffsetRatio := 1.25
+
+		if endRect.X+endRect.Width <= startRect.X {
+			// Target endpoint is to the left of the correspondence box
+			midX := (endRect.X + endRect.Width + startRect.X) / 2.0
+			if startRect.Width > 0 {
+				cornerOffsetRatio = (midX - startRect.X) / startRect.Width
+			}
+		} else if endRect.X >= startRect.X+startRect.Width {
+			// Target endpoint is to the right of the correspondence box
+			midX := (startRect.X + startRect.Width + endRect.X) / 2.0
+			if startRect.Width > 0 {
+				cornerOffsetRatio = (midX - startRect.X) / startRect.Width
+			}
+		} else {
+			// Boxes overlap horizontally (e.g. moved vertically above/below one another)
+			startOrient = svg.ORIENTATION_VERTICAL
+			endOrient = svg.ORIENTATION_VERTICAL
+			var midY float64
+			if endRect.Y+endRect.Height <= startRect.Y {
+				midY = (endRect.Y + endRect.Height + startRect.Y) / 2.0
+			} else if endRect.Y >= startRect.Y+startRect.Height {
+				midY = (startRect.Y + startRect.Height + endRect.Y) / 2.0
+			} else {
+				midY = (startRect.Y + startRect.Height/2.0 + endRect.Y + endRect.Height/2.0) / 2.0
+			}
+			if startRect.Height > 0 {
+				cornerOffsetRatio = (midY - startRect.Y) / startRect.Height
+			}
+		}
+
 		linksLayer.Links = append(linksLayer.Links, &svg.Link{
 			Name:              fmt.Sprintf("corr-link-%d-%s-to-%s", linkSeq, startRect.Name, endRect.Name),
 			Type:              svg.LINK_TYPE_FLOATING_ORTHOGONAL,
 			Start:             startRect,
-			StartOrientation:  svg.ORIENTATION_HORIZONTAL,
+			StartOrientation:  startOrient,
 			StartRatio:        0.5,
 			End:               endRect,
-			EndOrientation:    svg.ORIENTATION_HORIZONTAL,
+			EndOrientation:    endOrient,
 			EndRatio:          0.5,
-			CornerOffsetRatio: 0.5,
+			CornerOffsetRatio: cornerOffsetRatio,
 			CornerRadius:      6,
 			HasEndArrow:       true,
 			EndArrowSize:      8,
@@ -263,10 +275,10 @@ func (stager *Stager) svg() {
 		a := sh.ResourceAllocation
 		centerRect := allocRects[a]
 		for _, p := range a.ProcessParticipants {
-			addOrthogonalLink(endpointRects[p], centerRect, "#4F46E5", "5 4")
+			addOrthogonalLink(centerRect, endpointRects[p], "#4F46E5", "5 4")
 		}
 		for _, r := range a.ProcessResources {
-			addOrthogonalLink(endpointRects[r], centerRect, "#4F46E5", "5 4")
+			addOrthogonalLink(centerRect, endpointRects[r], "#4F46E5", "5 4")
 		}
 		for _, s := range a.StructureSystems {
 			addOrthogonalLink(centerRect, endpointRects[s], "#4F46E5", "5 4")
@@ -283,7 +295,7 @@ func (stager *Stager) svg() {
 		c := sh.DataCorrespondence
 		centerRect := corrRects[c]
 		for _, pd := range c.ProcessDatas {
-			addOrthogonalLink(endpointRects[pd], centerRect, "#059669", "4 3")
+			addOrthogonalLink(centerRect, endpointRects[pd], "#059669", "4 3")
 		}
 		for _, sd := range c.StructureDatas {
 			addOrthogonalLink(centerRect, endpointRects[sd], "#059669", "4 3")
@@ -294,21 +306,33 @@ func (stager *Stager) svg() {
 	stager.svgStage.Commit()
 }
 
-func (stager *Stager) drawCorrespondenceBackdrop(bgLayer *svg.Layer, canvasW, canvasH float64) {
-	frame := &svg.Rect{
-		Name:          "correspondence-frame",
-		X:             12,
-		Y:             12,
-		Width:         canvasW - 24,
-		Height:        canvasH - 24,
-		RX:            10,
-		Color:         "#F8FAFC",
-		FillOpacity:   1.0,
-		Stroke:        "#CBD5E1",
-		StrokeWidth:   1.2,
-		StrokeOpacity: 1.0,
+func roundedRectSvgPath(x, y, w, h, r float64) string {
+	if r < 0 {
+		r = 0
 	}
-	bgLayer.Rects = append(bgLayer.Rects, frame)
+	return fmt.Sprintf(
+		"M %.2f,%.2f H %.2f Q %.2f,%.2f %.2f,%.2f V %.2f Q %.2f,%.2f %.2f,%.2f H %.2f Q %.2f,%.2f %.2f,%.2f V %.2f Q %.2f,%.2f %.2f,%.2f Z",
+		x+r, y,
+		x+w-r, x+w, y, x+w, y+r,
+		y+h-r, x+w, y+h, x+w-r, y+h,
+		x+r, x, y+h, x, y+h-r,
+		y+r, x, y, x+r, y,
+	)
+}
+
+func (stager *Stager) drawCorrespondenceBackdrop(bgLayer *svg.Layer, canvasW, canvasH float64) {
+	// Use click-through SVG Paths & Texts (not Rects) so backdrop frames never intercept
+	// canvas clicks, multi-selection, or drag-and-drop on movable nodes.
+	framePath := &svg.Path{
+		Name:       "correspondence-frame",
+		Definition: roundedRectSvgPath(12, 12, canvasW-24, canvasH-24, 10),
+	}
+	framePath.Color = "#F8FAFC"
+	framePath.FillOpacity = 1.0
+	framePath.Stroke = "#CBD5E1"
+	framePath.StrokeWidth = 1.2
+	framePath.StrokeOpacity = 1.0
+	bgLayer.Paths = append(bgLayer.Paths, framePath)
 
 	type swimCol struct {
 		name  string
@@ -350,35 +374,36 @@ func (stager *Stager) drawCorrespondenceBackdrop(bgLayer *svg.Layer, canvasW, ca
 	}
 
 	for _, col := range cols {
-		colBanner := &svg.Rect{
-			Name:          col.name + "-header",
-			X:             col.x,
-			Y:             28,
-			Width:         col.w,
-			Height:        40,
-			RX:            6,
-			Color:         col.fill,
-			FillOpacity:   1.0,
-			Stroke:        "#CBD5E1",
-			StrokeWidth:   1.0,
-			StrokeOpacity: 1.0,
+		bannerPath := &svg.Path{
+			Name:       col.name + "-header",
+			Definition: roundedRectSvgPath(col.x, 28, col.w, 40, 6),
 		}
-		colBanner.RectAnchoredTexts = append(colBanner.RectAnchoredTexts, &svg.RectAnchoredText{
-			Name:             col.name + "-title",
-			Content:          col.title,
-			Color:            col.color,
-			FillOpacity:      1.0,
-			StrokeWidth:      0,
-			StrokeOpacity:    1.0,
-			FontSize:         "11px",
-			FontWeight:       "bold",
-			X_Offset:         0,
-			Y_Offset:         0,
-			RectAnchorType:   svg.RECT_CENTER_MIDDLE,
-			TextAnchorType:   svg.TEXT_ANCHOR_CENTER,
-			DominantBaseline: svg.DominantBaselineCentral,
-		})
-		bgLayer.Rects = append(bgLayer.Rects, colBanner)
+		bannerPath.Color = col.fill
+		bannerPath.FillOpacity = 1.0
+		bannerPath.Stroke = "#CBD5E1"
+		bannerPath.StrokeWidth = 1.0
+		bannerPath.StrokeOpacity = 1.0
+		bgLayer.Paths = append(bgLayer.Paths, bannerPath)
+
+		approxTextW := float64(len(col.title)) * 6.5
+		textX := col.x + (col.w-approxTextW)/2.0
+		if textX < col.x+8 {
+			textX = col.x + 8
+		}
+		bannerTitle := &svg.Text{
+			Name:    col.name + "-title",
+			X:       textX,
+			Y:       53,
+			Content: col.title,
+		}
+		bannerTitle.Color = col.color
+		bannerTitle.FillOpacity = 1.0
+		bannerTitle.Stroke = col.color
+		bannerTitle.StrokeWidth = 0.35
+		bannerTitle.StrokeOpacity = 1.0
+		bannerTitle.FontSize = "11px"
+		bannerTitle.FontWeight = "bold"
+		bgLayer.Texts = append(bgLayer.Texts, bannerTitle)
 	}
 }
 
@@ -556,25 +581,30 @@ func (stager *Stager) buildDataCorrespondenceSvgRect(
 	return rect
 }
 
-func (stager *Stager) buildEndpointCardRect(
-	rectName string,
-	x, y, w, h float64,
+func buildEndpointShapeRect[CT interface {
+	*CT_
+	RectShapeInterface
+	ConcreteType
+}, CT_ Gongstruct](
+	stager *Stager,
+	diag *DiagramArchi,
+	sh CT,
 	badge, title, subtitle string,
 	fillColor, strokeColor string,
 	targetInst any,
 	targetTypeName string,
 	layer *svg.Layer,
 ) *svg.Rect {
-	// Keep explicit type imports referenced cleanly
 	var _ *process.Stage
 	var _ *structure.Stage
 
+	rectName := sh.GetName()
 	rect := &svg.Rect{
 		Name:          rectName,
-		X:             x,
-		Y:             y,
-		Width:         w,
-		Height:        h,
+		X:             sh.GetX(),
+		Y:             sh.GetY(),
+		Width:         sh.GetWidth(),
+		Height:        sh.GetHeight(),
 		RX:            6,
 		Color:         fillColor,
 		FillOpacity:   1.0,
@@ -583,11 +613,25 @@ func (stager *Stager) buildEndpointCardRect(
 		StrokeOpacity: 1.0,
 		IsSelectable:  true,
 		OnSelect: func() {
+			stager.stage.CommitWithSuspendedCallbacks()
 			if stager.probeForm != nil {
 				stager.probeForm.FillUpFormFromGongstruct(targetInst, targetTypeName)
 			}
-			clearShapeAppearanceForm(stager)
+			fillUpShapeAppearanceForm(stager, sh)
+			stager.ux_tree()
 		},
+	}
+
+	if diag.IsEditable() {
+		rect.CanHaveBottomHandle = true
+		rect.CanHaveLeftHandle = true
+		rect.CanHaveRightHandle = true
+		rect.CanHaveTopHandle = true
+		rect.CanMoveHorizontaly = true
+		rect.CanMoveVerticaly = true
+		rect.OnMove = onMoveRectElement(stager, sh, true)
+		rect.OnResize = onResizeRectElement(stager, sh)
+		sh.SetReceiver(sh)
 	}
 
 	rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, &svg.RectAnchoredText{
@@ -624,6 +668,7 @@ func (stager *Stager) buildEndpointCardRect(
 		TextAnchorType: svg.TEXT_ANCHOR_CENTER,
 	})
 
+	syncRectPresentation(sh, rect)
 	layer.Rects = append(layer.Rects, rect)
 	return rect
 }

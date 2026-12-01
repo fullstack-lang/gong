@@ -128,19 +128,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Clock2DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Clock2DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Clock2DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Clock2DDiagram { return &owner.Clock2DDiagrams }, formGroup, probe)
 	case *models.Clock3DDiagram:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenClockOuterDisc3DShape", inst.IsHiddenClockOuterDisc3DShape, probe.formStage, formGroup)
@@ -152,19 +140,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Clock3DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Clock3DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Clock3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Clock3DDiagram { return &owner.Clock3DDiagrams }, formGroup, probe)
 	case *models.ClockLegacy3DDiagram:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenClockTopCurveShape", inst.IsHiddenClockTopCurveShape, probe.formStage, formGroup)
@@ -177,19 +153,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.ClockLegacy3DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "ClockLegacy3DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "ClockLegacy3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.ClockLegacy3DDiagram { return &owner.ClockLegacy3DDiagrams }, formGroup, probe)
 	case *models.CutLine3DShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 
@@ -226,19 +190,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.SubLibraries {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "SubLibraries", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "SubLibraries", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.Library { return &owner.SubLibraries }, formGroup, probe)
 	case *models.Mirror3DDiagram:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenMirrorCore3DShape", inst.IsHiddenMirrorCore3DShape, probe.formStage, formGroup)
@@ -249,19 +201,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Mirror3DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Mirror3DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Mirror3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Mirror3DDiagram { return &owner.Mirror3DDiagrams }, formGroup, probe)
 	case *models.OriginalPoints3DShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 
@@ -332,19 +272,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Plant2DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Plant2DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Plant2DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Plant2DDiagram { return &owner.Plant2DDiagrams }, formGroup, probe)
 	case *models.Plant3DDiagram:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenStemCylinder3DShape", inst.IsHiddenStemCylinder3DShape, probe.formStage, formGroup)
@@ -365,19 +293,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Plant3DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Plant3DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Plant3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Plant3DDiagram { return &owner.Plant3DDiagrams }, formGroup, probe)
 	case *models.PlantAbstract:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("N", inst.N, probe.formStage, formGroup)
@@ -420,19 +336,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsTable3DDiagramsNodeExpanded", inst.IsTable3DDiagramsNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("Table3DDiagrams", inst, &inst.Table3DDiagrams, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Librarys {
-				for _, target := range src.Plants {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Library", "Plants", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Library", "Plants", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.PlantAbstract { return &owner.Plants }, formGroup, probe)
 	case *models.Rendered3DShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ViewX", inst.ViewX, probe.formStage, formGroup)
@@ -589,19 +493,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Stool2DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Stool2DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Stool2DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Stool2DDiagram { return &owner.Stool2DDiagrams }, formGroup, probe)
 	case *models.Stool3DDiagram:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenSeatTopCurveShape", inst.IsHiddenSeatTopCurveShape, probe.formStage, formGroup)
@@ -628,19 +520,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Stool3DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Stool3DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Stool3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Stool3DDiagram { return &owner.Stool3DDiagrams }, formGroup, probe)
 	case *models.Table3DDiagram:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTableInner3DShape", inst.IsHiddenTableInner3DShape, probe.formStage, formGroup)
@@ -652,19 +532,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Table3DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Table3DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Table3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Table3DDiagram { return &owner.Table3DDiagrams }, formGroup, probe)
 	case *models.TopCurvePlane1Shape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 
@@ -742,19 +610,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.TubeVase3DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "TubeVase3DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "TubeVase3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.TubeVase3DDiagram { return &owner.TubeVase3DDiagrams }, formGroup, probe)
 	case *models.TubeVaseAbstract:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Z_Ribbon", inst.Z_Ribbon, probe.formStage, formGroup)
@@ -854,19 +710,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.PlantAbstracts {
-				for _, target := range src.Vase2DDiagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "Vase2DDiagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Vase2DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Vase2DDiagram { return &owner.Vase2DDiagrams }, formGroup, probe)
 	case *models.VaseTrapezeBasePlateShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 
@@ -1042,6 +886,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Minute", inst.Minute, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ZeroHourAngle", inst.ZeroHourAngle, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Scale", inst.Scale, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("MinutePlateScale", inst.MinutePlateScale, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ExtentExtraSpace", inst.ExtentExtraSpace, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("HourHoleRadialPos", inst.HourHoleRadialPos, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("HourHoleRadius", inst.HourHoleRadius, probe.formStage, formGroup)

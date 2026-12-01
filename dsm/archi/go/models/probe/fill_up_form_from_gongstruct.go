@@ -35,6 +35,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_DataCorrespondence_Stage(probe)
 				probe.ux_tree()
@@ -63,6 +64,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_DataCorrespondenceShape_Stage(probe)
 				probe.ux_tree()
@@ -91,6 +93,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_DiagramArchi_Stage(probe)
 				probe.ux_tree()
@@ -119,8 +122,96 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Library_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.ProcessDataShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "ProcessDataShape",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_ProcessDataShape_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ProcessDataShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.ProcessParticipantShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "ProcessParticipantShape",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_ProcessParticipantShape_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ProcessParticipantShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.ProcessResourceShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "ProcessResourceShape",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_ProcessResourceShape_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_ProcessResourceShape_Stage(probe)
 				probe.ux_tree()
 				if probe.docStager != nil {
 					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
@@ -147,6 +238,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_ResourceAllocation_Stage(probe)
 				probe.ux_tree()
@@ -175,8 +267,96 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_ResourceAllocationShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.StructureDataShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "StructureDataShape",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_StructureDataShape_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_StructureDataShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.StructurePartShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "StructurePartShape",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_StructurePartShape_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_StructurePartShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.StructureSystemShape:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "StructureSystemShape",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_StructureSystemShape_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_StructureSystemShape_Stage(probe)
 				probe.ux_tree()
 				if probe.docStager != nil {
 					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
@@ -203,6 +383,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_AllocatedResourceShape_StructureStage(probe)
 				probe.ux_tree()
@@ -231,6 +412,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_AllocatedSystemShape_StructureStage(probe)
 				probe.ux_tree()
@@ -259,6 +441,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_ControlFlow_StructureStage(probe)
 				probe.ux_tree()
@@ -287,6 +470,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_ControlFlowShape_StructureStage(probe)
 				probe.ux_tree()
@@ -315,6 +499,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_ControlPointShape_StructureStage(probe)
 				probe.ux_tree()
@@ -343,6 +528,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_Data_StructureStage(probe)
 				probe.ux_tree()
@@ -371,6 +557,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_DataFlow_StructureStage(probe)
 				probe.ux_tree()
@@ -399,6 +586,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_DataFlowShape_StructureStage(probe)
 				probe.ux_tree()
@@ -427,6 +615,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_DataShape_StructureStage(probe)
 				probe.ux_tree()
@@ -455,6 +644,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_DiagramLayerState_StructureStage(probe)
 				probe.ux_tree()
@@ -483,6 +673,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_DiagramStructure_StructureStage(probe)
 				probe.ux_tree()
@@ -511,6 +702,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_ExternalPartShape_StructureStage(probe)
 				probe.ux_tree()
@@ -539,6 +731,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_LayerDefinition_StructureStage(probe)
 				probe.ux_tree()
@@ -567,6 +760,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_Library_StructureStage(probe)
 				probe.ux_tree()
@@ -595,6 +789,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_Note_StructureStage(probe)
 				probe.ux_tree()
@@ -623,6 +818,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_NoteDataFlowShape_StructureStage(probe)
 				probe.ux_tree()
@@ -651,6 +847,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_NotePartShape_StructureStage(probe)
 				probe.ux_tree()
@@ -679,6 +876,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_NotePortShape_StructureStage(probe)
 				probe.ux_tree()
@@ -707,6 +905,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_NoteShape_StructureStage(probe)
 				probe.ux_tree()
@@ -735,6 +934,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_Part_StructureStage(probe)
 				probe.ux_tree()
@@ -763,6 +963,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_PartAnchoredPath_StructureStage(probe)
 				probe.ux_tree()
@@ -791,6 +992,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_PartShape_StructureStage(probe)
 				probe.ux_tree()
@@ -819,6 +1021,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_Port_StructureStage(probe)
 				probe.ux_tree()
@@ -847,6 +1050,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_PortShape_StructureStage(probe)
 				probe.ux_tree()
@@ -875,6 +1079,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_Protocol_StructureStage(probe)
 				probe.ux_tree()
@@ -903,6 +1108,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_ProtocolLayer_StructureStage(probe)
 				probe.ux_tree()
@@ -931,6 +1137,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_ProtocolLayerShape_StructureStage(probe)
 				probe.ux_tree()
@@ -959,6 +1166,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_ProtocolShape_StructureStage(probe)
 				probe.ux_tree()
@@ -987,6 +1195,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_Resource_StructureStage(probe)
 				probe.ux_tree()
@@ -1015,6 +1224,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_SemanticTag_StructureStage(probe)
 				probe.ux_tree()
@@ -1043,6 +1253,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_System_StructureStage(probe)
 				probe.ux_tree()
@@ -1071,6 +1282,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.StructureStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StructureStage.Commit()
 				updateStageSetTable_SystemShape_StructureStage(probe)
 				probe.ux_tree()
@@ -1099,6 +1311,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_AllocatedProcessShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1127,6 +1340,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_AllocatedResourceShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1155,6 +1369,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_ControlFlow_ProcessStage(probe)
 				probe.ux_tree()
@@ -1183,6 +1398,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_ControlFlowShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1211,6 +1427,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_Data_ProcessStage(probe)
 				probe.ux_tree()
@@ -1239,6 +1456,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_DataFlow_ProcessStage(probe)
 				probe.ux_tree()
@@ -1267,6 +1485,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_DataFlowShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1295,6 +1514,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_DataShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1323,6 +1543,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_DataStore_ProcessStage(probe)
 				probe.ux_tree()
@@ -1351,6 +1572,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_DataStoreShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1379,6 +1601,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_DiagramProcess_ProcessStage(probe)
 				probe.ux_tree()
@@ -1407,6 +1630,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_ExternalParticipant_ProcessStage(probe)
 				probe.ux_tree()
@@ -1435,6 +1659,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_ExternalParticipantShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1463,6 +1688,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_Library_ProcessStage(probe)
 				probe.ux_tree()
@@ -1491,6 +1717,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_Note_ProcessStage(probe)
 				probe.ux_tree()
@@ -1519,6 +1746,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_NoteControlFlowShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1547,6 +1775,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_NoteDataFlowShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1575,6 +1804,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_NoteShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1603,6 +1833,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_NoteTaskShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1631,6 +1862,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_Participant_ProcessStage(probe)
 				probe.ux_tree()
@@ -1659,6 +1891,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_ParticipantShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1687,6 +1920,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_Process_ProcessStage(probe)
 				probe.ux_tree()
@@ -1715,6 +1949,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_ProcessShape_ProcessStage(probe)
 				probe.ux_tree()
@@ -1743,6 +1978,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_Resource_ProcessStage(probe)
 				probe.ux_tree()
@@ -1771,6 +2007,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_Task_ProcessStage(probe)
 				probe.ux_tree()
@@ -1799,6 +2036,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ProcessStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ProcessStage.Commit()
 				updateStageSetTable_TaskShape_ProcessStage(probe)
 				probe.ux_tree()

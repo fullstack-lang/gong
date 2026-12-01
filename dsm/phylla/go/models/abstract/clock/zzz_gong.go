@@ -1120,6 +1120,10 @@ func (clockabstract *ClockAbstract) GongGetFieldHeaders() (res []GongFieldHeader
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
+			Name:               "MinutePlateScale",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
 			Name:               "ExtentExtraSpace",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -1270,6 +1274,10 @@ func (clockabstract *ClockAbstract) GongGetFieldValue(fieldName string, stage *S
 	case "Scale":
 		res.valueString = fmt.Sprintf("%f", clockabstract.Scale)
 		res.valueFloat = clockabstract.Scale
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "MinutePlateScale":
+		res.valueString = fmt.Sprintf("%f", clockabstract.MinutePlateScale)
+		res.valueFloat = clockabstract.MinutePlateScale
 		res.GongFieldValueType = GongFieldValueTypeFloat
 	case "ExtentExtraSpace":
 		res.valueString = fmt.Sprintf("%f", clockabstract.ExtentExtraSpace)

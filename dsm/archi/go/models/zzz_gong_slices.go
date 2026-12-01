@@ -56,6 +56,48 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.DiagramArchi_DataCorrespondence_Shapes_reverseMap[_datacorrespondenceshape] = diagramarchi
 		}
 	}
+	stage.DiagramArchi_ProcessParticipant_Shapes_reverseMap = make(map[*ProcessParticipantShape]*DiagramArchi)
+	for diagramarchi := range stage.DiagramArchis {
+		_ = diagramarchi
+		for _, _processparticipantshape := range diagramarchi.ProcessParticipant_Shapes {
+			stage.DiagramArchi_ProcessParticipant_Shapes_reverseMap[_processparticipantshape] = diagramarchi
+		}
+	}
+	stage.DiagramArchi_ProcessResource_Shapes_reverseMap = make(map[*ProcessResourceShape]*DiagramArchi)
+	for diagramarchi := range stage.DiagramArchis {
+		_ = diagramarchi
+		for _, _processresourceshape := range diagramarchi.ProcessResource_Shapes {
+			stage.DiagramArchi_ProcessResource_Shapes_reverseMap[_processresourceshape] = diagramarchi
+		}
+	}
+	stage.DiagramArchi_ProcessData_Shapes_reverseMap = make(map[*ProcessDataShape]*DiagramArchi)
+	for diagramarchi := range stage.DiagramArchis {
+		_ = diagramarchi
+		for _, _processdatashape := range diagramarchi.ProcessData_Shapes {
+			stage.DiagramArchi_ProcessData_Shapes_reverseMap[_processdatashape] = diagramarchi
+		}
+	}
+	stage.DiagramArchi_StructureSystem_Shapes_reverseMap = make(map[*StructureSystemShape]*DiagramArchi)
+	for diagramarchi := range stage.DiagramArchis {
+		_ = diagramarchi
+		for _, _structuresystemshape := range diagramarchi.StructureSystem_Shapes {
+			stage.DiagramArchi_StructureSystem_Shapes_reverseMap[_structuresystemshape] = diagramarchi
+		}
+	}
+	stage.DiagramArchi_StructurePart_Shapes_reverseMap = make(map[*StructurePartShape]*DiagramArchi)
+	for diagramarchi := range stage.DiagramArchis {
+		_ = diagramarchi
+		for _, _structurepartshape := range diagramarchi.StructurePart_Shapes {
+			stage.DiagramArchi_StructurePart_Shapes_reverseMap[_structurepartshape] = diagramarchi
+		}
+	}
+	stage.DiagramArchi_StructureData_Shapes_reverseMap = make(map[*StructureDataShape]*DiagramArchi)
+	for diagramarchi := range stage.DiagramArchis {
+		_ = diagramarchi
+		for _, _structuredatashape := range diagramarchi.StructureData_Shapes {
+			stage.DiagramArchi_StructureData_Shapes_reverseMap[_structuredatashape] = diagramarchi
+		}
+	}
 
 	// Compute reverse map for named struct Library
 	// insertion point per field
@@ -129,9 +171,21 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 
 	res = __gong__appendInstances(res, stage.Librarys)
 
+	res = __gong__appendInstances(res, stage.ProcessDataShapes)
+
+	res = __gong__appendInstances(res, stage.ProcessParticipantShapes)
+
+	res = __gong__appendInstances(res, stage.ProcessResourceShapes)
+
 	res = __gong__appendInstances(res, stage.ResourceAllocations)
 
 	res = __gong__appendInstances(res, stage.ResourceAllocationShapes)
+
+	res = __gong__appendInstances(res, stage.StructureDataShapes)
+
+	res = __gong__appendInstances(res, stage.StructurePartShapes)
+
+	res = __gong__appendInstances(res, stage.StructureSystemShapes)
 
 	return
 }
@@ -161,6 +215,24 @@ func (library *Library) GongCopy() GongstructIF {
 	return newInstance
 }
 
+func (processdatashape *ProcessDataShape) GongCopy() GongstructIF {
+	newInstance := new(ProcessDataShape)
+	processdatashape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongCopy() GongstructIF {
+	newInstance := new(ProcessParticipantShape)
+	processparticipantshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (processresourceshape *ProcessResourceShape) GongCopy() GongstructIF {
+	newInstance := new(ProcessResourceShape)
+	processresourceshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
 func (resourceallocation *ResourceAllocation) GongCopy() GongstructIF {
 	newInstance := new(ResourceAllocation)
 	resourceallocation.GongCopyBasicFields(newInstance)
@@ -170,6 +242,24 @@ func (resourceallocation *ResourceAllocation) GongCopy() GongstructIF {
 func (resourceallocationshape *ResourceAllocationShape) GongCopy() GongstructIF {
 	newInstance := new(ResourceAllocationShape)
 	resourceallocationshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (structuredatashape *StructureDataShape) GongCopy() GongstructIF {
+	newInstance := new(StructureDataShape)
+	structuredatashape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (structurepartshape *StructurePartShape) GongCopy() GongstructIF {
+	newInstance := new(StructurePartShape)
+	structurepartshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (structuresystemshape *StructureSystemShape) GongCopy() GongstructIF {
+	newInstance := new(StructureSystemShape)
+	structuresystemshape.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -190,12 +280,36 @@ func (library *Library) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, library)
 }
 
+func (processdatashape *ProcessDataShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, processdatashape)
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, processparticipantshape)
+}
+
+func (processresourceshape *ProcessResourceShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, processresourceshape)
+}
+
 func (resourceallocation *ResourceAllocation) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, resourceallocation)
 }
 
 func (resourceallocationshape *ResourceAllocationShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, resourceallocationshape)
+}
+
+func (structuredatashape *StructureDataShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, structuredatashape)
+}
+
+func (structurepartshape *StructurePartShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, structurepartshape)
+}
+
+func (structuresystemshape *StructureSystemShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, structuresystemshape)
 }
 
 
@@ -368,6 +482,57 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 	)
 	computeCommitsForType(
 		stage,
+		stage.ProcessDataShapes,
+		stage.ProcessDataShape_stagedOrder,
+		stage.ProcessDataShapes_reference,
+		&stage.ProcessDataShapes_referenceOrder,
+		stage.ProcessDataShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.ProcessParticipantShapes,
+		stage.ProcessParticipantShape_stagedOrder,
+		stage.ProcessParticipantShapes_reference,
+		&stage.ProcessParticipantShapes_referenceOrder,
+		stage.ProcessParticipantShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.ProcessResourceShapes,
+		stage.ProcessResourceShape_stagedOrder,
+		stage.ProcessResourceShapes_reference,
+		&stage.ProcessResourceShapes_referenceOrder,
+		stage.ProcessResourceShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
 		stage.ResourceAllocations,
 		stage.ResourceAllocation_stagedOrder,
 		stage.ResourceAllocations_reference,
@@ -390,6 +555,57 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 		stage.ResourceAllocationShapes_reference,
 		&stage.ResourceAllocationShapes_referenceOrder,
 		stage.ResourceAllocationShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.StructureDataShapes,
+		stage.StructureDataShape_stagedOrder,
+		stage.StructureDataShapes_reference,
+		&stage.StructureDataShapes_referenceOrder,
+		stage.StructureDataShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.StructurePartShapes,
+		stage.StructurePartShape_stagedOrder,
+		stage.StructurePartShapes_reference,
+		&stage.StructurePartShapes_referenceOrder,
+		stage.StructurePartShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.StructureSystemShapes,
+		stage.StructureSystemShape_stagedOrder,
+		stage.StructureSystemShapes_reference,
+		&stage.StructureSystemShapes_referenceOrder,
+		stage.StructureSystemShapes_instance,
 		&newInstancesSlice,
 		&fieldsEditSlice,
 		&deletedInstancesSlice,
@@ -449,9 +665,21 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.Librarys, &stage.Librarys_reference, &stage.Librarys_referenceOrder, &stage.Librarys_instance)
 
+	__gong__computeReferencePass1(stage, stage.ProcessDataShapes, &stage.ProcessDataShapes_reference, &stage.ProcessDataShapes_referenceOrder, &stage.ProcessDataShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.ProcessParticipantShapes, &stage.ProcessParticipantShapes_reference, &stage.ProcessParticipantShapes_referenceOrder, &stage.ProcessParticipantShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.ProcessResourceShapes, &stage.ProcessResourceShapes_reference, &stage.ProcessResourceShapes_referenceOrder, &stage.ProcessResourceShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.ResourceAllocations, &stage.ResourceAllocations_reference, &stage.ResourceAllocations_referenceOrder, &stage.ResourceAllocations_instance)
 
 	__gong__computeReferencePass1(stage, stage.ResourceAllocationShapes, &stage.ResourceAllocationShapes_reference, &stage.ResourceAllocationShapes_referenceOrder, &stage.ResourceAllocationShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.StructureDataShapes, &stage.StructureDataShapes_reference, &stage.StructureDataShapes_referenceOrder, &stage.StructureDataShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.StructurePartShapes, &stage.StructurePartShapes_reference, &stage.StructurePartShapes_referenceOrder, &stage.StructurePartShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.StructureSystemShapes, &stage.StructureSystemShapes_reference, &stage.StructureSystemShapes_referenceOrder, &stage.StructureSystemShapes_instance)
 
 	// insertion point per named struct
 	__gong__computeReferencePass2(stage.DataCorrespondences, stage.DataCorrespondences_reference, stage)
@@ -462,9 +690,21 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass2(stage.Librarys, stage.Librarys_reference, stage)
 
+	__gong__computeReferencePass2(stage.ProcessDataShapes, stage.ProcessDataShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.ProcessParticipantShapes, stage.ProcessParticipantShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.ProcessResourceShapes, stage.ProcessResourceShapes_reference, stage)
+
 	__gong__computeReferencePass2(stage.ResourceAllocations, stage.ResourceAllocations_reference, stage)
 
 	__gong__computeReferencePass2(stage.ResourceAllocationShapes, stage.ResourceAllocationShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.StructureDataShapes, stage.StructureDataShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.StructurePartShapes, stage.StructurePartShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.StructureSystemShapes, stage.StructureSystemShapes_reference, stage)
 
 	stage.recomputeOrders()
 }
@@ -492,12 +732,36 @@ func (library *Library) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.Library_stagedOrder, stage.Librarys_referenceOrder, library, "Library")
 }
 
+func (processdatashape *ProcessDataShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ProcessDataShape_stagedOrder, stage.ProcessDataShapes_referenceOrder, processdatashape, "ProcessDataShape")
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ProcessParticipantShape_stagedOrder, stage.ProcessParticipantShapes_referenceOrder, processparticipantshape, "ProcessParticipantShape")
+}
+
+func (processresourceshape *ProcessResourceShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ProcessResourceShape_stagedOrder, stage.ProcessResourceShapes_referenceOrder, processresourceshape, "ProcessResourceShape")
+}
+
 func (resourceallocation *ResourceAllocation) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.ResourceAllocation_stagedOrder, stage.ResourceAllocations_referenceOrder, resourceallocation, "ResourceAllocation")
 }
 
 func (resourceallocationshape *ResourceAllocationShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.ResourceAllocationShape_stagedOrder, stage.ResourceAllocationShapes_referenceOrder, resourceallocationshape, "ResourceAllocationShape")
+}
+
+func (structuredatashape *StructureDataShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.StructureDataShape_stagedOrder, stage.StructureDataShapes_referenceOrder, structuredatashape, "StructureDataShape")
+}
+
+func (structurepartshape *StructurePartShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.StructurePartShape_stagedOrder, stage.StructurePartShapes_referenceOrder, structurepartshape, "StructurePartShape")
+}
+
+func (structuresystemshape *StructureSystemShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.StructureSystemShape_stagedOrder, stage.StructureSystemShapes_referenceOrder, structuresystemshape, "StructureSystemShape")
 }
 
 // GongGetIdentifier returns a unique identifier of the instance in the staging area
@@ -541,6 +805,33 @@ func (library *Library) GongGetReferenceIdentifier(stage *Stage) string {
 	return library.GongGetIdentifier(stage)
 }
 
+func (processdatashape *ProcessDataShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(processdatashape, processdatashape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (processdatashape *ProcessDataShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return processdatashape.GongGetIdentifier(stage)
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(processparticipantshape, processparticipantshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (processparticipantshape *ProcessParticipantShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return processparticipantshape.GongGetIdentifier(stage)
+}
+
+func (processresourceshape *ProcessResourceShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(processresourceshape, processresourceshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (processresourceshape *ProcessResourceShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return processresourceshape.GongGetIdentifier(stage)
+}
+
 func (resourceallocation *ResourceAllocation) GongGetIdentifier(stage *Stage) string {
 	return __gong__formatIdentifier(resourceallocation, resourceallocation.GongGetOrder(stage))
 }
@@ -557,6 +848,33 @@ func (resourceallocationshape *ResourceAllocationShape) GongGetIdentifier(stage 
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (resourceallocationshape *ResourceAllocationShape) GongGetReferenceIdentifier(stage *Stage) string {
 	return resourceallocationshape.GongGetIdentifier(stage)
+}
+
+func (structuredatashape *StructureDataShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(structuredatashape, structuredatashape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (structuredatashape *StructureDataShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return structuredatashape.GongGetIdentifier(stage)
+}
+
+func (structurepartshape *StructurePartShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(structurepartshape, structurepartshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (structurepartshape *StructurePartShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return structurepartshape.GongGetIdentifier(stage)
+}
+
+func (structuresystemshape *StructureSystemShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(structuresystemshape, structuresystemshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (structuresystemshape *StructureSystemShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return structuresystemshape.GongGetIdentifier(stage)
 }
 
 // MarshallIdentifier returns the code to instantiate the instance
@@ -578,12 +896,36 @@ func (library *Library) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(library.GongGetIdentifier(stage), "Library", library.Name)
 }
 
+func (processdatashape *ProcessDataShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(processdatashape.GongGetIdentifier(stage), "ProcessDataShape", processdatashape.Name)
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(processparticipantshape.GongGetIdentifier(stage), "ProcessParticipantShape", processparticipantshape.Name)
+}
+
+func (processresourceshape *ProcessResourceShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(processresourceshape.GongGetIdentifier(stage), "ProcessResourceShape", processresourceshape.Name)
+}
+
 func (resourceallocation *ResourceAllocation) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(resourceallocation.GongGetIdentifier(stage), "ResourceAllocation", resourceallocation.Name)
 }
 
 func (resourceallocationshape *ResourceAllocationShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(resourceallocationshape.GongGetIdentifier(stage), "ResourceAllocationShape", resourceallocationshape.Name)
+}
+
+func (structuredatashape *StructureDataShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(structuredatashape.GongGetIdentifier(stage), "StructureDataShape", structuredatashape.Name)
+}
+
+func (structurepartshape *StructurePartShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(structurepartshape.GongGetIdentifier(stage), "StructurePartShape", structurepartshape.Name)
+}
+
+func (structuresystemshape *StructureSystemShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(structuresystemshape.GongGetIdentifier(stage), "StructureSystemShape", structuresystemshape.Name)
 }
 
 // insertion point for unstaging
@@ -603,12 +945,36 @@ func (library *Library) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(library.GongGetReferenceIdentifier(stage))
 }
 
+func (processdatashape *ProcessDataShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(processdatashape.GongGetReferenceIdentifier(stage))
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(processparticipantshape.GongGetReferenceIdentifier(stage))
+}
+
+func (processresourceshape *ProcessResourceShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(processresourceshape.GongGetReferenceIdentifier(stage))
+}
+
 func (resourceallocation *ResourceAllocation) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(resourceallocation.GongGetReferenceIdentifier(stage))
 }
 
 func (resourceallocationshape *ResourceAllocationShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(resourceallocationshape.GongGetReferenceIdentifier(stage))
+}
+
+func (structuredatashape *StructureDataShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(structuredatashape.GongGetReferenceIdentifier(stage))
+}
+
+func (structurepartshape *StructurePartShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(structurepartshape.GongGetReferenceIdentifier(stage))
+}
+
+func (structuresystemshape *StructureSystemShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(structuresystemshape.GongGetReferenceIdentifier(stage))
 }
 
 func GongIntToLetters(number int32) (letters string) {

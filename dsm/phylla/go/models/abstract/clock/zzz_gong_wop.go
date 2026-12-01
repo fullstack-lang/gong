@@ -26,6 +26,8 @@ type ClockAbstract_WOP struct {
 
 	Scale float64
 
+	MinutePlateScale float64
+
 	ExtentExtraSpace float64
 
 	HourHoleRadialPos float64

@@ -151,6 +151,15 @@ func (stager *Stager) treeDiagramStructure(
 			parentNodeExpansionBooleanValue:    &diagramStructure.IsPartsNodeExpanded,
 		}
 		addCreateItemButton(stager, confParts)
+		stager.attachTypedPartPickerToPartsNode(
+			diagramStructure,
+			system,
+			nil,
+			nil,
+			false,
+			&diagramStructure.IsPartsNodeExpanded,
+			partsNode,
+		)
 	}
 
 	// external parts

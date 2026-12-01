@@ -506,3 +506,283 @@ func TestArchiProbe_FollowsFieldFormatDirectives(t *testing.T) {
 			svgPathField.HasBespokeWidth, svgPathField.BespokeWidthPx, svgPathField.HasBespokeHeight, svgPathField.BespokeHeightPx)
 	}
 }
+
+func TestIssue1570_BidirectionalMapping_ArrowDirection_MovableNodes_AndExportNames(t *testing.T) {
+	persistDir := filepath.Join(t.TempDir(), "radar_bundle")
+	if err := os.MkdirAll(persistDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	stack := level1stack.NewLevel1StackDelta("archi_1570", "", persistDir, true, true, true, true)
+	stager := archi.NewStager(stack.R, stack.Stage, stack.Probe)
+
+	sStage := stack.Stage.StructureStage
+	pStage := stack.Stage.ProcessStage
+
+	// Create unmapped Structure and Process elements ("Radar Type 1" and "Plot")
+	sysRadar := (&structure.System{Name: "Radar Type 1"}).Stage(sStage)
+	sDataPlot := (&structure.Data{Name: "Plot"}).Stage(sStage)
+	sStage.Commit()
+
+	resRadar := (&process.Resource{Name: "Radar Type 1"}).Stage(pStage)
+	pDataPlot := (&process.Data{Name: "Plot"}).Stage(pStage)
+	pStage.Commit()
+
+	findTreeNode := func(substr string) *tree.Node {
+		for _, n := range stager.GetTreeStage().GetInstancesSorted[*tree.Node]() {
+			if n.Name == substr && n.HasCheckboxButton {
+				return n
+			}
+		}
+		return nil
+	}
+
+	// -------------------------------------------------------------------------
+	// 1. Place unmapped Structure & Process elements onto DiagramArchi via tree checkboxes
+	//    and map Structure -> Process AND Process -> Structure via Alt+drag (onUpdateSVG)
+	// -------------------------------------------------------------------------
+	for _, nodeName := range []string{"System: Radar Type 1", "Data: Plot", "Resource: Radar Type 1"} {
+		chk := findTreeNode(nodeName)
+		if chk == nil || chk.OnIsCheckedChanged == nil {
+			t.Fatalf("expected checkable diagram node %q in Archi tree", nodeName)
+		}
+		chk.OnIsCheckedChanged(true)
+	}
+	// Note: there are two "Data: Plot" nodes (one under Process Elements, one under Structure Elements)
+	for _, n := range stager.GetTreeStage().GetInstancesSorted[*tree.Node]() {
+		if n.Name == "Data: Plot" && n.HasCheckboxButton && !n.IsChecked && n.OnIsCheckedChanged != nil {
+			n.OnIsCheckedChanged(true)
+		}
+	}
+
+	findNodeRectByNamePrefix := func(prefix string) *svg.Rect {
+		for _, layer := range stager.GetSvgObject().Layers {
+			if layer.Name != "PivotAndEndpointNodes" {
+				continue
+			}
+			for _, r := range layer.Rects {
+				for _, txt := range r.RectAnchoredTexts {
+					if strings.Contains(txt.Content, prefix) {
+						return r
+					}
+				}
+			}
+		}
+		return nil
+	}
+
+	procResRect := findNodeRectByNamePrefix("«Process Resource»")
+	structSysRect := findNodeRectByNamePrefix("«Structure System»")
+	procDataRect := findNodeRectByNamePrefix("«Process Data»")
+	structDataRect := findNodeRectByNamePrefix("«Structure Data»")
+	if procResRect == nil || structSysRect == nil || procDataRect == nil || structDataRect == nil {
+		t.Fatalf("expected all 4 unmapped endpoint rects on diagram, got procRes=%v structSys=%v procData=%v structData=%v",
+			procResRect, structSysRect, procDataRect, structDataRect)
+	}
+
+	// Alt+drag from Structure System -> Process Resource (Structure to Process!)
+	frontSvg1 := *stager.GetSvgObject()
+	frontSvg1.DrawingState = svg.NOT_DRAWING_LINK
+	frontSvg1.StartRect = structSysRect
+	frontSvg1.EndRect = procResRect
+	stager.GetSvgObject().DrawingState = svg.DRAWING_LINK
+	if stager.GetSvgObject().OnUpdate == nil {
+		t.Fatal("expected svgObject.OnUpdate to be wired for Alt+drag mapping")
+	}
+	stager.GetSvgObject().OnUpdate(&frontSvg1)
+
+	if len(sysRadar.IF_to_allocations) != 1 || len(resRadar.IF_to_allocations) != 1 {
+		t.Fatalf("expected Structure->Process Alt+drag to wire ResourceAllocation, got sys=%d res=%d",
+			len(sysRadar.IF_to_allocations), len(resRadar.IF_to_allocations))
+	}
+
+	// Alt+drag from Process Data -> Structure Data (Process to Structure!)
+	procDataRect = findNodeRectByNamePrefix("«Process Data»")
+	structDataRect = findNodeRectByNamePrefix("«Structure Data»")
+	frontSvg2 := *stager.GetSvgObject()
+	frontSvg2.DrawingState = svg.NOT_DRAWING_LINK
+	frontSvg2.StartRect = procDataRect
+	frontSvg2.EndRect = structDataRect
+	stager.GetSvgObject().DrawingState = svg.DRAWING_LINK
+	stager.GetSvgObject().OnUpdate(&frontSvg2)
+
+	if len(sDataPlot.IF_to_data_correspondences) != 1 || len(pDataPlot.IF_to_data_correspondences) != 1 {
+		t.Fatalf("expected Process->Structure Alt+drag to wire DataCorrespondence, got sData=%d pData=%d",
+			len(sDataPlot.IF_to_data_correspondences), len(pDataPlot.IF_to_data_correspondences))
+	}
+
+	// Also verify Tree bidirectional folders ("Structure -> Process Mappings" & "Process -> Structure Mappings")
+	// and Unified Probe reverse-slice editing on *structure.System
+	sysAux := (&structure.System{Name: "Backup Radar"}).Stage(sStage)
+	sStage.Commit()
+	stack.Probe.FillUpFormFromGongstruct(sysAux, "System")
+	var revDiv *form.FormDiv
+	var sysFormGroup *form.FormGroup
+	for fg := range stack.Probe.GetFormStage().FormGroups {
+		sysFormGroup = fg
+		for _, div := range fg.FormDivs {
+			if div.Name == "models.ResourceAllocation:StructureSystems" {
+				revDiv = div
+			}
+		}
+	}
+	if revDiv == nil || revDiv.FormEditAssocButton == nil {
+		t.Fatal("expected editable reverse-slice FormEditAssocButton 'models.ResourceAllocation:StructureSystems' on structure.System form")
+	}
+	revDiv.FormEditAssocButton.AssociationStorage = "[0]"
+	stack.Probe.GetFormStage().Commit()
+	sysFormGroup.OnSave.OnSave()
+	if len(sysAux.IF_to_allocations) != 1 {
+		t.Fatalf("expected reverse-slice save on structure.System to link ResourceAllocation, got %d", len(sysAux.IF_to_allocations))
+	}
+	// Unlink Backup Radar via Process -> Structure Mappings tree checkbox
+	for _, n := range stager.GetTreeStage().GetInstancesSorted[*tree.Node]() {
+		if n.Name == "Resource: Radar Type 1" && !n.HasCheckboxButton {
+			for _, child := range n.Children {
+				if child.Name == "Structure System: Backup Radar" && child.IsChecked && child.OnIsCheckedChanged != nil {
+					child.OnIsCheckedChanged(false)
+				}
+			}
+		}
+	}
+	if len(sysAux.IF_to_allocations) != 0 {
+		t.Fatalf("expected unchecking in Process -> Structure Mappings tree to unlink Backup Radar, got %d", len(sysAux.IF_to_allocations))
+	}
+	sysAux.Unstage(sStage)
+	sStage.Clean()
+	sStage.Commit()
+
+	// -------------------------------------------------------------------------
+	// 2. Verify Arrows Originate FROM the Correspondence (not left-to-right)
+	// -------------------------------------------------------------------------
+	allocRect := findNodeRectByNamePrefix("«Realizes»")
+	corrRect := findNodeRectByNamePrefix("«Equivalent»")
+	procResRect = findNodeRectByNamePrefix("«Process Resource»")
+	structSysRect = findNodeRectByNamePrefix("«Structure System»")
+	procDataRect = findNodeRectByNamePrefix("«Process Data»")
+	structDataRect = findNodeRectByNamePrefix("«Structure Data»")
+
+	linksChecked := 0
+	for _, layer := range stager.GetSvgObject().Layers {
+		if layer.Name != "CorrespondenceLinks" {
+			continue
+		}
+		for _, lnk := range layer.Links {
+			if !lnk.HasEndArrow {
+				t.Fatalf("expected HasEndArrow=true on link %q", lnk.Name)
+			}
+			if lnk.Start != allocRect && lnk.Start != corrRect {
+				t.Fatalf("expected link %q to start FROM a correspondence rect, got Start=%q", lnk.Name, lnk.Start.Name)
+			}
+			switch lnk.End {
+			case procResRect, procDataRect:
+				if lnk.CornerOffsetRatio >= 0 {
+					t.Fatalf("expected negative CornerOffsetRatio for leftward link %q to Process endpoint, got %f", lnk.Name, lnk.CornerOffsetRatio)
+				}
+				linksChecked++
+			case structSysRect, structDataRect:
+				if lnk.CornerOffsetRatio <= 1.0 {
+					t.Fatalf("expected CornerOffsetRatio > 1.0 for rightward link %q to Structure endpoint, got %f", lnk.Name, lnk.CornerOffsetRatio)
+				}
+				linksChecked++
+			default:
+				t.Fatalf("unexpected link End %q", lnk.End.Name)
+			}
+		}
+	}
+	if linksChecked != 4 {
+		t.Fatalf("expected 4 correspondence-originating links, checked %d", linksChecked)
+	}
+
+	// -------------------------------------------------------------------------
+	// 3. Verify Backdrop is Click-Through (zero background Rects) & ALL Diagram Objects Move
+	// -------------------------------------------------------------------------
+	for _, layer := range stager.GetSvgObject().Layers {
+		if layer.Name == "Background" && len(layer.Rects) != 0 {
+			t.Fatalf("expected 0 svg.Rects in Background layer (must use click-through Paths/Texts), got %d", len(layer.Rects))
+		}
+		if layer.Name == "PivotAndEndpointNodes" {
+			for _, r := range layer.Rects {
+				if !r.CanMoveHorizontaly || !r.CanMoveVerticaly || r.OnMove == nil || r.OnResize == nil {
+					t.Fatalf("expected rect %q to be movable and resizable in diagram", r.Name)
+				}
+			}
+		}
+	}
+
+	// Drag Process Resource card, Correspondence card, and Structure System card
+	movedProcRes := *procResRect
+	movedProcRes.X = 72
+	movedProcRes.Y = 140
+	procResRect.OnAfterUpdate(stager.GetSvgStage(), procResRect, &movedProcRes)
+
+	movedAlloc := *allocRect
+	movedAlloc.X = 510
+	movedAlloc.Y = 135
+	allocRect.OnAfterUpdate(stager.GetSvgStage(), allocRect, &movedAlloc)
+
+	movedStructSys := *structSysRect
+	movedStructSys.X = 960
+	movedStructSys.Y = 145
+	structSysRect.OnAfterUpdate(stager.GetSvgStage(), structSysRect, &movedStructSys)
+
+	stager.RefreshViews()
+	if got := findNodeRectByNamePrefix("«Process Resource»"); got == nil || got.X != 72 || got.Y != 140 {
+		t.Fatalf("expected moved Process Resource rect at (72, 140), got %+v", got)
+	}
+	if got := findNodeRectByNamePrefix("«Realizes»"); got == nil || got.X != 510 || got.Y != 135 {
+		t.Fatalf("expected moved ResourceAllocation rect at (510, 135), got %+v", got)
+	}
+	if got := findNodeRectByNamePrefix("«Structure System»"); got == nil || got.X != 960 || got.Y != 145 {
+		t.Fatalf("expected moved Structure System rect at (960, 145), got %+v", got)
+	}
+
+	// -------------------------------------------------------------------------
+	// 4. Verify Persisted Files Initialize Name on Package-Level E__ Hooks
+	// -------------------------------------------------------------------------
+	archiBytes, err := os.ReadFile(filepath.Join(persistDir, "stage_archi.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	structBytes, err := os.ReadFile(filepath.Join(persistDir, "stage_structure.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	procBytes, err := os.ReadFile(filepath.Join(persistDir, "stage_process.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for fileLabel, check := range map[string]struct {
+		src  string
+		want []string
+	}{
+		"stage_archi.go": {
+			src: string(archiBytes),
+			want: []string{
+				"var E__archi__ResourceAllocation_000000 = &archi.ResourceAllocation{Name: `Radar Type 1`}",
+				"var E__archi__DataCorrespondence_000000 = &archi.DataCorrespondence{Name: `Plot`}",
+			},
+		},
+		"stage_structure.go": {
+			src: string(structBytes),
+			want: []string{
+				"var E__structure__System_000000 = &structure.System{Name: `Radar Type 1`}",
+				"var E__structure__Data_000000 = &structure.Data{Name: `Plot`}",
+			},
+		},
+		"stage_process.go": {
+			src: string(procBytes),
+			want: []string{
+				"var E__process__Resource_000000 = &process.Resource{Name: `Radar Type 1`}",
+				"var E__process__Data_000000 = &process.Data{Name: `Plot`}",
+			},
+		},
+	} {
+		for _, needle := range check.want {
+			if !strings.Contains(check.src, needle) {
+				t.Fatalf("expected %s to contain human-readable Name initializer %q, got:\n%s", fileLabel, needle, check.src)
+			}
+		}
+	}
+}

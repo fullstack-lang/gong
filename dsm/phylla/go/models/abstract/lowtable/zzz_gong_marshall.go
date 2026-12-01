@@ -705,7 +705,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TableAbstract", tableabstract.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &lowtable.TableAbstract{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &lowtable.TableAbstract{Name: %s}", expIdent, __gong__toRawStringLiteral(tableabstract.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tableabstractIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&lowtable.TableAbstract{Name: %s}).Stage(stage)", tableabstractIdent, __gong__toRawStringLiteral(tableabstract.Name)))

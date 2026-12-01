@@ -136,6 +136,8 @@ func saveStageSet_Clock2DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Clock2DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Clock2DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Clock2DDiagram { return &owner.Clock2DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -165,6 +167,8 @@ func saveStageSet_Clock3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Clock3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Clock3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Clock3DDiagram { return &owner.Clock3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -196,6 +200,8 @@ func saveStageSet_ClockLegacy3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:ClockLegacy3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ClockLegacy3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.ClockLegacy3DDiagram { return &owner.ClockLegacy3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -249,6 +255,8 @@ func saveStageSet_Library_Stage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "IsRootLibrary":
 			FormDivBasicFieldToField(&inst.IsRootLibrary, formDiv)
+		case "models.Library:SubLibraries":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibraries", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.Library { return &owner.SubLibraries }, formDiv, probe)
 		}
 	}
 }
@@ -276,6 +284,8 @@ func saveStageSet_Mirror3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Mirror3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Mirror3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Mirror3DDiagram { return &owner.Mirror3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -384,6 +394,8 @@ func saveStageSet_Plant2DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Plant2DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Plant2DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Plant2DDiagram { return &owner.Plant2DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -431,6 +443,8 @@ func saveStageSet_Plant3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Plant3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Plant3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Plant3DDiagram { return &owner.Plant3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -522,6 +536,8 @@ func saveStageSet_PlantAbstract_Stage(
 			FormDivBasicFieldToField(&inst.IsTable3DDiagramsNodeExpanded, formDiv)
 		case "Table3DDiagrams":
 			FormDivSliceOfPointersToField(inst, "Table3DDiagrams", &inst.Table3DDiagrams, formDiv, probe)
+		case "models.Library:Plants":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Plants", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.PlantAbstract { return &owner.Plants }, formDiv, probe)
 		}
 	}
 }
@@ -613,6 +629,8 @@ func saveStageSet_Stool2DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Stool2DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Stool2DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Stool2DDiagram { return &owner.Stool2DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -672,6 +690,8 @@ func saveStageSet_Stool3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Stool3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Stool3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Stool3DDiagram { return &owner.Stool3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -701,6 +721,8 @@ func saveStageSet_Table3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Table3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Table3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Table3DDiagram { return &owner.Table3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -836,6 +858,8 @@ func saveStageSet_TubeVase3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:TubeVase3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "TubeVase3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.TubeVase3DDiagram { return &owner.TubeVase3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -1028,6 +1052,8 @@ func saveStageSet_Vase2DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Vase2DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Vase2DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Vase2DDiagram { return &owner.Vase2DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -1296,6 +1322,8 @@ func saveStageSet_ClockAbstract_ClockStage(
 			FormDivBasicFieldToField(&inst.ZeroHourAngle, formDiv)
 		case "Scale":
 			FormDivBasicFieldToField(&inst.Scale, formDiv)
+		case "MinutePlateScale":
+			FormDivBasicFieldToField(&inst.MinutePlateScale, formDiv)
 		case "ExtentExtraSpace":
 			FormDivBasicFieldToField(&inst.ExtentExtraSpace, formDiv)
 		case "HourHoleRadialPos":
@@ -1344,6 +1372,7 @@ func StageSetNewInstance_Angle0Shape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Angle0Shape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Angle0Shape_Stage(probe)
 			probe.ux_tree()
@@ -1374,6 +1403,7 @@ func StageSetNewInstance_BottomCurvePlane1Shape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_BottomCurvePlane1Shape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_BottomCurvePlane1Shape_Stage(probe)
 			probe.ux_tree()
@@ -1404,6 +1434,7 @@ func StageSetNewInstance_BottomCurvePlane2Shape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_BottomCurvePlane2Shape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_BottomCurvePlane2Shape_Stage(probe)
 			probe.ux_tree()
@@ -1434,6 +1465,7 @@ func StageSetNewInstance_CarvedOutBottomCurvePlane1Shape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_CarvedOutBottomCurvePlane1Shape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_CarvedOutBottomCurvePlane1Shape_Stage(probe)
 			probe.ux_tree()
@@ -1464,6 +1496,7 @@ func StageSetNewInstance_CarvedOutTopCurvePlane1Shape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_CarvedOutTopCurvePlane1Shape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_CarvedOutTopCurvePlane1Shape_Stage(probe)
 			probe.ux_tree()
@@ -1494,6 +1527,7 @@ func StageSetNewInstance_CarvedOutVaseTrapezeRingShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_CarvedOutVaseTrapezeRingShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_CarvedOutVaseTrapezeRingShape_Stage(probe)
 			probe.ux_tree()
@@ -1524,6 +1558,7 @@ func StageSetNewInstance_Circumference3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Circumference3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Circumference3DShape_Stage(probe)
 			probe.ux_tree()
@@ -1554,6 +1589,7 @@ func StageSetNewInstance_Clock2DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Clock2DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Clock2DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -1584,6 +1620,7 @@ func StageSetNewInstance_Clock3DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Clock3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Clock3DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -1614,6 +1651,7 @@ func StageSetNewInstance_ClockLegacy3DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ClockLegacy3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ClockLegacy3DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -1644,6 +1682,7 @@ func StageSetNewInstance_CutLine3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_CutLine3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_CutLine3DShape_Stage(probe)
 			probe.ux_tree()
@@ -1674,6 +1713,7 @@ func StageSetNewInstance_Leaves3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Leaves3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Leaves3DShape_Stage(probe)
 			probe.ux_tree()
@@ -1704,6 +1744,7 @@ func StageSetNewInstance_Library_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Library_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Library_Stage(probe)
 			probe.ux_tree()
@@ -1734,6 +1775,7 @@ func StageSetNewInstance_Mirror3DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Mirror3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Mirror3DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -1764,6 +1806,7 @@ func StageSetNewInstance_OriginalPoints3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_OriginalPoints3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_OriginalPoints3DShape_Stage(probe)
 			probe.ux_tree()
@@ -1794,6 +1837,7 @@ func StageSetNewInstance_ParastichyMCurves3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ParastichyMCurves3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ParastichyMCurves3DShape_Stage(probe)
 			probe.ux_tree()
@@ -1824,6 +1868,7 @@ func StageSetNewInstance_ParastichyNCurves3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ParastichyNCurves3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ParastichyNCurves3DShape_Stage(probe)
 			probe.ux_tree()
@@ -1854,6 +1899,7 @@ func StageSetNewInstance_Plant2DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Plant2DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Plant2DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -1884,6 +1930,7 @@ func StageSetNewInstance_Plant3DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Plant3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Plant3DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -1914,6 +1961,7 @@ func StageSetNewInstance_PlantAbstract_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_PlantAbstract_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_PlantAbstract_Stage(probe)
 			probe.ux_tree()
@@ -1944,6 +1992,7 @@ func StageSetNewInstance_Rendered3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Rendered3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Rendered3DShape_Stage(probe)
 			probe.ux_tree()
@@ -1974,6 +2023,7 @@ func StageSetNewInstance_SampledPoints3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SampledPoints3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SampledPoints3DShape_Stage(probe)
 			probe.ux_tree()
@@ -2004,6 +2054,7 @@ func StageSetNewInstance_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(prob
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(probe)
 			probe.ux_tree()
@@ -2034,6 +2085,7 @@ func StageSetNewInstance_StemCylinder3DShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_StemCylinder3DShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_StemCylinder3DShape_Stage(probe)
 			probe.ux_tree()
@@ -2064,6 +2116,7 @@ func StageSetNewInstance_Stool2DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Stool2DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Stool2DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -2094,6 +2147,7 @@ func StageSetNewInstance_Stool3DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Stool3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Stool3DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -2124,6 +2178,7 @@ func StageSetNewInstance_Table3DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Table3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Table3DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -2154,6 +2209,7 @@ func StageSetNewInstance_TopCurvePlane1Shape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_TopCurvePlane1Shape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_TopCurvePlane1Shape_Stage(probe)
 			probe.ux_tree()
@@ -2184,6 +2240,7 @@ func StageSetNewInstance_TopCurvePlane2Shape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_TopCurvePlane2Shape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_TopCurvePlane2Shape_Stage(probe)
 			probe.ux_tree()
@@ -2214,6 +2271,7 @@ func StageSetNewInstance_TubeVase3DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_TubeVase3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_TubeVase3DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -2244,6 +2302,7 @@ func StageSetNewInstance_TubeVaseAbstract_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_TubeVaseAbstract_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_TubeVaseAbstract_Stage(probe)
 			probe.ux_tree()
@@ -2274,6 +2333,7 @@ func StageSetNewInstance_Vase2DDiagram_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Vase2DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Vase2DDiagram_Stage(probe)
 			probe.ux_tree()
@@ -2304,6 +2364,7 @@ func StageSetNewInstance_VaseTrapezeBasePlateShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_VaseTrapezeBasePlateShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_VaseTrapezeBasePlateShape_Stage(probe)
 			probe.ux_tree()
@@ -2334,6 +2395,7 @@ func StageSetNewInstance_VaseTrapezeRingShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_VaseTrapezeRingShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_VaseTrapezeRingShape_Stage(probe)
 			probe.ux_tree()
@@ -2364,6 +2426,7 @@ func StageSetNewInstance_StoolAbstract_StoolStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StoolStage)
 			saveStageSet_StoolAbstract_StoolStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StoolStage.Commit()
 			updateStageSetTable_StoolAbstract_StoolStage(probe)
 			probe.ux_tree()
@@ -2394,6 +2457,7 @@ func StageSetNewInstance_MusicAbstract_MusicStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.MusicStage)
 			saveStageSet_MusicAbstract_MusicStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.MusicStage.Commit()
 			updateStageSetTable_MusicAbstract_MusicStage(probe)
 			probe.ux_tree()
@@ -2424,6 +2488,7 @@ func StageSetNewInstance_MirrorAbstract_MirrorStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.MirrorStage)
 			saveStageSet_MirrorAbstract_MirrorStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.MirrorStage.Commit()
 			updateStageSetTable_MirrorAbstract_MirrorStage(probe)
 			probe.ux_tree()
@@ -2454,6 +2519,7 @@ func StageSetNewInstance_TableAbstract_LowtableStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.LowtableStage)
 			saveStageSet_TableAbstract_LowtableStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.LowtableStage.Commit()
 			updateStageSetTable_TableAbstract_LowtableStage(probe)
 			probe.ux_tree()
@@ -2484,6 +2550,7 @@ func StageSetNewInstance_ClockLegacyAbstract_ClocklegacyStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ClocklegacyStage)
 			saveStageSet_ClockLegacyAbstract_ClocklegacyStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ClocklegacyStage.Commit()
 			updateStageSetTable_ClockLegacyAbstract_ClocklegacyStage(probe)
 			probe.ux_tree()
@@ -2514,6 +2581,7 @@ func StageSetNewInstance_ClockAbstract_ClockStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ClockStage)
 			saveStageSet_ClockAbstract_ClockStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ClockStage.Commit()
 			updateStageSetTable_ClockAbstract_ClockStage(probe)
 			probe.ux_tree()

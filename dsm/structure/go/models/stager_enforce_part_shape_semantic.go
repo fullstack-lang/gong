@@ -69,6 +69,14 @@ func (stager *Stager) enforcePartShapeSemantic() (needCommit bool) {
 			}
 
 			validSet[partShape] = true
+
+			if partShape.Part.GetName() != "" {
+				unnamedPlaceholder := partShapeNameInDiagram(diagramStructure, &Part{Name: ""}, partShape.ParentPartShape)
+				if partShape.Name == unnamedPlaceholder {
+					partShape.Name = partShapeNameInDiagram(diagramStructure, partShape.Part, partShape.ParentPartShape)
+					needCommit = true
+				}
+			}
 		}
 
 		if anyRemoved {

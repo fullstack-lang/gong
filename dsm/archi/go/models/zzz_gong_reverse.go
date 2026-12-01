@@ -85,6 +85,54 @@ func (inst *Library) GongGetReverseFieldOwnerName(stage *Stage, reverseField *Go
 	return
 }
 
+func (inst *ProcessDataShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "DiagramArchi":
+		switch reverseField.Fieldname {
+		case "ProcessData_Shapes":
+			if _diagramarchi, ok := stage.DiagramArchi_ProcessData_Shapes_reverseMap[inst]; ok {
+				res = _diagramarchi.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *ProcessParticipantShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "DiagramArchi":
+		switch reverseField.Fieldname {
+		case "ProcessParticipant_Shapes":
+			if _diagramarchi, ok := stage.DiagramArchi_ProcessParticipant_Shapes_reverseMap[inst]; ok {
+				res = _diagramarchi.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *ProcessResourceShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "DiagramArchi":
+		switch reverseField.Fieldname {
+		case "ProcessResource_Shapes":
+			if _diagramarchi, ok := stage.DiagramArchi_ProcessResource_Shapes_reverseMap[inst]; ok {
+				res = _diagramarchi.Name
+			}
+		}
+	}
+	return
+}
+
 func (inst *ResourceAllocation) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""
@@ -121,6 +169,54 @@ func (inst *ResourceAllocationShape) GongGetReverseFieldOwnerName(stage *Stage, 
 		switch reverseField.Fieldname {
 		case "ResourceAllocation_Shapes":
 			if _diagramarchi, ok := stage.DiagramArchi_ResourceAllocation_Shapes_reverseMap[inst]; ok {
+				res = _diagramarchi.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *StructureDataShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "DiagramArchi":
+		switch reverseField.Fieldname {
+		case "StructureData_Shapes":
+			if _diagramarchi, ok := stage.DiagramArchi_StructureData_Shapes_reverseMap[inst]; ok {
+				res = _diagramarchi.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *StructurePartShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "DiagramArchi":
+		switch reverseField.Fieldname {
+		case "StructurePart_Shapes":
+			if _diagramarchi, ok := stage.DiagramArchi_StructurePart_Shapes_reverseMap[inst]; ok {
+				res = _diagramarchi.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *StructureSystemShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "DiagramArchi":
+		switch reverseField.Fieldname {
+		case "StructureSystem_Shapes":
+			if _diagramarchi, ok := stage.DiagramArchi_StructureSystem_Shapes_reverseMap[inst]; ok {
 				res = _diagramarchi.Name
 			}
 		}

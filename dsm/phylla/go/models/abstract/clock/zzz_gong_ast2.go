@@ -360,6 +360,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ZeroHourAngle = GongExtractFloat(rhs)
 					case "Scale":
 						inst.Scale = GongExtractFloat(rhs)
+					case "MinutePlateScale":
+						inst.MinutePlateScale = GongExtractFloat(rhs)
 					case "ExtentExtraSpace":
 						inst.ExtentExtraSpace = GongExtractFloat(rhs)
 					case "HourHoleRadialPos":
@@ -588,6 +590,8 @@ func (u *ClockAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.ZeroHourAngle = GongExtractFloat(valueExpr)
 	case "Scale":
 		instance.Scale = GongExtractFloat(valueExpr)
+	case "MinutePlateScale":
+		instance.MinutePlateScale = GongExtractFloat(valueExpr)
 	case "ExtentExtraSpace":
 		instance.ExtentExtraSpace = GongExtractFloat(valueExpr)
 	case "HourHoleRadialPos":

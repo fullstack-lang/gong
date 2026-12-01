@@ -23,6 +23,7 @@ func (stager *Stager) enforcePlantHasClockAbstract() (needCommit bool) {
 					Minute:              17.43,
 					ZeroHourAngle:       1.8401,
 					Scale:               76.96,
+					MinutePlateScale:    1.0,
 					ExtentExtraSpace:    1.6788,
 					HourHoleRadialPos:   0.7089,
 					HourHoleRadius:      0.2056,

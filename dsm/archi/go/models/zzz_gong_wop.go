@@ -115,9 +115,13 @@ type DiagramArchi_WOP struct {
 
 	DefaultBoxHeigth float64
 
+	IsProcessElementsNodeExpanded bool
+
 	IsResourceAllocationsNodeExpanded bool
 
 	IsDataCorrespondencesNodeExpanded bool
+
+	IsStructureElementsNodeExpanded bool
 }
 
 func (from *DiagramArchi) GongCopyBasicFields(to *DiagramArchi) {
@@ -134,8 +138,10 @@ func (from *DiagramArchi) GongCopyBasicFields(to *DiagramArchi) {
 	to.Height = from.Height
 	to.DefaultBoxWidth = from.DefaultBoxWidth
 	to.DefaultBoxHeigth = from.DefaultBoxHeigth
+	to.IsProcessElementsNodeExpanded = from.IsProcessElementsNodeExpanded
 	to.IsResourceAllocationsNodeExpanded = from.IsResourceAllocationsNodeExpanded
 	to.IsDataCorrespondencesNodeExpanded = from.IsDataCorrespondencesNodeExpanded
+	to.IsStructureElementsNodeExpanded = from.IsStructureElementsNodeExpanded
 }
 
 type Library_WOP struct {
@@ -162,6 +168,10 @@ type Library_WOP struct {
 	IsDataCorrespondencesNodeExpanded bool
 
 	IsDiagramsNodeExpanded bool
+
+	IsStructureToProcessNodeExpanded bool
+
+	IsProcessToStructureNodeExpanded bool
 }
 
 func (from *Library) GongCopyBasicFields(to *Library) {
@@ -177,6 +187,143 @@ func (from *Library) GongCopyBasicFields(to *Library) {
 	to.IsResourceAllocationsNodeExpanded = from.IsResourceAllocationsNodeExpanded
 	to.IsDataCorrespondencesNodeExpanded = from.IsDataCorrespondencesNodeExpanded
 	to.IsDiagramsNodeExpanded = from.IsDiagramsNodeExpanded
+	to.IsStructureToProcessNodeExpanded = from.IsStructureToProcessNodeExpanded
+	to.IsProcessToStructureNodeExpanded = from.IsProcessToStructureNodeExpanded
+}
+
+type ProcessDataShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IsPresentationOverridden bool
+
+	Color string
+
+	FillOpacity float64
+
+	Stroke string
+
+	StrokeWidth float64
+
+	StrokeOpacity float64
+
+	StrokeDashArray string
+
+	RX float64
+
+	FontSize string
+
+	FontWeight string
+
+	FontColor string
+
+	IsLayoutDirectionDifferent bool
+}
+
+func (from *ProcessDataShape) GongCopyBasicFields(to *ProcessDataShape) {
+	// insertion point
+	*to = *from
+}
+
+type ProcessParticipantShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IsPresentationOverridden bool
+
+	Color string
+
+	FillOpacity float64
+
+	Stroke string
+
+	StrokeWidth float64
+
+	StrokeOpacity float64
+
+	StrokeDashArray string
+
+	RX float64
+
+	FontSize string
+
+	FontWeight string
+
+	FontColor string
+
+	IsLayoutDirectionDifferent bool
+}
+
+func (from *ProcessParticipantShape) GongCopyBasicFields(to *ProcessParticipantShape) {
+	// insertion point
+	*to = *from
+}
+
+type ProcessResourceShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IsPresentationOverridden bool
+
+	Color string
+
+	FillOpacity float64
+
+	Stroke string
+
+	StrokeWidth float64
+
+	StrokeOpacity float64
+
+	StrokeDashArray string
+
+	RX float64
+
+	FontSize string
+
+	FontWeight string
+
+	FontColor string
+
+	IsLayoutDirectionDifferent bool
+}
+
+func (from *ProcessResourceShape) GongCopyBasicFields(to *ProcessResourceShape) {
+	// insertion point
+	*to = *from
 }
 
 type ResourceAllocation_WOP struct {
@@ -258,6 +405,141 @@ func (from *ResourceAllocationShape) GongCopyBasicFields(to *ResourceAllocationS
 	to.FontWeight = from.FontWeight
 	to.FontColor = from.FontColor
 	to.IsLayoutDirectionDifferent = from.IsLayoutDirectionDifferent
+}
+
+type StructureDataShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IsPresentationOverridden bool
+
+	Color string
+
+	FillOpacity float64
+
+	Stroke string
+
+	StrokeWidth float64
+
+	StrokeOpacity float64
+
+	StrokeDashArray string
+
+	RX float64
+
+	FontSize string
+
+	FontWeight string
+
+	FontColor string
+
+	IsLayoutDirectionDifferent bool
+}
+
+func (from *StructureDataShape) GongCopyBasicFields(to *StructureDataShape) {
+	// insertion point
+	*to = *from
+}
+
+type StructurePartShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IsPresentationOverridden bool
+
+	Color string
+
+	FillOpacity float64
+
+	Stroke string
+
+	StrokeWidth float64
+
+	StrokeOpacity float64
+
+	StrokeDashArray string
+
+	RX float64
+
+	FontSize string
+
+	FontWeight string
+
+	FontColor string
+
+	IsLayoutDirectionDifferent bool
+}
+
+func (from *StructurePartShape) GongCopyBasicFields(to *StructurePartShape) {
+	// insertion point
+	*to = *from
+}
+
+type StructureSystemShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IsPresentationOverridden bool
+
+	Color string
+
+	FillOpacity float64
+
+	Stroke string
+
+	StrokeWidth float64
+
+	StrokeOpacity float64
+
+	StrokeDashArray string
+
+	RX float64
+
+	FontSize string
+
+	FontWeight string
+
+	FontColor string
+
+	IsLayoutDirectionDifferent bool
+}
+
+func (from *StructureSystemShape) GongCopyBasicFields(to *StructureSystemShape) {
+	// insertion point
+	*to = *from
 }
 
 // end of insertion point

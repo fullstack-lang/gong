@@ -131,6 +131,84 @@ func (library *Library) GongAfterDeleteFromFront(stage *Stage, front GongstructI
 	}
 }
 
+func (processdatashape *ProcessDataShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterProcessDataShapeCreateCallback != nil {
+		stage.OnAfterProcessDataShapeCreateCallback.OnAfterCreate(stage, processdatashape)
+	}
+}
+
+func (processdatashape *ProcessDataShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterProcessDataShapeUpdateCallback != nil {
+		var frontProcessDataShape *ProcessDataShape
+		if front != nil {
+			frontProcessDataShape, _ = front.(*ProcessDataShape)
+		}
+		stage.OnAfterProcessDataShapeUpdateCallback.OnAfterUpdate(stage, processdatashape, frontProcessDataShape)
+	}
+}
+
+func (processdatashape *ProcessDataShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterProcessDataShapeDeleteCallback != nil {
+		var frontProcessDataShape *ProcessDataShape
+		if front != nil {
+			frontProcessDataShape, _ = front.(*ProcessDataShape)
+		}
+		stage.OnAfterProcessDataShapeDeleteCallback.OnAfterDelete(stage, processdatashape, frontProcessDataShape)
+	}
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterProcessParticipantShapeCreateCallback != nil {
+		stage.OnAfterProcessParticipantShapeCreateCallback.OnAfterCreate(stage, processparticipantshape)
+	}
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterProcessParticipantShapeUpdateCallback != nil {
+		var frontProcessParticipantShape *ProcessParticipantShape
+		if front != nil {
+			frontProcessParticipantShape, _ = front.(*ProcessParticipantShape)
+		}
+		stage.OnAfterProcessParticipantShapeUpdateCallback.OnAfterUpdate(stage, processparticipantshape, frontProcessParticipantShape)
+	}
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterProcessParticipantShapeDeleteCallback != nil {
+		var frontProcessParticipantShape *ProcessParticipantShape
+		if front != nil {
+			frontProcessParticipantShape, _ = front.(*ProcessParticipantShape)
+		}
+		stage.OnAfterProcessParticipantShapeDeleteCallback.OnAfterDelete(stage, processparticipantshape, frontProcessParticipantShape)
+	}
+}
+
+func (processresourceshape *ProcessResourceShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterProcessResourceShapeCreateCallback != nil {
+		stage.OnAfterProcessResourceShapeCreateCallback.OnAfterCreate(stage, processresourceshape)
+	}
+}
+
+func (processresourceshape *ProcessResourceShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterProcessResourceShapeUpdateCallback != nil {
+		var frontProcessResourceShape *ProcessResourceShape
+		if front != nil {
+			frontProcessResourceShape, _ = front.(*ProcessResourceShape)
+		}
+		stage.OnAfterProcessResourceShapeUpdateCallback.OnAfterUpdate(stage, processresourceshape, frontProcessResourceShape)
+	}
+}
+
+func (processresourceshape *ProcessResourceShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterProcessResourceShapeDeleteCallback != nil {
+		var frontProcessResourceShape *ProcessResourceShape
+		if front != nil {
+			frontProcessResourceShape, _ = front.(*ProcessResourceShape)
+		}
+		stage.OnAfterProcessResourceShapeDeleteCallback.OnAfterDelete(stage, processresourceshape, frontProcessResourceShape)
+	}
+}
+
 func (resourceallocation *ResourceAllocation) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterResourceAllocationCreateCallback != nil {
 		stage.OnAfterResourceAllocationCreateCallback.OnAfterCreate(stage, resourceallocation)
@@ -180,6 +258,84 @@ func (resourceallocationshape *ResourceAllocationShape) GongAfterDeleteFromFront
 			frontResourceAllocationShape, _ = front.(*ResourceAllocationShape)
 		}
 		stage.OnAfterResourceAllocationShapeDeleteCallback.OnAfterDelete(stage, resourceallocationshape, frontResourceAllocationShape)
+	}
+}
+
+func (structuredatashape *StructureDataShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterStructureDataShapeCreateCallback != nil {
+		stage.OnAfterStructureDataShapeCreateCallback.OnAfterCreate(stage, structuredatashape)
+	}
+}
+
+func (structuredatashape *StructureDataShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStructureDataShapeUpdateCallback != nil {
+		var frontStructureDataShape *StructureDataShape
+		if front != nil {
+			frontStructureDataShape, _ = front.(*StructureDataShape)
+		}
+		stage.OnAfterStructureDataShapeUpdateCallback.OnAfterUpdate(stage, structuredatashape, frontStructureDataShape)
+	}
+}
+
+func (structuredatashape *StructureDataShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStructureDataShapeDeleteCallback != nil {
+		var frontStructureDataShape *StructureDataShape
+		if front != nil {
+			frontStructureDataShape, _ = front.(*StructureDataShape)
+		}
+		stage.OnAfterStructureDataShapeDeleteCallback.OnAfterDelete(stage, structuredatashape, frontStructureDataShape)
+	}
+}
+
+func (structurepartshape *StructurePartShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterStructurePartShapeCreateCallback != nil {
+		stage.OnAfterStructurePartShapeCreateCallback.OnAfterCreate(stage, structurepartshape)
+	}
+}
+
+func (structurepartshape *StructurePartShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStructurePartShapeUpdateCallback != nil {
+		var frontStructurePartShape *StructurePartShape
+		if front != nil {
+			frontStructurePartShape, _ = front.(*StructurePartShape)
+		}
+		stage.OnAfterStructurePartShapeUpdateCallback.OnAfterUpdate(stage, structurepartshape, frontStructurePartShape)
+	}
+}
+
+func (structurepartshape *StructurePartShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStructurePartShapeDeleteCallback != nil {
+		var frontStructurePartShape *StructurePartShape
+		if front != nil {
+			frontStructurePartShape, _ = front.(*StructurePartShape)
+		}
+		stage.OnAfterStructurePartShapeDeleteCallback.OnAfterDelete(stage, structurepartshape, frontStructurePartShape)
+	}
+}
+
+func (structuresystemshape *StructureSystemShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterStructureSystemShapeCreateCallback != nil {
+		stage.OnAfterStructureSystemShapeCreateCallback.OnAfterCreate(stage, structuresystemshape)
+	}
+}
+
+func (structuresystemshape *StructureSystemShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStructureSystemShapeUpdateCallback != nil {
+		var frontStructureSystemShape *StructureSystemShape
+		if front != nil {
+			frontStructureSystemShape, _ = front.(*StructureSystemShape)
+		}
+		stage.OnAfterStructureSystemShapeUpdateCallback.OnAfterUpdate(stage, structuresystemshape, frontStructureSystemShape)
+	}
+}
+
+func (structuresystemshape *StructureSystemShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStructureSystemShapeDeleteCallback != nil {
+		var frontStructureSystemShape *StructureSystemShape
+		if front != nil {
+			frontStructureSystemShape, _ = front.(*StructureSystemShape)
+		}
+		stage.OnAfterStructureSystemShapeDeleteCallback.OnAfterDelete(stage, structuresystemshape, frontStructureSystemShape)
 	}
 }
 

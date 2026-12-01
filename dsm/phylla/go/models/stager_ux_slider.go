@@ -373,6 +373,7 @@ func (stager *Stager) ux_slider_clock() {
 
 	form.StartAccordion(stager.sliderClockStage, formGroup, "Discs & Indicator Cutouts", true)
 	form.AppendSlider(stager.sliderClockStage, formGroup, "Scale", 10.0, 150.0, 0.5, &ca.Scale, onUpdate)
+	form.AppendSlider(stager.sliderClockStage, formGroup, "Minute Handle Plate Scale", 1.0, 1.4, 0.01, &ca.MinutePlateScale, onUpdate)
 	form.AppendSlider(stager.sliderClockStage, formGroup, "Outer Extra Space", 1.0, 2.5, 0.01, &ca.ExtentExtraSpace, onUpdate)
 	form.AppendCheckBox(stager.sliderClockStage, formGroup, "Curved V Handles (Cutout)", &ca.HasCurvedVCutout, onUpdate)
 	if ca.HasCurvedVCutout {

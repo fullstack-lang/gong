@@ -16,15 +16,15 @@ var (
 	_ *process.Stage
 )
 
-var E__process__Data_000000 = &process.Data{}
-var E__process__Data_000001 = &process.Data{}
-var E__process__Data_000002 = &process.Data{}
-var E__process__Participant_000000 = &process.Participant{}
-var E__process__Participant_000001 = &process.Participant{}
-var E__process__Participant_000002 = &process.Participant{}
-var E__process__Resource_000000 = &process.Resource{}
-var E__process__Resource_000001 = &process.Resource{}
-var E__process__Resource_000002 = &process.Resource{}
+var E__process__Data_000000 = &process.Data{Name: `Radar Plot Stream`}
+var E__process__Data_000001 = &process.Data{Name: `Correlated Air Situation`}
+var E__process__Data_000002 = &process.Data{Name: `Operational Flight Plan`}
+var E__process__Participant_000000 = &process.Participant{Name: `Surveillance Fusion`}
+var E__process__Participant_000001 = &process.Participant{Name: `Flight Data Processing`}
+var E__process__Participant_000002 = &process.Participant{Name: `Executive Controller`}
+var E__process__Resource_000000 = &process.Resource{Name: `ARTAS Multi-Radar Tracker`}
+var E__process__Resource_000001 = &process.Resource{Name: `Flight Data Server Cluster`}
+var E__process__Resource_000002 = &process.Resource{Name: `4K ATC Ops Display Suite`}
 
 // StageProcess stages objects into stage
 func StageProcess(stage *process.Stage) {
@@ -158,9 +158,9 @@ func StageProcess(stage *process.Stage) {
 	__process__DataFlowShape__00000002_.FontColor = ``
 	__process__DataShape__00000000_.Name = `Radar Plot Stream`
 	__process__DataShape__00000000_.X = 389.000000
-	__process__DataShape__00000000_.Y = 285.500000
+	__process__DataShape__00000000_.Y = 303.500000
 	__process__DataShape__00000000_.Width = 175.000000
-	__process__DataShape__00000000_.Height = 42.000000
+	__process__DataShape__00000000_.Height = 24.000000
 	__process__DataShape__00000000_.IsHidden = false
 	__process__DataShape__00000000_.IsPresentationOverridden = false
 	__process__DataShape__00000000_.Color = `#FFFFFF`
@@ -175,9 +175,9 @@ func StageProcess(stage *process.Stage) {
 	__process__DataShape__00000000_.FontColor = `#333333`
 	__process__DataShape__00000001_.Name = `Correlated Air Situation`
 	__process__DataShape__00000001_.X = 684.000000
-	__process__DataShape__00000001_.Y = 222.000000
+	__process__DataShape__00000001_.Y = 240.000000
 	__process__DataShape__00000001_.Width = 175.000000
-	__process__DataShape__00000001_.Height = 42.000000
+	__process__DataShape__00000001_.Height = 24.000000
 	__process__DataShape__00000001_.IsHidden = false
 	__process__DataShape__00000001_.IsPresentationOverridden = false
 	__process__DataShape__00000001_.Color = `#FFFFFF`
@@ -192,9 +192,9 @@ func StageProcess(stage *process.Stage) {
 	__process__DataShape__00000001_.FontColor = `#333333`
 	__process__DataShape__00000002_.Name = `Operational Flight Plan`
 	__process__DataShape__00000002_.X = 979.000000
-	__process__DataShape__00000002_.Y = 302.000000
+	__process__DataShape__00000002_.Y = 320.000000
 	__process__DataShape__00000002_.Width = 175.000000
-	__process__DataShape__00000002_.Height = 42.000000
+	__process__DataShape__00000002_.Height = 24.000000
 	__process__DataShape__00000002_.IsHidden = false
 	__process__DataShape__00000002_.IsPresentationOverridden = false
 	__process__DataShape__00000002_.Color = `#FFFFFF`
@@ -214,6 +214,7 @@ func StageProcess(stage *process.Stage) {
 	__process__DiagramProcess__00000000_.IsChecked = true
 	__process__DiagramProcess__00000000_.IsEditable_ = true
 	__process__DiagramProcess__00000000_.IsShowPrefix = false
+	__process__DiagramProcess__00000000_.IsShowPivotCorrespondences = false
 	__process__DiagramProcess__00000000_.DefaultBoxWidth = 190.000000
 	__process__DiagramProcess__00000000_.DefaultBoxHeigth = 74.000000
 	__process__DiagramProcess__00000000_.Width = 1430.000000

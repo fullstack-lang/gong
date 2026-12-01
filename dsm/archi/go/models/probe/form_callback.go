@@ -43,6 +43,12 @@ func saveStageSet_DataCorrespondence_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.DiagramArchi:DataCorrespondences":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataCorrespondences", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.DataCorrespondence { return &owner.DataCorrespondences }, formDiv, probe)
+		case "models.Library:DataCorrespondences":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataCorrespondences", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DataCorrespondence { return &owner.DataCorrespondences }, formDiv, probe)
+		case "models.Library:DataCorrespondencesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataCorrespondencesWhoseNodeIsExpanded", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DataCorrespondence { return &owner.DataCorrespondencesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -92,6 +98,8 @@ func saveStageSet_DataCorrespondenceShape_Stage(
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
 		case "IsLayoutDirectionDifferent":
 			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:DataCorrespondence_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataCorrespondence_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.DataCorrespondenceShape { return &owner.DataCorrespondence_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -135,10 +143,30 @@ func saveStageSet_DiagramArchi_Stage(
 			FormDivSliceOfPointersToField(inst, "DataCorrespondences", &inst.DataCorrespondences, formDiv, probe)
 		case "DataCorrespondence_Shapes":
 			FormDivSliceOfPointersToField(inst, "DataCorrespondence_Shapes", &inst.DataCorrespondence_Shapes, formDiv, probe)
+		case "ProcessParticipant_Shapes":
+			FormDivSliceOfPointersToField(inst, "ProcessParticipant_Shapes", &inst.ProcessParticipant_Shapes, formDiv, probe)
+		case "ProcessResource_Shapes":
+			FormDivSliceOfPointersToField(inst, "ProcessResource_Shapes", &inst.ProcessResource_Shapes, formDiv, probe)
+		case "ProcessData_Shapes":
+			FormDivSliceOfPointersToField(inst, "ProcessData_Shapes", &inst.ProcessData_Shapes, formDiv, probe)
+		case "StructureSystem_Shapes":
+			FormDivSliceOfPointersToField(inst, "StructureSystem_Shapes", &inst.StructureSystem_Shapes, formDiv, probe)
+		case "StructurePart_Shapes":
+			FormDivSliceOfPointersToField(inst, "StructurePart_Shapes", &inst.StructurePart_Shapes, formDiv, probe)
+		case "StructureData_Shapes":
+			FormDivSliceOfPointersToField(inst, "StructureData_Shapes", &inst.StructureData_Shapes, formDiv, probe)
+		case "IsProcessElementsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsProcessElementsNodeExpanded, formDiv)
 		case "IsResourceAllocationsNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsResourceAllocationsNodeExpanded, formDiv)
 		case "IsDataCorrespondencesNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsDataCorrespondencesNodeExpanded, formDiv)
+		case "IsStructureElementsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsStructureElementsNodeExpanded, formDiv)
+		case "models.Library:Diagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Diagrams", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DiagramArchi { return &owner.Diagrams }, formDiv, probe)
+		case "models.Library:DiagramsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DiagramsWhoseNodeIsExpanded", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.DiagramArchi { return &owner.DiagramsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -188,6 +216,167 @@ func saveStageSet_Library_Stage(
 			FormDivBasicFieldToField(&inst.IsDiagramsNodeExpanded, formDiv)
 		case "DiagramsWhoseNodeIsExpanded":
 			FormDivSliceOfPointersToField(inst, "DiagramsWhoseNodeIsExpanded", &inst.DiagramsWhoseNodeIsExpanded, formDiv, probe)
+		case "IsStructureToProcessNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsStructureToProcessNodeExpanded, formDiv)
+		case "IsProcessToStructureNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsProcessToStructureNodeExpanded, formDiv)
+		case "models.Library:SubLibraries":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibraries", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.Library { return &owner.SubLibraries }, formDiv, probe)
+		case "models.Library:SubLibrariesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibrariesWhoseNodeIsExpanded", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formDiv, probe)
+		}
+	}
+}
+
+func saveStageSet_ProcessDataShape_Stage(
+	inst *models.ProcessDataShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Data":
+			StageSetFormDivSelectFieldToField(&inst.Data, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Data](), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&inst.X, formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&inst.Y, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&inst.Height, formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&inst.IsHidden, formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&inst.IsPresentationOverridden, formDiv)
+		case "Color":
+			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "FillOpacity":
+			FormDivBasicFieldToField(&inst.FillOpacity, formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&inst.Stroke, formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&inst.StrokeWidth, formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&inst.StrokeOpacity, formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&inst.StrokeDashArray, formDiv)
+		case "RX":
+			FormDivBasicFieldToField(&inst.RX, formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&inst.FontSize, formDiv)
+		case "FontWeight":
+			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "IsLayoutDirectionDifferent":
+			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:ProcessData_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessData_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ProcessDataShape { return &owner.ProcessData_Shapes }, formDiv, probe)
+		}
+	}
+}
+
+func saveStageSet_ProcessParticipantShape_Stage(
+	inst *models.ProcessParticipantShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Participant":
+			StageSetFormDivSelectFieldToField(&inst.Participant, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Participant](), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&inst.X, formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&inst.Y, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&inst.Height, formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&inst.IsHidden, formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&inst.IsPresentationOverridden, formDiv)
+		case "Color":
+			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "FillOpacity":
+			FormDivBasicFieldToField(&inst.FillOpacity, formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&inst.Stroke, formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&inst.StrokeWidth, formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&inst.StrokeOpacity, formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&inst.StrokeDashArray, formDiv)
+		case "RX":
+			FormDivBasicFieldToField(&inst.RX, formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&inst.FontSize, formDiv)
+		case "FontWeight":
+			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "IsLayoutDirectionDifferent":
+			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:ProcessParticipant_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessParticipant_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ProcessParticipantShape { return &owner.ProcessParticipant_Shapes }, formDiv, probe)
+		}
+	}
+}
+
+func saveStageSet_ProcessResourceShape_Stage(
+	inst *models.ProcessResourceShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Resource":
+			StageSetFormDivSelectFieldToField(&inst.Resource, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Resource](), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&inst.X, formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&inst.Y, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&inst.Height, formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&inst.IsHidden, formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&inst.IsPresentationOverridden, formDiv)
+		case "Color":
+			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "FillOpacity":
+			FormDivBasicFieldToField(&inst.FillOpacity, formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&inst.Stroke, formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&inst.StrokeWidth, formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&inst.StrokeOpacity, formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&inst.StrokeDashArray, formDiv)
+		case "RX":
+			FormDivBasicFieldToField(&inst.RX, formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&inst.FontSize, formDiv)
+		case "FontWeight":
+			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "IsLayoutDirectionDifferent":
+			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:ProcessResource_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessResource_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ProcessResourceShape { return &owner.ProcessResource_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -217,6 +406,12 @@ func saveStageSet_ResourceAllocation_Stage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.DiagramArchi:ResourceAllocations":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ResourceAllocations", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ResourceAllocation { return &owner.ResourceAllocations }, formDiv, probe)
+		case "models.Library:ResourceAllocations":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ResourceAllocations", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.ResourceAllocation { return &owner.ResourceAllocations }, formDiv, probe)
+		case "models.Library:ResourceAllocationsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ResourceAllocationsWhoseNodeIsExpanded", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.ResourceAllocation { return &owner.ResourceAllocationsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -266,6 +461,161 @@ func saveStageSet_ResourceAllocationShape_Stage(
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
 		case "IsLayoutDirectionDifferent":
 			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:ResourceAllocation_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ResourceAllocation_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.ResourceAllocationShape { return &owner.ResourceAllocation_Shapes }, formDiv, probe)
+		}
+	}
+}
+
+func saveStageSet_StructureDataShape_Stage(
+	inst *models.StructureDataShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Data":
+			StageSetFormDivSelectFieldToField(&inst.Data, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Data](), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&inst.X, formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&inst.Y, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&inst.Height, formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&inst.IsHidden, formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&inst.IsPresentationOverridden, formDiv)
+		case "Color":
+			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "FillOpacity":
+			FormDivBasicFieldToField(&inst.FillOpacity, formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&inst.Stroke, formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&inst.StrokeWidth, formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&inst.StrokeOpacity, formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&inst.StrokeDashArray, formDiv)
+		case "RX":
+			FormDivBasicFieldToField(&inst.RX, formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&inst.FontSize, formDiv)
+		case "FontWeight":
+			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "IsLayoutDirectionDifferent":
+			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:StructureData_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "StructureData_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.StructureDataShape { return &owner.StructureData_Shapes }, formDiv, probe)
+		}
+	}
+}
+
+func saveStageSet_StructurePartShape_Stage(
+	inst *models.StructurePartShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Part":
+			StageSetFormDivSelectFieldToField(&inst.Part, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&inst.X, formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&inst.Y, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&inst.Height, formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&inst.IsHidden, formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&inst.IsPresentationOverridden, formDiv)
+		case "Color":
+			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "FillOpacity":
+			FormDivBasicFieldToField(&inst.FillOpacity, formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&inst.Stroke, formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&inst.StrokeWidth, formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&inst.StrokeOpacity, formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&inst.StrokeDashArray, formDiv)
+		case "RX":
+			FormDivBasicFieldToField(&inst.RX, formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&inst.FontSize, formDiv)
+		case "FontWeight":
+			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "IsLayoutDirectionDifferent":
+			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:StructurePart_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "StructurePart_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.StructurePartShape { return &owner.StructurePart_Shapes }, formDiv, probe)
+		}
+	}
+}
+
+func saveStageSet_StructureSystemShape_Stage(
+	inst *models.StructureSystemShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "System":
+			StageSetFormDivSelectFieldToField(&inst.System, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.System](), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&inst.X, formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&inst.Y, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&inst.Height, formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&inst.IsHidden, formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&inst.IsPresentationOverridden, formDiv)
+		case "Color":
+			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "FillOpacity":
+			FormDivBasicFieldToField(&inst.FillOpacity, formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&inst.Stroke, formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&inst.StrokeWidth, formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&inst.StrokeOpacity, formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&inst.StrokeDashArray, formDiv)
+		case "RX":
+			FormDivBasicFieldToField(&inst.RX, formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&inst.FontSize, formDiv)
+		case "FontWeight":
+			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "IsLayoutDirectionDifferent":
+			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramArchi:StructureSystem_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "StructureSystem_Shapes", func() []*models.DiagramArchi { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramArchi]() }, func(owner *models.DiagramArchi) *[]*models.StructureSystemShape { return &owner.StructureSystem_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -283,6 +633,8 @@ func saveStageSet_AllocatedResourceShape_StructureStage(
 			StageSetFormDivSelectFieldToField(&inst.Part, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), formDiv)
 		case "Resource":
 			StageSetFormDivSelectFieldToField(&inst.Resource, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Resource](), formDiv)
+		case "structure.DiagramStructure:AllocatedResourceShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedResourceShapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.AllocatedResourceShape { return &owner.AllocatedResourceShapes }, formDiv, probe)
 		}
 	}
 }
@@ -300,6 +652,8 @@ func saveStageSet_AllocatedSystemShape_StructureStage(
 			StageSetFormDivSelectFieldToField(&inst.Part, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Part](), formDiv)
 		case "System":
 			StageSetFormDivSelectFieldToField(&inst.System, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.System](), formDiv)
+		case "structure.DiagramStructure:AllocatedSystemShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedSystemShapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.AllocatedSystemShape { return &owner.AllocatedSystemShapes }, formDiv, probe)
 		}
 	}
 }
@@ -323,6 +677,12 @@ func saveStageSet_ControlFlow_StructureStage(
 			StageSetFormDivSelectFieldToField(&inst.Start, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Port](), formDiv)
 		case "End":
 			StageSetFormDivSelectFieldToField(&inst.End, probe.stageOfInterest.StructureStage.GetInstancesSet[*structure.Port](), formDiv)
+		case "structure.DiagramStructure:ControlFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlowsWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Part:ControlFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlows", func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.ControlFlow { return &owner.ControlFlows }, formDiv, probe)
+		case "structure.PartShape:ControlFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlowsWhoseNodeIsExpanded", func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -366,6 +726,8 @@ func saveStageSet_ControlFlowShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:ControlFlow_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlow_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ControlFlowShape { return &owner.ControlFlow_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -385,6 +747,8 @@ func saveStageSet_ControlPointShape_StructureStage(
 			FormDivBasicFieldToField(&inst.Y_Relative, formDiv)
 		case "IsStartShapeTheClosestShape":
 			FormDivBasicFieldToField(&inst.IsStartShapeTheClosestShape, formDiv)
+		case "structure.DataFlowShape:ControlPointShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlPointShapes", func() []*structure.DataFlowShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DataFlowShape]() }, func(owner *structure.DataFlowShape) *[]*structure.ControlPointShape { return &owner.ControlPointShapes }, formDiv, probe)
 		}
 	}
 }
@@ -414,6 +778,18 @@ func saveStageSet_Data_StructureStage(
 			FormDivBasicFieldToField(&inst.SVG_Path, formDiv)
 		case "InverseAppliedScaling":
 			FormDivBasicFieldToField(&inst.InverseAppliedScaling, formDiv)
+		case "models.DataCorrespondence:StructureDatas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "StructureDatas", func() []*models.DataCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.DataCorrespondence]() }, func(owner *models.DataCorrespondence) *[]*structure.Data { return &owner.StructureDatas }, formDiv, probe)
+		case "structure.Data:SubDatas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubDatas", func() []*structure.Data { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Data]() }, func(owner *structure.Data) *[]*structure.Data { return &owner.SubDatas }, formDiv, probe)
+		case "structure.DataFlow:Datas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Datas", func() []*structure.DataFlow { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DataFlow]() }, func(owner *structure.DataFlow) *[]*structure.Data { return &owner.Datas }, formDiv, probe)
+		case "structure.DiagramStructure:DatasWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DatasWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Data { return &owner.DatasWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Library:RootDatas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootDatas", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Data { return &owner.RootDatas }, formDiv, probe)
+		case "structure.Library:DatasWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DatasWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Data { return &owner.DatasWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -453,6 +829,22 @@ func saveStageSet_DataFlow_StructureStage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "Type":
 			StageSetFormDivEnumStringFieldToField(&inst.Type, formDiv)
+		case "structure.DiagramStructure:DataFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.DiagramStructure:DataFlowsWhoseDataNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseDataNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlow { return &owner.DataFlowsWhoseDataNodeIsExpanded }, formDiv, probe)
+		case "structure.DiagramStructure:DataFlowsWhoseProtocolNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseProtocolNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlow { return &owner.DataFlowsWhoseProtocolNodeIsExpanded }, formDiv, probe)
+		case "structure.Library:RootDataFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootDataFlows", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.DataFlow { return &owner.RootDataFlows }, formDiv, probe)
+		case "structure.Library:DataFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Note:DataFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlows", func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, func(owner *structure.Note) *[]*structure.DataFlow { return &owner.DataFlows }, formDiv, probe)
+		case "structure.PartShape:DataFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseNodeIsExpanded", func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.System:DataFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlows", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.DataFlow { return &owner.DataFlows }, formDiv, probe)
 		}
 	}
 }
@@ -506,6 +898,8 @@ func saveStageSet_DataFlowShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
 		case "ControlPointShapes":
 			StageSetFormDivSliceOfPointersToField(inst, "ControlPointShapes", &inst.ControlPointShapes, func() []*structure.ControlPointShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.ControlPointShape]() }, formDiv, probe)
+		case "structure.DiagramStructure:DataFlow_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlow_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataFlowShape { return &owner.DataFlow_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -557,6 +951,8 @@ func saveStageSet_DataShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:Data_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Data_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.DataShape { return &owner.Data_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -677,6 +1073,10 @@ func saveStageSet_DiagramStructure_StructureStage(
 			StageSetFormDivSliceOfPointersToField(inst, "NotePartShapes", &inst.NotePartShapes, func() []*structure.NotePartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.NotePartShape]() }, formDiv, probe)
 		case "NoteDataFlowShapes":
 			StageSetFormDivSliceOfPointersToField(inst, "NoteDataFlowShapes", &inst.NoteDataFlowShapes, func() []*structure.NoteDataFlowShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.NoteDataFlowShape]() }, formDiv, probe)
+		case "structure.System:DiagramStructures":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DiagramStructures", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.DiagramStructure { return &owner.DiagramStructures }, formDiv, probe)
+		case "structure.System:DiagramStructureWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DiagramStructureWhoseNodeIsExpanded", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.DiagramStructure { return &owner.DiagramStructureWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -728,6 +1128,8 @@ func saveStageSet_ExternalPartShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
 		case "TailHeigth":
 			FormDivBasicFieldToField(&inst.TailHeigth, formDiv)
+		case "structure.DiagramStructure:ExternalPart_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalPart_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ExternalPartShape { return &owner.ExternalPart_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -824,6 +1226,10 @@ func saveStageSet_Library_StructureStage(
 			StageSetFormDivSliceOfPointersToField(inst, "NotesWhoseNodeIsExpanded", &inst.NotesWhoseNodeIsExpanded, func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, formDiv, probe)
 		case "IsExpandedTmp":
 			FormDivBasicFieldToField(&inst.IsExpandedTmp, formDiv)
+		case "structure.Library:SubLibraries":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibraries", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Library { return &owner.SubLibraries }, formDiv, probe)
+		case "structure.Library:SubLibrariesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibrariesWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -855,6 +1261,12 @@ func saveStageSet_Note_StructureStage(
 			FormDivBasicFieldToField(&inst.IsDataFlowsNodeExpanded, formDiv)
 		case "DataFlows":
 			StageSetFormDivSliceOfPointersToField(inst, "DataFlows", &inst.DataFlows, func() []*structure.DataFlow { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DataFlow]() }, formDiv, probe)
+		case "structure.DiagramStructure:NotesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NotesWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Note { return &owner.NotesWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Library:RootNotes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootNotes", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Note { return &owner.RootNotes }, formDiv, probe)
+		case "structure.Library:NotesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NotesWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Note { return &owner.NotesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -898,6 +1310,8 @@ func saveStageSet_NoteDataFlowShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:NoteDataFlowShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NoteDataFlowShapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NoteDataFlowShape { return &owner.NoteDataFlowShapes }, formDiv, probe)
 		}
 	}
 }
@@ -941,6 +1355,8 @@ func saveStageSet_NotePartShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:NotePartShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NotePartShapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NotePartShape { return &owner.NotePartShapes }, formDiv, probe)
 		}
 	}
 }
@@ -984,6 +1400,8 @@ func saveStageSet_NotePortShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:NotePortShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NotePortShapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NotePortShape { return &owner.NotePortShapes }, formDiv, probe)
 		}
 	}
 }
@@ -1031,6 +1449,8 @@ func saveStageSet_NoteShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:Note_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Note_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.NoteShape { return &owner.Note_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1076,6 +1496,32 @@ func saveStageSet_Part_StructureStage(
 			FormDivBasicFieldToField(&inst.IsTypePartsNodeExpanded, formDiv)
 		case "IsTypeDataFlowsNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsTypeDataFlowsNodeExpanded, formDiv)
+		case "models.ResourceAllocation:StructureParts":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "StructureParts", func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*structure.Part { return &owner.StructureParts }, formDiv, probe)
+		case "structure.DiagramStructure:PartWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PartWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.PartWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.DiagramStructure:ExternalPartWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalPartWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.ExternalPartWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.DiagramStructure:ExternalPartsWhoseOutDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalPartsWhoseOutDataFlowsNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.ExternalPartsWhoseOutDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "structure.DiagramStructure:ExternalPartsWhoseInDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalPartsWhoseInDataFlowsNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Part { return &owner.ExternalPartsWhoseInDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "structure.Library:PartsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PartsWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Part { return &owner.PartsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Note:Parts":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Parts", func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, func(owner *structure.Note) *[]*structure.Part { return &owner.Parts }, formDiv, probe)
+		case "structure.PartShape:SubPartsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubPartsWhoseNodeIsExpanded", func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.Part { return &owner.SubPartsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.SemanticTag:Parts":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Parts", func() []*structure.SemanticTag { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.SemanticTag]() }, func(owner *structure.SemanticTag) *[]*structure.Part { return &owner.Parts }, formDiv, probe)
+		case "structure.System:Parts":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Parts", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.Parts }, formDiv, probe)
+		case "structure.System:PartWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PartWhoseNodeIsExpanded", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.PartWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.System:ExternalParts":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParts", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.ExternalParts }, formDiv, probe)
+		case "structure.System:ExternalPartWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalPartWhoseNodeIsExpanded", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.Part { return &owner.ExternalPartWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -1117,6 +1563,8 @@ func saveStageSet_PartAnchoredPath_StructureStage(
 			FormDivBasicFieldToField(&inst.StrokeDashArrayWhenSelected, formDiv)
 		case "Transform":
 			FormDivBasicFieldToField(&inst.Transform, formDiv)
+		case "structure.Part:PartAnchoredPath":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PartAnchoredPath", func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.PartAnchoredPath { return &owner.PartAnchoredPath }, formDiv, probe)
 		}
 	}
 }
@@ -1184,6 +1632,8 @@ func saveStageSet_PartShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:Part_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Part_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.PartShape { return &owner.Part_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1205,6 +1655,22 @@ func saveStageSet_Port_StructureStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "structure.DiagramStructure:PortsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PortsWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Port { return &owner.PortsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Note:Ports":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Ports", func() []*structure.Note { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Note]() }, func(owner *structure.Note) *[]*structure.Port { return &owner.Ports }, formDiv, probe)
+		case "structure.Part:Ports":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Ports", func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.Ports }, formDiv, probe)
+		case "structure.Part:PortWhoseOutControlFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PortWhoseOutControlFlowsNodeIsExpanded", func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseOutControlFlowsNodeIsExpanded }, formDiv, probe)
+		case "structure.Part:PortWhoseInControlFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PortWhoseInControlFlowsNodeIsExpanded", func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseInControlFlowsNodeIsExpanded }, formDiv, probe)
+		case "structure.Part:PortWhoseOutDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PortWhoseOutDataFlowsNodeIsExpanded", func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseOutDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "structure.Part:PortWhoseInDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PortWhoseInDataFlowsNodeIsExpanded", func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, func(owner *structure.Part) *[]*structure.Port { return &owner.PortWhoseInDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "structure.PartShape:PortsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "PortsWhoseNodeIsExpanded", func() []*structure.PartShape { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.PartShape]() }, func(owner *structure.PartShape) *[]*structure.Port { return &owner.PortsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -1256,6 +1722,8 @@ func saveStageSet_PortShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:Port_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Port_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.PortShape { return &owner.Port_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1281,6 +1749,10 @@ func saveStageSet_Protocol_StructureStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "structure.Library:RootProtocols":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootProtocols", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Protocol { return &owner.RootProtocols }, formDiv, probe)
+		case "structure.Library:ProtocolsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProtocolsWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Protocol { return &owner.ProtocolsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -1302,6 +1774,12 @@ func saveStageSet_ProtocolLayer_StructureStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "structure.Library:RootProtocolLayers":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootProtocolLayers", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.ProtocolLayer { return &owner.RootProtocolLayers }, formDiv, probe)
+		case "structure.Library:ProtocolLayersWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProtocolLayersWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.ProtocolLayer { return &owner.ProtocolLayersWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Protocol:ProtocolLayers":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProtocolLayers", func() []*structure.Protocol { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Protocol]() }, func(owner *structure.Protocol) *[]*structure.ProtocolLayer { return &owner.ProtocolLayers }, formDiv, probe)
 		}
 	}
 }
@@ -1353,6 +1831,8 @@ func saveStageSet_ProtocolLayerShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:ProtocolLayer_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProtocolLayer_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ProtocolLayerShape { return &owner.ProtocolLayer_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1404,6 +1884,8 @@ func saveStageSet_ProtocolShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:Protocol_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Protocol_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.ProtocolShape { return &owner.Protocol_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1429,6 +1911,12 @@ func saveStageSet_Resource_StructureStage(
 			FormDivBasicFieldToField(&inst.SVG_Path, formDiv)
 		case "InverseAppliedScaling":
 			FormDivBasicFieldToField(&inst.InverseAppliedScaling, formDiv)
+		case "structure.DiagramStructure:AllocatedResourcesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedResourcesWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.Resource { return &owner.AllocatedResourcesWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Library:RootResources":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootResources", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Resource { return &owner.RootResources }, formDiv, probe)
+		case "structure.Library:ResourcesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ResourcesWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.Resource { return &owner.ResourcesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -1444,6 +1932,8 @@ func saveStageSet_SemanticTag_StructureStage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Parts":
 			StageSetFormDivSliceOfPointersToField(inst, "Parts", &inst.Parts, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, formDiv, probe)
+		case "structure.LayerDefinition:Query":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Query", func() []*structure.LayerDefinition { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.LayerDefinition]() }, func(owner *structure.LayerDefinition) *[]*structure.SemanticTag { return &owner.Query }, formDiv, probe)
 		}
 	}
 }
@@ -1487,6 +1977,18 @@ func saveStageSet_System_StructureStage(
 			StageSetFormDivSliceOfPointersToField(inst, "ExternalParts", &inst.ExternalParts, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, formDiv, probe)
 		case "ExternalPartWhoseNodeIsExpanded":
 			StageSetFormDivSliceOfPointersToField(inst, "ExternalPartWhoseNodeIsExpanded", &inst.ExternalPartWhoseNodeIsExpanded, func() []*structure.Part { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Part]() }, formDiv, probe)
+		case "models.ResourceAllocation:StructureSystems":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "StructureSystems", func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*structure.System { return &owner.StructureSystems }, formDiv, probe)
+		case "structure.DiagramStructure:SystemsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SystemsWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.System { return &owner.SystemsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.DiagramStructure:AllocatedSystemesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedSystemesWhoseNodeIsExpanded", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.System { return &owner.AllocatedSystemesWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.Library:RootSystemes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootSystemes", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.System { return &owner.RootSystemes }, formDiv, probe)
+		case "structure.Library:SystemsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SystemsWhoseNodeIsExpanded", func() []*structure.Library { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.Library]() }, func(owner *structure.Library) *[]*structure.System { return &owner.SystemsWhoseNodeIsExpanded }, formDiv, probe)
+		case "structure.System:SubSystemes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubSystemes", func() []*structure.System { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.System]() }, func(owner *structure.System) *[]*structure.System { return &owner.SubSystemes }, formDiv, probe)
 		}
 	}
 }
@@ -1536,6 +2038,8 @@ func saveStageSet_SystemShape_StructureStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "structure.DiagramStructure:System_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "System_Shapes", func() []*structure.DiagramStructure { return probe.stageOfInterest.StructureStage.GetInstancesByOrder[*structure.DiagramStructure]() }, func(owner *structure.DiagramStructure) *[]*structure.SystemShape { return &owner.System_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1553,6 +2057,8 @@ func saveStageSet_AllocatedProcessShape_ProcessStage(
 			StageSetFormDivSelectFieldToField(&inst.ExternalParticipant, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.ExternalParticipant](), formDiv)
 		case "Process":
 			StageSetFormDivSelectFieldToField(&inst.Process, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Process](), formDiv)
+		case "process.DiagramProcess:AllocatedProcessShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedProcessShapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.AllocatedProcessShape { return &owner.AllocatedProcessShapes }, formDiv, probe)
 		}
 	}
 }
@@ -1572,6 +2078,8 @@ func saveStageSet_AllocatedResourceShape_ProcessStage(
 			StageSetFormDivSelectFieldToField(&inst.ExternalParticipant, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.ExternalParticipant](), formDiv)
 		case "Resource":
 			StageSetFormDivSelectFieldToField(&inst.Resource, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Resource](), formDiv)
+		case "process.DiagramProcess:AllocatedResourceShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedResourceShapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.AllocatedResourceShape { return &owner.AllocatedResourceShapes }, formDiv, probe)
 		}
 	}
 }
@@ -1601,6 +2109,16 @@ func saveStageSet_ControlFlow_ProcessStage(
 			StageSetFormDivSelectFieldToField(&inst.End, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Task](), formDiv)
 		case "IsDatasNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsDatasNodeExpanded, formDiv)
+		case "process.DiagramProcess:ControlFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlowsWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.DiagramProcess:ControlFlowsWhoseDataNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlowsWhoseDataNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ControlFlow { return &owner.ControlFlowsWhoseDataNodeIsExpanded }, formDiv, probe)
+		case "process.Library:ControlFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlowsWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.ControlFlow { return &owner.ControlFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Note:ControlFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlows", func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, func(owner *process.Note) *[]*process.ControlFlow { return &owner.ControlFlows }, formDiv, probe)
+		case "process.Participant:ControlFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlows", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.ControlFlow { return &owner.ControlFlows }, formDiv, probe)
 		}
 	}
 }
@@ -1642,6 +2160,8 @@ func saveStageSet_ControlFlowShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:ControlFlow_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ControlFlow_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ControlFlowShape { return &owner.ControlFlow_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1669,6 +2189,22 @@ func saveStageSet_Data_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "models.DataCorrespondence:ProcessDatas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessDatas", func() []*models.DataCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.DataCorrespondence]() }, func(owner *models.DataCorrespondence) *[]*process.Data { return &owner.ProcessDatas }, formDiv, probe)
+		case "process.ControlFlow:Datas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Datas", func() []*process.ControlFlow { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ControlFlow]() }, func(owner *process.ControlFlow) *[]*process.Data { return &owner.Datas }, formDiv, probe)
+		case "process.Data:SubDatas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubDatas", func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, func(owner *process.Data) *[]*process.Data { return &owner.SubDatas }, formDiv, probe)
+		case "process.DataFlow:Datas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Datas", func() []*process.DataFlow { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DataFlow]() }, func(owner *process.DataFlow) *[]*process.Data { return &owner.Datas }, formDiv, probe)
+		case "process.DataStore:Datas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Datas", func() []*process.DataStore { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DataStore]() }, func(owner *process.DataStore) *[]*process.Data { return &owner.Datas }, formDiv, probe)
+		case "process.DiagramProcess:DatasWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DatasWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Data { return &owner.DatasWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Library:RootDatas":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootDatas", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Data { return &owner.RootDatas }, formDiv, probe)
+		case "process.Library:DatasWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DatasWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Data { return &owner.DatasWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -1706,6 +2242,18 @@ func saveStageSet_DataFlow_ProcessStage(
 			StageSetFormDivSelectFieldToField(&inst.EndDataStore, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.DataStore](), formDiv)
 		case "IsDatasNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsDatasNodeExpanded, formDiv)
+		case "process.DiagramProcess:DataFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.DiagramProcess:DataFlowsWhoseDataNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseDataNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataFlow { return &owner.DataFlowsWhoseDataNodeIsExpanded }, formDiv, probe)
+		case "process.Library:RootDataFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootDataFlows", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataFlow { return &owner.RootDataFlows }, formDiv, probe)
+		case "process.Library:DataFlowsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlowsWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataFlow { return &owner.DataFlowsWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Note:DataFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlows", func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, func(owner *process.Note) *[]*process.DataFlow { return &owner.DataFlows }, formDiv, probe)
+		case "process.Process:DataFlows":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlows", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.DataFlow { return &owner.DataFlows }, formDiv, probe)
 		}
 	}
 }
@@ -1747,6 +2295,8 @@ func saveStageSet_DataFlowShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:DataFlow_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataFlow_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataFlowShape { return &owner.DataFlow_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1798,6 +2348,8 @@ func saveStageSet_DataShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:Data_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Data_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataShape { return &owner.Data_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1825,6 +2377,16 @@ func saveStageSet_DataStore_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "process.DiagramProcess:DataStoresWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataStoresWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStore { return &owner.DataStoresWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.DiagramProcess:DataStoresWhoseOutDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataStoresWhoseOutDataFlowsNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStore { return &owner.DataStoresWhoseOutDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "process.DiagramProcess:DataStoresWhoseInDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataStoresWhoseInDataFlowsNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStore { return &owner.DataStoresWhoseInDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "process.Library:RootDataStores":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootDataStores", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataStore { return &owner.RootDataStores }, formDiv, probe)
+		case "process.Library:DataStoresWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataStoresWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.DataStore { return &owner.DataStoresWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -1872,6 +2434,8 @@ func saveStageSet_DataStoreShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:DataStore_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DataStore_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStoreShape { return &owner.DataStore_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -1979,6 +2543,10 @@ func saveStageSet_DiagramProcess_ProcessStage(
 			StageSetFormDivSliceOfPointersToField(inst, "NoteDataFlowShapes", &inst.NoteDataFlowShapes, func() []*process.NoteDataFlowShape { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.NoteDataFlowShape]() }, formDiv, probe)
 		case "NoteControlFlowShapes":
 			StageSetFormDivSliceOfPointersToField(inst, "NoteControlFlowShapes", &inst.NoteControlFlowShapes, func() []*process.NoteControlFlowShape { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.NoteControlFlowShape]() }, formDiv, probe)
+		case "process.Process:DiagramProcesss":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DiagramProcesss", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.DiagramProcess { return &owner.DiagramProcesss }, formDiv, probe)
+		case "process.Process:DiagramProcessWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DiagramProcessWhoseNodeIsExpanded", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.DiagramProcess { return &owner.DiagramProcessWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -2010,6 +2578,18 @@ func saveStageSet_ExternalParticipant_ProcessStage(
 			StageSetFormDivSliceOfPointersToField(inst, "Processes", &inst.Processes, func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, formDiv, probe)
 		case "IsProcessesNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsProcessesNodeExpanded, formDiv)
+		case "process.DiagramProcess:ExternalParticipantWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParticipantWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipant { return &owner.ExternalParticipantWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.DiagramProcess:ExternalParticipantsWhoseOutDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParticipantsWhoseOutDataFlowsNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipant { return &owner.ExternalParticipantsWhoseOutDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "process.DiagramProcess:ExternalParticipantsWhoseInDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParticipantsWhoseInDataFlowsNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipant { return &owner.ExternalParticipantsWhoseInDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "process.Library:ExternalParticipantsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParticipantsWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.ExternalParticipant { return &owner.ExternalParticipantsWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Process:ExternalParticipants":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParticipants", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.ExternalParticipant { return &owner.ExternalParticipants }, formDiv, probe)
+		case "process.Process:ExternalParticipantWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParticipantWhoseNodeIsExpanded", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.ExternalParticipant { return &owner.ExternalParticipantWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -2061,6 +2641,8 @@ func saveStageSet_ExternalParticipantShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
 		case "TailHeigth":
 			FormDivBasicFieldToField(&inst.TailHeigth, formDiv)
+		case "process.DiagramProcess:ExternalParticipant_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ExternalParticipant_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ExternalParticipantShape { return &owner.ExternalParticipant_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -2136,6 +2718,10 @@ func saveStageSet_Library_ProcessStage(
 			StageSetFormDivSliceOfPointersToField(inst, "NotesWhoseNodeIsExpanded", &inst.NotesWhoseNodeIsExpanded, func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, formDiv, probe)
 		case "IsExpandedTmp":
 			FormDivBasicFieldToField(&inst.IsExpandedTmp, formDiv)
+		case "process.Library:SubLibraries":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibraries", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Library { return &owner.SubLibraries }, formDiv, probe)
+		case "process.Library:SubLibrariesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibrariesWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -2167,6 +2753,12 @@ func saveStageSet_Note_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsControlFlowsNodeExpanded, formDiv)
 		case "ControlFlows":
 			StageSetFormDivSliceOfPointersToField(inst, "ControlFlows", &inst.ControlFlows, func() []*process.ControlFlow { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ControlFlow]() }, formDiv, probe)
+		case "process.DiagramProcess:NotesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NotesWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Note { return &owner.NotesWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Library:RootNotes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootNotes", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Note { return &owner.RootNotes }, formDiv, probe)
+		case "process.Library:NotesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NotesWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Note { return &owner.NotesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -2210,6 +2802,8 @@ func saveStageSet_NoteControlFlowShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:NoteControlFlowShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NoteControlFlowShapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteControlFlowShape { return &owner.NoteControlFlowShapes }, formDiv, probe)
 		}
 	}
 }
@@ -2253,6 +2847,8 @@ func saveStageSet_NoteDataFlowShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:NoteDataFlowShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NoteDataFlowShapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteDataFlowShape { return &owner.NoteDataFlowShapes }, formDiv, probe)
 		}
 	}
 }
@@ -2300,6 +2896,8 @@ func saveStageSet_NoteShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:Note_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Note_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteShape { return &owner.Note_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -2343,6 +2941,8 @@ func saveStageSet_NoteTaskShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:NoteTaskShapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "NoteTaskShapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.NoteTaskShape { return &owner.NoteTaskShapes }, formDiv, probe)
 		}
 	}
 }
@@ -2388,6 +2988,16 @@ func saveStageSet_Participant_ProcessStage(
 			StageSetFormDivSliceOfPointersToField(inst, "TaskWhoseOutDataFlowsNodeIsExpanded", &inst.TaskWhoseOutDataFlowsNodeIsExpanded, func() []*process.Task { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Task]() }, formDiv, probe)
 		case "TaskWhoseInDataFlowsNodeIsExpanded":
 			StageSetFormDivSliceOfPointersToField(inst, "TaskWhoseInDataFlowsNodeIsExpanded", &inst.TaskWhoseInDataFlowsNodeIsExpanded, func() []*process.Task { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Task]() }, formDiv, probe)
+		case "models.ResourceAllocation:ProcessParticipants":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessParticipants", func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*process.Participant { return &owner.ProcessParticipants }, formDiv, probe)
+		case "process.DiagramProcess:ParticipantWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ParticipantWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Participant { return &owner.ParticipantWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Library:ParticipantsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ParticipantsWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Participant { return &owner.ParticipantsWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Process:Participants":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Participants", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.Participant { return &owner.Participants }, formDiv, probe)
+		case "process.Process:ParticipantWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ParticipantWhoseNodeIsExpanded", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.Participant { return &owner.ParticipantWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -2439,6 +3049,8 @@ func saveStageSet_ParticipantShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
 		case "WidthWeight":
 			FormDivBasicFieldToField(&inst.WidthWeight, formDiv)
+		case "process.DiagramProcess:Participant_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Participant_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ParticipantShape { return &owner.Participant_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -2480,6 +3092,18 @@ func saveStageSet_Process_ProcessStage(
 			StageSetFormDivSliceOfPointersToField(inst, "ExternalParticipants", &inst.ExternalParticipants, func() []*process.ExternalParticipant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ExternalParticipant]() }, formDiv, probe)
 		case "ExternalParticipantWhoseNodeIsExpanded":
 			StageSetFormDivSliceOfPointersToField(inst, "ExternalParticipantWhoseNodeIsExpanded", &inst.ExternalParticipantWhoseNodeIsExpanded, func() []*process.ExternalParticipant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ExternalParticipant]() }, formDiv, probe)
+		case "process.DiagramProcess:ProcesssWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcesssWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Process { return &owner.ProcesssWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.DiagramProcess:AllocatedProcessesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedProcessesWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Process { return &owner.AllocatedProcessesWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.ExternalParticipant:Processes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Processes", func() []*process.ExternalParticipant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ExternalParticipant]() }, func(owner *process.ExternalParticipant) *[]*process.Process { return &owner.Processes }, formDiv, probe)
+		case "process.Library:RootProcesses":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootProcesses", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Process { return &owner.RootProcesses }, formDiv, probe)
+		case "process.Library:ProcesssWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcesssWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Process { return &owner.ProcesssWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Process:SubProcesses":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubProcesses", func() []*process.Process { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Process]() }, func(owner *process.Process) *[]*process.Process { return &owner.SubProcesses }, formDiv, probe)
 		}
 	}
 }
@@ -2529,6 +3153,8 @@ func saveStageSet_ProcessShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:Process_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Process_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.ProcessShape { return &owner.Process_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -2552,6 +3178,18 @@ func saveStageSet_Resource_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "models.ResourceAllocation:ProcessResources":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessResources", func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*process.Resource { return &owner.ProcessResources }, formDiv, probe)
+		case "process.DiagramProcess:AllocatedResourcesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "AllocatedResourcesWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Resource { return &owner.AllocatedResourcesWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.ExternalParticipant:Resources":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Resources", func() []*process.ExternalParticipant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.ExternalParticipant]() }, func(owner *process.ExternalParticipant) *[]*process.Resource { return &owner.Resources }, formDiv, probe)
+		case "process.Library:RootResources":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RootResources", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Resource { return &owner.RootResources }, formDiv, probe)
+		case "process.Library:ResourcesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ResourcesWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Resource { return &owner.ResourcesWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Participant:Resources":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Resources", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Resource { return &owner.Resources }, formDiv, probe)
 		}
 	}
 }
@@ -2583,6 +3221,20 @@ func saveStageSet_Task_ProcessStage(
 			StageSetFormDivSelectFieldToField(&inst.Type, probe.stageOfInterest.ProcessStage.GetInstancesSet[*process.Process](), formDiv)
 		case "IsTaskNameNotProcessName":
 			FormDivBasicFieldToField(&inst.IsTaskNameNotProcessName, formDiv)
+		case "process.DiagramProcess:TasksWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "TasksWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.Task { return &owner.TasksWhoseNodeIsExpanded }, formDiv, probe)
+		case "process.Note:Tasks":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tasks", func() []*process.Note { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Note]() }, func(owner *process.Note) *[]*process.Task { return &owner.Tasks }, formDiv, probe)
+		case "process.Participant:Tasks":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tasks", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.Tasks }, formDiv, probe)
+		case "process.Participant:TaskWhoseOutControlFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "TaskWhoseOutControlFlowsNodeIsExpanded", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseOutControlFlowsNodeIsExpanded }, formDiv, probe)
+		case "process.Participant:TaskWhoseInControlFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "TaskWhoseInControlFlowsNodeIsExpanded", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseInControlFlowsNodeIsExpanded }, formDiv, probe)
+		case "process.Participant:TaskWhoseOutDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "TaskWhoseOutDataFlowsNodeIsExpanded", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseOutDataFlowsNodeIsExpanded }, formDiv, probe)
+		case "process.Participant:TaskWhoseInDataFlowsNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "TaskWhoseInDataFlowsNodeIsExpanded", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Task { return &owner.TaskWhoseInDataFlowsNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -2636,6 +3288,8 @@ func saveStageSet_TaskShape_ProcessStage(
 			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "process.DiagramProcess:Task_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Task_Shapes", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.TaskShape { return &owner.Task_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -2656,6 +3310,7 @@ func StageSetNewInstance_DataCorrespondence_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DataCorrespondence_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DataCorrespondence_Stage(probe)
 			probe.ux_tree()
@@ -2686,6 +3341,7 @@ func StageSetNewInstance_DataCorrespondenceShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DataCorrespondenceShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DataCorrespondenceShape_Stage(probe)
 			probe.ux_tree()
@@ -2716,6 +3372,7 @@ func StageSetNewInstance_DiagramArchi_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DiagramArchi_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DiagramArchi_Stage(probe)
 			probe.ux_tree()
@@ -2746,8 +3403,102 @@ func StageSetNewInstance_Library_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Library_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Library_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_ProcessDataShape_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New ProcessDataShape",
+	}).Stage(probe.formStage)
+	inst := new(models.ProcessDataShape)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_ProcessDataShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_ProcessDataShape_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_ProcessParticipantShape_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New ProcessParticipantShape",
+	}).Stage(probe.formStage)
+	inst := new(models.ProcessParticipantShape)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_ProcessParticipantShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_ProcessParticipantShape_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_ProcessResourceShape_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New ProcessResourceShape",
+	}).Stage(probe.formStage)
+	inst := new(models.ProcessResourceShape)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_ProcessResourceShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_ProcessResourceShape_Stage(probe)
 			probe.ux_tree()
 			if probe.docStager != nil {
 				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
@@ -2776,6 +3527,7 @@ func StageSetNewInstance_ResourceAllocation_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ResourceAllocation_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ResourceAllocation_Stage(probe)
 			probe.ux_tree()
@@ -2806,8 +3558,102 @@ func StageSetNewInstance_ResourceAllocationShape_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ResourceAllocationShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ResourceAllocationShape_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_StructureDataShape_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New StructureDataShape",
+	}).Stage(probe.formStage)
+	inst := new(models.StructureDataShape)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_StructureDataShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_StructureDataShape_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_StructurePartShape_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New StructurePartShape",
+	}).Stage(probe.formStage)
+	inst := new(models.StructurePartShape)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_StructurePartShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_StructurePartShape_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_StructureSystemShape_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New StructureSystemShape",
+	}).Stage(probe.formStage)
+	inst := new(models.StructureSystemShape)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_StructureSystemShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_StructureSystemShape_Stage(probe)
 			probe.ux_tree()
 			if probe.docStager != nil {
 				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
@@ -2836,6 +3682,7 @@ func StageSetNewInstance_AllocatedResourceShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_AllocatedResourceShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_AllocatedResourceShape_StructureStage(probe)
 			probe.ux_tree()
@@ -2866,6 +3713,7 @@ func StageSetNewInstance_AllocatedSystemShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_AllocatedSystemShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_AllocatedSystemShape_StructureStage(probe)
 			probe.ux_tree()
@@ -2896,6 +3744,7 @@ func StageSetNewInstance_ControlFlow_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_ControlFlow_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_ControlFlow_StructureStage(probe)
 			probe.ux_tree()
@@ -2926,6 +3775,7 @@ func StageSetNewInstance_ControlFlowShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_ControlFlowShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_ControlFlowShape_StructureStage(probe)
 			probe.ux_tree()
@@ -2956,6 +3806,7 @@ func StageSetNewInstance_ControlPointShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_ControlPointShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_ControlPointShape_StructureStage(probe)
 			probe.ux_tree()
@@ -2986,6 +3837,7 @@ func StageSetNewInstance_Data_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_Data_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_Data_StructureStage(probe)
 			probe.ux_tree()
@@ -3016,6 +3868,7 @@ func StageSetNewInstance_DataFlow_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_DataFlow_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_DataFlow_StructureStage(probe)
 			probe.ux_tree()
@@ -3046,6 +3899,7 @@ func StageSetNewInstance_DataFlowShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_DataFlowShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_DataFlowShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3076,6 +3930,7 @@ func StageSetNewInstance_DataShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_DataShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_DataShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3106,6 +3961,7 @@ func StageSetNewInstance_DiagramLayerState_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_DiagramLayerState_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_DiagramLayerState_StructureStage(probe)
 			probe.ux_tree()
@@ -3136,6 +3992,7 @@ func StageSetNewInstance_DiagramStructure_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_DiagramStructure_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_DiagramStructure_StructureStage(probe)
 			probe.ux_tree()
@@ -3166,6 +4023,7 @@ func StageSetNewInstance_ExternalPartShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_ExternalPartShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_ExternalPartShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3196,6 +4054,7 @@ func StageSetNewInstance_LayerDefinition_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_LayerDefinition_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_LayerDefinition_StructureStage(probe)
 			probe.ux_tree()
@@ -3226,6 +4085,7 @@ func StageSetNewInstance_Library_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_Library_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_Library_StructureStage(probe)
 			probe.ux_tree()
@@ -3256,6 +4116,7 @@ func StageSetNewInstance_Note_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_Note_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_Note_StructureStage(probe)
 			probe.ux_tree()
@@ -3286,6 +4147,7 @@ func StageSetNewInstance_NoteDataFlowShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_NoteDataFlowShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_NoteDataFlowShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3316,6 +4178,7 @@ func StageSetNewInstance_NotePartShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_NotePartShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_NotePartShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3346,6 +4209,7 @@ func StageSetNewInstance_NotePortShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_NotePortShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_NotePortShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3376,6 +4240,7 @@ func StageSetNewInstance_NoteShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_NoteShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_NoteShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3406,6 +4271,7 @@ func StageSetNewInstance_Part_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_Part_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_Part_StructureStage(probe)
 			probe.ux_tree()
@@ -3436,6 +4302,7 @@ func StageSetNewInstance_PartAnchoredPath_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_PartAnchoredPath_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_PartAnchoredPath_StructureStage(probe)
 			probe.ux_tree()
@@ -3466,6 +4333,7 @@ func StageSetNewInstance_PartShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_PartShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_PartShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3496,6 +4364,7 @@ func StageSetNewInstance_Port_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_Port_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_Port_StructureStage(probe)
 			probe.ux_tree()
@@ -3526,6 +4395,7 @@ func StageSetNewInstance_PortShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_PortShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_PortShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3556,6 +4426,7 @@ func StageSetNewInstance_Protocol_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_Protocol_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_Protocol_StructureStage(probe)
 			probe.ux_tree()
@@ -3586,6 +4457,7 @@ func StageSetNewInstance_ProtocolLayer_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_ProtocolLayer_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_ProtocolLayer_StructureStage(probe)
 			probe.ux_tree()
@@ -3616,6 +4488,7 @@ func StageSetNewInstance_ProtocolLayerShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_ProtocolLayerShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_ProtocolLayerShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3646,6 +4519,7 @@ func StageSetNewInstance_ProtocolShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_ProtocolShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_ProtocolShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3676,6 +4550,7 @@ func StageSetNewInstance_Resource_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_Resource_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_Resource_StructureStage(probe)
 			probe.ux_tree()
@@ -3706,6 +4581,7 @@ func StageSetNewInstance_SemanticTag_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_SemanticTag_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_SemanticTag_StructureStage(probe)
 			probe.ux_tree()
@@ -3736,6 +4612,7 @@ func StageSetNewInstance_System_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_System_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_System_StructureStage(probe)
 			probe.ux_tree()
@@ -3766,6 +4643,7 @@ func StageSetNewInstance_SystemShape_StructureStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.StructureStage)
 			saveStageSet_SystemShape_StructureStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StructureStage.Commit()
 			updateStageSetTable_SystemShape_StructureStage(probe)
 			probe.ux_tree()
@@ -3796,6 +4674,7 @@ func StageSetNewInstance_AllocatedProcessShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_AllocatedProcessShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_AllocatedProcessShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -3826,6 +4705,7 @@ func StageSetNewInstance_AllocatedResourceShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_AllocatedResourceShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_AllocatedResourceShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -3856,6 +4736,7 @@ func StageSetNewInstance_ControlFlow_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_ControlFlow_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_ControlFlow_ProcessStage(probe)
 			probe.ux_tree()
@@ -3886,6 +4767,7 @@ func StageSetNewInstance_ControlFlowShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_ControlFlowShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_ControlFlowShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -3916,6 +4798,7 @@ func StageSetNewInstance_Data_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_Data_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_Data_ProcessStage(probe)
 			probe.ux_tree()
@@ -3946,6 +4829,7 @@ func StageSetNewInstance_DataFlow_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_DataFlow_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_DataFlow_ProcessStage(probe)
 			probe.ux_tree()
@@ -3976,6 +4860,7 @@ func StageSetNewInstance_DataFlowShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_DataFlowShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_DataFlowShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4006,6 +4891,7 @@ func StageSetNewInstance_DataShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_DataShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_DataShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4036,6 +4922,7 @@ func StageSetNewInstance_DataStore_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_DataStore_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_DataStore_ProcessStage(probe)
 			probe.ux_tree()
@@ -4066,6 +4953,7 @@ func StageSetNewInstance_DataStoreShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_DataStoreShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_DataStoreShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4096,6 +4984,7 @@ func StageSetNewInstance_DiagramProcess_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_DiagramProcess_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_DiagramProcess_ProcessStage(probe)
 			probe.ux_tree()
@@ -4126,6 +5015,7 @@ func StageSetNewInstance_ExternalParticipant_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_ExternalParticipant_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_ExternalParticipant_ProcessStage(probe)
 			probe.ux_tree()
@@ -4156,6 +5046,7 @@ func StageSetNewInstance_ExternalParticipantShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_ExternalParticipantShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_ExternalParticipantShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4186,6 +5077,7 @@ func StageSetNewInstance_Library_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_Library_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_Library_ProcessStage(probe)
 			probe.ux_tree()
@@ -4216,6 +5108,7 @@ func StageSetNewInstance_Note_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_Note_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_Note_ProcessStage(probe)
 			probe.ux_tree()
@@ -4246,6 +5139,7 @@ func StageSetNewInstance_NoteControlFlowShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_NoteControlFlowShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_NoteControlFlowShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4276,6 +5170,7 @@ func StageSetNewInstance_NoteDataFlowShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_NoteDataFlowShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_NoteDataFlowShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4306,6 +5201,7 @@ func StageSetNewInstance_NoteShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_NoteShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_NoteShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4336,6 +5232,7 @@ func StageSetNewInstance_NoteTaskShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_NoteTaskShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_NoteTaskShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4366,6 +5263,7 @@ func StageSetNewInstance_Participant_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_Participant_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_Participant_ProcessStage(probe)
 			probe.ux_tree()
@@ -4396,6 +5294,7 @@ func StageSetNewInstance_ParticipantShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_ParticipantShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_ParticipantShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4426,6 +5325,7 @@ func StageSetNewInstance_Process_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_Process_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_Process_ProcessStage(probe)
 			probe.ux_tree()
@@ -4456,6 +5356,7 @@ func StageSetNewInstance_ProcessShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_ProcessShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_ProcessShape_ProcessStage(probe)
 			probe.ux_tree()
@@ -4486,6 +5387,7 @@ func StageSetNewInstance_Resource_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_Resource_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_Resource_ProcessStage(probe)
 			probe.ux_tree()
@@ -4516,6 +5418,7 @@ func StageSetNewInstance_Task_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_Task_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_Task_ProcessStage(probe)
 			probe.ux_tree()
@@ -4546,6 +5449,7 @@ func StageSetNewInstance_TaskShape_ProcessStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ProcessStage)
 			saveStageSet_TaskShape_ProcessStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ProcessStage.Commit()
 			updateStageSetTable_TaskShape_ProcessStage(probe)
 			probe.ux_tree()

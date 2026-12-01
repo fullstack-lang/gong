@@ -359,6 +359,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
 			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
 			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinutePlateScale = %f", clockabstractIdent, clockabstract.MinutePlateScale))
 			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
 			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
@@ -711,7 +712,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ClockAbstract", clockabstract.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &clock.ClockAbstract{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &clock.ClockAbstract{Name: %s}", expIdent, __gong__toRawStringLiteral(clockabstract.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clockabstractIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&clock.ClockAbstract{Name: %s}).Stage(stage)", clockabstractIdent, __gong__toRawStringLiteral(clockabstract.Name)))
@@ -724,6 +725,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Minute = %f", clockabstractIdent, clockabstract.Minute))
 			values.WriteString(fmt.Sprintf("\n\t%s.ZeroHourAngle = %f", clockabstractIdent, clockabstract.ZeroHourAngle))
 			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", clockabstractIdent, clockabstract.Scale))
+			values.WriteString(fmt.Sprintf("\n\t%s.MinutePlateScale = %f", clockabstractIdent, clockabstract.MinutePlateScale))
 			values.WriteString(fmt.Sprintf("\n\t%s.ExtentExtraSpace = %f", clockabstractIdent, clockabstract.ExtentExtraSpace))
 			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadialPos = %f", clockabstractIdent, clockabstract.HourHoleRadialPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.HourHoleRadius = %f", clockabstractIdent, clockabstract.HourHoleRadius))
@@ -861,6 +863,8 @@ func (clockabstract *ClockAbstract) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallFloat(ident, "ZeroHourAngle", clockabstract.ZeroHourAngle)
 	case "Scale":
 		res = __gong__marshallFloat(ident, "Scale", clockabstract.Scale)
+	case "MinutePlateScale":
+		res = __gong__marshallFloat(ident, "MinutePlateScale", clockabstract.MinutePlateScale)
 	case "ExtentExtraSpace":
 		res = __gong__marshallFloat(ident, "ExtentExtraSpace", clockabstract.ExtentExtraSpace)
 	case "HourHoleRadialPos":
@@ -910,6 +914,7 @@ func (clockabstract *ClockAbstract) GongMarshallAllFields(stage *Stage) (initRes
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "Minute"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "ZeroHourAngle"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "Scale"))
+		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "MinutePlateScale"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "ExtentExtraSpace"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HourHoleRadialPos"))
 		initializerStatements.WriteString(clockabstract.GongMarshallField(stage, "HourHoleRadius"))

@@ -165,6 +165,18 @@ type Stage struct {
 
 	DiagramArchi_DataCorrespondence_Shapes_reverseMap map[*DataCorrespondenceShape]*DiagramArchi
 
+	DiagramArchi_ProcessParticipant_Shapes_reverseMap map[*ProcessParticipantShape]*DiagramArchi
+
+	DiagramArchi_ProcessResource_Shapes_reverseMap map[*ProcessResourceShape]*DiagramArchi
+
+	DiagramArchi_ProcessData_Shapes_reverseMap map[*ProcessDataShape]*DiagramArchi
+
+	DiagramArchi_StructureSystem_Shapes_reverseMap map[*StructureSystemShape]*DiagramArchi
+
+	DiagramArchi_StructurePart_Shapes_reverseMap map[*StructurePartShape]*DiagramArchi
+
+	DiagramArchi_StructureData_Shapes_reverseMap map[*StructureDataShape]*DiagramArchi
+
 	OnAfterDiagramArchiCreateCallback GongOnAfterCreateInterface[DiagramArchi]
 	OnAfterDiagramArchiUpdateCallback GongOnAfterUpdateInterface[DiagramArchi]
 	OnAfterDiagramArchiDeleteCallback GongOnAfterDeleteInterface[DiagramArchi]
@@ -199,6 +211,48 @@ type Stage struct {
 	OnAfterLibraryUpdateCallback GongOnAfterUpdateInterface[Library]
 	OnAfterLibraryDeleteCallback GongOnAfterDeleteInterface[Library]
 
+	ProcessDataShapes                map[*ProcessDataShape]struct{}
+	ProcessDataShapes_instance       map[*ProcessDataShape]*ProcessDataShape
+	ProcessDataShapes_mapString      map[string]*ProcessDataShape
+	ProcessDataShapeOrder            uint
+	ProcessDataShape_stagedOrder     map[*ProcessDataShape]uint
+	ProcessDataShape_orderStaged     map[uint]*ProcessDataShape
+	ProcessDataShapes_reference      map[*ProcessDataShape]*ProcessDataShape
+	ProcessDataShapes_referenceOrder map[*ProcessDataShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterProcessDataShapeCreateCallback GongOnAfterCreateInterface[ProcessDataShape]
+	OnAfterProcessDataShapeUpdateCallback GongOnAfterUpdateInterface[ProcessDataShape]
+	OnAfterProcessDataShapeDeleteCallback GongOnAfterDeleteInterface[ProcessDataShape]
+
+	ProcessParticipantShapes                map[*ProcessParticipantShape]struct{}
+	ProcessParticipantShapes_instance       map[*ProcessParticipantShape]*ProcessParticipantShape
+	ProcessParticipantShapes_mapString      map[string]*ProcessParticipantShape
+	ProcessParticipantShapeOrder            uint
+	ProcessParticipantShape_stagedOrder     map[*ProcessParticipantShape]uint
+	ProcessParticipantShape_orderStaged     map[uint]*ProcessParticipantShape
+	ProcessParticipantShapes_reference      map[*ProcessParticipantShape]*ProcessParticipantShape
+	ProcessParticipantShapes_referenceOrder map[*ProcessParticipantShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterProcessParticipantShapeCreateCallback GongOnAfterCreateInterface[ProcessParticipantShape]
+	OnAfterProcessParticipantShapeUpdateCallback GongOnAfterUpdateInterface[ProcessParticipantShape]
+	OnAfterProcessParticipantShapeDeleteCallback GongOnAfterDeleteInterface[ProcessParticipantShape]
+
+	ProcessResourceShapes                map[*ProcessResourceShape]struct{}
+	ProcessResourceShapes_instance       map[*ProcessResourceShape]*ProcessResourceShape
+	ProcessResourceShapes_mapString      map[string]*ProcessResourceShape
+	ProcessResourceShapeOrder            uint
+	ProcessResourceShape_stagedOrder     map[*ProcessResourceShape]uint
+	ProcessResourceShape_orderStaged     map[uint]*ProcessResourceShape
+	ProcessResourceShapes_reference      map[*ProcessResourceShape]*ProcessResourceShape
+	ProcessResourceShapes_referenceOrder map[*ProcessResourceShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterProcessResourceShapeCreateCallback GongOnAfterCreateInterface[ProcessResourceShape]
+	OnAfterProcessResourceShapeUpdateCallback GongOnAfterUpdateInterface[ProcessResourceShape]
+	OnAfterProcessResourceShapeDeleteCallback GongOnAfterDeleteInterface[ProcessResourceShape]
+
 	ResourceAllocations                map[*ResourceAllocation]struct{}
 	ResourceAllocations_instance       map[*ResourceAllocation]*ResourceAllocation
 	ResourceAllocations_mapString      map[string]*ResourceAllocation
@@ -226,6 +280,48 @@ type Stage struct {
 	OnAfterResourceAllocationShapeCreateCallback GongOnAfterCreateInterface[ResourceAllocationShape]
 	OnAfterResourceAllocationShapeUpdateCallback GongOnAfterUpdateInterface[ResourceAllocationShape]
 	OnAfterResourceAllocationShapeDeleteCallback GongOnAfterDeleteInterface[ResourceAllocationShape]
+
+	StructureDataShapes                map[*StructureDataShape]struct{}
+	StructureDataShapes_instance       map[*StructureDataShape]*StructureDataShape
+	StructureDataShapes_mapString      map[string]*StructureDataShape
+	StructureDataShapeOrder            uint
+	StructureDataShape_stagedOrder     map[*StructureDataShape]uint
+	StructureDataShape_orderStaged     map[uint]*StructureDataShape
+	StructureDataShapes_reference      map[*StructureDataShape]*StructureDataShape
+	StructureDataShapes_referenceOrder map[*StructureDataShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterStructureDataShapeCreateCallback GongOnAfterCreateInterface[StructureDataShape]
+	OnAfterStructureDataShapeUpdateCallback GongOnAfterUpdateInterface[StructureDataShape]
+	OnAfterStructureDataShapeDeleteCallback GongOnAfterDeleteInterface[StructureDataShape]
+
+	StructurePartShapes                map[*StructurePartShape]struct{}
+	StructurePartShapes_instance       map[*StructurePartShape]*StructurePartShape
+	StructurePartShapes_mapString      map[string]*StructurePartShape
+	StructurePartShapeOrder            uint
+	StructurePartShape_stagedOrder     map[*StructurePartShape]uint
+	StructurePartShape_orderStaged     map[uint]*StructurePartShape
+	StructurePartShapes_reference      map[*StructurePartShape]*StructurePartShape
+	StructurePartShapes_referenceOrder map[*StructurePartShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterStructurePartShapeCreateCallback GongOnAfterCreateInterface[StructurePartShape]
+	OnAfterStructurePartShapeUpdateCallback GongOnAfterUpdateInterface[StructurePartShape]
+	OnAfterStructurePartShapeDeleteCallback GongOnAfterDeleteInterface[StructurePartShape]
+
+	StructureSystemShapes                map[*StructureSystemShape]struct{}
+	StructureSystemShapes_instance       map[*StructureSystemShape]*StructureSystemShape
+	StructureSystemShapes_mapString      map[string]*StructureSystemShape
+	StructureSystemShapeOrder            uint
+	StructureSystemShape_stagedOrder     map[*StructureSystemShape]uint
+	StructureSystemShape_orderStaged     map[uint]*StructureSystemShape
+	StructureSystemShapes_reference      map[*StructureSystemShape]*StructureSystemShape
+	StructureSystemShapes_referenceOrder map[*StructureSystemShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterStructureSystemShapeCreateCallback GongOnAfterCreateInterface[StructureSystemShape]
+	OnAfterStructureSystemShapeUpdateCallback GongOnAfterUpdateInterface[StructureSystemShape]
+	OnAfterStructureSystemShapeDeleteCallback GongOnAfterDeleteInterface[StructureSystemShape]
 
 	BackRepo GongBackRepoInterface
 
@@ -320,9 +416,21 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.Librarys_reference, &stage.Librarys_instance, &stage.Librarys_referenceOrder)
 
+	__gong__clearReferences(&stage.ProcessDataShapes_reference, &stage.ProcessDataShapes_instance, &stage.ProcessDataShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcessParticipantShapes_reference, &stage.ProcessParticipantShapes_instance, &stage.ProcessParticipantShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcessResourceShapes_reference, &stage.ProcessResourceShapes_instance, &stage.ProcessResourceShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.ResourceAllocations_reference, &stage.ResourceAllocations_instance, &stage.ResourceAllocations_referenceOrder)
 
 	__gong__clearReferences(&stage.ResourceAllocationShapes_reference, &stage.ResourceAllocationShapes_instance, &stage.ResourceAllocationShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StructureDataShapes_reference, &stage.StructureDataShapes_instance, &stage.StructureDataShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StructurePartShapes_reference, &stage.StructurePartShapes_instance, &stage.StructurePartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StructureSystemShapes_reference, &stage.StructureSystemShapes_instance, &stage.StructureSystemShapes_referenceOrder)
 
 	stage.ComputeInstancesNb()
 	if stage.OnInitCommitCallback != nil {
@@ -375,9 +483,21 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.Librarys_reference, &stage.Librarys_instance, &stage.Librarys_referenceOrder)
 
+	__gong__clearReferences(&stage.ProcessDataShapes_reference, &stage.ProcessDataShapes_instance, &stage.ProcessDataShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcessParticipantShapes_reference, &stage.ProcessParticipantShapes_instance, &stage.ProcessParticipantShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.ProcessResourceShapes_reference, &stage.ProcessResourceShapes_instance, &stage.ProcessResourceShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.ResourceAllocations_reference, &stage.ResourceAllocations_instance, &stage.ResourceAllocations_referenceOrder)
 
 	__gong__clearReferences(&stage.ResourceAllocationShapes_reference, &stage.ResourceAllocationShapes_instance, &stage.ResourceAllocationShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StructureDataShapes_reference, &stage.StructureDataShapes_instance, &stage.StructureDataShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StructurePartShapes_reference, &stage.StructurePartShapes_instance, &stage.StructurePartShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.StructureSystemShapes_reference, &stage.StructureSystemShapes_instance, &stage.StructureSystemShapes_referenceOrder)
 
 	stage.ComputeInstancesNb()
 	stage.ComputeReferenceAndOrders()
@@ -410,9 +530,21 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 
 	__gong__compactStructOrders(stage, stage.Librarys, stage.Library_stagedOrder, stage.Library_orderStaged, &stage.LibraryOrder, "archi", "Library", keepExportIdents)
 
+	__gong__compactStructOrders(stage, stage.ProcessDataShapes, stage.ProcessDataShape_stagedOrder, stage.ProcessDataShape_orderStaged, &stage.ProcessDataShapeOrder, "archi", "ProcessDataShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcessParticipantShapes, stage.ProcessParticipantShape_stagedOrder, stage.ProcessParticipantShape_orderStaged, &stage.ProcessParticipantShapeOrder, "archi", "ProcessParticipantShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ProcessResourceShapes, stage.ProcessResourceShape_stagedOrder, stage.ProcessResourceShape_orderStaged, &stage.ProcessResourceShapeOrder, "archi", "ProcessResourceShape", keepExportIdents)
+
 	__gong__compactStructOrders(stage, stage.ResourceAllocations, stage.ResourceAllocation_stagedOrder, stage.ResourceAllocation_orderStaged, &stage.ResourceAllocationOrder, "archi", "ResourceAllocation", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.ResourceAllocationShapes, stage.ResourceAllocationShape_stagedOrder, stage.ResourceAllocationShape_orderStaged, &stage.ResourceAllocationShapeOrder, "archi", "ResourceAllocationShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StructureDataShapes, stage.StructureDataShape_stagedOrder, stage.StructureDataShape_orderStaged, &stage.StructureDataShapeOrder, "archi", "StructureDataShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StructurePartShapes, stage.StructurePartShape_stagedOrder, stage.StructurePartShape_orderStaged, &stage.StructurePartShapeOrder, "archi", "StructurePartShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StructureSystemShapes, stage.StructureSystemShape_stagedOrder, stage.StructureSystemShape_orderStaged, &stage.StructureSystemShapeOrder, "archi", "StructureSystemShape", keepExportIdents)
 
 	stage.ResetMapStrings()
 	stage.ComputeReverseMaps()
@@ -540,9 +672,21 @@ func (stage *Stage) recomputeOrders() {
 
 	stage.LibraryOrder = __gong__recomputeOrder(stage, stage.Library_stagedOrder)
 
+	stage.ProcessDataShapeOrder = __gong__recomputeOrder(stage, stage.ProcessDataShape_stagedOrder)
+
+	stage.ProcessParticipantShapeOrder = __gong__recomputeOrder(stage, stage.ProcessParticipantShape_stagedOrder)
+
+	stage.ProcessResourceShapeOrder = __gong__recomputeOrder(stage, stage.ProcessResourceShape_stagedOrder)
+
 	stage.ResourceAllocationOrder = __gong__recomputeOrder(stage, stage.ResourceAllocation_stagedOrder)
 
 	stage.ResourceAllocationShapeOrder = __gong__recomputeOrder(stage, stage.ResourceAllocationShape_stagedOrder)
+
+	stage.StructureDataShapeOrder = __gong__recomputeOrder(stage, stage.StructureDataShape_stagedOrder)
+
+	stage.StructurePartShapeOrder = __gong__recomputeOrder(stage, stage.StructurePartShape_stagedOrder)
+
+	stage.StructureSystemShapeOrder = __gong__recomputeOrder(stage, stage.StructureSystemShape_stagedOrder)
 
 	// end of insertion point for max order recomputation
 }
@@ -640,6 +784,66 @@ func (*Library) GongNewInstance() any {
 	return new(Library)
 }
 
+func (*ProcessDataShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.ProcessDataShapes, stage.ProcessDataShape_stagedOrder)
+}
+
+func (*ProcessDataShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.ProcessDataShape_orderStaged[order]
+}
+
+func (*ProcessDataShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.ProcessDataShapes_mapString
+}
+
+func (*ProcessDataShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.ProcessDataShapes
+}
+
+func (*ProcessDataShape) GongNewInstance() any {
+	return new(ProcessDataShape)
+}
+
+func (*ProcessParticipantShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.ProcessParticipantShapes, stage.ProcessParticipantShape_stagedOrder)
+}
+
+func (*ProcessParticipantShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.ProcessParticipantShape_orderStaged[order]
+}
+
+func (*ProcessParticipantShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.ProcessParticipantShapes_mapString
+}
+
+func (*ProcessParticipantShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.ProcessParticipantShapes
+}
+
+func (*ProcessParticipantShape) GongNewInstance() any {
+	return new(ProcessParticipantShape)
+}
+
+func (*ProcessResourceShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.ProcessResourceShapes, stage.ProcessResourceShape_stagedOrder)
+}
+
+func (*ProcessResourceShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.ProcessResourceShape_orderStaged[order]
+}
+
+func (*ProcessResourceShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.ProcessResourceShapes_mapString
+}
+
+func (*ProcessResourceShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.ProcessResourceShapes
+}
+
+func (*ProcessResourceShape) GongNewInstance() any {
+	return new(ProcessResourceShape)
+}
+
 func (*ResourceAllocation) GongGetInstancesByOrder(stage *Stage) any {
 	return __gong__getStructInstancesByOrder(stage.ResourceAllocations, stage.ResourceAllocation_stagedOrder)
 }
@@ -678,6 +882,66 @@ func (*ResourceAllocationShape) GongGetInstancesSet(stage *Stage) any {
 
 func (*ResourceAllocationShape) GongNewInstance() any {
 	return new(ResourceAllocationShape)
+}
+
+func (*StructureDataShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.StructureDataShapes, stage.StructureDataShape_stagedOrder)
+}
+
+func (*StructureDataShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.StructureDataShape_orderStaged[order]
+}
+
+func (*StructureDataShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.StructureDataShapes_mapString
+}
+
+func (*StructureDataShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.StructureDataShapes
+}
+
+func (*StructureDataShape) GongNewInstance() any {
+	return new(StructureDataShape)
+}
+
+func (*StructurePartShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.StructurePartShapes, stage.StructurePartShape_stagedOrder)
+}
+
+func (*StructurePartShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.StructurePartShape_orderStaged[order]
+}
+
+func (*StructurePartShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.StructurePartShapes_mapString
+}
+
+func (*StructurePartShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.StructurePartShapes
+}
+
+func (*StructurePartShape) GongNewInstance() any {
+	return new(StructurePartShape)
+}
+
+func (*StructureSystemShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.StructureSystemShapes, stage.StructureSystemShape_stagedOrder)
+}
+
+func (*StructureSystemShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.StructureSystemShape_orderStaged[order]
+}
+
+func (*StructureSystemShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.StructureSystemShapes_mapString
+}
+
+func (*StructureSystemShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.StructureSystemShapes
+}
+
+func (*StructureSystemShape) GongNewInstance() any {
+	return new(StructureSystemShape)
 }
 
 
@@ -974,11 +1238,29 @@ func NewStage(name string) (stage *Stage) {
 		Librarys:           make(map[*Library]struct{}),
 		Librarys_mapString: make(map[string]*Library),
 
+		ProcessDataShapes:           make(map[*ProcessDataShape]struct{}),
+		ProcessDataShapes_mapString: make(map[string]*ProcessDataShape),
+
+		ProcessParticipantShapes:           make(map[*ProcessParticipantShape]struct{}),
+		ProcessParticipantShapes_mapString: make(map[string]*ProcessParticipantShape),
+
+		ProcessResourceShapes:           make(map[*ProcessResourceShape]struct{}),
+		ProcessResourceShapes_mapString: make(map[string]*ProcessResourceShape),
+
 		ResourceAllocations:           make(map[*ResourceAllocation]struct{}),
 		ResourceAllocations_mapString: make(map[string]*ResourceAllocation),
 
 		ResourceAllocationShapes:           make(map[*ResourceAllocationShape]struct{}),
 		ResourceAllocationShapes_mapString: make(map[string]*ResourceAllocationShape),
+
+		StructureDataShapes:           make(map[*StructureDataShape]struct{}),
+		StructureDataShapes_mapString: make(map[string]*StructureDataShape),
+
+		StructurePartShapes:           make(map[*StructurePartShape]struct{}),
+		StructurePartShapes_mapString: make(map[string]*StructurePartShape),
+
+		StructureSystemShapes:           make(map[*StructureSystemShape]struct{}),
+		StructureSystemShapes_mapString: make(map[string]*StructureSystemShape),
 
 		// end of insertion point
 		Map_GongStructName_InstancesNb: make(map[string]int),
@@ -1004,6 +1286,18 @@ func NewStage(name string) (stage *Stage) {
 		Library_orderStaged: make(map[uint]*Library),
 		Librarys_reference:  make(map[*Library]*Library),
 
+		ProcessDataShape_stagedOrder: make(map[*ProcessDataShape]uint),
+		ProcessDataShape_orderStaged: make(map[uint]*ProcessDataShape),
+		ProcessDataShapes_reference:  make(map[*ProcessDataShape]*ProcessDataShape),
+
+		ProcessParticipantShape_stagedOrder: make(map[*ProcessParticipantShape]uint),
+		ProcessParticipantShape_orderStaged: make(map[uint]*ProcessParticipantShape),
+		ProcessParticipantShapes_reference:  make(map[*ProcessParticipantShape]*ProcessParticipantShape),
+
+		ProcessResourceShape_stagedOrder: make(map[*ProcessResourceShape]uint),
+		ProcessResourceShape_orderStaged: make(map[uint]*ProcessResourceShape),
+		ProcessResourceShapes_reference:  make(map[*ProcessResourceShape]*ProcessResourceShape),
+
 		ResourceAllocation_stagedOrder: make(map[*ResourceAllocation]uint),
 		ResourceAllocation_orderStaged: make(map[uint]*ResourceAllocation),
 		ResourceAllocations_reference:  make(map[*ResourceAllocation]*ResourceAllocation),
@@ -1011,6 +1305,18 @@ func NewStage(name string) (stage *Stage) {
 		ResourceAllocationShape_stagedOrder: make(map[*ResourceAllocationShape]uint),
 		ResourceAllocationShape_orderStaged: make(map[uint]*ResourceAllocationShape),
 		ResourceAllocationShapes_reference:  make(map[*ResourceAllocationShape]*ResourceAllocationShape),
+
+		StructureDataShape_stagedOrder: make(map[*StructureDataShape]uint),
+		StructureDataShape_orderStaged: make(map[uint]*StructureDataShape),
+		StructureDataShapes_reference:  make(map[*StructureDataShape]*StructureDataShape),
+
+		StructurePartShape_stagedOrder: make(map[*StructurePartShape]uint),
+		StructurePartShape_orderStaged: make(map[uint]*StructurePartShape),
+		StructurePartShapes_reference:  make(map[*StructurePartShape]*StructurePartShape),
+
+		StructureSystemShape_stagedOrder: make(map[*StructureSystemShape]uint),
+		StructureSystemShape_orderStaged: make(map[uint]*StructureSystemShape),
+		StructureSystemShapes_reference:  make(map[*StructureSystemShape]*StructureSystemShape),
 
 		// end of insertion point
 		GongUnmarshallers: map[string]GongModelUnmarshaller{ // insertion point for unmarshallers
@@ -1022,9 +1328,21 @@ func NewStage(name string) (stage *Stage) {
 
 			"Library": &LibraryUnmarshaller{},
 
+			"ProcessDataShape": &ProcessDataShapeUnmarshaller{},
+
+			"ProcessParticipantShape": &ProcessParticipantShapeUnmarshaller{},
+
+			"ProcessResourceShape": &ProcessResourceShapeUnmarshaller{},
+
 			"ResourceAllocation": &ResourceAllocationUnmarshaller{},
 
 			"ResourceAllocationShape": &ResourceAllocationShapeUnmarshaller{},
+
+			"StructureDataShape": &StructureDataShapeUnmarshaller{},
+
+			"StructurePartShape": &StructurePartShapeUnmarshaller{},
+
+			"StructureSystemShape": &StructureSystemShapeUnmarshaller{},
 
 			// end of insertion point
 		},
@@ -1169,8 +1487,14 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["DataCorrespondenceShape"] = len(stage.DataCorrespondenceShapes)
 	stage.Map_GongStructName_InstancesNb["DiagramArchi"] = len(stage.DiagramArchis)
 	stage.Map_GongStructName_InstancesNb["Library"] = len(stage.Librarys)
+	stage.Map_GongStructName_InstancesNb["ProcessDataShape"] = len(stage.ProcessDataShapes)
+	stage.Map_GongStructName_InstancesNb["ProcessParticipantShape"] = len(stage.ProcessParticipantShapes)
+	stage.Map_GongStructName_InstancesNb["ProcessResourceShape"] = len(stage.ProcessResourceShapes)
 	stage.Map_GongStructName_InstancesNb["ResourceAllocation"] = len(stage.ResourceAllocations)
 	stage.Map_GongStructName_InstancesNb["ResourceAllocationShape"] = len(stage.ResourceAllocationShapes)
+	stage.Map_GongStructName_InstancesNb["StructureDataShape"] = len(stage.StructureDataShapes)
+	stage.Map_GongStructName_InstancesNb["StructurePartShape"] = len(stage.StructurePartShapes)
+	stage.Map_GongStructName_InstancesNb["StructureSystemShape"] = len(stage.StructureSystemShapes)
 }
 
 func (stage *Stage) Checkout() {
@@ -1405,6 +1729,135 @@ func (library *Library) SetName(name string) {
 	library.Name = name
 }
 
+// Stage puts processdatashape to the model stage
+func (processdatashape *ProcessDataShape) Stage(stage *Stage) *ProcessDataShape {
+	__gong__stage(stage.ProcessDataShapes, stage.ProcessDataShape_stagedOrder, stage.ProcessDataShape_orderStaged, &stage.ProcessDataShapeOrder, stage.ProcessDataShapes_mapString, processdatashape, processdatashape.Name)
+	return processdatashape
+}
+
+// StagePreserveOrder puts processdatashape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.ProcessDataShapeOrder
+// - update stage.ProcessDataShapeOrder accordingly
+func (processdatashape *ProcessDataShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.ProcessDataShapes, stage.ProcessDataShape_stagedOrder, stage.ProcessDataShape_orderStaged, &stage.ProcessDataShapeOrder, stage.ProcessDataShapes_mapString, processdatashape, order, processdatashape.Name)
+}
+
+// Unstage removes processdatashape off the model stage
+func (processdatashape *ProcessDataShape) Unstage(stage *Stage) *ProcessDataShape {
+	__gong__unstage(stage.ProcessDataShapes, stage.ProcessDataShapes_mapString, processdatashape, processdatashape.Name)
+	return processdatashape
+}
+
+// UnstageVoid removes processdatashape off the model stage
+func (processdatashape *ProcessDataShape) UnstageVoid(stage *Stage) {
+	processdatashape.Unstage(stage)
+}
+
+func (processdatashape *ProcessDataShape) StageVoid(stage *Stage) {
+	processdatashape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (processdatashape *ProcessDataShape) GetName() (res string) {
+	if processdatashape == nil {
+		return ""
+	}
+	return processdatashape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (processdatashape *ProcessDataShape) SetName(name string) {
+	processdatashape.Name = name
+}
+
+// Stage puts processparticipantshape to the model stage
+func (processparticipantshape *ProcessParticipantShape) Stage(stage *Stage) *ProcessParticipantShape {
+	__gong__stage(stage.ProcessParticipantShapes, stage.ProcessParticipantShape_stagedOrder, stage.ProcessParticipantShape_orderStaged, &stage.ProcessParticipantShapeOrder, stage.ProcessParticipantShapes_mapString, processparticipantshape, processparticipantshape.Name)
+	return processparticipantshape
+}
+
+// StagePreserveOrder puts processparticipantshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.ProcessParticipantShapeOrder
+// - update stage.ProcessParticipantShapeOrder accordingly
+func (processparticipantshape *ProcessParticipantShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.ProcessParticipantShapes, stage.ProcessParticipantShape_stagedOrder, stage.ProcessParticipantShape_orderStaged, &stage.ProcessParticipantShapeOrder, stage.ProcessParticipantShapes_mapString, processparticipantshape, order, processparticipantshape.Name)
+}
+
+// Unstage removes processparticipantshape off the model stage
+func (processparticipantshape *ProcessParticipantShape) Unstage(stage *Stage) *ProcessParticipantShape {
+	__gong__unstage(stage.ProcessParticipantShapes, stage.ProcessParticipantShapes_mapString, processparticipantshape, processparticipantshape.Name)
+	return processparticipantshape
+}
+
+// UnstageVoid removes processparticipantshape off the model stage
+func (processparticipantshape *ProcessParticipantShape) UnstageVoid(stage *Stage) {
+	processparticipantshape.Unstage(stage)
+}
+
+func (processparticipantshape *ProcessParticipantShape) StageVoid(stage *Stage) {
+	processparticipantshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (processparticipantshape *ProcessParticipantShape) GetName() (res string) {
+	if processparticipantshape == nil {
+		return ""
+	}
+	return processparticipantshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (processparticipantshape *ProcessParticipantShape) SetName(name string) {
+	processparticipantshape.Name = name
+}
+
+// Stage puts processresourceshape to the model stage
+func (processresourceshape *ProcessResourceShape) Stage(stage *Stage) *ProcessResourceShape {
+	__gong__stage(stage.ProcessResourceShapes, stage.ProcessResourceShape_stagedOrder, stage.ProcessResourceShape_orderStaged, &stage.ProcessResourceShapeOrder, stage.ProcessResourceShapes_mapString, processresourceshape, processresourceshape.Name)
+	return processresourceshape
+}
+
+// StagePreserveOrder puts processresourceshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.ProcessResourceShapeOrder
+// - update stage.ProcessResourceShapeOrder accordingly
+func (processresourceshape *ProcessResourceShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.ProcessResourceShapes, stage.ProcessResourceShape_stagedOrder, stage.ProcessResourceShape_orderStaged, &stage.ProcessResourceShapeOrder, stage.ProcessResourceShapes_mapString, processresourceshape, order, processresourceshape.Name)
+}
+
+// Unstage removes processresourceshape off the model stage
+func (processresourceshape *ProcessResourceShape) Unstage(stage *Stage) *ProcessResourceShape {
+	__gong__unstage(stage.ProcessResourceShapes, stage.ProcessResourceShapes_mapString, processresourceshape, processresourceshape.Name)
+	return processresourceshape
+}
+
+// UnstageVoid removes processresourceshape off the model stage
+func (processresourceshape *ProcessResourceShape) UnstageVoid(stage *Stage) {
+	processresourceshape.Unstage(stage)
+}
+
+func (processresourceshape *ProcessResourceShape) StageVoid(stage *Stage) {
+	processresourceshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (processresourceshape *ProcessResourceShape) GetName() (res string) {
+	if processresourceshape == nil {
+		return ""
+	}
+	return processresourceshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (processresourceshape *ProcessResourceShape) SetName(name string) {
+	processresourceshape.Name = name
+}
+
 // Stage puts resourceallocation to the model stage
 func (resourceallocation *ResourceAllocation) Stage(stage *Stage) *ResourceAllocation {
 	__gong__stage(stage.ResourceAllocations, stage.ResourceAllocation_stagedOrder, stage.ResourceAllocation_orderStaged, &stage.ResourceAllocationOrder, stage.ResourceAllocations_mapString, resourceallocation, resourceallocation.Name)
@@ -1491,6 +1944,135 @@ func (resourceallocationshape *ResourceAllocationShape) SetName(name string) {
 	resourceallocationshape.Name = name
 }
 
+// Stage puts structuredatashape to the model stage
+func (structuredatashape *StructureDataShape) Stage(stage *Stage) *StructureDataShape {
+	__gong__stage(stage.StructureDataShapes, stage.StructureDataShape_stagedOrder, stage.StructureDataShape_orderStaged, &stage.StructureDataShapeOrder, stage.StructureDataShapes_mapString, structuredatashape, structuredatashape.Name)
+	return structuredatashape
+}
+
+// StagePreserveOrder puts structuredatashape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.StructureDataShapeOrder
+// - update stage.StructureDataShapeOrder accordingly
+func (structuredatashape *StructureDataShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.StructureDataShapes, stage.StructureDataShape_stagedOrder, stage.StructureDataShape_orderStaged, &stage.StructureDataShapeOrder, stage.StructureDataShapes_mapString, structuredatashape, order, structuredatashape.Name)
+}
+
+// Unstage removes structuredatashape off the model stage
+func (structuredatashape *StructureDataShape) Unstage(stage *Stage) *StructureDataShape {
+	__gong__unstage(stage.StructureDataShapes, stage.StructureDataShapes_mapString, structuredatashape, structuredatashape.Name)
+	return structuredatashape
+}
+
+// UnstageVoid removes structuredatashape off the model stage
+func (structuredatashape *StructureDataShape) UnstageVoid(stage *Stage) {
+	structuredatashape.Unstage(stage)
+}
+
+func (structuredatashape *StructureDataShape) StageVoid(stage *Stage) {
+	structuredatashape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (structuredatashape *StructureDataShape) GetName() (res string) {
+	if structuredatashape == nil {
+		return ""
+	}
+	return structuredatashape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (structuredatashape *StructureDataShape) SetName(name string) {
+	structuredatashape.Name = name
+}
+
+// Stage puts structurepartshape to the model stage
+func (structurepartshape *StructurePartShape) Stage(stage *Stage) *StructurePartShape {
+	__gong__stage(stage.StructurePartShapes, stage.StructurePartShape_stagedOrder, stage.StructurePartShape_orderStaged, &stage.StructurePartShapeOrder, stage.StructurePartShapes_mapString, structurepartshape, structurepartshape.Name)
+	return structurepartshape
+}
+
+// StagePreserveOrder puts structurepartshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.StructurePartShapeOrder
+// - update stage.StructurePartShapeOrder accordingly
+func (structurepartshape *StructurePartShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.StructurePartShapes, stage.StructurePartShape_stagedOrder, stage.StructurePartShape_orderStaged, &stage.StructurePartShapeOrder, stage.StructurePartShapes_mapString, structurepartshape, order, structurepartshape.Name)
+}
+
+// Unstage removes structurepartshape off the model stage
+func (structurepartshape *StructurePartShape) Unstage(stage *Stage) *StructurePartShape {
+	__gong__unstage(stage.StructurePartShapes, stage.StructurePartShapes_mapString, structurepartshape, structurepartshape.Name)
+	return structurepartshape
+}
+
+// UnstageVoid removes structurepartshape off the model stage
+func (structurepartshape *StructurePartShape) UnstageVoid(stage *Stage) {
+	structurepartshape.Unstage(stage)
+}
+
+func (structurepartshape *StructurePartShape) StageVoid(stage *Stage) {
+	structurepartshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (structurepartshape *StructurePartShape) GetName() (res string) {
+	if structurepartshape == nil {
+		return ""
+	}
+	return structurepartshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (structurepartshape *StructurePartShape) SetName(name string) {
+	structurepartshape.Name = name
+}
+
+// Stage puts structuresystemshape to the model stage
+func (structuresystemshape *StructureSystemShape) Stage(stage *Stage) *StructureSystemShape {
+	__gong__stage(stage.StructureSystemShapes, stage.StructureSystemShape_stagedOrder, stage.StructureSystemShape_orderStaged, &stage.StructureSystemShapeOrder, stage.StructureSystemShapes_mapString, structuresystemshape, structuresystemshape.Name)
+	return structuresystemshape
+}
+
+// StagePreserveOrder puts structuresystemshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.StructureSystemShapeOrder
+// - update stage.StructureSystemShapeOrder accordingly
+func (structuresystemshape *StructureSystemShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.StructureSystemShapes, stage.StructureSystemShape_stagedOrder, stage.StructureSystemShape_orderStaged, &stage.StructureSystemShapeOrder, stage.StructureSystemShapes_mapString, structuresystemshape, order, structuresystemshape.Name)
+}
+
+// Unstage removes structuresystemshape off the model stage
+func (structuresystemshape *StructureSystemShape) Unstage(stage *Stage) *StructureSystemShape {
+	__gong__unstage(stage.StructureSystemShapes, stage.StructureSystemShapes_mapString, structuresystemshape, structuresystemshape.Name)
+	return structuresystemshape
+}
+
+// UnstageVoid removes structuresystemshape off the model stage
+func (structuresystemshape *StructureSystemShape) UnstageVoid(stage *Stage) {
+	structuresystemshape.Unstage(stage)
+}
+
+func (structuresystemshape *StructureSystemShape) StageVoid(stage *Stage) {
+	structuresystemshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (structuresystemshape *StructureSystemShape) GetName() (res string) {
+	if structuresystemshape == nil {
+		return ""
+	}
+	return structuresystemshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (structuresystemshape *StructureSystemShape) SetName(name string) {
+	structuresystemshape.Name = name
+}
+
 func (stage *Stage) Reset() {
 	stage.GongResetOnce(make(map[any]bool))
 }
@@ -1504,9 +2086,21 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.Librarys, &stage.Librarys_mapString, &stage.Library_stagedOrder, &stage.LibraryOrder)
 
+	__gong__resetStageType(&stage.ProcessDataShapes, &stage.ProcessDataShapes_mapString, &stage.ProcessDataShape_stagedOrder, &stage.ProcessDataShapeOrder)
+
+	__gong__resetStageType(&stage.ProcessParticipantShapes, &stage.ProcessParticipantShapes_mapString, &stage.ProcessParticipantShape_stagedOrder, &stage.ProcessParticipantShapeOrder)
+
+	__gong__resetStageType(&stage.ProcessResourceShapes, &stage.ProcessResourceShapes_mapString, &stage.ProcessResourceShape_stagedOrder, &stage.ProcessResourceShapeOrder)
+
 	__gong__resetStageType(&stage.ResourceAllocations, &stage.ResourceAllocations_mapString, &stage.ResourceAllocation_stagedOrder, &stage.ResourceAllocationOrder)
 
 	__gong__resetStageType(&stage.ResourceAllocationShapes, &stage.ResourceAllocationShapes_mapString, &stage.ResourceAllocationShape_stagedOrder, &stage.ResourceAllocationShapeOrder)
+
+	__gong__resetStageType(&stage.StructureDataShapes, &stage.StructureDataShapes_mapString, &stage.StructureDataShape_stagedOrder, &stage.StructureDataShapeOrder)
+
+	__gong__resetStageType(&stage.StructurePartShapes, &stage.StructurePartShapes_mapString, &stage.StructurePartShape_stagedOrder, &stage.StructurePartShapeOrder)
+
+	__gong__resetStageType(&stage.StructureSystemShapes, &stage.StructureSystemShapes_mapString, &stage.StructureSystemShape_stagedOrder, &stage.StructureSystemShapeOrder)
 
 	if visited[stage] {
 		return
@@ -1615,12 +2209,42 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 			return nil, false
 		}
 		return inst, true
+	case *ProcessDataShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcessParticipantShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *ProcessResourceShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
 	case *ResourceAllocation:
 		if inst == nil {
 			return nil, false
 		}
 		return inst, true
 	case *ResourceAllocationShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StructureDataShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StructurePartShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StructureSystemShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -1705,6 +2329,12 @@ func (DiagramArchi) GongGetAssociationName() any {
 			ResourceAllocation_Shapes: []*ResourceAllocationShape{{Name: "ResourceAllocation_Shapes"}},
 			DataCorrespondences: []*DataCorrespondence{{Name: "DataCorrespondences"}},
 			DataCorrespondence_Shapes: []*DataCorrespondenceShape{{Name: "DataCorrespondence_Shapes"}},
+			ProcessParticipant_Shapes: []*ProcessParticipantShape{{Name: "ProcessParticipant_Shapes"}},
+			ProcessResource_Shapes: []*ProcessResourceShape{{Name: "ProcessResource_Shapes"}},
+			ProcessData_Shapes: []*ProcessDataShape{{Name: "ProcessData_Shapes"}},
+			StructureSystem_Shapes: []*StructureSystemShape{{Name: "StructureSystem_Shapes"}},
+			StructurePart_Shapes: []*StructurePartShape{{Name: "StructurePart_Shapes"}},
+			StructureData_Shapes: []*StructureDataShape{{Name: "StructureData_Shapes"}},
 	}
 }
 
@@ -1721,6 +2351,21 @@ func (Library) GongGetAssociationName() any {
 	}
 }
 
+func (ProcessDataShape) GongGetAssociationName() any {
+	return &ProcessDataShape{
+	}
+}
+
+func (ProcessParticipantShape) GongGetAssociationName() any {
+	return &ProcessParticipantShape{
+	}
+}
+
+func (ProcessResourceShape) GongGetAssociationName() any {
+	return &ProcessResourceShape{
+	}
+}
+
 func (ResourceAllocation) GongGetAssociationName() any {
 	return &ResourceAllocation{
 	}
@@ -1729,6 +2374,21 @@ func (ResourceAllocation) GongGetAssociationName() any {
 func (ResourceAllocationShape) GongGetAssociationName() any {
 	return &ResourceAllocationShape{
 			ResourceAllocation: &ResourceAllocation{Name: "ResourceAllocation"},
+	}
+}
+
+func (StructureDataShape) GongGetAssociationName() any {
+	return &StructureDataShape{
+	}
+}
+
+func (StructurePartShape) GongGetAssociationName() any {
+	return &StructurePartShape{
+	}
+}
+
+func (StructureSystemShape) GongGetAssociationName() any {
+	return &StructureSystemShape{
 	}
 }
 
@@ -1792,6 +2452,21 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 		switch fieldname {
 		// insertion point for per direct association field
 		}
+	// reverse maps of direct associations of ProcessDataShape
+	case ProcessDataShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of ProcessParticipantShape
+	case ProcessParticipantShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of ProcessResourceShape
+	case ProcessResourceShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of ResourceAllocation
 	case ResourceAllocation:
 		switch fieldname {
@@ -1818,6 +2493,21 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		}
+	// reverse maps of direct associations of StructureDataShape
+	case StructureDataShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of StructurePartShape
+	case StructurePartShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of StructureSystemShape
+	case StructureSystemShape:
+		switch fieldname {
+		// insertion point for per direct association field
 		}
 	}
 	return nil
@@ -1872,6 +2562,54 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for diagramarchi := range stage.DiagramArchis {
 				for _, datacorrespondenceshape_ := range diagramarchi.DataCorrespondence_Shapes {
 					res[datacorrespondenceshape_] = append(res[datacorrespondenceshape_], diagramarchi)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "ProcessParticipant_Shapes":
+			res := make(map[*ProcessParticipantShape][]*DiagramArchi)
+			for diagramarchi := range stage.DiagramArchis {
+				for _, processparticipantshape_ := range diagramarchi.ProcessParticipant_Shapes {
+					res[processparticipantshape_] = append(res[processparticipantshape_], diagramarchi)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "ProcessResource_Shapes":
+			res := make(map[*ProcessResourceShape][]*DiagramArchi)
+			for diagramarchi := range stage.DiagramArchis {
+				for _, processresourceshape_ := range diagramarchi.ProcessResource_Shapes {
+					res[processresourceshape_] = append(res[processresourceshape_], diagramarchi)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "ProcessData_Shapes":
+			res := make(map[*ProcessDataShape][]*DiagramArchi)
+			for diagramarchi := range stage.DiagramArchis {
+				for _, processdatashape_ := range diagramarchi.ProcessData_Shapes {
+					res[processdatashape_] = append(res[processdatashape_], diagramarchi)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "StructureSystem_Shapes":
+			res := make(map[*StructureSystemShape][]*DiagramArchi)
+			for diagramarchi := range stage.DiagramArchis {
+				for _, structuresystemshape_ := range diagramarchi.StructureSystem_Shapes {
+					res[structuresystemshape_] = append(res[structuresystemshape_], diagramarchi)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "StructurePart_Shapes":
+			res := make(map[*StructurePartShape][]*DiagramArchi)
+			for diagramarchi := range stage.DiagramArchis {
+				for _, structurepartshape_ := range diagramarchi.StructurePart_Shapes {
+					res[structurepartshape_] = append(res[structurepartshape_], diagramarchi)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "StructureData_Shapes":
+			res := make(map[*StructureDataShape][]*DiagramArchi)
+			for diagramarchi := range stage.DiagramArchis {
+				for _, structuredatashape_ := range diagramarchi.StructureData_Shapes {
+					res[structuredatashape_] = append(res[structuredatashape_], diagramarchi)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -1945,6 +2683,21 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			}
 			return any(res).(map[*End][]*Start)
 		}
+	// reverse maps of direct associations of ProcessDataShape
+	case ProcessDataShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of ProcessParticipantShape
+	case ProcessParticipantShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of ProcessResourceShape
+	case ProcessResourceShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of ResourceAllocation
 	case ResourceAllocation:
 		switch fieldname {
@@ -1952,6 +2705,21 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		}
 	// reverse maps of direct associations of ResourceAllocationShape
 	case ResourceAllocationShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of StructureDataShape
+	case StructureDataShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of StructurePartShape
+	case StructurePartShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of StructureSystemShape
+	case StructureSystemShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -2056,6 +2824,33 @@ func (*Library) GongGetReverseFields() []GongReverseField {
 	}
 }
 
+func (*ProcessDataShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "DiagramArchi",
+			Fieldname: "ProcessData_Shapes",
+		},
+	}
+}
+
+func (*ProcessParticipantShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "DiagramArchi",
+			Fieldname: "ProcessParticipant_Shapes",
+		},
+	}
+}
+
+func (*ProcessResourceShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "DiagramArchi",
+			Fieldname: "ProcessResource_Shapes",
+		},
+	}
+}
+
 func (*ResourceAllocation) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 		{
@@ -2078,6 +2873,33 @@ func (*ResourceAllocationShape) GongGetReverseFields() []GongReverseField {
 		{
 			GongstructName: "DiagramArchi",
 			Fieldname: "ResourceAllocation_Shapes",
+		},
+	}
+}
+
+func (*StructureDataShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "DiagramArchi",
+			Fieldname: "StructureData_Shapes",
+		},
+	}
+}
+
+func (*StructurePartShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "DiagramArchi",
+			Fieldname: "StructurePart_Shapes",
+		},
+	}
+}
+
+func (*StructureSystemShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "DiagramArchi",
+			Fieldname: "StructureSystem_Shapes",
 		},
 	}
 }
@@ -2280,11 +3102,49 @@ func (diagramarchi *DiagramArchi) GongGetFieldHeaders() (res []GongFieldHeader) 
 			TargetGongstructName: "DataCorrespondenceShape",
 		},
 		{
+			Name:                 "ProcessParticipant_Shapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "ProcessParticipantShape",
+		},
+		{
+			Name:                 "ProcessResource_Shapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "ProcessResourceShape",
+		},
+		{
+			Name:                 "ProcessData_Shapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "ProcessDataShape",
+		},
+		{
+			Name:                 "StructureSystem_Shapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "StructureSystemShape",
+		},
+		{
+			Name:                 "StructurePart_Shapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "StructurePartShape",
+		},
+		{
+			Name:                 "StructureData_Shapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "StructureDataShape",
+		},
+		{
+			Name:               "IsProcessElementsNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "IsResourceAllocationsNodeExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:               "IsDataCorrespondencesNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsStructureElementsNodeExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 	}
@@ -2378,6 +3238,251 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "DiagramArchi",
 		},
+		{
+			Name:               "IsStructureToProcessNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsProcessToStructureNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (processdatashape *ProcessDataShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "X",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Y",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Width",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Height",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Color",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FillOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "RX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontWeight",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsLayoutDirectionDifferent",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "X",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Y",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Width",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Height",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Color",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FillOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "RX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontWeight",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsLayoutDirectionDifferent",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (processresourceshape *ProcessResourceShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "X",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Y",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Width",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Height",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Color",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FillOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "RX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontWeight",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsLayoutDirectionDifferent",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
 	}
 	return
 }
@@ -2421,6 +3526,243 @@ func (resourceallocationshape *ResourceAllocationShape) GongGetFieldHeaders() (r
 			Name:                 "ResourceAllocation",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "ResourceAllocation",
+		},
+		{
+			Name:               "X",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Y",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Width",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Height",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Color",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FillOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "RX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontWeight",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsLayoutDirectionDifferent",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (structuredatashape *StructureDataShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "X",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Y",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Width",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Height",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Color",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FillOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "RX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontWeight",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsLayoutDirectionDifferent",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (structurepartshape *StructurePartShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "X",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Y",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Width",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Height",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Color",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FillOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "RX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontWeight",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsLayoutDirectionDifferent",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (structuresystemshape *StructureSystemShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
 			Name:               "X",
@@ -2729,6 +4071,70 @@ func (diagramarchi *DiagramArchi) GongGetFieldValue(fieldName string, stage *Sta
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "ProcessParticipant_Shapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagramarchi.ProcessParticipant_Shapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "ProcessResource_Shapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagramarchi.ProcessResource_Shapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "ProcessData_Shapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagramarchi.ProcessData_Shapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "StructureSystem_Shapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagramarchi.StructureSystem_Shapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "StructurePart_Shapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagramarchi.StructurePart_Shapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "StructureData_Shapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagramarchi.StructureData_Shapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "IsProcessElementsNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", diagramarchi.IsProcessElementsNodeExpanded)
+		res.valueBool = diagramarchi.IsProcessElementsNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "IsResourceAllocationsNodeExpanded":
 		res.valueString = fmt.Sprintf("%t", diagramarchi.IsResourceAllocationsNodeExpanded)
 		res.valueBool = diagramarchi.IsResourceAllocationsNodeExpanded
@@ -2736,6 +4142,10 @@ func (diagramarchi *DiagramArchi) GongGetFieldValue(fieldName string, stage *Sta
 	case "IsDataCorrespondencesNodeExpanded":
 		res.valueString = fmt.Sprintf("%t", diagramarchi.IsDataCorrespondencesNodeExpanded)
 		res.valueBool = diagramarchi.IsDataCorrespondencesNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsStructureElementsNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", diagramarchi.IsStructureElementsNodeExpanded)
+		res.valueBool = diagramarchi.IsStructureElementsNodeExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
 	}
 	return
@@ -2860,6 +4270,209 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IsStructureToProcessNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", library.IsStructureToProcessNodeExpanded)
+		res.valueBool = library.IsStructureToProcessNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsProcessToStructureNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", library.IsProcessToStructureNodeExpanded)
+		res.valueBool = library.IsProcessToStructureNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (processdatashape *ProcessDataShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = processdatashape.Name
+	case "X":
+		res.valueString = fmt.Sprintf("%f", processdatashape.X)
+		res.valueFloat = processdatashape.X
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Y":
+		res.valueString = fmt.Sprintf("%f", processdatashape.Y)
+		res.valueFloat = processdatashape.Y
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Width":
+		res.valueString = fmt.Sprintf("%f", processdatashape.Width)
+		res.valueFloat = processdatashape.Width
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Height":
+		res.valueString = fmt.Sprintf("%f", processdatashape.Height)
+		res.valueFloat = processdatashape.Height
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", processdatashape.IsHidden)
+		res.valueBool = processdatashape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", processdatashape.IsPresentationOverridden)
+		res.valueBool = processdatashape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Color":
+		res.valueString = processdatashape.Color
+	case "FillOpacity":
+		res.valueString = fmt.Sprintf("%f", processdatashape.FillOpacity)
+		res.valueFloat = processdatashape.FillOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Stroke":
+		res.valueString = processdatashape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", processdatashape.StrokeWidth)
+		res.valueFloat = processdatashape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", processdatashape.StrokeOpacity)
+		res.valueFloat = processdatashape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = processdatashape.StrokeDashArray
+	case "RX":
+		res.valueString = fmt.Sprintf("%f", processdatashape.RX)
+		res.valueFloat = processdatashape.RX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "FontSize":
+		res.valueString = processdatashape.FontSize
+	case "FontWeight":
+		res.valueString = processdatashape.FontWeight
+	case "FontColor":
+		res.valueString = processdatashape.FontColor
+	case "IsLayoutDirectionDifferent":
+		res.valueString = fmt.Sprintf("%t", processdatashape.IsLayoutDirectionDifferent)
+		res.valueBool = processdatashape.IsLayoutDirectionDifferent
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = processparticipantshape.Name
+	case "X":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.X)
+		res.valueFloat = processparticipantshape.X
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Y":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.Y)
+		res.valueFloat = processparticipantshape.Y
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Width":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.Width)
+		res.valueFloat = processparticipantshape.Width
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Height":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.Height)
+		res.valueFloat = processparticipantshape.Height
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", processparticipantshape.IsHidden)
+		res.valueBool = processparticipantshape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", processparticipantshape.IsPresentationOverridden)
+		res.valueBool = processparticipantshape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Color":
+		res.valueString = processparticipantshape.Color
+	case "FillOpacity":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.FillOpacity)
+		res.valueFloat = processparticipantshape.FillOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Stroke":
+		res.valueString = processparticipantshape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.StrokeWidth)
+		res.valueFloat = processparticipantshape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.StrokeOpacity)
+		res.valueFloat = processparticipantshape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = processparticipantshape.StrokeDashArray
+	case "RX":
+		res.valueString = fmt.Sprintf("%f", processparticipantshape.RX)
+		res.valueFloat = processparticipantshape.RX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "FontSize":
+		res.valueString = processparticipantshape.FontSize
+	case "FontWeight":
+		res.valueString = processparticipantshape.FontWeight
+	case "FontColor":
+		res.valueString = processparticipantshape.FontColor
+	case "IsLayoutDirectionDifferent":
+		res.valueString = fmt.Sprintf("%t", processparticipantshape.IsLayoutDirectionDifferent)
+		res.valueBool = processparticipantshape.IsLayoutDirectionDifferent
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (processresourceshape *ProcessResourceShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = processresourceshape.Name
+	case "X":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.X)
+		res.valueFloat = processresourceshape.X
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Y":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.Y)
+		res.valueFloat = processresourceshape.Y
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Width":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.Width)
+		res.valueFloat = processresourceshape.Width
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Height":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.Height)
+		res.valueFloat = processresourceshape.Height
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", processresourceshape.IsHidden)
+		res.valueBool = processresourceshape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", processresourceshape.IsPresentationOverridden)
+		res.valueBool = processresourceshape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Color":
+		res.valueString = processresourceshape.Color
+	case "FillOpacity":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.FillOpacity)
+		res.valueFloat = processresourceshape.FillOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Stroke":
+		res.valueString = processresourceshape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.StrokeWidth)
+		res.valueFloat = processresourceshape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.StrokeOpacity)
+		res.valueFloat = processresourceshape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = processresourceshape.StrokeDashArray
+	case "RX":
+		res.valueString = fmt.Sprintf("%f", processresourceshape.RX)
+		res.valueFloat = processresourceshape.RX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "FontSize":
+		res.valueString = processresourceshape.FontSize
+	case "FontWeight":
+		res.valueString = processresourceshape.FontWeight
+	case "FontColor":
+		res.valueString = processresourceshape.FontColor
+	case "IsLayoutDirectionDifferent":
+		res.valueString = fmt.Sprintf("%t", processresourceshape.IsLayoutDirectionDifferent)
+		res.valueBool = processresourceshape.IsLayoutDirectionDifferent
+		res.GongFieldValueType = GongFieldValueTypeBool
 	}
 	return
 }
@@ -2955,6 +4568,201 @@ func (resourceallocationshape *ResourceAllocationShape) GongGetFieldValue(fieldN
 	return
 }
 
+func (structuredatashape *StructureDataShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = structuredatashape.Name
+	case "X":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.X)
+		res.valueFloat = structuredatashape.X
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Y":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.Y)
+		res.valueFloat = structuredatashape.Y
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Width":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.Width)
+		res.valueFloat = structuredatashape.Width
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Height":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.Height)
+		res.valueFloat = structuredatashape.Height
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", structuredatashape.IsHidden)
+		res.valueBool = structuredatashape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", structuredatashape.IsPresentationOverridden)
+		res.valueBool = structuredatashape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Color":
+		res.valueString = structuredatashape.Color
+	case "FillOpacity":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.FillOpacity)
+		res.valueFloat = structuredatashape.FillOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Stroke":
+		res.valueString = structuredatashape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.StrokeWidth)
+		res.valueFloat = structuredatashape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.StrokeOpacity)
+		res.valueFloat = structuredatashape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = structuredatashape.StrokeDashArray
+	case "RX":
+		res.valueString = fmt.Sprintf("%f", structuredatashape.RX)
+		res.valueFloat = structuredatashape.RX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "FontSize":
+		res.valueString = structuredatashape.FontSize
+	case "FontWeight":
+		res.valueString = structuredatashape.FontWeight
+	case "FontColor":
+		res.valueString = structuredatashape.FontColor
+	case "IsLayoutDirectionDifferent":
+		res.valueString = fmt.Sprintf("%t", structuredatashape.IsLayoutDirectionDifferent)
+		res.valueBool = structuredatashape.IsLayoutDirectionDifferent
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (structurepartshape *StructurePartShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = structurepartshape.Name
+	case "X":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.X)
+		res.valueFloat = structurepartshape.X
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Y":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.Y)
+		res.valueFloat = structurepartshape.Y
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Width":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.Width)
+		res.valueFloat = structurepartshape.Width
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Height":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.Height)
+		res.valueFloat = structurepartshape.Height
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", structurepartshape.IsHidden)
+		res.valueBool = structurepartshape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", structurepartshape.IsPresentationOverridden)
+		res.valueBool = structurepartshape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Color":
+		res.valueString = structurepartshape.Color
+	case "FillOpacity":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.FillOpacity)
+		res.valueFloat = structurepartshape.FillOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Stroke":
+		res.valueString = structurepartshape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.StrokeWidth)
+		res.valueFloat = structurepartshape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.StrokeOpacity)
+		res.valueFloat = structurepartshape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = structurepartshape.StrokeDashArray
+	case "RX":
+		res.valueString = fmt.Sprintf("%f", structurepartshape.RX)
+		res.valueFloat = structurepartshape.RX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "FontSize":
+		res.valueString = structurepartshape.FontSize
+	case "FontWeight":
+		res.valueString = structurepartshape.FontWeight
+	case "FontColor":
+		res.valueString = structurepartshape.FontColor
+	case "IsLayoutDirectionDifferent":
+		res.valueString = fmt.Sprintf("%t", structurepartshape.IsLayoutDirectionDifferent)
+		res.valueBool = structurepartshape.IsLayoutDirectionDifferent
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (structuresystemshape *StructureSystemShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = structuresystemshape.Name
+	case "X":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.X)
+		res.valueFloat = structuresystemshape.X
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Y":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.Y)
+		res.valueFloat = structuresystemshape.Y
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Width":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.Width)
+		res.valueFloat = structuresystemshape.Width
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Height":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.Height)
+		res.valueFloat = structuresystemshape.Height
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", structuresystemshape.IsHidden)
+		res.valueBool = structuresystemshape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", structuresystemshape.IsPresentationOverridden)
+		res.valueBool = structuresystemshape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Color":
+		res.valueString = structuresystemshape.Color
+	case "FillOpacity":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.FillOpacity)
+		res.valueFloat = structuresystemshape.FillOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Stroke":
+		res.valueString = structuresystemshape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.StrokeWidth)
+		res.valueFloat = structuresystemshape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.StrokeOpacity)
+		res.valueFloat = structuresystemshape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = structuresystemshape.StrokeDashArray
+	case "RX":
+		res.valueString = fmt.Sprintf("%f", structuresystemshape.RX)
+		res.valueFloat = structuresystemshape.RX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "FontSize":
+		res.valueString = structuresystemshape.FontSize
+	case "FontWeight":
+		res.valueString = structuresystemshape.FontWeight
+	case "FontColor":
+		res.valueString = structuresystemshape.FontColor
+	case "IsLayoutDirectionDifferent":
+		res.valueString = fmt.Sprintf("%t", structuresystemshape.IsLayoutDirectionDifferent)
+		res.valueBool = structuresystemshape.IsLayoutDirectionDifferent
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
 func (stage *Stage) GetFieldStringValueFromPointer(instance GongstructIF, fieldName string) (res GongFieldValue) {
 	res = instance.GongGetFieldValue(fieldName, stage)
 	return
@@ -2981,12 +4789,36 @@ func (library *Library) GongGetGongstructName() string {
 	return "Library"
 }
 
+func (processdatashape *ProcessDataShape) GongGetGongstructName() string {
+	return "ProcessDataShape"
+}
+
+func (processparticipantshape *ProcessParticipantShape) GongGetGongstructName() string {
+	return "ProcessParticipantShape"
+}
+
+func (processresourceshape *ProcessResourceShape) GongGetGongstructName() string {
+	return "ProcessResourceShape"
+}
+
 func (resourceallocation *ResourceAllocation) GongGetGongstructName() string {
 	return "ResourceAllocation"
 }
 
 func (resourceallocationshape *ResourceAllocationShape) GongGetGongstructName() string {
 	return "ResourceAllocationShape"
+}
+
+func (structuredatashape *StructureDataShape) GongGetGongstructName() string {
+	return "StructureDataShape"
+}
+
+func (structurepartshape *StructurePartShape) GongGetGongstructName() string {
+	return "StructurePartShape"
+}
+
+func (structuresystemshape *StructureSystemShape) GongGetGongstructName() string {
+	return "StructureSystemShape"
 }
 
 func GongGetGongstructNameFromPointer(instance GongstructIF) (res string) {
@@ -3008,9 +4840,21 @@ func (stage *Stage) ResetMapStrings() {
 
 	__gong__rebuildMapString(stage.Librarys, &stage.Librarys_mapString)
 
+	__gong__rebuildMapString(stage.ProcessDataShapes, &stage.ProcessDataShapes_mapString)
+
+	__gong__rebuildMapString(stage.ProcessParticipantShapes, &stage.ProcessParticipantShapes_mapString)
+
+	__gong__rebuildMapString(stage.ProcessResourceShapes, &stage.ProcessResourceShapes_mapString)
+
 	__gong__rebuildMapString(stage.ResourceAllocations, &stage.ResourceAllocations_mapString)
 
 	__gong__rebuildMapString(stage.ResourceAllocationShapes, &stage.ResourceAllocationShapes_mapString)
+
+	__gong__rebuildMapString(stage.StructureDataShapes, &stage.StructureDataShapes_mapString)
+
+	__gong__rebuildMapString(stage.StructurePartShapes, &stage.StructurePartShapes_mapString)
+
+	__gong__rebuildMapString(stage.StructureSystemShapes, &stage.StructureSystemShapes_mapString)
 
 	// end of insertion point for generic get gongstruct name
 }

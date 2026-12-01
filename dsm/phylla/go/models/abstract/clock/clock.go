@@ -12,8 +12,9 @@ type ClockAbstract struct {
 	Minute        float64
 	ZeroHourAngle float64
 
-	// Scale & outer back-plate extra space
+	// Scale, minute handle plate scale (1.0..1.4) & outer back-plate extra space
 	Scale            float64
+	MinutePlateScale float64
 	ExtentExtraSpace float64
 
 	// Circular indicator holes & center shaft hole

@@ -148,6 +148,9 @@ func (clockabstract *ClockAbstract) GongDiff(stage *Stage, clockabstractOther *C
 	if clockabstract.Scale != clockabstractOther.Scale {
 		diffs = append(diffs, clockabstract.GongMarshallField(stage, "Scale"))
 	}
+	if clockabstract.MinutePlateScale != clockabstractOther.MinutePlateScale {
+		diffs = append(diffs, clockabstract.GongMarshallField(stage, "MinutePlateScale"))
+	}
 	if clockabstract.ExtentExtraSpace != clockabstractOther.ExtentExtraSpace {
 		diffs = append(diffs, clockabstract.GongMarshallField(stage, "ExtentExtraSpace"))
 	}

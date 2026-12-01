@@ -88,6 +88,36 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.ProcessDataShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ProcessDataShape", instances, (*ProcessDataShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ProcessParticipantShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ProcessParticipantShape", instances, (*ProcessParticipantShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ProcessResourceShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "ProcessResourceShape", instances, (*ProcessResourceShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.ResourceAllocations {
 				instances = append(instances, instance)
 			}
@@ -102,6 +132,36 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 				instances = append(instances, instance)
 			}
 			if err := stage.SerializeCSVZip(zw, "ResourceAllocationShape", instances, (*ResourceAllocationShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.StructureDataShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "StructureDataShape", instances, (*StructureDataShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.StructurePartShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "StructurePartShape", instances, (*StructurePartShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.StructureSystemShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "StructureSystemShape", instances, (*StructureSystemShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
 				_ = zw.Close()
 				return nil, err
 			}
@@ -147,6 +207,27 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.ProcessDataShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ProcessDataShape", instances, (*ProcessDataShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ProcessParticipantShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ProcessParticipantShape", instances, (*ProcessParticipantShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.ProcessResourceShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "ProcessResourceShape", instances, (*ProcessResourceShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.ResourceAllocations {
 				instances = append(instances, instance)
 			}
@@ -158,6 +239,27 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "ResourceAllocationShape", instances, (*ResourceAllocationShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.StructureDataShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "StructureDataShape", instances, (*StructureDataShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.StructurePartShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "StructurePartShape", instances, (*StructurePartShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.StructureSystemShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "StructureSystemShape", instances, (*StructureSystemShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 	}
 

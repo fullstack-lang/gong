@@ -224,11 +224,12 @@ func _(stage *models.Stage) {
 	__clock__ClockAbstract__00000000_.RadialRepetitions = 1
 	__clock__ClockAbstract__00000000_.IsReverseChirality = true
 	__clock__ClockAbstract__00000000_.Transparency = 0.000000
-	__clock__ClockAbstract__00000000_.Hour = 9.800000
-	__clock__ClockAbstract__00000000_.Minute = 40.250000
+	__clock__ClockAbstract__00000000_.Hour = 2.250000
+	__clock__ClockAbstract__00000000_.Minute = 55.750000
 	__clock__ClockAbstract__00000000_.ZeroHourAngle = 0.640000
 	__clock__ClockAbstract__00000000_.Scale = 77.500000
-	__clock__ClockAbstract__00000000_.ExtentExtraSpace = 2.200000
+	__clock__ClockAbstract__00000000_.MinutePlateScale = 1.000000
+	__clock__ClockAbstract__00000000_.ExtentExtraSpace = 2.500000
 	__clock__ClockAbstract__00000000_.HourHoleRadialPos = 0.560000
 	__clock__ClockAbstract__00000000_.HourHoleRadius = 0.000000
 	__clock__ClockAbstract__00000000_.MinuteHoleRadialPos = 1.336500
@@ -367,7 +368,7 @@ func _(stage *models.Stage) {
 	__models__Clock3DDiagram__00000000_.IsHiddenClockHoursDisc3DShape = false
 	__models__Clock3DDiagram__00000000_.IsHiddenClockMinutesDisc3DShape = false
 	__models__Clock3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Clock3DDiagram__00000000_.IsChecked = false
+	__models__Clock3DDiagram__00000000_.IsChecked = true
 	__models__Clock3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Clock3DDiagram__00000000_.IsExpanded = true
 	__models__ClockLegacy3DDiagram__00000000_.Name = `New Plant - Diagram-ClockLegacy3DDiagram`
@@ -1004,8 +1005,8 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000006_.PlantType = models.Clock
 	__models__PlantAbstract__00000006_.CurrentView = models.VIEW_CLOCK_3D
 	__models__PlantAbstract__00000006_.ComputedPrefix = ``
-	__models__PlantAbstract__00000006_.IsExpanded = false
-	__models__PlantAbstract__00000006_.IsSelected = false
+	__models__PlantAbstract__00000006_.IsExpanded = true
+	__models__PlantAbstract__00000006_.IsSelected = true
 	__models__PlantAbstract__00000006_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000006_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000006_.IsVase2DDiagramsNodeExpanded = false
@@ -1049,7 +1050,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000008_.CurrentView = models.VIEW_TABLE_3D
 	__models__PlantAbstract__00000008_.ComputedPrefix = ``
 	__models__PlantAbstract__00000008_.IsExpanded = true
-	__models__PlantAbstract__00000008_.IsSelected = true
+	__models__PlantAbstract__00000008_.IsSelected = false
 	__models__PlantAbstract__00000008_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsVase2DDiagramsNodeExpanded = false
@@ -1288,7 +1289,7 @@ func _(stage *models.Stage) {
 	__models__Table3DDiagram__00000000_.IsHiddenTableExtensions3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTableLegs3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Table3DDiagram__00000000_.IsChecked = true
+	__models__Table3DDiagram__00000000_.IsChecked = false
 	__models__Table3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Table3DDiagram__00000000_.IsExpanded = true
 	__models__TopCurvePlane1Shape__00000000_.Name = `Plant 1-TubeVase3DDiagram-TopCurvePlane1Shape`
