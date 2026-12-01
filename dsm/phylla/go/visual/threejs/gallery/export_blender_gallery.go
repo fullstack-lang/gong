@@ -433,7 +433,7 @@ VOID_LAMP_SPOT_SPREAD_DEG = 68.0
 VOID_LAMP_SEGMENTS = 28
 
 INCLUDE_PLINTH_STACKED_STOOLS = True
-ADD_VASE_WATER_AND_FLOWERS = True
+ADD_VASE_WATER_AND_FLOWERS = False
 RANDOM_SEED = 42
 
 # Render settings (override via PHYLLA_* env vars for fast headless previews)
@@ -521,14 +521,12 @@ const blenderGalleryMuseumEngine = `# ==========================================
 
 GOLDEN_ANGLE = math.radians(137.507764)
 
-EAST_OF_FRANCE_CRYSTAL_PALETTE = [
-    {"name": "Bleu_Cobalt_de_Saint_Louis", "absorb_rgb": (0.018, 0.165, 0.965), "shadow_rgb": (0.14, 0.34, 0.92), "optical_depth": 1.95},
-    {"name": "Rouge_a_l_Or_de_Baccarat", "absorb_rgb": (0.965, 0.024, 0.075), "shadow_rgb": (0.92, 0.14, 0.22), "optical_depth": 2.05},
-    {"name": "Ambre_Imperial_Daum_Nancy", "absorb_rgb": (0.975, 0.460, 0.025), "shadow_rgb": (0.95, 0.58, 0.14), "optical_depth": 1.80},
-    {"name": "Vert_Chartreuse_de_Saint_Louis", "absorb_rgb": (0.055, 0.910, 0.280), "shadow_rgb": (0.18, 0.84, 0.36), "optical_depth": 1.85},
-    {"name": "Amethyste_de_Lorraine", "absorb_rgb": (0.520, 0.055, 0.935), "shadow_rgb": (0.58, 0.20, 0.88), "optical_depth": 1.95},
-    {"name": "Aigue_Marine_d_Alsace", "absorb_rgb": (0.045, 0.780, 0.945), "shadow_rgb": (0.20, 0.76, 0.90), "optical_depth": 1.65},
-]
+IRIS_CRYSTAL_SPEC = {
+    "name": "Bleu_Iris_Cristal",
+    "absorb_rgb": (0.265, 0.110, 0.960),
+    "shadow_rgb": (0.34, 0.24, 0.90),
+    "optical_depth": 1.88,
+}
 
 
 def ensure_node_tree(id_block):
@@ -1150,99 +1148,65 @@ def hex_to_linear_rgba(hex_str, alpha=1.0):
     return (r, g, b, alpha)
 
 
-def create_suspension_walnut_ring_material(ring_idx):
+def create_suspension_matte_aluminium_material(ring_idx):
     """
-    Carved solid French Walnut shader for the sculptural suspension rings — matching
-    the gallery's monolithic Walnut stools with fine horizontal wood-fiber grain and satin oil finish.
+    Bead-blasted / satin-anodized Matte Aluminium shader for the sculptural suspension rings:
+    soft diffused metallic sheen with fine micro-textured aluminium grain and zero mirror glare.
     """
-    mat = bpy.data.materials.new(f"Phylla_Suspension_Walnut_RingMat_{ring_idx:02d}")
+    mat = bpy.data.materials.new(f"Phylla_Suspension_MatteAluminium_RingMat_{ring_idx:02d}")
     nt = ensure_node_tree(mat)
     nodes, links = nt.nodes, nt.links
     nodes.clear()
 
     out = nodes.new("ShaderNodeOutputMaterial")
-    out.location = (780, 0)
+    out.location = (620, 0)
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (460, 0)
+    bsdf.location = (300, 0)
     links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     tc = nodes.new("ShaderNodeTexCoord")
-    tc.location = (-920, 0)
-    ang_seed = 0.45 + ring_idx * 1.37
-    warmth_shift = ((ring_idx * 37) % 11 - 5) * 0.05
-    rot_xyz = (math.radians(8.0), math.radians(-6.0), ang_seed)
-    loc_xyz = (0.45 * math.cos(ang_seed), 0.45 * math.sin(ang_seed), 0.17 * ring_idx)
+    tc.location = (-740, 0)
+    mp = nodes.new("ShaderNodeMapping")
+    mp.location = (-520, 0)
+    set_socket(mp, "Location", (0.19 * ring_idx, -0.13 * ring_idx, 0.07 * ring_idx))
+    set_socket(mp, "Scale", (1.6, 1.6, 3.2))
+    links.new(tc.outputs["Object"], mp.inputs["Vector"])
 
-    map_fib = nodes.new("ShaderNodeMapping")
-    map_fib.location = (-700, 150)
-    set_socket(map_fib, "Location", loc_xyz)
-    set_socket(map_fib, "Rotation", rot_xyz)
-    set_socket(map_fib, "Scale", (6.5, 6.5, 24.0))
-    links.new(tc.outputs["Object"], map_fib.inputs["Vector"])
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.location = (-300, 80)
+    set_socket(noise, "Scale", 260.0)
+    set_socket(noise, "Detail", 6.0)
+    set_socket(noise, "Roughness", 0.72)
+    links.new(mp.outputs["Vector"], noise.inputs["Vector"])
 
-    noise_fib = nodes.new("ShaderNodeTexNoise")
-    noise_fib.location = (-460, 180)
-    set_socket(noise_fib, "Scale", 14.0)
-    set_socket(noise_fib, "Detail", 10.0)
-    set_socket(noise_fib, "Roughness", 0.68)
-    set_socket(noise_fib, "Distortion", 0.38)
-    links.new(map_fib.outputs["Vector"], noise_fib.inputs["Vector"])
-
-    map_ring = nodes.new("ShaderNodeMapping")
-    map_ring.location = (-700, -200)
-    set_socket(map_ring, "Location", loc_xyz)
-    set_socket(map_ring, "Rotation", rot_xyz)
-    set_socket(map_ring, "Scale", (3.6, 3.6, 0.90))
-    links.new(tc.outputs["Object"], map_ring.inputs["Vector"])
-
-    wave = nodes.new("ShaderNodeTexWave")
-    wave.location = (-460, -190)
-    if hasattr(wave, "wave_type"):
-        wave.wave_type = "RINGS"
-    if hasattr(wave, "rings_direction"):
-        wave.rings_direction = "Z"
-    set_socket(wave, "Scale", 2.4)
-    set_socket(wave, "Distortion", 5.8)
-    set_socket(wave, "Detail", 6.0)
-    links.new(map_ring.outputs["Vector"], wave.inputs["Vector"])
-
-    mix_fac = nodes.new("ShaderNodeMath")
-    mix_fac.location = (-210, 20)
-    mix_fac.operation = "MULTIPLY_ADD"
-    mix_fac.inputs[1].default_value = 0.38
-    links.new(wave.outputs["Fac"], mix_fac.inputs[0])
-
-    mul_fib = nodes.new("ShaderNodeMath")
-    mul_fib.location = (-210, 190)
-    mul_fib.operation = "MULTIPLY"
-    mul_fib.inputs[1].default_value = 0.62
-    links.new(noise_fib.outputs["Fac"], mul_fib.inputs[0])
-    links.new(mul_fib.outputs["Value"], mix_fac.inputs[2])
-
+    tone_delta = ((ring_idx * 29) % 7 - 3) * 0.005
     ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.location = (40, 140)
-    w = warmth_shift * 0.010
-    elems = ramp.color_ramp.elements
-    elems[0].position = 0.14
-    elems[0].color = (max(0.01, 0.030 + w), max(0.008, 0.016 + 0.6 * w), 0.009, 1.0)
-    elems[1].position = 0.88
-    elems[1].color = (0.122 + w, 0.066 + 0.6 * w, 0.034, 1.0)
-    mid = elems.new(0.50)
-    mid.color = (0.068 + w, 0.036 + 0.6 * w, 0.019, 1.0)
-    links.new(mix_fac.outputs["Value"], ramp.inputs["Fac"])
+    ramp.location = (-20, 140)
+    ramp.color_ramp.elements[0].position = 0.18
+    ramp.color_ramp.elements[0].color = (0.51 + tone_delta, 0.53 + tone_delta, 0.56 + tone_delta, 1.0)
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (0.59 + tone_delta, 0.61 + tone_delta, 0.64 + tone_delta, 1.0)
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    set_socket(bsdf, "Roughness", 0.46)
-    set_socket(bsdf, "IOR", 1.44)
-    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.30)
-    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.10)
-    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.28)
+    rough_map = nodes.new("ShaderNodeMapRange")
+    rough_map.location = (-20, -60)
+    set_socket(rough_map, "From Min", 0.0)
+    set_socket(rough_map, "From Max", 1.0)
+    set_socket(rough_map, "To Min", 0.42)
+    set_socket(rough_map, "To Max", 0.50)
+    links.new(noise.outputs["Fac"], rough_map.inputs["Value"])
+    links.new(rough_map.outputs["Result"], bsdf.inputs["Roughness"])
+
+    set_socket(bsdf, "Metallic", 0.93)
+    set_socket(bsdf, ("Anisotropic",), 0.14)
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.0)
 
     bump = nodes.new("ShaderNodeBump")
-    bump.location = (220, -220)
-    set_socket(bump, "Strength", 0.038)
-    set_socket(bump, "Distance", 0.0007)
-    links.new(noise_fib.outputs["Fac"], bump.inputs["Height"])
+    bump.location = (80, -220)
+    set_socket(bump, "Strength", 0.018)
+    set_socket(bump, "Distance", 0.0003)
+    links.new(noise.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
@@ -1309,9 +1273,10 @@ def create_void_lamp_glass_material(name, intensity):
     return mat
 
 
-def create_east_france_crystal_material(piece_index, wall_thickness_m):
-    spec = EAST_OF_FRANCE_CRYSTAL_PALETTE[piece_index % len(EAST_OF_FRANCE_CRYSTAL_PALETTE)]
-    mat = bpy.data.materials.new(f"Gallery_Crystal_{piece_index:02d}_{spec['name']}")
+def create_iris_crystal_material(wall_thickness_m):
+    """Uniform French Iris lead crystal (Bleu-Violet d'Iris) for the Vase Trapeze base and rings."""
+    spec = IRIS_CRYSTAL_SPEC
+    mat = bpy.data.materials.new(f"Gallery_Crystal_Uniform_Iris_{spec['name']}")
     nt = ensure_node_tree(mat)
     nodes, links = nt.nodes, nt.links
     nodes.clear()
@@ -1324,12 +1289,12 @@ def create_east_france_crystal_material(piece_index, wall_thickness_m):
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.location = (60, 180)
     set_socket(bsdf, "Base Color", (0.965 + 0.035 * absorb_rgb[0], 0.965 + 0.035 * absorb_rgb[1], 0.965 + 0.035 * absorb_rgb[2], 1.0))
-    set_socket(bsdf, "Roughness", 0.012)
-    set_socket(bsdf, "IOR", 1.565)
+    set_socket(bsdf, "Roughness", 0.010)
+    set_socket(bsdf, "IOR", 1.575)
     set_socket(bsdf, ("Transmission Weight", "Transmission"), 1.0)
-    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.58)
-    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.25)
-    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.008)
+    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.62)
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.28)
+    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.006)
 
     lp = nodes.new("ShaderNodeLightPath")
     shadow_fac = nodes.new("ShaderNodeMath")
@@ -1726,8 +1691,8 @@ def build_vase_trapeze_on_low_table(vase_origin_world, cam_xy, col_vase):
         else:
             base_mb.faces.append((c_pl_idx, ring_pl_base + ni, ring_pl_base + i))
 
-    base_mat = create_east_france_crystal_material(0, mean_wall_m)
-    base_mb.build_object("Phylla_VaseTrapeze_00_Base_25cm", col_vase, material=base_mat, smooth=True)
+    iris_crystal_mat = create_iris_crystal_material(mean_wall_m)
+    base_mb.build_object("Phylla_VaseTrapeze_00_Base_25cm", col_vase, material=iris_crystal_mat, smooth=True)
 
     optical_air_gap_m = 0.00018
     max_crystal_z_m = oz + VASE_BASE_TARGET_HEIGHT_M
@@ -1827,8 +1792,7 @@ def build_vase_trapeze_on_low_table(vase_origin_world, cam_xy, col_vase):
         flip_r = (pb - pa).cross(pc - pa).dot(Vector((pa.x - ox, pa.y - oy, 0.0))) < 0.0
         ring_mb = MeshBuilder()
         ring_mb.add_grid(world_ring_rows, cyclic_u=True, flip=flip_r)
-        ring_mat = create_east_france_crystal_material(h_idx, mean_wall_m)
-        ring_mb.build_object(f"Phylla_VaseTrapeze_{h_idx:02d}_CrystalRing", col_vase, material=ring_mat, smooth=True)
+        ring_mb.build_object(f"Phylla_VaseTrapeze_{h_idx:02d}_CrystalRing", col_vase, material=iris_crystal_mat, smooth=True)
 
         for v in ring_mb.verts:
             max_crystal_z_m = max(max_crystal_z_m, v.z)
@@ -2765,11 +2729,11 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
     material_cache = {}
     top_most_z = float("-inf")
 
-    # 1. Sculptural phyllotactic solid Walnut rings & horizontal cap rings
+    # 1. Sculptural phyllotactic Matte Aluminium rings & horizontal cap rings
     for layer_idx, layer in enumerate(SUSP_LAYERS):
         h = layer["index"]
         if layer_idx not in material_cache:
-            material_cache[layer_idx] = create_suspension_walnut_ring_material(layer_idx)
+            material_cache[layer_idx] = create_suspension_matte_aluminium_material(layer_idx)
         ring_mat = material_cache[layer_idx]
 
         loops = build_suspension_repetition_loops(layer["theta_rad"])
@@ -2871,8 +2835,8 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
 
     # 3. Ceiling canopy rose & 3 ultra-fine stainless-steel suspension cables up to CEILING_Z_M
     if SHOW_SUSPENSION_HARDWARE:
-        bronze_mat = create_simple_pbr_material("Phylla_Suspension_Canopy_Bronze", (0.055, 0.050, 0.046, 1.0), roughness=0.30, metallic=0.86)
-        wire_mat = create_simple_pbr_material("Phylla_Suspension_Steel_Wire", (0.42, 0.43, 0.46, 1.0), roughness=0.20, metallic=0.94)
+        canopy_mat = create_simple_pbr_material("Phylla_Suspension_Canopy_MatteAluminium", (0.53, 0.55, 0.58, 1.0), roughness=0.45, metallic=0.93)
+        wire_mat = create_simple_pbr_material("Phylla_Suspension_Steel_Wire", (0.48, 0.50, 0.53, 1.0), roughness=0.28, metallic=0.94)
 
         r_wire_m = max(0.02, SUSP_GLOBAL_RADIUS_MM * scale - 0.002)
         canopy_r = max(0.065, min(0.11, r_wire_m * 0.62))
@@ -2885,7 +2849,7 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
             canopy_r,
             48,
             col_susp,
-            bronze_mat,
+            canopy_mat,
         )
 
         non_horiz_layers = [ly for ly in SUSP_LAYERS if not ly["is_horiz"]]
@@ -2916,7 +2880,7 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
                 0.0042,
                 16,
                 col_susp,
-                bronze_mat,
+                canopy_mat,
             )
             add_cylinder_rod(
                 f"Phylla_Suspension_Cable_{c_idx + 1}",

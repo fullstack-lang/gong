@@ -225,7 +225,7 @@ func _(stage *models.Stage) {
 	__clock__ClockAbstract__00000000_.IsReverseChirality = true
 	__clock__ClockAbstract__00000000_.Transparency = 0.000000
 	__clock__ClockAbstract__00000000_.Hour = 9.800000
-	__clock__ClockAbstract__00000000_.Minute = 32.000000
+	__clock__ClockAbstract__00000000_.Minute = 40.250000
 	__clock__ClockAbstract__00000000_.ZeroHourAngle = 0.640000
 	__clock__ClockAbstract__00000000_.Scale = 77.500000
 	__clock__ClockAbstract__00000000_.ExtentExtraSpace = 2.200000
@@ -873,7 +873,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000000_.CurrentView = models.VIEW_TUBE_VASE_3D
 	__models__PlantAbstract__00000000_.ComputedPrefix = ``
 	__models__PlantAbstract__00000000_.IsExpanded = false
-	__models__PlantAbstract__00000000_.IsSelected = false
+	__models__PlantAbstract__00000000_.IsSelected = true
 	__models__PlantAbstract__00000000_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000000_.IsPlant3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000000_.IsVase2DDiagramsNodeExpanded = false
@@ -1070,8 +1070,8 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.PlantType = models.VaseTrapeze
 	__models__PlantAbstract__00000009_.CurrentView = models.VIEW_VASE_TRAPEZE_3D
 	__models__PlantAbstract__00000009_.ComputedPrefix = ``
-	__models__PlantAbstract__00000009_.IsExpanded = true
-	__models__PlantAbstract__00000009_.IsSelected = true
+	__models__PlantAbstract__00000009_.IsExpanded = false
+	__models__PlantAbstract__00000009_.IsSelected = false
 	__models__PlantAbstract__00000009_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsPlant3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000009_.IsVase2DDiagramsNodeExpanded = false
@@ -1084,9 +1084,9 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsTable3DDiagramsNodeExpanded = false
 	__models__Rendered3DShape__00000000_.Name = `Plant 1-Rendered3DShape`
-	__models__Rendered3DShape__00000000_.ViewX = 271.788649
-	__models__Rendered3DShape__00000000_.ViewY = 347.885226
-	__models__Rendered3DShape__00000000_.ViewZ = -617.972815
+	__models__Rendered3DShape__00000000_.ViewX = 288.848555
+	__models__Rendered3DShape__00000000_.ViewY = 283.476934
+	__models__Rendered3DShape__00000000_.ViewZ = -627.054179
 	__models__Rendered3DShape__00000000_.TargetX = 25.532727
 	__models__Rendered3DShape__00000000_.TargetY = 162.871810
 	__models__Rendered3DShape__00000000_.TargetZ = -17.366388
@@ -1329,7 +1329,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000000_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000000_.CutoffAxis = models.CutoffAxisX
 	__models__TubeVase3DDiagram__00000000_.CutoffOffset = 0.000000
-	__models__TubeVase3DDiagram__00000000_.IsChecked = false
+	__models__TubeVase3DDiagram__00000000_.IsChecked = true
 	__models__TubeVase3DDiagram__00000000_.ComputedPrefix = ``
 	__models__TubeVase3DDiagram__00000000_.IsExpanded = true
 	__models__TubeVase3DDiagram__00000001_.Name = `Flower Pot-TubeVase3DDiagram`
@@ -1399,7 +1399,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000002_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000002_.CutoffAxis = models.CutoffAxisX
 	__models__TubeVase3DDiagram__00000002_.CutoffOffset = 0.000000
-	__models__TubeVase3DDiagram__00000002_.IsChecked = true
+	__models__TubeVase3DDiagram__00000002_.IsChecked = false
 	__models__TubeVase3DDiagram__00000002_.ComputedPrefix = ``
 	__models__TubeVase3DDiagram__00000002_.IsExpanded = true
 	__models__TubeVaseAbstract__00000000_.Name = `Tube Vase (2,1,104)-TubeVaseAbstract`
@@ -1436,7 +1436,7 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000000_.Transparency = 0.000000
 	__models__TubeVaseAbstract__00000000_.ColorCombination = 1
 	__models__TubeVaseAbstract__00000000_.VoidLampIntensity = 0.350000
-	__models__TubeVaseAbstract__00000000_.VoidLampDiameter = 1.260000
+	__models__TubeVaseAbstract__00000000_.VoidLampDiameter = 1.360000
 	__models__TubeVaseAbstract__00000000_.RelativeTrajectoryOffsetX = 0.000000
 	__models__TubeVaseAbstract__00000000_.RelativeTrajectoryOffsetY = 0.000000
 	__models__TubeVaseAbstract__00000000_.NbStepP1P2 = 10

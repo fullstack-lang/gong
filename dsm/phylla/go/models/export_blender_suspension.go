@@ -217,9 +217,9 @@ SHOW_SUSPENSION_HARDWARE = True
 CABLE_COUNT = 3
 CABLE_RADIUS_M = 0.00075
 
-# Phyllotactic spherical white void lamp & walnut ring parameters
+# Phyllotactic spherical white void lamp & matte aluminium ring parameters
 # Increase or decrease VOID_LAMP_INTENSITY or VOID_LAMP_DIAMETER_RATIO to test different renderings!
-USE_WALNUT_RING_MATERIAL = True                 # Carved solid French Walnut suspension rings
+USE_MATTE_ALUMINIUM_RING_MATERIAL = True        # Bead-blasted Matte Aluminium suspension rings
 VOID_LAMP_INTENSITY = %.4f
 VOID_LAMP_DIAMETER_RATIO = %.4f                 # Lamp diameter relative to void opening (> 1.0 rests inside against rings)
 EMITTED_LAMP_DIAMETER_RATIO = %.4f
@@ -404,96 +404,62 @@ def add_mesh_object(name, verts, faces, collection, material=None, smooth=True):
 # MATERIALS
 # ------------------------------------------------------------------------------
 
-def create_walnut_ring_material(ring_idx):
-    """Carved solid French Walnut shader for the sculptural suspension rings."""
-    mat = bpy.data.materials.new(f"Suspension_Walnut_RingMat_{ring_idx:02d}")
+def create_matte_aluminium_ring_material(ring_idx):
+    """Bead-blasted / satin-anodized Matte Aluminium shader for the sculptural suspension rings."""
+    mat = bpy.data.materials.new(f"Suspension_MatteAluminium_RingMat_{ring_idx:02d}")
     nt = ensure_node_tree(mat)
     nodes, links = nt.nodes, nt.links
     nodes.clear()
 
     out = nodes.new("ShaderNodeOutputMaterial")
-    out.location = (780, 0)
+    out.location = (620, 0)
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (460, 0)
+    bsdf.location = (300, 0)
     links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     tc = nodes.new("ShaderNodeTexCoord")
-    tc.location = (-920, 0)
-    ang_seed = 0.45 + ring_idx * 1.37
-    warmth_shift = ((ring_idx * 37) % 11 - 5) * 0.05
-    rot_xyz = (math.radians(8.0), math.radians(-6.0), ang_seed)
-    loc_xyz = (0.45 * math.cos(ang_seed), 0.45 * math.sin(ang_seed), 0.17 * ring_idx)
+    tc.location = (-740, 0)
+    mp = nodes.new("ShaderNodeMapping")
+    mp.location = (-520, 0)
+    set_socket(mp, "Location", (0.19 * ring_idx, -0.13 * ring_idx, 0.07 * ring_idx))
+    set_socket(mp, "Scale", (1.6, 1.6, 3.2))
+    links.new(tc.outputs["Object"], mp.inputs["Vector"])
 
-    map_fib = nodes.new("ShaderNodeMapping")
-    map_fib.location = (-700, 150)
-    set_socket(map_fib, "Location", loc_xyz)
-    set_socket(map_fib, "Rotation", rot_xyz)
-    set_socket(map_fib, "Scale", (6.5, 6.5, 24.0))
-    links.new(tc.outputs["Object"], map_fib.inputs["Vector"])
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.location = (-300, 80)
+    set_socket(noise, "Scale", 260.0)
+    set_socket(noise, "Detail", 6.0)
+    set_socket(noise, "Roughness", 0.72)
+    links.new(mp.outputs["Vector"], noise.inputs["Vector"])
 
-    noise_fib = nodes.new("ShaderNodeTexNoise")
-    noise_fib.location = (-460, 180)
-    set_socket(noise_fib, "Scale", 14.0)
-    set_socket(noise_fib, "Detail", 10.0)
-    set_socket(noise_fib, "Roughness", 0.68)
-    set_socket(noise_fib, "Distortion", 0.38)
-    links.new(map_fib.outputs["Vector"], noise_fib.inputs["Vector"])
-
-    map_ring = nodes.new("ShaderNodeMapping")
-    map_ring.location = (-700, -200)
-    set_socket(map_ring, "Location", loc_xyz)
-    set_socket(map_ring, "Rotation", rot_xyz)
-    set_socket(map_ring, "Scale", (3.6, 3.6, 0.90))
-    links.new(tc.outputs["Object"], map_ring.inputs["Vector"])
-
-    wave = nodes.new("ShaderNodeTexWave")
-    wave.location = (-460, -190)
-    if hasattr(wave, "wave_type"):
-        wave.wave_type = "RINGS"
-    if hasattr(wave, "rings_direction"):
-        wave.rings_direction = "Z"
-    set_socket(wave, "Scale", 2.4)
-    set_socket(wave, "Distortion", 5.8)
-    set_socket(wave, "Detail", 6.0)
-    links.new(map_ring.outputs["Vector"], wave.inputs["Vector"])
-
-    mix_fac = nodes.new("ShaderNodeMath")
-    mix_fac.location = (-210, 20)
-    mix_fac.operation = "MULTIPLY_ADD"
-    mix_fac.inputs[1].default_value = 0.38
-    links.new(wave.outputs["Fac"], mix_fac.inputs[0])
-
-    mul_fib = nodes.new("ShaderNodeMath")
-    mul_fib.location = (-210, 190)
-    mul_fib.operation = "MULTIPLY"
-    mul_fib.inputs[1].default_value = 0.62
-    links.new(noise_fib.outputs["Fac"], mul_fib.inputs[0])
-    links.new(mul_fib.outputs["Value"], mix_fac.inputs[2])
-
+    tone_delta = ((ring_idx * 29) % 7 - 3) * 0.005
     ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.location = (40, 140)
-    w = warmth_shift * 0.010
-    elems = ramp.color_ramp.elements
-    elems[0].position = 0.14
-    elems[0].color = (max(0.01, 0.030 + w), max(0.008, 0.016 + 0.6 * w), 0.009, 1.0)
-    elems[1].position = 0.88
-    elems[1].color = (0.122 + w, 0.066 + 0.6 * w, 0.034, 1.0)
-    mid = elems.new(0.50)
-    mid.color = (0.068 + w, 0.036 + 0.6 * w, 0.019, 1.0)
-    links.new(mix_fac.outputs["Value"], ramp.inputs["Fac"])
+    ramp.location = (-20, 140)
+    ramp.color_ramp.elements[0].position = 0.18
+    ramp.color_ramp.elements[0].color = (0.51 + tone_delta, 0.53 + tone_delta, 0.56 + tone_delta, 1.0)
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (0.59 + tone_delta, 0.61 + tone_delta, 0.64 + tone_delta, 1.0)
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    set_socket(bsdf, "Roughness", 0.46)
-    set_socket(bsdf, "IOR", 1.44)
-    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.30)
-    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.10)
-    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.28)
+    rough_map = nodes.new("ShaderNodeMapRange")
+    rough_map.location = (-20, -60)
+    set_socket(rough_map, "From Min", 0.0)
+    set_socket(rough_map, "From Max", 1.0)
+    set_socket(rough_map, "To Min", 0.42)
+    set_socket(rough_map, "To Max", 0.50)
+    links.new(noise.outputs["Fac"], rough_map.inputs["Value"])
+    links.new(rough_map.outputs["Result"], bsdf.inputs["Roughness"])
+
+    set_socket(bsdf, "Metallic", 0.93)
+    set_socket(bsdf, ("Anisotropic",), 0.14)
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.0)
 
     bump = nodes.new("ShaderNodeBump")
-    bump.location = (220, -220)
-    set_socket(bump, "Strength", 0.038)
-    set_socket(bump, "Distance", 0.0007)
-    links.new(noise_fib.outputs["Fac"], bump.inputs["Height"])
+    bump.location = (80, -220)
+    set_socket(bump, "Strength", 0.018)
+    set_socket(bump, "Distance", 0.0003)
+    links.new(noise.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
@@ -940,13 +906,13 @@ def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardw
     top_most_z = float("-inf")
     bottom_most_z = float("inf")
 
-    # 1. Pure sculptural rings (solid French Walnut by default)
+    # 1. Pure sculptural rings (bead-blasted Matte Aluminium by default)
     for layer_idx, layer in enumerate(LAYERS):
         h = layer["index"]
-        if USE_WALNUT_RING_MATERIAL:
-            mat_key = ("walnut", layer_idx)
+        if USE_MATTE_ALUMINIUM_RING_MATERIAL:
+            mat_key = ("matte_aluminium", layer_idx)
             if mat_key not in material_cache:
-                material_cache[mat_key] = create_walnut_ring_material(layer_idx)
+                material_cache[mat_key] = create_matte_aluminium_ring_material(layer_idx)
             ring_mat = material_cache[mat_key]
         else:
             hex_col = layer["color_hex"]
