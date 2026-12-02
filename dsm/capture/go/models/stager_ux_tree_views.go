@@ -296,5 +296,100 @@ func (stager *Stager) treeViewBSinDiagram(diagram *Diagram, view *View, parentNo
 			}
 		}
 	}
+
+	var notes []*Note
+	for note := range *stager.stage.GetInstancesSet[*Note]() {
+		if slices.Contains(note.Views, view) {
+			notes = append(notes, note)
+		}
+	}
+
+	if len(notes) > 0 {
+		slices.SortFunc(notes, func(a, b *Note) int {
+			return cmp.Compare(a.Name, b.Name)
+		})
+
+		notesNode := &tree.Node{
+			Name:                 fmt.Sprintf("Notes (%d)", len(notes)),
+			IsExpanded:           slices.Index(diagram.ViewsWhoseNotesNodeIsExpanded, view) != -1,
+			IsNodeClickable:      true,
+			IsWithPreceedingIcon: true,
+			PreceedingIcon:       string(buttons.BUTTON_input),
+		}
+		viewNode.Children = append(viewNode.Children, notesNode)
+
+		setCallbacksExpandableNode(stager, notesNode, view, &diagram.ViewsWhoseNotesNodeIsExpanded)
+
+		for _, note := range notes {
+			noteNode := &tree.Node{
+				Name:                    note.GetName(),
+				IsExpanded:              true,
+				IsNodeClickable:         true,
+				IsInEditMode:            note.GetIsInRenameMode(),
+				CheckboxHasToolTip:      true,
+				CheckboxToolTipPosition: tree.Right,
+			}
+			notesNode.Children = append(notesNode.Children, noteNode)
+			addRenameButton(note, noteNode, stager)
+			noteNode.OnNameChange = func(newName string) {
+				note.SetName(newName)
+				note.SetIsInRenameMode(false)
+				stager.stage.Commit()
+			}
+			noteNode.OnClick = onNodeClicked(stager, note)
+
+			if _, ok := diagram.map_Note_NoteShape[note]; ok {
+				if _, ok := diagram.map_View_ViewShape[view]; ok {
+
+					noteNode.HasCheckboxButton = true
+
+					key := noteViewKey{
+						Note: note,
+						View: view,
+					}
+					associationShape, ok := diagram.map_Note_NoteViewShape[key]
+					noteNode.IsChecked = ok
+
+					if ok {
+						noteNode.CheckboxToolTipText = "Uncheck to remove shape from diagram"
+					} else {
+						noteNode.CheckboxToolTipText = "Check to add shape to diagram"
+					}
+
+					noteNode.OnIsCheckedChanged = func(isChecked bool) {
+						if isChecked {
+							addAssociationShapeToDiagram(stager, note, view, &diagram.NoteViewShapes)
+							stager.stage.Commit()
+						} else {
+							associationShape.UnstageVoid(stager.stage)
+							stager.stage.Commit()
+						}
+					}
+
+					noteNode.Buttons = []*tree.Button{
+						{
+							Name:            diagram.GetName(),
+							Icon:            string(buttons.BUTTON_visibility_off),
+							ToolTipText:     "Hide link from diagram",
+							HasToolTip:      true,
+							ToolTipPosition: tree.Right,
+							OnClick: func() {
+								associationShape.SetIsHidden(!associationShape.GetIsHidden())
+								stager.stage.Commit()
+							},
+						},
+					}
+					if ok {
+						if associationShape.GetIsHidden() {
+							noteNode.Buttons[0].Icon = string(buttons.BUTTON_visibility)
+							noteNode.Buttons[0].ToolTipText = "Show link on diagram"
+						}
+					} else {
+						noteNode.Buttons[0].IsDisabled = true
+					}
+				}
+			}
+		}
+	}
 }
 

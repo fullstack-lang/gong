@@ -104,6 +104,15 @@ func FillUpForm(
 				return owner.ConceptsWhoseRequirementsNodeIsExpanded
 			})
 		AssociationReverseSliceToForm(
+			"Diagram",
+			"ConceptsWhoseNotesNodeIsExpanded",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Diagram) []*models.Concept {
+				return owner.ConceptsWhoseNotesNodeIsExpanded
+			})
+		AssociationReverseSliceToForm(
 			"Library",
 			"RootConcepts",
 			instanceWithInferedType,
@@ -111,6 +120,15 @@ func FillUpForm(
 			probe,
 			func(owner *models.Library) []*models.Concept {
 				return owner.RootConcepts
+			})
+		AssociationReverseSliceToForm(
+			"Note",
+			"Concepts",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Note) []*models.Concept {
+				return owner.Concepts
 			})
 		AssociationReverseSliceToForm(
 			"Requirement",
@@ -565,6 +583,15 @@ func FillUpForm(
 				return owner.ControlPointShapes
 			})
 		AssociationReverseSliceToForm(
+			"NoteConceptShape",
+			"ControlPointShapes",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.NoteConceptShape) []*models.ControlPointShape {
+				return owner.ControlPointShapes
+			})
+		AssociationReverseSliceToForm(
 			"NoteDeliverableShape",
 			"ControlPointShapes",
 			instanceWithInferedType,
@@ -589,6 +616,15 @@ func FillUpForm(
 			formGroup,
 			probe,
 			func(owner *models.NoteTaskShape) []*models.ControlPointShape {
+				return owner.ControlPointShapes
+			})
+		AssociationReverseSliceToForm(
+			"NoteViewShape",
+			"ControlPointShapes",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.NoteViewShape) []*models.ControlPointShape {
 				return owner.ControlPointShapes
 			})
 		AssociationReverseSliceToForm(
@@ -985,6 +1021,8 @@ func FillUpForm(
 		AssociationSliceToForm("NoteDeliverableShapes", instanceWithInferedType, &instanceWithInferedType.NoteDeliverableShapes, formGroup, probe)
 		AssociationSliceToForm("NoteTaskShapes", instanceWithInferedType, &instanceWithInferedType.NoteTaskShapes, formGroup, probe)
 		AssociationSliceToForm("NoteResourceShapes", instanceWithInferedType, &instanceWithInferedType.NoteResourceShapes, formGroup, probe)
+		AssociationSliceToForm("NoteViewShapes", instanceWithInferedType, &instanceWithInferedType.NoteViewShapes, formGroup, probe)
+		AssociationSliceToForm("NoteConceptShapes", instanceWithInferedType, &instanceWithInferedType.NoteConceptShapes, formGroup, probe)
 		AssociationSliceToForm("Stakeholder_Shapes", instanceWithInferedType, &instanceWithInferedType.Stakeholder_Shapes, formGroup, probe)
 		AssociationSliceToForm("ResourcesWhoseNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ResourcesWhoseNodeIsExpanded, formGroup, probe)
 		BasicFieldtoForm("IsStakeholdersNodeExpanded", instanceWithInferedType.IsStakeholdersNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
@@ -1004,6 +1042,7 @@ func FillUpForm(
 		AssociationSliceToForm("ViewsWhoseDeliverablesNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ViewsWhoseDeliverablesNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("ViewsWhoseConceptsNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ViewsWhoseConceptsNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("ViewsWhoseRequirementsNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ViewsWhoseRequirementsNodeIsExpanded, formGroup, probe)
+		AssociationSliceToForm("ViewsWhoseNotesNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ViewsWhoseNotesNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("DeliverableViewShapes", instanceWithInferedType, &instanceWithInferedType.DeliverableViewShapes, formGroup, probe)
 		AssociationSliceToForm("ViewConceptShapes", instanceWithInferedType, &instanceWithInferedType.ViewConceptShapes, formGroup, probe)
 		AssociationSliceToForm("Concept_Shapes", instanceWithInferedType, &instanceWithInferedType.Concept_Shapes, formGroup, probe)
@@ -1011,6 +1050,7 @@ func FillUpForm(
 		AssociationSliceToForm("ConceptsWhoseViewsNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ConceptsWhoseViewsNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("ConceptsWhoseDeliverablesNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ConceptsWhoseDeliverablesNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("ConceptsWhoseRequirementsNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ConceptsWhoseRequirementsNodeIsExpanded, formGroup, probe)
+		AssociationSliceToForm("ConceptsWhoseNotesNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ConceptsWhoseNotesNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("DeliverableConceptShapes", instanceWithInferedType, &instanceWithInferedType.DeliverableConceptShapes, formGroup, probe)
 		AssociationSliceToForm("Library_Shapes", instanceWithInferedType, &instanceWithInferedType.Library_Shapes, formGroup, probe)
 		BasicFieldtoForm("IsLibrariesNodeExpanded", instanceWithInferedType.IsLibrariesNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
@@ -1142,6 +1182,8 @@ func FillUpForm(
 		AssociationSliceToForm("Deliverables", instanceWithInferedType, &instanceWithInferedType.Deliverables, formGroup, probe)
 		AssociationSliceToForm("Tasks", instanceWithInferedType, &instanceWithInferedType.Tasks, formGroup, probe)
 		AssociationSliceToForm("Resources", instanceWithInferedType, &instanceWithInferedType.Resources, formGroup, probe)
+		AssociationSliceToForm("Views", instanceWithInferedType, &instanceWithInferedType.Views, formGroup, probe)
+		AssociationSliceToForm("Concepts", instanceWithInferedType, &instanceWithInferedType.Concepts, formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1164,6 +1206,52 @@ func FillUpForm(
 			probe,
 			func(owner *models.Library) []*models.Note {
 				return owner.Notes
+			})
+
+	case *models.NoteConceptShape:
+		// insertion point
+		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationFieldToForm("Note", instanceWithInferedType.Note, formGroup, probe)
+		AssociationFieldToForm("Concept", instanceWithInferedType.Concept, formGroup, probe)
+		BasicFieldtoForm("StartRatio", instanceWithInferedType.StartRatio, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("EndRatio", instanceWithInferedType.EndRatio, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		EnumTypeStringToForm("StartOrientation", instanceWithInferedType.StartOrientation, instanceWithInferedType, probe.formStage, formGroup)
+		EnumTypeStringToForm("EndOrientation", instanceWithInferedType.EndOrientation, instanceWithInferedType, probe.formStage, formGroup)
+		BasicFieldtoForm("CornerOffsetRatio", instanceWithInferedType.CornerOffsetRatio, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsHidden", instanceWithInferedType.IsHidden, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsPresentationOverridden", instanceWithInferedType.IsPresentationOverridden, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("Stroke", instanceWithInferedType.Stroke, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("StrokeWidth", instanceWithInferedType.StrokeWidth, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("StrokeOpacity", instanceWithInferedType.StrokeOpacity, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("StrokeDashArray", instanceWithInferedType.StrokeDashArray, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("FontSize", instanceWithInferedType.FontSize, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("FontColor", instanceWithInferedType.FontColor, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationSliceToForm("ControlPointShapes", instanceWithInferedType, &instanceWithInferedType.ControlPointShapes, formGroup, probe)
+		formDivDivider := (&form.FormDiv{
+			Name:       "",
+			IsADivider: true,
+		}).Stage(probe.formStage)
+		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"Diagram",
+			"NoteConceptShapes",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Diagram) []*models.NoteConceptShape {
+				return owner.NoteConceptShapes
 			})
 
 	case *models.NoteDeliverableShape:
@@ -1356,6 +1444,52 @@ func FillUpForm(
 			probe,
 			func(owner *models.Diagram) []*models.NoteTaskShape {
 				return owner.NoteTaskShapes
+			})
+
+	case *models.NoteViewShape:
+		// insertion point
+		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationFieldToForm("Note", instanceWithInferedType.Note, formGroup, probe)
+		AssociationFieldToForm("View", instanceWithInferedType.View, formGroup, probe)
+		BasicFieldtoForm("StartRatio", instanceWithInferedType.StartRatio, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("EndRatio", instanceWithInferedType.EndRatio, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		EnumTypeStringToForm("StartOrientation", instanceWithInferedType.StartOrientation, instanceWithInferedType, probe.formStage, formGroup)
+		EnumTypeStringToForm("EndOrientation", instanceWithInferedType.EndOrientation, instanceWithInferedType, probe.formStage, formGroup)
+		BasicFieldtoForm("CornerOffsetRatio", instanceWithInferedType.CornerOffsetRatio, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsHidden", instanceWithInferedType.IsHidden, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsPresentationOverridden", instanceWithInferedType.IsPresentationOverridden, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("Stroke", instanceWithInferedType.Stroke, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("StrokeWidth", instanceWithInferedType.StrokeWidth, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("StrokeOpacity", instanceWithInferedType.StrokeOpacity, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("StrokeDashArray", instanceWithInferedType.StrokeDashArray, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("FontSize", instanceWithInferedType.FontSize, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("FontColor", instanceWithInferedType.FontColor, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationSliceToForm("ControlPointShapes", instanceWithInferedType, &instanceWithInferedType.ControlPointShapes, formGroup, probe)
+		formDivDivider := (&form.FormDiv{
+			Name:       "",
+			IsADivider: true,
+		}).Stage(probe.formStage)
+		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"Diagram",
+			"NoteViewShapes",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Diagram) []*models.NoteViewShape {
+				return owner.NoteViewShapes
 			})
 
 	case *models.Requirement:
@@ -1915,6 +2049,15 @@ func FillUpForm(
 				return owner.ViewsWhoseRequirementsNodeIsExpanded
 			})
 		AssociationReverseSliceToForm(
+			"Diagram",
+			"ViewsWhoseNotesNodeIsExpanded",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Diagram) []*models.View {
+				return owner.ViewsWhoseNotesNodeIsExpanded
+			})
+		AssociationReverseSliceToForm(
 			"Library",
 			"RootViews",
 			instanceWithInferedType,
@@ -1922,6 +2065,15 @@ func FillUpForm(
 			probe,
 			func(owner *models.Library) []*models.View {
 				return owner.RootViews
+			})
+		AssociationReverseSliceToForm(
+			"Note",
+			"Views",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Note) []*models.View {
+				return owner.Views
 			})
 		AssociationReverseSliceToForm(
 			"Requirement",

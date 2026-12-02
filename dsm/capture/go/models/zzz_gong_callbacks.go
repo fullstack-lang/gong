@@ -495,6 +495,32 @@ func (note *Note) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
 	}
 }
 
+func (noteconceptshape *NoteConceptShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterNoteConceptShapeCreateCallback != nil {
+		stage.OnAfterNoteConceptShapeCreateCallback.OnAfterCreate(stage, noteconceptshape)
+	}
+}
+
+func (noteconceptshape *NoteConceptShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterNoteConceptShapeUpdateCallback != nil {
+		var frontNoteConceptShape *NoteConceptShape
+		if front != nil {
+			frontNoteConceptShape, _ = front.(*NoteConceptShape)
+		}
+		stage.OnAfterNoteConceptShapeUpdateCallback.OnAfterUpdate(stage, noteconceptshape, frontNoteConceptShape)
+	}
+}
+
+func (noteconceptshape *NoteConceptShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterNoteConceptShapeDeleteCallback != nil {
+		var frontNoteConceptShape *NoteConceptShape
+		if front != nil {
+			frontNoteConceptShape, _ = front.(*NoteConceptShape)
+		}
+		stage.OnAfterNoteConceptShapeDeleteCallback.OnAfterDelete(stage, noteconceptshape, frontNoteConceptShape)
+	}
+}
+
 func (notedeliverableshape *NoteDeliverableShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterNoteDeliverableShapeCreateCallback != nil {
 		stage.OnAfterNoteDeliverableShapeCreateCallback.OnAfterCreate(stage, notedeliverableshape)
@@ -596,6 +622,32 @@ func (notetaskshape *NoteTaskShape) GongAfterDeleteFromFront(stage *Stage, front
 			frontNoteTaskShape, _ = front.(*NoteTaskShape)
 		}
 		stage.OnAfterNoteTaskShapeDeleteCallback.OnAfterDelete(stage, notetaskshape, frontNoteTaskShape)
+	}
+}
+
+func (noteviewshape *NoteViewShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterNoteViewShapeCreateCallback != nil {
+		stage.OnAfterNoteViewShapeCreateCallback.OnAfterCreate(stage, noteviewshape)
+	}
+}
+
+func (noteviewshape *NoteViewShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterNoteViewShapeUpdateCallback != nil {
+		var frontNoteViewShape *NoteViewShape
+		if front != nil {
+			frontNoteViewShape, _ = front.(*NoteViewShape)
+		}
+		stage.OnAfterNoteViewShapeUpdateCallback.OnAfterUpdate(stage, noteviewshape, frontNoteViewShape)
+	}
+}
+
+func (noteviewshape *NoteViewShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterNoteViewShapeDeleteCallback != nil {
+		var frontNoteViewShape *NoteViewShape
+		if front != nil {
+			frontNoteViewShape, _ = front.(*NoteViewShape)
+		}
+		stage.OnAfterNoteViewShapeDeleteCallback.OnAfterDelete(stage, noteviewshape, frontNoteViewShape)
 	}
 }
 

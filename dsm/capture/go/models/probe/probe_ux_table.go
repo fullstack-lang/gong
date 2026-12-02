@@ -60,6 +60,8 @@ func (probe *Probe) ux_table() {
 		updateProbeTable[*models.LibraryShape](probe)
 	case "Note":
 		updateProbeTable[*models.Note](probe)
+	case "NoteConceptShape":
+		updateProbeTable[*models.NoteConceptShape](probe)
 	case "NoteDeliverableShape":
 		updateProbeTable[*models.NoteDeliverableShape](probe)
 	case "NoteShape":
@@ -68,6 +70,8 @@ func (probe *Probe) ux_table() {
 		updateProbeTable[*models.NoteStakeholderShape](probe)
 	case "NoteTaskShape":
 		updateProbeTable[*models.NoteTaskShape](probe)
+	case "NoteViewShape":
+		updateProbeTable[*models.NoteViewShape](probe)
 	case "Requirement":
 		updateProbeTable[*models.Requirement](probe)
 	case "RequirementConceptShape":

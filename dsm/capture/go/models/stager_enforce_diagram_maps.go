@@ -74,6 +74,16 @@ func (stager *Stager) enforceDiagramMaps() {
 		for _, shape := range diagram.Note_Shapes {
 			if shape.Note != nil {
 				diagram.map_Note_NoteShape[shape.Note] = shape
+				var diagrams = stager.map_Element_Diagrams[shape.Note]
+
+				if diagrams == nil {
+					diagrams = []*Diagram{diagram}
+				}
+
+				if !slices.Contains(diagrams, diagram) {
+					diagrams = append(diagrams, diagram)
+				}
+				stager.map_Element_Diagrams[shape.Note] = diagrams
 			}
 		}
 
@@ -95,6 +105,20 @@ func (stager *Stager) enforceDiagramMaps() {
 		for _, shape := range diagram.NoteResourceShapes {
 			if shape.Note != nil && shape.Stakeholder != nil {
 				diagram.map_Note_NoteResourceShape[noteResourceKey{Note: shape.Note, Stakeholder: shape.Stakeholder}] = shape
+			}
+		}
+
+		diagram.map_Note_NoteViewShape = make(map[noteViewKey]*NoteViewShape)
+		for _, shape := range diagram.NoteViewShapes {
+			if shape.Note != nil && shape.View != nil {
+				diagram.map_Note_NoteViewShape[noteViewKey{Note: shape.Note, View: shape.View}] = shape
+			}
+		}
+
+		diagram.map_Note_NoteConceptShape = make(map[noteConceptKey]*NoteConceptShape)
+		for _, shape := range diagram.NoteConceptShapes {
+			if shape.Note != nil && shape.Concept != nil {
+				diagram.map_Note_NoteConceptShape[noteConceptKey{Note: shape.Note, Concept: shape.Concept}] = shape
 			}
 		}
 

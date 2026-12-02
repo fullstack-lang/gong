@@ -67,6 +67,12 @@ type Diagram struct {
 	NoteResourceShapes         []*NoteStakeholderShape
 	map_Note_NoteResourceShape map[noteResourceKey]*NoteStakeholderShape
 
+	NoteViewShapes         []*NoteViewShape
+	map_Note_NoteViewShape map[noteViewKey]*NoteViewShape
+
+	NoteConceptShapes         []*NoteConceptShape
+	map_Note_NoteConceptShape map[noteConceptKey]*NoteConceptShape
+
 	Stakeholder_Shapes               []*StakeholderShape
 	map_Stakeholder_StakeholderShape map[*Stakeholder]*StakeholderShape
 	ResourcesWhoseNodeIsExpanded     []*Stakeholder
@@ -100,6 +106,7 @@ type Diagram struct {
 	ViewsWhoseDeliverablesNodeIsExpanded []*View
 	ViewsWhoseConceptsNodeIsExpanded     []*View
 	ViewsWhoseRequirementsNodeIsExpanded []*View
+	ViewsWhoseNotesNodeIsExpanded        []*View
 
 	DeliverableViewShapes                       []*DeliverableViewShape
 	map_DeliverableViewKey_DeliverableViewShape map[deliverableViewKey]*DeliverableViewShape
@@ -113,6 +120,7 @@ type Diagram struct {
 	ConceptsWhoseViewsNodeIsExpanded        []*Concept
 	ConceptsWhoseDeliverablesNodeIsExpanded []*Concept
 	ConceptsWhoseRequirementsNodeIsExpanded []*Concept
+	ConceptsWhoseNotesNodeIsExpanded        []*Concept
 
 	DeliverableConceptShapes                          []*DeliverableConceptShape
 	map_DeliverableConceptKey_DeliverableConceptShape map[deliverableConceptKey]*DeliverableConceptShape

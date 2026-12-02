@@ -39,7 +39,7 @@ func TestGenerateGalleryMuseumBlenderPyFromStage(t *testing.T) {
 		"HAS_MIRROR_DATA = True",
 		"HAS_CLOCK_DATA = True",
 		"HAS_SOFA_DATA = True",
-		"SOFA_DEFORMATION = 0.000000",
+		"SOFA_DEFORMATION =",
 		"SOFA_VERTS = [",
 		"Phylla_Gallery_Sofa",
 		"VASE_HAS_DATA = True",

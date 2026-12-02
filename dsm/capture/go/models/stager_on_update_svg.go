@@ -34,6 +34,8 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		ASSOCIAITON_TYPE_NOTE_DELIVERABLE associationType = "NoteDeliverable"
 		ASSOCIAITON_TYPE_NOTE_TASK        associationType = "NoteTask"
 		ASSOCIAITON_TYPE_NOTE_RESOURCE    associationType = "NoteResource"
+		ASSOCIATION_TYPE_NOTE_VIEW        associationType = "NoteView"
+		ASSOCIATION_TYPE_NOTE_CONCEPT     associationType = "NoteConcept"
 
 		ASSOCATIONN_TYPE_RESOURCE_COMPOSITION associationType = "ResourceComposition"
 		ASSOCIATION_TYPE_RESOURCE_TASK        associationType = "ResourceTask"
@@ -101,6 +103,16 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 			sourceAbstratctElement = noteShape.Note
 			targetAbstractElement = resourceShape.Stakeholder
 		}
+		if viewShape, ok := diagram.map_SvgRect_ViewShape[endRect]; ok {
+			assocType = ASSOCIATION_TYPE_NOTE_VIEW
+			sourceAbstratctElement = noteShape.Note
+			targetAbstractElement = viewShape.View
+		}
+		if conceptShape, ok := diagram.map_SvgRect_ConceptShape[endRect]; ok {
+			assocType = ASSOCIATION_TYPE_NOTE_CONCEPT
+			sourceAbstratctElement = noteShape.Note
+			targetAbstractElement = conceptShape.Concept
+		}
 	}
 
 	if resourceShape, ok := diagram.map_SvgRect_StakeholderShape[startRect]; ok {
@@ -128,6 +140,23 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		if conceptShape, ok := diagram.map_SvgRect_ConceptShape[endRect]; ok {
 			assocType = ASSOCIATION_TYPE_VIEW_CONCEPT
 			sourceAbstratctElement = viewShape.View
+			targetAbstractElement = conceptShape.Concept
+		}
+		if noteShape, ok := diagram.map_SvgRect_NoteShape[endRect]; ok {
+			assocType = ASSOCIATION_TYPE_NOTE_VIEW
+			sourceAbstratctElement = noteShape.Note
+			targetAbstractElement = viewShape.View
+		}
+	}
+	if conceptShape, ok := diagram.map_SvgRect_ConceptShape[startRect]; ok {
+		if viewShape, ok := diagram.map_SvgRect_ViewShape[endRect]; ok {
+			assocType = ASSOCIATION_TYPE_VIEW_CONCEPT
+			sourceAbstratctElement = viewShape.View
+			targetAbstractElement = conceptShape.Concept
+		}
+		if noteShape, ok := diagram.map_SvgRect_NoteShape[endRect]; ok {
+			assocType = ASSOCIATION_TYPE_NOTE_CONCEPT
+			sourceAbstratctElement = noteShape.Note
 			targetAbstractElement = conceptShape.Concept
 		}
 	}
@@ -230,6 +259,20 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 
 		note.Resources = append(note.Resources, resource)
 		addAssociationShapeToDiagram(stager, note, resource, &diagram.NoteResourceShapes)
+
+	case ASSOCIATION_TYPE_NOTE_VIEW:
+		note := sourceAbstratctElement.(*Note)
+		view := targetAbstractElement.(*View)
+
+		note.Views = append(note.Views, view)
+		addAssociationShapeToDiagram(stager, note, view, &diagram.NoteViewShapes)
+
+	case ASSOCIATION_TYPE_NOTE_CONCEPT:
+		note := sourceAbstratctElement.(*Note)
+		concept := targetAbstractElement.(*Concept)
+
+		note.Concepts = append(note.Concepts, concept)
+		addAssociationShapeToDiagram(stager, note, concept, &diagram.NoteConceptShapes)
 
 	case ASSOCATIONN_TYPE_RESOURCE_COMPOSITION:
 		subResource := targetAbstractElement.(*Stakeholder)

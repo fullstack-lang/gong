@@ -207,6 +207,8 @@ func (diagram *Diagram) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&diagram.NoteDeliverableShapes) || modified
 	modified = stage.CleanSlice(&diagram.NoteTaskShapes) || modified
 	modified = stage.CleanSlice(&diagram.NoteResourceShapes) || modified
+	modified = stage.CleanSlice(&diagram.NoteViewShapes) || modified
+	modified = stage.CleanSlice(&diagram.NoteConceptShapes) || modified
 	modified = stage.CleanSlice(&diagram.Stakeholder_Shapes) || modified
 	modified = stage.CleanSlice(&diagram.ResourcesWhoseNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.ResourceComposition_Shapes) || modified
@@ -224,6 +226,7 @@ func (diagram *Diagram) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&diagram.ViewsWhoseDeliverablesNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.ViewsWhoseConceptsNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.ViewsWhoseRequirementsNodeIsExpanded) || modified
+	modified = stage.CleanSlice(&diagram.ViewsWhoseNotesNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.DeliverableViewShapes) || modified
 	modified = stage.CleanSlice(&diagram.ViewConceptShapes) || modified
 	modified = stage.CleanSlice(&diagram.Concept_Shapes) || modified
@@ -231,6 +234,7 @@ func (diagram *Diagram) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&diagram.ConceptsWhoseViewsNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.ConceptsWhoseDeliverablesNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.ConceptsWhoseRequirementsNodeIsExpanded) || modified
+	modified = stage.CleanSlice(&diagram.ConceptsWhoseNotesNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.DeliverableConceptShapes) || modified
 	modified = stage.CleanSlice(&diagram.Library_Shapes) || modified
 	modified = stage.CleanSlice(&diagram.LibrariesWhoseNodeIsExpanded) || modified
@@ -269,7 +273,19 @@ func (note *Note) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&note.Deliverables) || modified
 	modified = stage.CleanSlice(&note.Tasks) || modified
 	modified = stage.CleanSlice(&note.Resources) || modified
+	modified = stage.CleanSlice(&note.Views) || modified
+	modified = stage.CleanSlice(&note.Concepts) || modified
 	// insertion point per field
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by NoteConceptShape
+func (noteconceptshape *NoteConceptShape) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&noteconceptshape.ControlPointShapes) || modified
+	// insertion point per field
+	modified = stage.CleanPointer(&noteconceptshape.Note) || modified
+	modified = stage.CleanPointer(&noteconceptshape.Concept) || modified
 	return
 }
 
@@ -308,6 +324,16 @@ func (notetaskshape *NoteTaskShape) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	modified = stage.CleanPointer(&notetaskshape.Note) || modified
 	modified = stage.CleanPointer(&notetaskshape.Task) || modified
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by NoteViewShape
+func (noteviewshape *NoteViewShape) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&noteviewshape.ControlPointShapes) || modified
+	// insertion point per field
+	modified = stage.CleanPointer(&noteviewshape.Note) || modified
+	modified = stage.CleanPointer(&noteviewshape.View) || modified
 	return
 }
 

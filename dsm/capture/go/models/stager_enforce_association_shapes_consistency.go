@@ -58,6 +58,8 @@ func (stager *Stager) enforceAssociationShapeConsistency() bool {
 	validNoteDeliverables := make(map[noteDeliverableKey]bool)
 	validNoteTasks := make(map[noteTaskKey]bool)
 	validNoteResources := make(map[noteResourceKey]bool)
+	validNoteViews := make(map[noteViewKey]bool)
+	validNoteConcepts := make(map[noteConceptKey]bool)
 	for _, note := range stage.GetInstancesSorted[*Note]() {
 		for _, prod := range note.Deliverables {
 			validNoteDeliverables[noteDeliverableKey{Note: note, Deliverable: prod}] = true
@@ -67,6 +69,12 @@ func (stager *Stager) enforceAssociationShapeConsistency() bool {
 		}
 		for _, res := range note.Resources {
 			validNoteResources[noteResourceKey{Note: note, Stakeholder: res}] = true
+		}
+		for _, view := range note.Views {
+			validNoteViews[noteViewKey{Note: note, View: view}] = true
+		}
+		for _, concept := range note.Concepts {
+			validNoteConcepts[noteConceptKey{Note: note, Concept: concept}] = true
 		}
 	}
 
@@ -122,6 +130,26 @@ func (stager *Stager) enforceAssociationShapeConsistency() bool {
 			if !validNoteResources[noteResourceKey{Note: shape.Note, Stakeholder: shape.Stakeholder}] {
 				shape.UnstageVoid(stage)
 				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Unstaged invalid NoteResourceShape %s", shape.GetName()))
+				needCommit = true
+			}
+		}
+	}
+
+	for _, shape := range stage.GetInstancesSorted[*NoteViewShape]() {
+		if shape.Note != nil && shape.View != nil {
+			if !validNoteViews[noteViewKey{Note: shape.Note, View: shape.View}] {
+				shape.UnstageVoid(stage)
+				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Unstaged invalid NoteViewShape %s", shape.GetName()))
+				needCommit = true
+			}
+		}
+	}
+
+	for _, shape := range stage.GetInstancesSorted[*NoteConceptShape]() {
+		if shape.Note != nil && shape.Concept != nil {
+			if !validNoteConcepts[noteConceptKey{Note: shape.Note, Concept: shape.Concept}] {
+				shape.UnstageVoid(stage)
+				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Unstaged invalid NoteConceptShape %s", shape.GetName()))
 				needCommit = true
 			}
 		}

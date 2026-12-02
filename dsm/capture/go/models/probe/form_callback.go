@@ -166,8 +166,12 @@ func saveConceptFields(
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ConceptsWhoseDeliverablesNodeIsExpanded", func(owner *models.Diagram) *[]*models.Concept { return &owner.ConceptsWhoseDeliverablesNodeIsExpanded })
 		case "Diagram:ConceptsWhoseRequirementsNodeIsExpanded":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ConceptsWhoseRequirementsNodeIsExpanded", func(owner *models.Diagram) *[]*models.Concept { return &owner.ConceptsWhoseRequirementsNodeIsExpanded })
+		case "Diagram:ConceptsWhoseNotesNodeIsExpanded":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ConceptsWhoseNotesNodeIsExpanded", func(owner *models.Diagram) *[]*models.Concept { return &owner.ConceptsWhoseNotesNodeIsExpanded })
 		case "Library:RootConcepts":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "RootConcepts", func(owner *models.Library) *[]*models.Concept { return &owner.RootConcepts })
+		case "Note:Concepts":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Concepts", func(owner *models.Note) *[]*models.Concept { return &owner.Concepts })
 		case "Requirement:Concepts":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Concepts", func(owner *models.Requirement) *[]*models.Concept { return &owner.Concepts })
 		case "View:Concepts":
@@ -613,12 +617,16 @@ func saveControlPointShapeFields(
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.DeliverableConceptShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
 		case "DeliverableViewShape:ControlPointShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.DeliverableViewShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
+		case "NoteConceptShape:ControlPointShapes":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.NoteConceptShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
 		case "NoteDeliverableShape:ControlPointShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.NoteDeliverableShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
 		case "NoteStakeholderShape:ControlPointShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.NoteStakeholderShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
 		case "NoteTaskShape:ControlPointShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.NoteTaskShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
+		case "NoteViewShape:ControlPointShapes":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.NoteViewShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
 		case "RequirementConceptShape:ControlPointShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ControlPointShapes", func(owner *models.RequirementConceptShape) *[]*models.ControlPointShape { return &owner.ControlPointShapes })
 		case "RequirementConcernShape:ControlPointShapes":
@@ -1043,6 +1051,10 @@ func saveDiagramFields(
 			FormDivSliceOfPointersToField(_instance, "NoteTaskShapes", &(_instance.NoteTaskShapes), formDiv, probe)
 		case "NoteResourceShapes":
 			FormDivSliceOfPointersToField(_instance, "NoteResourceShapes", &(_instance.NoteResourceShapes), formDiv, probe)
+		case "NoteViewShapes":
+			FormDivSliceOfPointersToField(_instance, "NoteViewShapes", &(_instance.NoteViewShapes), formDiv, probe)
+		case "NoteConceptShapes":
+			FormDivSliceOfPointersToField(_instance, "NoteConceptShapes", &(_instance.NoteConceptShapes), formDiv, probe)
 		case "Stakeholder_Shapes":
 			FormDivSliceOfPointersToField(_instance, "Stakeholder_Shapes", &(_instance.Stakeholder_Shapes), formDiv, probe)
 		case "ResourcesWhoseNodeIsExpanded":
@@ -1079,6 +1091,8 @@ func saveDiagramFields(
 			FormDivSliceOfPointersToField(_instance, "ViewsWhoseConceptsNodeIsExpanded", &(_instance.ViewsWhoseConceptsNodeIsExpanded), formDiv, probe)
 		case "ViewsWhoseRequirementsNodeIsExpanded":
 			FormDivSliceOfPointersToField(_instance, "ViewsWhoseRequirementsNodeIsExpanded", &(_instance.ViewsWhoseRequirementsNodeIsExpanded), formDiv, probe)
+		case "ViewsWhoseNotesNodeIsExpanded":
+			FormDivSliceOfPointersToField(_instance, "ViewsWhoseNotesNodeIsExpanded", &(_instance.ViewsWhoseNotesNodeIsExpanded), formDiv, probe)
 		case "DeliverableViewShapes":
 			FormDivSliceOfPointersToField(_instance, "DeliverableViewShapes", &(_instance.DeliverableViewShapes), formDiv, probe)
 		case "ViewConceptShapes":
@@ -1093,6 +1107,8 @@ func saveDiagramFields(
 			FormDivSliceOfPointersToField(_instance, "ConceptsWhoseDeliverablesNodeIsExpanded", &(_instance.ConceptsWhoseDeliverablesNodeIsExpanded), formDiv, probe)
 		case "ConceptsWhoseRequirementsNodeIsExpanded":
 			FormDivSliceOfPointersToField(_instance, "ConceptsWhoseRequirementsNodeIsExpanded", &(_instance.ConceptsWhoseRequirementsNodeIsExpanded), formDiv, probe)
+		case "ConceptsWhoseNotesNodeIsExpanded":
+			FormDivSliceOfPointersToField(_instance, "ConceptsWhoseNotesNodeIsExpanded", &(_instance.ConceptsWhoseNotesNodeIsExpanded), formDiv, probe)
 		case "DeliverableConceptShapes":
 			FormDivSliceOfPointersToField(_instance, "DeliverableConceptShapes", &(_instance.DeliverableConceptShapes), formDiv, probe)
 		case "Library_Shapes":
@@ -1270,10 +1286,77 @@ func saveNoteFields(
 			FormDivSliceOfPointersToField(_instance, "Tasks", &(_instance.Tasks), formDiv, probe)
 		case "Resources":
 			FormDivSliceOfPointersToField(_instance, "Resources", &(_instance.Resources), formDiv, probe)
+		case "Views":
+			FormDivSliceOfPointersToField(_instance, "Views", &(_instance.Views), formDiv, probe)
+		case "Concepts":
+			FormDivSliceOfPointersToField(_instance, "Concepts", &(_instance.Concepts), formDiv, probe)
 		case "Diagram:NotesWhoseNodeIsExpanded":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "NotesWhoseNodeIsExpanded", func(owner *models.Diagram) *[]*models.Note { return &owner.NotesWhoseNodeIsExpanded })
 		case "Library:Notes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Notes", func(owner *models.Library) *[]*models.Note { return &owner.Notes })
+		}
+	}
+}
+
+func __gong__New__NoteConceptShapeFormCallback(
+	_instance *models.NoteConceptShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (noteconceptshapeFormCallback *FormCallback[*models.NoteConceptShape]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveNoteConceptShapeFields,
+	)
+}
+
+type NoteConceptShapeFormCallback = FormCallback[*models.NoteConceptShape]
+
+func saveNoteConceptShapeFields(
+	_instance *models.NoteConceptShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "Note":
+			FormDivSelectFieldToField(&(_instance.Note), probe.stageOfInterest, formDiv)
+		case "Concept":
+			FormDivSelectFieldToField(&(_instance.Concept), probe.stageOfInterest, formDiv)
+		case "StartRatio":
+			FormDivBasicFieldToField(&(_instance.StartRatio), formDiv)
+		case "EndRatio":
+			FormDivBasicFieldToField(&(_instance.EndRatio), formDiv)
+		case "StartOrientation":
+			FormDivEnumStringFieldToField(&(_instance.StartOrientation), formDiv)
+		case "EndOrientation":
+			FormDivEnumStringFieldToField(&(_instance.EndOrientation), formDiv)
+		case "CornerOffsetRatio":
+			FormDivBasicFieldToField(&(_instance.CornerOffsetRatio), formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&(_instance.IsHidden), formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&(_instance.IsPresentationOverridden), formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&(_instance.Stroke), formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&(_instance.StrokeWidth), formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&(_instance.StrokeOpacity), formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&(_instance.StrokeDashArray), formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&(_instance.FontSize), formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&(_instance.FontColor), formDiv)
+		case "ControlPointShapes":
+			FormDivSliceOfPointersToField(_instance, "ControlPointShapes", &(_instance.ControlPointShapes), formDiv, probe)
+		case "Diagram:NoteConceptShapes":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "NoteConceptShapes", func(owner *models.Diagram) *[]*models.NoteConceptShape { return &owner.NoteConceptShapes })
 		}
 	}
 }
@@ -1530,6 +1613,69 @@ func saveNoteTaskShapeFields(
 			FormDivSliceOfPointersToField(_instance, "ControlPointShapes", &(_instance.ControlPointShapes), formDiv, probe)
 		case "Diagram:NoteTaskShapes":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "NoteTaskShapes", func(owner *models.Diagram) *[]*models.NoteTaskShape { return &owner.NoteTaskShapes })
+		}
+	}
+}
+
+func __gong__New__NoteViewShapeFormCallback(
+	_instance *models.NoteViewShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (noteviewshapeFormCallback *FormCallback[*models.NoteViewShape]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveNoteViewShapeFields,
+	)
+}
+
+type NoteViewShapeFormCallback = FormCallback[*models.NoteViewShape]
+
+func saveNoteViewShapeFields(
+	_instance *models.NoteViewShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "Note":
+			FormDivSelectFieldToField(&(_instance.Note), probe.stageOfInterest, formDiv)
+		case "View":
+			FormDivSelectFieldToField(&(_instance.View), probe.stageOfInterest, formDiv)
+		case "StartRatio":
+			FormDivBasicFieldToField(&(_instance.StartRatio), formDiv)
+		case "EndRatio":
+			FormDivBasicFieldToField(&(_instance.EndRatio), formDiv)
+		case "StartOrientation":
+			FormDivEnumStringFieldToField(&(_instance.StartOrientation), formDiv)
+		case "EndOrientation":
+			FormDivEnumStringFieldToField(&(_instance.EndOrientation), formDiv)
+		case "CornerOffsetRatio":
+			FormDivBasicFieldToField(&(_instance.CornerOffsetRatio), formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&(_instance.IsHidden), formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&(_instance.IsPresentationOverridden), formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&(_instance.Stroke), formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&(_instance.StrokeWidth), formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&(_instance.StrokeOpacity), formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&(_instance.StrokeDashArray), formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&(_instance.FontSize), formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&(_instance.FontColor), formDiv)
+		case "ControlPointShapes":
+			FormDivSliceOfPointersToField(_instance, "ControlPointShapes", &(_instance.ControlPointShapes), formDiv, probe)
+		case "Diagram:NoteViewShapes":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "NoteViewShapes", func(owner *models.Diagram) *[]*models.NoteViewShape { return &owner.NoteViewShapes })
 		}
 	}
 }
@@ -2188,8 +2334,12 @@ func saveViewFields(
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ViewsWhoseConceptsNodeIsExpanded", func(owner *models.Diagram) *[]*models.View { return &owner.ViewsWhoseConceptsNodeIsExpanded })
 		case "Diagram:ViewsWhoseRequirementsNodeIsExpanded":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ViewsWhoseRequirementsNodeIsExpanded", func(owner *models.Diagram) *[]*models.View { return &owner.ViewsWhoseRequirementsNodeIsExpanded })
+		case "Diagram:ViewsWhoseNotesNodeIsExpanded":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ViewsWhoseNotesNodeIsExpanded", func(owner *models.Diagram) *[]*models.View { return &owner.ViewsWhoseNotesNodeIsExpanded })
 		case "Library:RootViews":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "RootViews", func(owner *models.Library) *[]*models.View { return &owner.RootViews })
+		case "Note:Views":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Views", func(owner *models.Note) *[]*models.View { return &owner.Views })
 		case "Requirement:Views":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Views", func(owner *models.Requirement) *[]*models.View { return &owner.Views })
 		}

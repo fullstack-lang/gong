@@ -1291,6 +1291,26 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NoteResourceShapes = append(%s.NoteResourceShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.NoteViewShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.NoteViewShapes = append(%s.NoteViewShapes, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
+			for _, elem := range diagram.NoteConceptShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.NoteConceptShapes = append(%s.NoteConceptShapes, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.Stakeholder_Shapes {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1461,6 +1481,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ViewsWhoseRequirementsNodeIsExpanded = append(%s.ViewsWhoseRequirementsNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.ViewsWhoseNotesNodeIsExpanded {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ViewsWhoseNotesNodeIsExpanded = append(%s.ViewsWhoseNotesNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.DeliverableViewShapes {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1530,6 +1560,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ConceptsWhoseRequirementsNodeIsExpanded = append(%s.ConceptsWhoseRequirementsNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
+			for _, elem := range diagram.ConceptsWhoseNotesNodeIsExpanded {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ConceptsWhoseNotesNodeIsExpanded = append(%s.ConceptsWhoseNotesNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
 			for _, elem := range diagram.DeliverableConceptShapes {
 				if lastStagePtr != "Stage" {
@@ -1780,6 +1820,96 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Resources = append(%s.Resources, %s)", noteIdent, noteIdent, targetIdent))
+			}
+			for _, elem := range note.Views {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Views = append(%s.Views, %s)", noteIdent, noteIdent, targetIdent))
+			}
+			for _, elem := range note.Concepts {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Concepts = append(%s.Concepts, %s)", noteIdent, noteIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, noteconceptshape := range __gong__sortStageSetInstances(stage.NoteConceptShapes, stage.NoteConceptShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			noteconceptshapeIdent := noteconceptshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.NoteConceptShape{Name: %s}).Stage(stage)", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StartRatio = %f", noteconceptshapeIdent, noteconceptshape.StartRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.EndRatio = %f", noteconceptshapeIdent, noteconceptshape.EndRatio))
+			if noteconceptshape.StartOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = models.%s", noteconceptshapeIdent, noteconceptshape.StartOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = \"\"", noteconceptshapeIdent))
+			}
+			if noteconceptshape.EndOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = models.%s", noteconceptshapeIdent, noteconceptshape.EndOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = \"\"", noteconceptshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.CornerOffsetRatio = %f", noteconceptshapeIdent, noteconceptshape.CornerOffsetRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", noteconceptshapeIdent, noteconceptshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", noteconceptshapeIdent, noteconceptshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", noteconceptshapeIdent, noteconceptshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", noteconceptshapeIdent, noteconceptshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.FontColor)))
+			if noteconceptshape.Note != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := noteconceptshape.Note.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Note = %s", noteconceptshapeIdent, targetIdent))
+			}
+			if noteconceptshape.Concept != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := noteconceptshape.Concept.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Concept = %s", noteconceptshapeIdent, targetIdent))
+			}
+			for _, elem := range noteconceptshape.ControlPointShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPointShapes = append(%s.ControlPointShapes, %s)", noteconceptshapeIdent, noteconceptshapeIdent, targetIdent))
 			}
 		}
 	}
@@ -2036,6 +2166,76 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPointShapes = append(%s.ControlPointShapes, %s)", notetaskshapeIdent, notetaskshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, noteviewshape := range __gong__sortStageSetInstances(stage.NoteViewShapes, stage.NoteViewShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			noteviewshapeIdent := noteviewshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.NoteViewShape{Name: %s}).Stage(stage)", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StartRatio = %f", noteviewshapeIdent, noteviewshape.StartRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.EndRatio = %f", noteviewshapeIdent, noteviewshape.EndRatio))
+			if noteviewshape.StartOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = models.%s", noteviewshapeIdent, noteviewshape.StartOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = \"\"", noteviewshapeIdent))
+			}
+			if noteviewshape.EndOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = models.%s", noteviewshapeIdent, noteviewshape.EndOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = \"\"", noteviewshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.CornerOffsetRatio = %f", noteviewshapeIdent, noteviewshape.CornerOffsetRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", noteviewshapeIdent, noteviewshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", noteviewshapeIdent, noteviewshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", noteviewshapeIdent, noteviewshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", noteviewshapeIdent, noteviewshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.FontColor)))
+			if noteviewshape.Note != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := noteviewshape.Note.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Note = %s", noteviewshapeIdent, targetIdent))
+			}
+			if noteviewshape.View != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := noteviewshape.View.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.View = %s", noteviewshapeIdent, targetIdent))
+			}
+			for _, elem := range noteviewshape.ControlPointShapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPointShapes = append(%s.ControlPointShapes, %s)", noteviewshapeIdent, noteviewshapeIdent, targetIdent))
 			}
 		}
 	}
@@ -3107,7 +3307,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AnalysisNeed", analysisneed.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.AnalysisNeed{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.AnalysisNeed{Name: %s}", expIdent, __gong__toRawStringLiteral(analysisneed.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", analysisneedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.AnalysisNeed{Name: %s}).Stage(stage)", analysisneedIdent, __gong__toRawStringLiteral(analysisneed.Name)))
@@ -3129,7 +3329,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Concept", concept.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Concept{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Concept{Name: %s}", expIdent, __gong__toRawStringLiteral(concept.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", conceptIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Concept{Name: %s}).Stage(stage)", conceptIdent, __gong__toRawStringLiteral(concept.Name)))
@@ -3165,7 +3365,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ConceptShape", conceptshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConceptShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConceptShape{Name: %s}", expIdent, __gong__toRawStringLiteral(conceptshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", conceptshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ConceptShape{Name: %s}).Stage(stage)", conceptshapeIdent, __gong__toRawStringLiteral(conceptshape.Name)))
@@ -3213,7 +3413,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Concern", concern.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Concern{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Concern{Name: %s}", expIdent, __gong__toRawStringLiteral(concern.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", concernIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Concern{Name: %s}).Stage(stage)", concernIdent, __gong__toRawStringLiteral(concern.Name)))
@@ -3292,7 +3492,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ConcernCompositionShape", concerncompositionshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernCompositionShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernCompositionShape{Name: %s}", expIdent, __gong__toRawStringLiteral(concerncompositionshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", concerncompositionshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ConcernCompositionShape{Name: %s}).Stage(stage)", concerncompositionshapeIdent, __gong__toRawStringLiteral(concerncompositionshape.Name)))
@@ -3358,7 +3558,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ConcernInputShape", concerninputshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernInputShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernInputShape{Name: %s}", expIdent, __gong__toRawStringLiteral(concerninputshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", concerninputshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ConcernInputShape{Name: %s}).Stage(stage)", concerninputshapeIdent, __gong__toRawStringLiteral(concerninputshape.Name)))
@@ -3435,7 +3635,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ConcernOutputShape", concernoutputshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernOutputShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernOutputShape{Name: %s}", expIdent, __gong__toRawStringLiteral(concernoutputshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", concernoutputshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ConcernOutputShape{Name: %s}).Stage(stage)", concernoutputshapeIdent, __gong__toRawStringLiteral(concernoutputshape.Name)))
@@ -3512,7 +3712,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ConcernShape", concernshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ConcernShape{Name: %s}", expIdent, __gong__toRawStringLiteral(concernshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", concernshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ConcernShape{Name: %s}).Stage(stage)", concernshapeIdent, __gong__toRawStringLiteral(concernshape.Name)))
@@ -3560,7 +3760,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ControlPointShape", controlpointshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ControlPointShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ControlPointShape{Name: %s}", expIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", controlpointshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ControlPointShape{Name: %s}).Stage(stage)", controlpointshapeIdent, __gong__toRawStringLiteral(controlpointshape.Name)))
@@ -3583,7 +3783,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Deliverable", deliverable.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Deliverable{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Deliverable{Name: %s}", expIdent, __gong__toRawStringLiteral(deliverable.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", deliverableIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Deliverable{Name: %s}).Stage(stage)", deliverableIdent, __gong__toRawStringLiteral(deliverable.Name)))
@@ -3650,7 +3850,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DeliverableCompositionShape", deliverablecompositionshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableCompositionShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableCompositionShape{Name: %s}", expIdent, __gong__toRawStringLiteral(deliverablecompositionshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", deliverablecompositionshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.DeliverableCompositionShape{Name: %s}).Stage(stage)", deliverablecompositionshapeIdent, __gong__toRawStringLiteral(deliverablecompositionshape.Name)))
@@ -3716,7 +3916,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DeliverableConceptShape", deliverableconceptshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableConceptShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableConceptShape{Name: %s}", expIdent, __gong__toRawStringLiteral(deliverableconceptshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", deliverableconceptshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.DeliverableConceptShape{Name: %s}).Stage(stage)", deliverableconceptshapeIdent, __gong__toRawStringLiteral(deliverableconceptshape.Name)))
@@ -3793,7 +3993,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DeliverableShape", deliverableshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableShape{Name: %s}", expIdent, __gong__toRawStringLiteral(deliverableshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", deliverableshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.DeliverableShape{Name: %s}).Stage(stage)", deliverableshapeIdent, __gong__toRawStringLiteral(deliverableshape.Name)))
@@ -3841,7 +4041,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DeliverableViewShape", deliverableviewshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableViewShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.DeliverableViewShape{Name: %s}", expIdent, __gong__toRawStringLiteral(deliverableviewshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", deliverableviewshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.DeliverableViewShape{Name: %s}).Stage(stage)", deliverableviewshapeIdent, __gong__toRawStringLiteral(deliverableviewshape.Name)))
@@ -3918,7 +4118,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Diagram", diagram.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Diagram{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Diagram{Name: %s}", expIdent, __gong__toRawStringLiteral(diagram.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", diagramIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Diagram{Name: %s}).Stage(stage)", diagramIdent, __gong__toRawStringLiteral(diagram.Name)))
@@ -4207,6 +4407,34 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.NoteResourceShapes = append(%s.NoteResourceShapes, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.NoteViewShapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.NoteViewShapes = append(%s.NoteViewShapes, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
+			for _, elem := range diagram.NoteConceptShapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.NoteConceptShapes = append(%s.NoteConceptShapes, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.Stakeholder_Shapes {
 				if elem == nil {
 					continue
@@ -4445,6 +4673,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ViewsWhoseRequirementsNodeIsExpanded = append(%s.ViewsWhoseRequirementsNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.ViewsWhoseNotesNodeIsExpanded {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ViewsWhoseNotesNodeIsExpanded = append(%s.ViewsWhoseNotesNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.DeliverableViewShapes {
 				if elem == nil {
 					continue
@@ -4543,6 +4785,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ConceptsWhoseRequirementsNodeIsExpanded = append(%s.ConceptsWhoseRequirementsNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.ConceptsWhoseNotesNodeIsExpanded {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ConceptsWhoseNotesNodeIsExpanded = append(%s.ConceptsWhoseNotesNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.DeliverableConceptShapes {
 				if elem == nil {
 					continue
@@ -4599,7 +4855,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Library", library.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Library{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Library{Name: %s}", expIdent, __gong__toRawStringLiteral(library.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Library{Name: %s}).Stage(stage)", libraryIdent, __gong__toRawStringLiteral(library.Name)))
@@ -4763,7 +5019,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LibraryShape", libraryshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.LibraryShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.LibraryShape{Name: %s}", expIdent, __gong__toRawStringLiteral(libraryshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", libraryshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.LibraryShape{Name: %s}).Stage(stage)", libraryshapeIdent, __gong__toRawStringLiteral(libraryshape.Name)))
@@ -4811,7 +5067,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Note", note.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Note{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Note{Name: %s}", expIdent, __gong__toRawStringLiteral(note.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Note{Name: %s}).Stage(stage)", noteIdent, __gong__toRawStringLiteral(note.Name)))
@@ -4861,6 +5117,111 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Resources = append(%s.Resources, %s)", noteIdent, noteIdent, targetIdent))
 			}
+			for _, elem := range note.Views {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Views = append(%s.Views, %s)", noteIdent, noteIdent, targetIdent))
+			}
+			for _, elem := range note.Concepts {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Concepts = append(%s.Concepts, %s)", noteIdent, noteIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, noteconceptshape := range __gong__sortStageSetInstances(stage.NoteConceptShapes, stage.NoteConceptShape_stagedOrder) {
+			if stage.IsExternalInstance(noteconceptshape) {
+				continue
+			}
+			noteconceptshapeIdent := strings.Replace(noteconceptshape.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+			isInstExported := stage.IsForcedExportInstance(noteconceptshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(noteconceptshape)
+				stage.RecordKnownExport(expIdent, "NoteConceptShape", noteconceptshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteConceptShape{Name: %s}", expIdent, __gong__toRawStringLiteral(noteconceptshape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteconceptshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.NoteConceptShape{Name: %s}).Stage(stage)", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StartRatio = %f", noteconceptshapeIdent, noteconceptshape.StartRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.EndRatio = %f", noteconceptshapeIdent, noteconceptshape.EndRatio))
+			if noteconceptshape.StartOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = capture.%s", noteconceptshapeIdent, noteconceptshape.StartOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = \"\"", noteconceptshapeIdent))
+			}
+			if noteconceptshape.EndOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = capture.%s", noteconceptshapeIdent, noteconceptshape.EndOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = \"\"", noteconceptshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.CornerOffsetRatio = %f", noteconceptshapeIdent, noteconceptshape.CornerOffsetRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", noteconceptshapeIdent, noteconceptshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", noteconceptshapeIdent, noteconceptshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", noteconceptshapeIdent, noteconceptshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", noteconceptshapeIdent, noteconceptshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", noteconceptshapeIdent, __gong__toRawStringLiteral(noteconceptshape.FontColor)))
+			if noteconceptshape.Note != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(noteconceptshape.Note); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(noteconceptshape.Note)
+				} else {
+					targetIdent = strings.Replace(noteconceptshape.Note.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Note = %s", noteconceptshapeIdent, targetIdent))
+			}
+			if noteconceptshape.Concept != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(noteconceptshape.Concept); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(noteconceptshape.Concept)
+				} else {
+					targetIdent = strings.Replace(noteconceptshape.Concept.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Concept = %s", noteconceptshapeIdent, targetIdent))
+			}
+			for _, elem := range noteconceptshape.ControlPointShapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPointShapes = append(%s.ControlPointShapes, %s)", noteconceptshapeIdent, noteconceptshapeIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -4875,7 +5236,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NoteDeliverableShape", notedeliverableshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteDeliverableShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteDeliverableShape{Name: %s}", expIdent, __gong__toRawStringLiteral(notedeliverableshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notedeliverableshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.NoteDeliverableShape{Name: %s}).Stage(stage)", notedeliverableshapeIdent, __gong__toRawStringLiteral(notedeliverableshape.Name)))
@@ -4952,7 +5313,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NoteShape", noteshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteShape{Name: %s}", expIdent, __gong__toRawStringLiteral(noteshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.NoteShape{Name: %s}).Stage(stage)", noteshapeIdent, __gong__toRawStringLiteral(noteshape.Name)))
@@ -5000,7 +5361,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NoteStakeholderShape", notestakeholdershape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteStakeholderShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteStakeholderShape{Name: %s}", expIdent, __gong__toRawStringLiteral(notestakeholdershape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notestakeholdershapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.NoteStakeholderShape{Name: %s}).Stage(stage)", notestakeholdershapeIdent, __gong__toRawStringLiteral(notestakeholdershape.Name)))
@@ -5077,7 +5438,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NoteTaskShape", notetaskshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteTaskShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteTaskShape{Name: %s}", expIdent, __gong__toRawStringLiteral(notetaskshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notetaskshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.NoteTaskShape{Name: %s}).Stage(stage)", notetaskshapeIdent, __gong__toRawStringLiteral(notetaskshape.Name)))
@@ -5143,6 +5504,83 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 		}
 	}
 	if stage != nil {
+		for _, noteviewshape := range __gong__sortStageSetInstances(stage.NoteViewShapes, stage.NoteViewShape_stagedOrder) {
+			if stage.IsExternalInstance(noteviewshape) {
+				continue
+			}
+			noteviewshapeIdent := strings.Replace(noteviewshape.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+			isInstExported := stage.IsForcedExportInstance(noteviewshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(noteviewshape)
+				stage.RecordKnownExport(expIdent, "NoteViewShape", noteviewshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.NoteViewShape{Name: %s}", expIdent, __gong__toRawStringLiteral(noteviewshape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteviewshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.NoteViewShape{Name: %s}).Stage(stage)", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StartRatio = %f", noteviewshapeIdent, noteviewshape.StartRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.EndRatio = %f", noteviewshapeIdent, noteviewshape.EndRatio))
+			if noteviewshape.StartOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = capture.%s", noteviewshapeIdent, noteviewshape.StartOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.StartOrientation = \"\"", noteviewshapeIdent))
+			}
+			if noteviewshape.EndOrientation.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = capture.%s", noteviewshapeIdent, noteviewshape.EndOrientation.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.EndOrientation = \"\"", noteviewshapeIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.CornerOffsetRatio = %f", noteviewshapeIdent, noteviewshape.CornerOffsetRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", noteviewshapeIdent, noteviewshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", noteviewshapeIdent, noteviewshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", noteviewshapeIdent, noteviewshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", noteviewshapeIdent, noteviewshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", noteviewshapeIdent, __gong__toRawStringLiteral(noteviewshape.FontColor)))
+			if noteviewshape.Note != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(noteviewshape.Note); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(noteviewshape.Note)
+				} else {
+					targetIdent = strings.Replace(noteviewshape.Note.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Note = %s", noteviewshapeIdent, targetIdent))
+			}
+			if noteviewshape.View != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(noteviewshape.View); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(noteviewshape.View)
+				} else {
+					targetIdent = strings.Replace(noteviewshape.View.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.View = %s", noteviewshapeIdent, targetIdent))
+			}
+			for _, elem := range noteviewshape.ControlPointShapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__capture__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPointShapes = append(%s.ControlPointShapes, %s)", noteviewshapeIdent, noteviewshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
 		for _, requirement := range __gong__sortStageSetInstances(stage.Requirements, stage.Requirement_stagedOrder) {
 			if stage.IsExternalInstance(requirement) {
 				continue
@@ -5154,7 +5592,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Requirement", requirement.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Requirement{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Requirement{Name: %s}", expIdent, __gong__toRawStringLiteral(requirement.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", requirementIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Requirement{Name: %s}).Stage(stage)", requirementIdent, __gong__toRawStringLiteral(requirement.Name)))
@@ -5232,7 +5670,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RequirementConceptShape", requirementconceptshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementConceptShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementConceptShape{Name: %s}", expIdent, __gong__toRawStringLiteral(requirementconceptshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", requirementconceptshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.RequirementConceptShape{Name: %s}).Stage(stage)", requirementconceptshapeIdent, __gong__toRawStringLiteral(requirementconceptshape.Name)))
@@ -5309,7 +5747,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RequirementConcernShape", requirementconcernshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementConcernShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementConcernShape{Name: %s}", expIdent, __gong__toRawStringLiteral(requirementconcernshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", requirementconcernshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.RequirementConcernShape{Name: %s}).Stage(stage)", requirementconcernshapeIdent, __gong__toRawStringLiteral(requirementconcernshape.Name)))
@@ -5386,7 +5824,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RequirementShape", requirementshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementShape{Name: %s}", expIdent, __gong__toRawStringLiteral(requirementshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", requirementshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.RequirementShape{Name: %s}).Stage(stage)", requirementshapeIdent, __gong__toRawStringLiteral(requirementshape.Name)))
@@ -5434,7 +5872,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RequirementViewShape", requirementviewshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementViewShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.RequirementViewShape{Name: %s}", expIdent, __gong__toRawStringLiteral(requirementviewshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", requirementviewshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.RequirementViewShape{Name: %s}).Stage(stage)", requirementviewshapeIdent, __gong__toRawStringLiteral(requirementviewshape.Name)))
@@ -5511,7 +5949,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Stakeholder", stakeholder.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Stakeholder{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Stakeholder{Name: %s}", expIdent, __gong__toRawStringLiteral(stakeholder.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stakeholderIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Stakeholder{Name: %s}).Stage(stage)", stakeholderIdent, __gong__toRawStringLiteral(stakeholder.Name)))
@@ -5563,7 +6001,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "StakeholderCompositionShape", stakeholdercompositionshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.StakeholderCompositionShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.StakeholderCompositionShape{Name: %s}", expIdent, __gong__toRawStringLiteral(stakeholdercompositionshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stakeholdercompositionshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.StakeholderCompositionShape{Name: %s}).Stage(stage)", stakeholdercompositionshapeIdent, __gong__toRawStringLiteral(stakeholdercompositionshape.Name)))
@@ -5629,7 +6067,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "StakeholderConcernShape", stakeholderconcernshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.StakeholderConcernShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.StakeholderConcernShape{Name: %s}", expIdent, __gong__toRawStringLiteral(stakeholderconcernshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stakeholderconcernshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.StakeholderConcernShape{Name: %s}).Stage(stage)", stakeholderconcernshapeIdent, __gong__toRawStringLiteral(stakeholderconcernshape.Name)))
@@ -5706,7 +6144,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "StakeholderShape", stakeholdershape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.StakeholderShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.StakeholderShape{Name: %s}", expIdent, __gong__toRawStringLiteral(stakeholdershape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stakeholdershapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.StakeholderShape{Name: %s}).Stage(stage)", stakeholdershapeIdent, __gong__toRawStringLiteral(stakeholdershape.Name)))
@@ -5754,7 +6192,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SupportLevel", supportlevel.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.SupportLevel{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.SupportLevel{Name: %s}", expIdent, __gong__toRawStringLiteral(supportlevel.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", supportlevelIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.SupportLevel{Name: %s}).Stage(stage)", supportlevelIdent, __gong__toRawStringLiteral(supportlevel.Name)))
@@ -5785,7 +6223,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tool", tool.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Tool{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.Tool{Name: %s}", expIdent, __gong__toRawStringLiteral(tool.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", toolIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.Tool{Name: %s}).Stage(stage)", toolIdent, __gong__toRawStringLiteral(tool.Name)))
@@ -5805,7 +6243,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "View", view.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.View{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.View{Name: %s}", expIdent, __gong__toRawStringLiteral(view.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", viewIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.View{Name: %s}).Stage(stage)", viewIdent, __gong__toRawStringLiteral(view.Name)))
@@ -5842,7 +6280,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ViewConceptShape", viewconceptshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ViewConceptShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ViewConceptShape{Name: %s}", expIdent, __gong__toRawStringLiteral(viewconceptshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", viewconceptshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ViewConceptShape{Name: %s}).Stage(stage)", viewconceptshapeIdent, __gong__toRawStringLiteral(viewconceptshape.Name)))
@@ -5919,7 +6357,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ViewShape", viewshape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ViewShape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &capture.ViewShape{Name: %s}", expIdent, __gong__toRawStringLiteral(viewshape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", viewshapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&capture.ViewShape{Name: %s}).Stage(stage)", viewshapeIdent, __gong__toRawStringLiteral(viewshape.Name)))
@@ -5955,7 +6393,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			}
 		}
 	}
-	validLocalStructs := map[string]bool{"AnalysisNeed": true, "Concept": true, "ConceptShape": true, "Concern": true, "ConcernCompositionShape": true, "ConcernInputShape": true, "ConcernOutputShape": true, "ConcernShape": true, "ControlPointShape": true, "Deliverable": true, "DeliverableCompositionShape": true, "DeliverableConceptShape": true, "DeliverableShape": true, "DeliverableViewShape": true, "Diagram": true, "Library": true, "LibraryShape": true, "Note": true, "NoteDeliverableShape": true, "NoteShape": true, "NoteStakeholderShape": true, "NoteTaskShape": true, "Requirement": true, "RequirementConceptShape": true, "RequirementConcernShape": true, "RequirementShape": true, "RequirementViewShape": true, "Stakeholder": true, "StakeholderCompositionShape": true, "StakeholderConcernShape": true, "StakeholderShape": true, "SupportLevel": true, "Tool": true, "View": true, "ViewConceptShape": true, "ViewShape": true}
+	validLocalStructs := map[string]bool{"AnalysisNeed": true, "Concept": true, "ConceptShape": true, "Concern": true, "ConcernCompositionShape": true, "ConcernInputShape": true, "ConcernOutputShape": true, "ConcernShape": true, "ControlPointShape": true, "Deliverable": true, "DeliverableCompositionShape": true, "DeliverableConceptShape": true, "DeliverableShape": true, "DeliverableViewShape": true, "Diagram": true, "Library": true, "LibraryShape": true, "Note": true, "NoteConceptShape": true, "NoteDeliverableShape": true, "NoteShape": true, "NoteStakeholderShape": true, "NoteTaskShape": true, "NoteViewShape": true, "Requirement": true, "RequirementConceptShape": true, "RequirementConcernShape": true, "RequirementShape": true, "RequirementViewShape": true, "Stakeholder": true, "StakeholderCompositionShape": true, "StakeholderConcernShape": true, "StakeholderShape": true, "SupportLevel": true, "Tool": true, "View": true, "ViewConceptShape": true, "ViewShape": true}
 	if stage != nil {
 		var tombstones []gong_runtime.KnownExportInfo
 		for _, ke := range stage.GetKnownExportsMap() {
@@ -6849,6 +7287,18 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "NoteResourceShapes", _notestakeholdershape.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "NoteViewShapes":
+		var sb strings.Builder
+		for _, _noteviewshape := range diagram.NoteViewShapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "NoteViewShapes", _noteviewshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "NoteConceptShapes":
+		var sb strings.Builder
+		for _, _noteconceptshape := range diagram.NoteConceptShapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "NoteConceptShapes", _noteconceptshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	case "Stakeholder_Shapes":
 		var sb strings.Builder
 		for _, _stakeholdershape := range diagram.Stakeholder_Shapes {
@@ -6951,6 +7401,12 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ViewsWhoseRequirementsNodeIsExpanded", _view.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "ViewsWhoseNotesNodeIsExpanded":
+		var sb strings.Builder
+		for _, _view := range diagram.ViewsWhoseNotesNodeIsExpanded {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ViewsWhoseNotesNodeIsExpanded", _view.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	case "DeliverableViewShapes":
 		var sb strings.Builder
 		for _, _deliverableviewshape := range diagram.DeliverableViewShapes {
@@ -6991,6 +7447,12 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 		var sb strings.Builder
 		for _, _concept := range diagram.ConceptsWhoseRequirementsNodeIsExpanded {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ConceptsWhoseRequirementsNodeIsExpanded", _concept.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "ConceptsWhoseNotesNodeIsExpanded":
+		var sb strings.Builder
+		for _, _concept := range diagram.ConceptsWhoseNotesNodeIsExpanded {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ConceptsWhoseNotesNodeIsExpanded", _concept.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	case "DeliverableConceptShapes":
@@ -7180,8 +7642,77 @@ func (note *Note) GongMarshallField(stage *Stage, fieldName string) (res string)
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Resources", _stakeholder.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "Views":
+		var sb strings.Builder
+		for _, _view := range note.Views {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Views", _view.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "Concepts":
+		var sb strings.Builder
+		for _, _concept := range note.Concepts {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Concepts", _concept.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Note", fieldName)
+	}
+	return
+}
+
+func (noteconceptshape *NoteConceptShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := noteconceptshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", noteconceptshape.Name)
+	case "StartRatio":
+		res = __gong__marshallFloat(ident, "StartRatio", noteconceptshape.StartRatio)
+	case "EndRatio":
+		res = __gong__marshallFloat(ident, "EndRatio", noteconceptshape.EndRatio)
+	case "StartOrientation":
+		res = __gong__marshallEnumString(ident, "StartOrientation", noteconceptshape.StartOrientation.ToCodeString())
+	case "EndOrientation":
+		res = __gong__marshallEnumString(ident, "EndOrientation", noteconceptshape.EndOrientation.ToCodeString())
+	case "CornerOffsetRatio":
+		res = __gong__marshallFloat(ident, "CornerOffsetRatio", noteconceptshape.CornerOffsetRatio)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", noteconceptshape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", noteconceptshape.IsPresentationOverridden)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", noteconceptshape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", noteconceptshape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", noteconceptshape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", noteconceptshape.StrokeDashArray)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", noteconceptshape.FontSize)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", noteconceptshape.FontColor)
+
+	case "Note":
+		if noteconceptshape.Note != nil {
+			res = __gong__marshallPointer(ident, "Note", noteconceptshape.Note.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Note", "nil")
+		}
+	case "Concept":
+		if noteconceptshape.Concept != nil {
+			res = __gong__marshallPointer(ident, "Concept", noteconceptshape.Concept.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Concept", "nil")
+		}
+	case "ControlPointShapes":
+		var sb strings.Builder
+		for _, _controlpointshape := range noteconceptshape.ControlPointShapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ControlPointShapes", _controlpointshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	default:
+		log.Panicf("Unknown field %s for Gongstruct NoteConceptShape", fieldName)
 	}
 	return
 }
@@ -7406,6 +7937,63 @@ func (notetaskshape *NoteTaskShape) GongMarshallField(stage *Stage, fieldName st
 		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct NoteTaskShape", fieldName)
+	}
+	return
+}
+
+func (noteviewshape *NoteViewShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := noteviewshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", noteviewshape.Name)
+	case "StartRatio":
+		res = __gong__marshallFloat(ident, "StartRatio", noteviewshape.StartRatio)
+	case "EndRatio":
+		res = __gong__marshallFloat(ident, "EndRatio", noteviewshape.EndRatio)
+	case "StartOrientation":
+		res = __gong__marshallEnumString(ident, "StartOrientation", noteviewshape.StartOrientation.ToCodeString())
+	case "EndOrientation":
+		res = __gong__marshallEnumString(ident, "EndOrientation", noteviewshape.EndOrientation.ToCodeString())
+	case "CornerOffsetRatio":
+		res = __gong__marshallFloat(ident, "CornerOffsetRatio", noteviewshape.CornerOffsetRatio)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", noteviewshape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", noteviewshape.IsPresentationOverridden)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", noteviewshape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", noteviewshape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", noteviewshape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", noteviewshape.StrokeDashArray)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", noteviewshape.FontSize)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", noteviewshape.FontColor)
+
+	case "Note":
+		if noteviewshape.Note != nil {
+			res = __gong__marshallPointer(ident, "Note", noteviewshape.Note.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Note", "nil")
+		}
+	case "View":
+		if noteviewshape.View != nil {
+			res = __gong__marshallPointer(ident, "View", noteviewshape.View.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "View", "nil")
+		}
+	case "ControlPointShapes":
+		var sb strings.Builder
+		for _, _controlpointshape := range noteviewshape.ControlPointShapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ControlPointShapes", _controlpointshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	default:
+		log.Panicf("Unknown field %s for Gongstruct NoteViewShape", fieldName)
 	}
 	return
 }
@@ -8407,6 +8995,8 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "NoteDeliverableShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "NoteTaskShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "NoteResourceShapes"))
+		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "NoteViewShapes"))
+		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "NoteConceptShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "Stakeholder_Shapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ResourcesWhoseNodeIsExpanded"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsStakeholdersNodeExpanded"))
@@ -8425,6 +9015,7 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ViewsWhoseDeliverablesNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ViewsWhoseConceptsNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ViewsWhoseRequirementsNodeIsExpanded"))
+		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ViewsWhoseNotesNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "DeliverableViewShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ViewConceptShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "Concept_Shapes"))
@@ -8432,6 +9023,7 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ConceptsWhoseViewsNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ConceptsWhoseDeliverablesNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ConceptsWhoseRequirementsNodeIsExpanded"))
+		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ConceptsWhoseNotesNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "DeliverableConceptShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "Library_Shapes"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsLibrariesNodeExpanded"))
@@ -8506,6 +9098,35 @@ func (note *Note) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes st
 		pointersInitializesStatements.WriteString(note.GongMarshallField(stage, "Deliverables"))
 		pointersInitializesStatements.WriteString(note.GongMarshallField(stage, "Tasks"))
 		pointersInitializesStatements.WriteString(note.GongMarshallField(stage, "Resources"))
+		pointersInitializesStatements.WriteString(note.GongMarshallField(stage, "Views"))
+		pointersInitializesStatements.WriteString(note.GongMarshallField(stage, "Concepts"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (noteconceptshape *NoteConceptShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "Name"))
+		pointersInitializesStatements.WriteString(noteconceptshape.GongMarshallField(stage, "Note"))
+		pointersInitializesStatements.WriteString(noteconceptshape.GongMarshallField(stage, "Concept"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "StartRatio"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "EndRatio"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "StartOrientation"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "EndOrientation"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "CornerOffsetRatio"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(noteconceptshape.GongMarshallField(stage, "FontColor"))
+		pointersInitializesStatements.WriteString(noteconceptshape.GongMarshallField(stage, "ControlPointShapes"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -8616,6 +9237,33 @@ func (notetaskshape *NoteTaskShape) GongMarshallAllFields(stage *Stage) (initRes
 		initializerStatements.WriteString(notetaskshape.GongMarshallField(stage, "FontSize"))
 		initializerStatements.WriteString(notetaskshape.GongMarshallField(stage, "FontColor"))
 		pointersInitializesStatements.WriteString(notetaskshape.GongMarshallField(stage, "ControlPointShapes"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (noteviewshape *NoteViewShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "Name"))
+		pointersInitializesStatements.WriteString(noteviewshape.GongMarshallField(stage, "Note"))
+		pointersInitializesStatements.WriteString(noteviewshape.GongMarshallField(stage, "View"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "StartRatio"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "EndRatio"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "StartOrientation"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "EndOrientation"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "CornerOffsetRatio"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(noteviewshape.GongMarshallField(stage, "FontColor"))
+		pointersInitializesStatements.WriteString(noteviewshape.GongMarshallField(stage, "ControlPointShapes"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

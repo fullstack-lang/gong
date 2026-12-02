@@ -276,6 +276,19 @@ func FillUpFormFromGongstructName(
 		note := new(models.Note)
 		formGroup.HasSuppressButton = !isNewInstance
 		FillUpForm(note, formGroup, probe)
+	case "NoteConceptShape":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "NoteConceptShape Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__NoteConceptShapeFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		noteconceptshape := new(models.NoteConceptShape)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(noteconceptshape, formGroup, probe)
 	case "NoteDeliverableShape":
 		formGroup := (&form.FormGroup{
 			Name:  FormName,
@@ -328,6 +341,19 @@ func FillUpFormFromGongstructName(
 		notetaskshape := new(models.NoteTaskShape)
 		formGroup.HasSuppressButton = !isNewInstance
 		FillUpForm(notetaskshape, formGroup, probe)
+	case "NoteViewShape":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "NoteViewShape Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__NoteViewShapeFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		noteviewshape := new(models.NoteViewShape)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(noteviewshape, formGroup, probe)
 	case "Requirement":
 		formGroup := (&form.FormGroup{
 			Name:  FormName,

@@ -13,6 +13,8 @@ func (stager *Stager) enforceRelationDuplicates() (needCommit bool) {
 		needCommit = needCommit || removeDuplicateRelation(stager, diagram.NoteDeliverableShapes)
 		needCommit = needCommit || removeDuplicateRelation(stager, diagram.NoteTaskShapes)
 		needCommit = needCommit || removeDuplicateRelation(stager, diagram.NoteResourceShapes)
+		needCommit = needCommit || removeDuplicateRelation(stager, diagram.NoteViewShapes)
+		needCommit = needCommit || removeDuplicateRelation(stager, diagram.NoteConceptShapes)
 
 		needCommit = needCommit || removeDuplicateRelation(stager, diagram.ResourceComposition_Shapes)
 		needCommit = needCommit || removeDuplicateRelation(stager, diagram.StakeholderConcernShapes)

@@ -48,12 +48,23 @@ func (inst *Concept) GongGetReverseFieldOwnerName(stage *Stage, reverseField *Go
 			if _diagram, ok := stage.Diagram_ConceptsWhoseRequirementsNodeIsExpanded_reverseMap[inst]; ok {
 				res = _diagram.Name
 			}
+		case "ConceptsWhoseNotesNodeIsExpanded":
+			if _diagram, ok := stage.Diagram_ConceptsWhoseNotesNodeIsExpanded_reverseMap[inst]; ok {
+				res = _diagram.Name
+			}
 		}
 	case "Library":
 		switch reverseField.Fieldname {
 		case "RootConcepts":
 			if _library, ok := stage.Library_RootConcepts_reverseMap[inst]; ok {
 				res = _library.Name
+			}
+		}
+	case "Note":
+		switch reverseField.Fieldname {
+		case "Concepts":
+			if _note, ok := stage.Note_Concepts_reverseMap[inst]; ok {
+				res = _note.Name
 			}
 		}
 	case "Requirement":
@@ -268,6 +279,13 @@ func (inst *ControlPointShape) GongGetReverseFieldOwnerName(stage *Stage, revers
 				res = _deliverableviewshape.Name
 			}
 		}
+	case "NoteConceptShape":
+		switch reverseField.Fieldname {
+		case "ControlPointShapes":
+			if _noteconceptshape, ok := stage.NoteConceptShape_ControlPointShapes_reverseMap[inst]; ok {
+				res = _noteconceptshape.Name
+			}
+		}
 	case "NoteDeliverableShape":
 		switch reverseField.Fieldname {
 		case "ControlPointShapes":
@@ -287,6 +305,13 @@ func (inst *ControlPointShape) GongGetReverseFieldOwnerName(stage *Stage, revers
 		case "ControlPointShapes":
 			if _notetaskshape, ok := stage.NoteTaskShape_ControlPointShapes_reverseMap[inst]; ok {
 				res = _notetaskshape.Name
+			}
+		}
+	case "NoteViewShape":
+		switch reverseField.Fieldname {
+		case "ControlPointShapes":
+			if _noteviewshape, ok := stage.NoteViewShape_ControlPointShapes_reverseMap[inst]; ok {
+				res = _noteviewshape.Name
 			}
 		}
 	case "RequirementConceptShape":
@@ -533,6 +558,22 @@ func (inst *Note) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongR
 	return
 }
 
+func (inst *NoteConceptShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "Diagram":
+		switch reverseField.Fieldname {
+		case "NoteConceptShapes":
+			if _diagram, ok := stage.Diagram_NoteConceptShapes_reverseMap[inst]; ok {
+				res = _diagram.Name
+			}
+		}
+	}
+	return
+}
+
 func (inst *NoteDeliverableShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""
@@ -590,6 +631,22 @@ func (inst *NoteTaskShape) GongGetReverseFieldOwnerName(stage *Stage, reverseFie
 		switch reverseField.Fieldname {
 		case "NoteTaskShapes":
 			if _diagram, ok := stage.Diagram_NoteTaskShapes_reverseMap[inst]; ok {
+				res = _diagram.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *NoteViewShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "Diagram":
+		switch reverseField.Fieldname {
+		case "NoteViewShapes":
+			if _diagram, ok := stage.Diagram_NoteViewShapes_reverseMap[inst]; ok {
 				res = _diagram.Name
 			}
 		}
@@ -843,12 +900,23 @@ func (inst *View) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongR
 			if _diagram, ok := stage.Diagram_ViewsWhoseRequirementsNodeIsExpanded_reverseMap[inst]; ok {
 				res = _diagram.Name
 			}
+		case "ViewsWhoseNotesNodeIsExpanded":
+			if _diagram, ok := stage.Diagram_ViewsWhoseNotesNodeIsExpanded_reverseMap[inst]; ok {
+				res = _diagram.Name
+			}
 		}
 	case "Library":
 		switch reverseField.Fieldname {
 		case "RootViews":
 			if _library, ok := stage.Library_RootViews_reverseMap[inst]; ok {
 				res = _library.Name
+			}
+		}
+	case "Note":
+		switch reverseField.Fieldname {
+		case "Views":
+			if _note, ok := stage.Note_Views_reverseMap[inst]; ok {
+				res = _note.Name
 			}
 		}
 	case "Requirement":

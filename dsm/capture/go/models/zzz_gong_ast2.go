@@ -219,6 +219,13 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
 			}
 		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NoteConceptShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*NoteDeliverableShape]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
@@ -241,6 +248,13 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 			}
 		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*NoteTaskShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*NoteViewShape]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
 				inst.StagePreserveOrder(stage, 1000000+ord)
@@ -816,6 +830,25 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
 					}
 				}
+			case "NoteConceptShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteConceptShapeOrder {
+							stage.NoteConceptShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NoteConceptShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
 			case "NoteDeliverableShape":
 				if ev.IsTombstone {
 					if stage != nil {
@@ -883,6 +916,25 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					}
 				} else {
 					ptr := new(NoteTaskShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "NoteViewShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.NoteViewShapeOrder {
+							stage.NoteViewShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(NoteViewShape)
 					if ev.InstanceName != "" {
 						ptr.SetName(ev.InstanceName)
 					}
@@ -1240,6 +1292,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
+		case *NoteConceptShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
 		case *NoteDeliverableShape:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
@@ -1253,6 +1309,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
 		case *NoteTaskShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *NoteViewShape:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
@@ -1413,6 +1473,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(LibraryShape), stage, ident.Name, instanceName, preserveOrder)
 				case "Note":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Note), stage, ident.Name, instanceName, preserveOrder)
+				case "NoteConceptShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(NoteConceptShape), stage, ident.Name, instanceName, preserveOrder)
 				case "NoteDeliverableShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(NoteDeliverableShape), stage, ident.Name, instanceName, preserveOrder)
 				case "NoteShape":
@@ -1421,6 +1483,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(NoteStakeholderShape), stage, ident.Name, instanceName, preserveOrder)
 				case "NoteTaskShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(NoteTaskShape), stage, ident.Name, instanceName, preserveOrder)
+				case "NoteViewShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(NoteViewShape), stage, ident.Name, instanceName, preserveOrder)
 				case "Requirement":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Requirement), stage, ident.Name, instanceName, preserveOrder)
 				case "RequirementConceptShape":
@@ -1957,6 +2021,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.NoteTaskShapes, rhs, identifierMap)
 					case "NoteResourceShapes":
 						__gong__assignSliceOfPointers(&inst.NoteResourceShapes, rhs, identifierMap)
+					case "NoteViewShapes":
+						__gong__assignSliceOfPointers(&inst.NoteViewShapes, rhs, identifierMap)
+					case "NoteConceptShapes":
+						__gong__assignSliceOfPointers(&inst.NoteConceptShapes, rhs, identifierMap)
 					case "Stakeholder_Shapes":
 						__gong__assignSliceOfPointers(&inst.Stakeholder_Shapes, rhs, identifierMap)
 					case "ResourcesWhoseNodeIsExpanded":
@@ -1993,6 +2061,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.ViewsWhoseConceptsNodeIsExpanded, rhs, identifierMap)
 					case "ViewsWhoseRequirementsNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.ViewsWhoseRequirementsNodeIsExpanded, rhs, identifierMap)
+					case "ViewsWhoseNotesNodeIsExpanded":
+						__gong__assignSliceOfPointers(&inst.ViewsWhoseNotesNodeIsExpanded, rhs, identifierMap)
 					case "DeliverableViewShapes":
 						__gong__assignSliceOfPointers(&inst.DeliverableViewShapes, rhs, identifierMap)
 					case "ViewConceptShapes":
@@ -2007,6 +2077,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.ConceptsWhoseDeliverablesNodeIsExpanded, rhs, identifierMap)
 					case "ConceptsWhoseRequirementsNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.ConceptsWhoseRequirementsNodeIsExpanded, rhs, identifierMap)
+					case "ConceptsWhoseNotesNodeIsExpanded":
+						__gong__assignSliceOfPointers(&inst.ConceptsWhoseNotesNodeIsExpanded, rhs, identifierMap)
 					case "DeliverableConceptShapes":
 						__gong__assignSliceOfPointers(&inst.DeliverableConceptShapes, rhs, identifierMap)
 					case "Library_Shapes":
@@ -2104,6 +2176,47 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Tasks, rhs, identifierMap)
 					case "Resources":
 						__gong__assignSliceOfPointers(&inst.Resources, rhs, identifierMap)
+					case "Views":
+						__gong__assignSliceOfPointers(&inst.Views, rhs, identifierMap)
+					case "Concepts":
+						__gong__assignSliceOfPointers(&inst.Concepts, rhs, identifierMap)
+					}
+				case *NoteConceptShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Note":
+						__gong__assignPointer(&inst.Note, rhs, identifierMap)
+					case "Concept":
+						__gong__assignPointer(&inst.Concept, rhs, identifierMap)
+					case "StartRatio":
+						inst.StartRatio = GongExtractFloat(rhs)
+					case "EndRatio":
+						inst.EndRatio = GongExtractFloat(rhs)
+					case "StartOrientation":
+						GongUnmarshallEnum(&inst.StartOrientation, rhs)
+					case "EndOrientation":
+						GongUnmarshallEnum(&inst.EndOrientation, rhs)
+					case "CornerOffsetRatio":
+						inst.CornerOffsetRatio = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "ControlPointShapes":
+						__gong__assignSliceOfPointers(&inst.ControlPointShapes, rhs, identifierMap)
 					}
 				case *NoteDeliverableShape:
 					switch fieldName {
@@ -2228,6 +2341,43 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignPointer(&inst.Note, rhs, identifierMap)
 					case "Task":
 						__gong__assignPointer(&inst.Task, rhs, identifierMap)
+					case "StartRatio":
+						inst.StartRatio = GongExtractFloat(rhs)
+					case "EndRatio":
+						inst.EndRatio = GongExtractFloat(rhs)
+					case "StartOrientation":
+						GongUnmarshallEnum(&inst.StartOrientation, rhs)
+					case "EndOrientation":
+						GongUnmarshallEnum(&inst.EndOrientation, rhs)
+					case "CornerOffsetRatio":
+						inst.CornerOffsetRatio = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "ControlPointShapes":
+						__gong__assignSliceOfPointers(&inst.ControlPointShapes, rhs, identifierMap)
+					}
+				case *NoteViewShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Note":
+						__gong__assignPointer(&inst.Note, rhs, identifierMap)
+					case "View":
+						__gong__assignPointer(&inst.View, rhs, identifierMap)
 					case "StartRatio":
 						inst.StartRatio = GongExtractFloat(rhs)
 					case "EndRatio":
@@ -3502,6 +3652,10 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		GongUnmarshallSliceOfPointers(&instance.NoteTaskShapes, valueExpr, identifierMap)
 	case "NoteResourceShapes":
 		GongUnmarshallSliceOfPointers(&instance.NoteResourceShapes, valueExpr, identifierMap)
+	case "NoteViewShapes":
+		GongUnmarshallSliceOfPointers(&instance.NoteViewShapes, valueExpr, identifierMap)
+	case "NoteConceptShapes":
+		GongUnmarshallSliceOfPointers(&instance.NoteConceptShapes, valueExpr, identifierMap)
 	case "Stakeholder_Shapes":
 		GongUnmarshallSliceOfPointers(&instance.Stakeholder_Shapes, valueExpr, identifierMap)
 	case "ResourcesWhoseNodeIsExpanded":
@@ -3538,6 +3692,8 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		GongUnmarshallSliceOfPointers(&instance.ViewsWhoseConceptsNodeIsExpanded, valueExpr, identifierMap)
 	case "ViewsWhoseRequirementsNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.ViewsWhoseRequirementsNodeIsExpanded, valueExpr, identifierMap)
+	case "ViewsWhoseNotesNodeIsExpanded":
+		GongUnmarshallSliceOfPointers(&instance.ViewsWhoseNotesNodeIsExpanded, valueExpr, identifierMap)
 	case "DeliverableViewShapes":
 		GongUnmarshallSliceOfPointers(&instance.DeliverableViewShapes, valueExpr, identifierMap)
 	case "ViewConceptShapes":
@@ -3552,6 +3708,8 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		GongUnmarshallSliceOfPointers(&instance.ConceptsWhoseDeliverablesNodeIsExpanded, valueExpr, identifierMap)
 	case "ConceptsWhoseRequirementsNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.ConceptsWhoseRequirementsNodeIsExpanded, valueExpr, identifierMap)
+	case "ConceptsWhoseNotesNodeIsExpanded":
+		GongUnmarshallSliceOfPointers(&instance.ConceptsWhoseNotesNodeIsExpanded, valueExpr, identifierMap)
 	case "DeliverableConceptShapes":
 		GongUnmarshallSliceOfPointers(&instance.DeliverableConceptShapes, valueExpr, identifierMap)
 	case "Library_Shapes":
@@ -3685,6 +3843,59 @@ func (u *NoteUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		GongUnmarshallSliceOfPointers(&instance.Tasks, valueExpr, identifierMap)
 	case "Resources":
 		GongUnmarshallSliceOfPointers(&instance.Resources, valueExpr, identifierMap)
+	case "Views":
+		GongUnmarshallSliceOfPointers(&instance.Views, valueExpr, identifierMap)
+	case "Concepts":
+		GongUnmarshallSliceOfPointers(&instance.Concepts, valueExpr, identifierMap)
+	}
+	return nil
+}
+
+type NoteConceptShapeUnmarshaller struct{}
+
+func (u *NoteConceptShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(NoteConceptShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *NoteConceptShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*NoteConceptShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "Note":
+		GongUnmarshallPointer(&instance.Note, valueExpr, identifierMap)
+	case "Concept":
+		GongUnmarshallPointer(&instance.Concept, valueExpr, identifierMap)
+	case "StartRatio":
+		instance.StartRatio = GongExtractFloat(valueExpr)
+	case "EndRatio":
+		instance.EndRatio = GongExtractFloat(valueExpr)
+	case "StartOrientation":
+		GongUnmarshallEnum(&instance.StartOrientation, valueExpr)
+	case "EndOrientation":
+		GongUnmarshallEnum(&instance.EndOrientation, valueExpr)
+	case "CornerOffsetRatio":
+		instance.CornerOffsetRatio = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "ControlPointShapes":
+		GongUnmarshallSliceOfPointers(&instance.ControlPointShapes, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3857,6 +4068,55 @@ func (u *NoteTaskShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		GongUnmarshallPointer(&instance.Note, valueExpr, identifierMap)
 	case "Task":
 		GongUnmarshallPointer(&instance.Task, valueExpr, identifierMap)
+	case "StartRatio":
+		instance.StartRatio = GongExtractFloat(valueExpr)
+	case "EndRatio":
+		instance.EndRatio = GongExtractFloat(valueExpr)
+	case "StartOrientation":
+		GongUnmarshallEnum(&instance.StartOrientation, valueExpr)
+	case "EndOrientation":
+		GongUnmarshallEnum(&instance.EndOrientation, valueExpr)
+	case "CornerOffsetRatio":
+		instance.CornerOffsetRatio = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "ControlPointShapes":
+		GongUnmarshallSliceOfPointers(&instance.ControlPointShapes, valueExpr, identifierMap)
+	}
+	return nil
+}
+
+type NoteViewShapeUnmarshaller struct{}
+
+func (u *NoteViewShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(NoteViewShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *NoteViewShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*NoteViewShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "Note":
+		GongUnmarshallPointer(&instance.Note, valueExpr, identifierMap)
+	case "View":
+		GongUnmarshallPointer(&instance.View, valueExpr, identifierMap)
 	case "StartRatio":
 		instance.StartRatio = GongExtractFloat(valueExpr)
 	case "EndRatio":

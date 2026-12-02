@@ -760,6 +760,84 @@ func (stager *Stager) treeDiagramCapture(library *Library, diagram *Diagram, lib
 					}
 				}
 			}
+
+			for _, view := range note.Views {
+				nodeView := &tree.Node{
+					Name:            view.Name,
+					IsNodeClickable: true,
+					IsInEditMode:    view.GetIsInRenameMode(),
+				}
+				noteNode.Children = append(noteNode.Children, nodeView)
+				addRenameButton(view, nodeView, stager)
+				nodeView.OnNameChange = func(newName string) {
+					view.SetName(newName)
+					view.SetIsInRenameMode(false)
+					stager.stage.Commit()
+				}
+				nodeView.OnClick = onNodeClicked(stager, view)
+				showHideRelationButton := &tree.Button{
+					Name:            GetGongstructNameFromPointer(view),
+					HasToolTip:      true,
+					ToolTipPosition: tree.Right,
+				}
+				nodeView.Buttons = append(nodeView.Buttons, showHideRelationButton)
+				if _, ok := diagram.map_View_ViewShape[view]; ok {
+					if _, ok := diagram.map_Note_NoteShape[note]; ok {
+						noteViewShape, ok := diagram.map_Note_NoteViewShape[noteViewKey{Note: note, View: view}]
+						nodeView.IsChecked = ok
+						if ok {
+							showHideRelationButton.Icon = string(buttons.BUTTON_visibility_off)
+							showHideRelationButton.ToolTipText = "Hide link from note \"" + note.Name +
+								"\" to view \"" + view.Name + "\""
+							showHideRelationButton.OnClick = func() { onRemoveAssociationShape(stager, noteViewShape, &diagram.NoteViewShapes)() }
+						} else {
+							showHideRelationButton.Icon = string(buttons.BUTTON_visibility)
+							showHideRelationButton.ToolTipText = "Show link from note \"" + note.Name +
+								"\" to view \"" + view.Name + "\""
+							showHideRelationButton.OnClick = func() { onAddAssociationShape(stager, note, view, &diagram.NoteViewShapes)() }
+						}
+					}
+				}
+			}
+
+			for _, concept := range note.Concepts {
+				nodeConcept := &tree.Node{
+					Name:            concept.Name,
+					IsNodeClickable: true,
+					IsInEditMode:    concept.GetIsInRenameMode(),
+				}
+				noteNode.Children = append(noteNode.Children, nodeConcept)
+				addRenameButton(concept, nodeConcept, stager)
+				nodeConcept.OnNameChange = func(newName string) {
+					concept.SetName(newName)
+					concept.SetIsInRenameMode(false)
+					stager.stage.Commit()
+				}
+				nodeConcept.OnClick = onNodeClicked(stager, concept)
+				showHideRelationButton := &tree.Button{
+					Name:            GetGongstructNameFromPointer(concept),
+					HasToolTip:      true,
+					ToolTipPosition: tree.Right,
+				}
+				nodeConcept.Buttons = append(nodeConcept.Buttons, showHideRelationButton)
+				if _, ok := diagram.map_Concept_ConceptShape[concept]; ok {
+					if _, ok := diagram.map_Note_NoteShape[note]; ok {
+						noteConceptShape, ok := diagram.map_Note_NoteConceptShape[noteConceptKey{Note: note, Concept: concept}]
+						nodeConcept.IsChecked = ok
+						if ok {
+							showHideRelationButton.Icon = string(buttons.BUTTON_visibility_off)
+							showHideRelationButton.ToolTipText = "Hide link from note \"" + note.Name +
+								"\" to concept \"" + concept.Name + "\""
+							showHideRelationButton.OnClick = func() { onRemoveAssociationShape(stager, noteConceptShape, &diagram.NoteConceptShapes)() }
+						} else {
+							showHideRelationButton.Icon = string(buttons.BUTTON_visibility)
+							showHideRelationButton.ToolTipText = "Show link from note \"" + note.Name +
+								"\" to concept \"" + concept.Name + "\""
+							showHideRelationButton.OnClick = func() { onAddAssociationShape(stager, note, concept, &diagram.NoteConceptShapes)() }
+						}
+					}
+				}
+			}
 		}
 	}
 

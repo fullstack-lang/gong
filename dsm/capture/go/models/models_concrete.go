@@ -254,6 +254,16 @@ type noteResourceKey struct {
 	Stakeholder *Stakeholder
 }
 
+type noteViewKey struct {
+	Note *Note
+	View *View
+}
+
+type noteConceptKey struct {
+	Note    *Note
+	Concept *Concept
+}
+
 type stakeholderConcernKey struct {
 	Stakeholder *Stakeholder
 	Concern     *Concern
@@ -459,6 +469,74 @@ func (s *NoteStakeholderShape) SetAbstractStartElement(abstractElement AbstractT
 }
 
 var _ AssociationConcreteType = (*NoteStakeholderShape)(nil)
+
+type NoteViewShape struct {
+	Name string
+
+	Note *Note
+	View *View
+
+	LinkShape
+	ControlPointShapes []*ControlPointShape
+}
+
+func (s *NoteViewShape) GetAbstractEndElement() AbstractType {
+	if s.View == nil {
+		return nil
+	}
+	return s.View
+}
+
+func (s *NoteViewShape) SetAbstractEndElement(abstractElement AbstractType) {
+	s.View = abstractElement.(*View)
+}
+
+func (s *NoteViewShape) GetAbstractStartElement() AbstractType {
+	if s.Note == nil {
+		return nil
+	}
+	return s.Note
+}
+
+func (s *NoteViewShape) SetAbstractStartElement(abstractElement AbstractType) {
+	s.Note = abstractElement.(*Note)
+}
+
+var _ AssociationConcreteType = (*NoteViewShape)(nil)
+
+type NoteConceptShape struct {
+	Name string
+
+	Note    *Note
+	Concept *Concept
+
+	LinkShape
+	ControlPointShapes []*ControlPointShape
+}
+
+func (s *NoteConceptShape) GetAbstractEndElement() AbstractType {
+	if s.Concept == nil {
+		return nil
+	}
+	return s.Concept
+}
+
+func (s *NoteConceptShape) SetAbstractEndElement(abstractElement AbstractType) {
+	s.Concept = abstractElement.(*Concept)
+}
+
+func (s *NoteConceptShape) GetAbstractStartElement() AbstractType {
+	if s.Note == nil {
+		return nil
+	}
+	return s.Note
+}
+
+func (s *NoteConceptShape) SetAbstractStartElement(abstractElement AbstractType) {
+	s.Note = abstractElement.(*Note)
+}
+
+var _ AssociationConcreteType = (*NoteConceptShape)(nil)
 
 // StakeholderShape
 type StakeholderShape struct {

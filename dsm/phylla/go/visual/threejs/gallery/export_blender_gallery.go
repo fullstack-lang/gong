@@ -3017,17 +3017,6 @@ def build_gallery_sofa(col_sofa):
                 bev.angle_limit = math.radians(24.0)
             except Exception:
                 pass
-
-        # Discreet museum armature support pins under the 4 bottom corners when anamorphic deformation lifts them off Z = 0
-        for b_idx in (0, 1, 16, 17):
-            bx, by, bz = SOFA_VERTS[b_idx]
-            wz = bz + place_z
-            if wz > 0.004:
-                wx = sx + bx
-                wy = place_y + by
-                in_x = wx + (sx - wx) * 0.08
-                in_y = wy + (place_y - wy) * 0.08
-                add_cylinder_rod(f"Phylla_Sofa_SupportPin_{b_idx}", (in_x, in_y, 0.0), (in_x, in_y, wz + 0.012), 0.010, 0.010, 16, col_sofa, foot_mat)
         return
 
     half_w = 0.92

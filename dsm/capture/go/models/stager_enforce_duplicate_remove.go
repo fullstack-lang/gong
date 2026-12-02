@@ -32,6 +32,8 @@ func (stager *Stager) enforceDuplicateRemove() (needCommit bool) {
 		needCommit = removeDuplicatesSlice(stager, &diagram.NoteDeliverableShapes) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &diagram.NoteTaskShapes) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &diagram.NoteResourceShapes) || needCommit
+		needCommit = removeDuplicatesSlice(stager, &diagram.NoteViewShapes) || needCommit
+		needCommit = removeDuplicatesSlice(stager, &diagram.NoteConceptShapes) || needCommit
 
 		needCommit = removeDuplicatesSlice(stager, &diagram.Stakeholder_Shapes) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &diagram.ResourceComposition_Shapes) || needCommit
@@ -73,6 +75,9 @@ func (stager *Stager) enforceDuplicateRemove() (needCommit bool) {
 	for note := range *stage.GetInstancesSet[*Note]() {
 		needCommit = removeDuplicatesSlice(stager, &note.Deliverables) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &note.Tasks) || needCommit
+		needCommit = removeDuplicatesSlice(stager, &note.Resources) || needCommit
+		needCommit = removeDuplicatesSlice(stager, &note.Views) || needCommit
+		needCommit = removeDuplicatesSlice(stager, &note.Concepts) || needCommit
 	}
 
 	for stakeholder := range *stage.GetInstancesSet[*Stakeholder]() {

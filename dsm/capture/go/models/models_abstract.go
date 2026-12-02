@@ -38,6 +38,8 @@ type Note struct {
 	Deliverables []*Deliverable
 	Tasks        []*Concern
 	Resources    []*Stakeholder
+	Views        []*View
+	Concepts     []*Concept
 }
 
 type Priority string

@@ -339,7 +339,7 @@ func _(stage *models.Stage) {
 	__sofa__SofaAbstract__00000000_.BackrestThickness = 0.220000
 	__sofa__SofaAbstract__00000000_.SpectatorDistance = 3.000000
 	__sofa__SofaAbstract__00000000_.SpectatorHeight = 1.720000
-	__sofa__SofaAbstract__00000000_.Deformation = 0.330000
+	__sofa__SofaAbstract__00000000_.Deformation = 0.300000
 	__sofa__SofaAbstract__00000000_.RandomSeed = 16
 	__sofa__SofaAbstract__00000000_.IsViewFromRightEye = false
 
@@ -1339,9 +1339,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000018_.TargetZ = -6.785737
 	__models__Rendered3DShape__00000018_.Fov = 50.000000
 	__models__Rendered3DShape__00000019_.Name = `Sofa-Sofa3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000019_.ViewX = 2761.489760
-	__models__Rendered3DShape__00000019_.ViewY = 1494.543896
-	__models__Rendered3DShape__00000019_.ViewZ = 3835.257067
+	__models__Rendered3DShape__00000019_.ViewX = 23.402568
+	__models__Rendered3DShape__00000019_.ViewY = 1654.441006
+	__models__Rendered3DShape__00000019_.ViewZ = 3526.167240
 	__models__Rendered3DShape__00000019_.TargetX = 0.000000
 	__models__Rendered3DShape__00000019_.TargetY = 333.000000
 	__models__Rendered3DShape__00000019_.TargetZ = 0.000000

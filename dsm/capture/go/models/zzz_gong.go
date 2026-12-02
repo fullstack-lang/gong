@@ -387,6 +387,10 @@ type Stage struct {
 
 	Diagram_NoteResourceShapes_reverseMap map[*NoteStakeholderShape]*Diagram
 
+	Diagram_NoteViewShapes_reverseMap map[*NoteViewShape]*Diagram
+
+	Diagram_NoteConceptShapes_reverseMap map[*NoteConceptShape]*Diagram
+
 	Diagram_Stakeholder_Shapes_reverseMap map[*StakeholderShape]*Diagram
 
 	Diagram_ResourcesWhoseNodeIsExpanded_reverseMap map[*Stakeholder]*Diagram
@@ -421,6 +425,8 @@ type Stage struct {
 
 	Diagram_ViewsWhoseRequirementsNodeIsExpanded_reverseMap map[*View]*Diagram
 
+	Diagram_ViewsWhoseNotesNodeIsExpanded_reverseMap map[*View]*Diagram
+
 	Diagram_DeliverableViewShapes_reverseMap map[*DeliverableViewShape]*Diagram
 
 	Diagram_ViewConceptShapes_reverseMap map[*ViewConceptShape]*Diagram
@@ -434,6 +440,8 @@ type Stage struct {
 	Diagram_ConceptsWhoseDeliverablesNodeIsExpanded_reverseMap map[*Concept]*Diagram
 
 	Diagram_ConceptsWhoseRequirementsNodeIsExpanded_reverseMap map[*Concept]*Diagram
+
+	Diagram_ConceptsWhoseNotesNodeIsExpanded_reverseMap map[*Concept]*Diagram
 
 	Diagram_DeliverableConceptShapes_reverseMap map[*DeliverableConceptShape]*Diagram
 
@@ -509,9 +517,29 @@ type Stage struct {
 
 	Note_Resources_reverseMap map[*Stakeholder]*Note
 
+	Note_Views_reverseMap map[*View]*Note
+
+	Note_Concepts_reverseMap map[*Concept]*Note
+
 	OnAfterNoteCreateCallback GongOnAfterCreateInterface[Note]
 	OnAfterNoteUpdateCallback GongOnAfterUpdateInterface[Note]
 	OnAfterNoteDeleteCallback GongOnAfterDeleteInterface[Note]
+
+	NoteConceptShapes                map[*NoteConceptShape]struct{}
+	NoteConceptShapes_instance       map[*NoteConceptShape]*NoteConceptShape
+	NoteConceptShapes_mapString      map[string]*NoteConceptShape
+	NoteConceptShapeOrder            uint
+	NoteConceptShape_stagedOrder     map[*NoteConceptShape]uint
+	NoteConceptShape_orderStaged     map[uint]*NoteConceptShape
+	NoteConceptShapes_reference      map[*NoteConceptShape]*NoteConceptShape
+	NoteConceptShapes_referenceOrder map[*NoteConceptShape]uint
+
+	// insertion point for slice of pointers maps
+	NoteConceptShape_ControlPointShapes_reverseMap map[*ControlPointShape]*NoteConceptShape
+
+	OnAfterNoteConceptShapeCreateCallback GongOnAfterCreateInterface[NoteConceptShape]
+	OnAfterNoteConceptShapeUpdateCallback GongOnAfterUpdateInterface[NoteConceptShape]
+	OnAfterNoteConceptShapeDeleteCallback GongOnAfterDeleteInterface[NoteConceptShape]
 
 	NoteDeliverableShapes                map[*NoteDeliverableShape]struct{}
 	NoteDeliverableShapes_instance       map[*NoteDeliverableShape]*NoteDeliverableShape
@@ -574,6 +602,22 @@ type Stage struct {
 	OnAfterNoteTaskShapeCreateCallback GongOnAfterCreateInterface[NoteTaskShape]
 	OnAfterNoteTaskShapeUpdateCallback GongOnAfterUpdateInterface[NoteTaskShape]
 	OnAfterNoteTaskShapeDeleteCallback GongOnAfterDeleteInterface[NoteTaskShape]
+
+	NoteViewShapes                map[*NoteViewShape]struct{}
+	NoteViewShapes_instance       map[*NoteViewShape]*NoteViewShape
+	NoteViewShapes_mapString      map[string]*NoteViewShape
+	NoteViewShapeOrder            uint
+	NoteViewShape_stagedOrder     map[*NoteViewShape]uint
+	NoteViewShape_orderStaged     map[uint]*NoteViewShape
+	NoteViewShapes_reference      map[*NoteViewShape]*NoteViewShape
+	NoteViewShapes_referenceOrder map[*NoteViewShape]uint
+
+	// insertion point for slice of pointers maps
+	NoteViewShape_ControlPointShapes_reverseMap map[*ControlPointShape]*NoteViewShape
+
+	OnAfterNoteViewShapeCreateCallback GongOnAfterCreateInterface[NoteViewShape]
+	OnAfterNoteViewShapeUpdateCallback GongOnAfterUpdateInterface[NoteViewShape]
+	OnAfterNoteViewShapeDeleteCallback GongOnAfterDeleteInterface[NoteViewShape]
 
 	Requirements                map[*Requirement]struct{}
 	Requirements_instance       map[*Requirement]*Requirement
@@ -916,6 +960,8 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.Notes_reference, &stage.Notes_instance, &stage.Notes_referenceOrder)
 
+	__gong__clearReferences(&stage.NoteConceptShapes_reference, &stage.NoteConceptShapes_instance, &stage.NoteConceptShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.NoteDeliverableShapes_reference, &stage.NoteDeliverableShapes_instance, &stage.NoteDeliverableShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.NoteShapes_reference, &stage.NoteShapes_instance, &stage.NoteShapes_referenceOrder)
@@ -923,6 +969,8 @@ func (stage *Stage) Squash() {
 	__gong__clearReferences(&stage.NoteStakeholderShapes_reference, &stage.NoteStakeholderShapes_instance, &stage.NoteStakeholderShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.NoteTaskShapes_reference, &stage.NoteTaskShapes_instance, &stage.NoteTaskShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoteViewShapes_reference, &stage.NoteViewShapes_instance, &stage.NoteViewShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.Requirements_reference, &stage.Requirements_instance, &stage.Requirements_referenceOrder)
 
@@ -1021,6 +1069,8 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.Notes_reference, &stage.Notes_instance, &stage.Notes_referenceOrder)
 
+	__gong__clearReferences(&stage.NoteConceptShapes_reference, &stage.NoteConceptShapes_instance, &stage.NoteConceptShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.NoteDeliverableShapes_reference, &stage.NoteDeliverableShapes_instance, &stage.NoteDeliverableShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.NoteShapes_reference, &stage.NoteShapes_instance, &stage.NoteShapes_referenceOrder)
@@ -1028,6 +1078,8 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 	__gong__clearReferences(&stage.NoteStakeholderShapes_reference, &stage.NoteStakeholderShapes_instance, &stage.NoteStakeholderShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.NoteTaskShapes_reference, &stage.NoteTaskShapes_instance, &stage.NoteTaskShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.NoteViewShapes_reference, &stage.NoteViewShapes_instance, &stage.NoteViewShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.Requirements_reference, &stage.Requirements_instance, &stage.Requirements_referenceOrder)
 
@@ -1106,6 +1158,8 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 
 	__gong__compactStructOrders(stage, stage.Notes, stage.Note_stagedOrder, stage.Note_orderStaged, &stage.NoteOrder, "capture", "Note", keepExportIdents)
 
+	__gong__compactStructOrders(stage, stage.NoteConceptShapes, stage.NoteConceptShape_stagedOrder, stage.NoteConceptShape_orderStaged, &stage.NoteConceptShapeOrder, "capture", "NoteConceptShape", keepExportIdents)
+
 	__gong__compactStructOrders(stage, stage.NoteDeliverableShapes, stage.NoteDeliverableShape_stagedOrder, stage.NoteDeliverableShape_orderStaged, &stage.NoteDeliverableShapeOrder, "capture", "NoteDeliverableShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.NoteShapes, stage.NoteShape_stagedOrder, stage.NoteShape_orderStaged, &stage.NoteShapeOrder, "capture", "NoteShape", keepExportIdents)
@@ -1113,6 +1167,8 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	__gong__compactStructOrders(stage, stage.NoteStakeholderShapes, stage.NoteStakeholderShape_stagedOrder, stage.NoteStakeholderShape_orderStaged, &stage.NoteStakeholderShapeOrder, "capture", "NoteStakeholderShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.NoteTaskShapes, stage.NoteTaskShape_stagedOrder, stage.NoteTaskShape_orderStaged, &stage.NoteTaskShapeOrder, "capture", "NoteTaskShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.NoteViewShapes, stage.NoteViewShape_stagedOrder, stage.NoteViewShape_orderStaged, &stage.NoteViewShapeOrder, "capture", "NoteViewShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.Requirements, stage.Requirement_stagedOrder, stage.Requirement_orderStaged, &stage.RequirementOrder, "capture", "Requirement", keepExportIdents)
 
@@ -1202,6 +1258,8 @@ func (stage *Stage) recomputeOrders() {
 
 	stage.NoteOrder = __gong__recomputeOrder(stage, stage.Note_stagedOrder)
 
+	stage.NoteConceptShapeOrder = __gong__recomputeOrder(stage, stage.NoteConceptShape_stagedOrder)
+
 	stage.NoteDeliverableShapeOrder = __gong__recomputeOrder(stage, stage.NoteDeliverableShape_stagedOrder)
 
 	stage.NoteShapeOrder = __gong__recomputeOrder(stage, stage.NoteShape_stagedOrder)
@@ -1209,6 +1267,8 @@ func (stage *Stage) recomputeOrders() {
 	stage.NoteStakeholderShapeOrder = __gong__recomputeOrder(stage, stage.NoteStakeholderShape_stagedOrder)
 
 	stage.NoteTaskShapeOrder = __gong__recomputeOrder(stage, stage.NoteTaskShape_stagedOrder)
+
+	stage.NoteViewShapeOrder = __gong__recomputeOrder(stage, stage.NoteViewShape_stagedOrder)
 
 	stage.RequirementOrder = __gong__recomputeOrder(stage, stage.Requirement_stagedOrder)
 
@@ -1614,6 +1674,26 @@ func (*Note) GongNewInstance() any {
 	return new(Note)
 }
 
+func (*NoteConceptShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.NoteConceptShapes, stage.NoteConceptShape_stagedOrder)
+}
+
+func (*NoteConceptShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.NoteConceptShape_orderStaged[order]
+}
+
+func (*NoteConceptShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.NoteConceptShapes_mapString
+}
+
+func (*NoteConceptShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.NoteConceptShapes
+}
+
+func (*NoteConceptShape) GongNewInstance() any {
+	return new(NoteConceptShape)
+}
+
 func (*NoteDeliverableShape) GongGetInstancesByOrder(stage *Stage) any {
 	return __gong__getStructInstancesByOrder(stage.NoteDeliverableShapes, stage.NoteDeliverableShape_stagedOrder)
 }
@@ -1692,6 +1772,26 @@ func (*NoteTaskShape) GongGetInstancesSet(stage *Stage) any {
 
 func (*NoteTaskShape) GongNewInstance() any {
 	return new(NoteTaskShape)
+}
+
+func (*NoteViewShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.NoteViewShapes, stage.NoteViewShape_stagedOrder)
+}
+
+func (*NoteViewShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.NoteViewShape_orderStaged[order]
+}
+
+func (*NoteViewShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.NoteViewShapes_mapString
+}
+
+func (*NoteViewShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.NoteViewShapes
+}
+
+func (*NoteViewShape) GongNewInstance() any {
+	return new(NoteViewShape)
 }
 
 func (*Requirement) GongGetInstancesByOrder(stage *Stage) any {
@@ -2310,6 +2410,9 @@ func NewStage(name string) (stage *Stage) {
 		Notes:           make(map[*Note]struct{}),
 		Notes_mapString: make(map[string]*Note),
 
+		NoteConceptShapes:           make(map[*NoteConceptShape]struct{}),
+		NoteConceptShapes_mapString: make(map[string]*NoteConceptShape),
+
 		NoteDeliverableShapes:           make(map[*NoteDeliverableShape]struct{}),
 		NoteDeliverableShapes_mapString: make(map[string]*NoteDeliverableShape),
 
@@ -2321,6 +2424,9 @@ func NewStage(name string) (stage *Stage) {
 
 		NoteTaskShapes:           make(map[*NoteTaskShape]struct{}),
 		NoteTaskShapes_mapString: make(map[string]*NoteTaskShape),
+
+		NoteViewShapes:           make(map[*NoteViewShape]struct{}),
+		NoteViewShapes_mapString: make(map[string]*NoteViewShape),
 
 		Requirements:           make(map[*Requirement]struct{}),
 		Requirements_mapString: make(map[string]*Requirement),
@@ -2444,6 +2550,10 @@ func NewStage(name string) (stage *Stage) {
 		Note_orderStaged: make(map[uint]*Note),
 		Notes_reference:  make(map[*Note]*Note),
 
+		NoteConceptShape_stagedOrder: make(map[*NoteConceptShape]uint),
+		NoteConceptShape_orderStaged: make(map[uint]*NoteConceptShape),
+		NoteConceptShapes_reference:  make(map[*NoteConceptShape]*NoteConceptShape),
+
 		NoteDeliverableShape_stagedOrder: make(map[*NoteDeliverableShape]uint),
 		NoteDeliverableShape_orderStaged: make(map[uint]*NoteDeliverableShape),
 		NoteDeliverableShapes_reference:  make(map[*NoteDeliverableShape]*NoteDeliverableShape),
@@ -2459,6 +2569,10 @@ func NewStage(name string) (stage *Stage) {
 		NoteTaskShape_stagedOrder: make(map[*NoteTaskShape]uint),
 		NoteTaskShape_orderStaged: make(map[uint]*NoteTaskShape),
 		NoteTaskShapes_reference:  make(map[*NoteTaskShape]*NoteTaskShape),
+
+		NoteViewShape_stagedOrder: make(map[*NoteViewShape]uint),
+		NoteViewShape_orderStaged: make(map[uint]*NoteViewShape),
+		NoteViewShapes_reference:  make(map[*NoteViewShape]*NoteViewShape),
 
 		Requirement_stagedOrder: make(map[*Requirement]uint),
 		Requirement_orderStaged: make(map[uint]*Requirement),
@@ -2554,6 +2668,8 @@ func NewStage(name string) (stage *Stage) {
 
 			"Note": &NoteUnmarshaller{},
 
+			"NoteConceptShape": &NoteConceptShapeUnmarshaller{},
+
 			"NoteDeliverableShape": &NoteDeliverableShapeUnmarshaller{},
 
 			"NoteShape": &NoteShapeUnmarshaller{},
@@ -2561,6 +2677,8 @@ func NewStage(name string) (stage *Stage) {
 			"NoteStakeholderShape": &NoteStakeholderShapeUnmarshaller{},
 
 			"NoteTaskShape": &NoteTaskShapeUnmarshaller{},
+
+			"NoteViewShape": &NoteViewShapeUnmarshaller{},
 
 			"Requirement": &RequirementUnmarshaller{},
 
@@ -2707,10 +2825,12 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["Library"] = len(stage.Librarys)
 	stage.Map_GongStructName_InstancesNb["LibraryShape"] = len(stage.LibraryShapes)
 	stage.Map_GongStructName_InstancesNb["Note"] = len(stage.Notes)
+	stage.Map_GongStructName_InstancesNb["NoteConceptShape"] = len(stage.NoteConceptShapes)
 	stage.Map_GongStructName_InstancesNb["NoteDeliverableShape"] = len(stage.NoteDeliverableShapes)
 	stage.Map_GongStructName_InstancesNb["NoteShape"] = len(stage.NoteShapes)
 	stage.Map_GongStructName_InstancesNb["NoteStakeholderShape"] = len(stage.NoteStakeholderShapes)
 	stage.Map_GongStructName_InstancesNb["NoteTaskShape"] = len(stage.NoteTaskShapes)
+	stage.Map_GongStructName_InstancesNb["NoteViewShape"] = len(stage.NoteViewShapes)
 	stage.Map_GongStructName_InstancesNb["Requirement"] = len(stage.Requirements)
 	stage.Map_GongStructName_InstancesNb["RequirementConceptShape"] = len(stage.RequirementConceptShapes)
 	stage.Map_GongStructName_InstancesNb["RequirementConcernShape"] = len(stage.RequirementConcernShapes)
@@ -3547,6 +3667,49 @@ func (note *Note) SetName(name string) {
 	note.Name = name
 }
 
+// Stage puts noteconceptshape to the model stage
+func (noteconceptshape *NoteConceptShape) Stage(stage *Stage) *NoteConceptShape {
+	__gong__stage(stage.NoteConceptShapes, stage.NoteConceptShape_stagedOrder, stage.NoteConceptShape_orderStaged, &stage.NoteConceptShapeOrder, stage.NoteConceptShapes_mapString, noteconceptshape, noteconceptshape.Name)
+	return noteconceptshape
+}
+
+// StagePreserveOrder puts noteconceptshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.NoteConceptShapeOrder
+// - update stage.NoteConceptShapeOrder accordingly
+func (noteconceptshape *NoteConceptShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.NoteConceptShapes, stage.NoteConceptShape_stagedOrder, stage.NoteConceptShape_orderStaged, &stage.NoteConceptShapeOrder, stage.NoteConceptShapes_mapString, noteconceptshape, order, noteconceptshape.Name)
+}
+
+// Unstage removes noteconceptshape off the model stage
+func (noteconceptshape *NoteConceptShape) Unstage(stage *Stage) *NoteConceptShape {
+	__gong__unstage(stage.NoteConceptShapes, stage.NoteConceptShapes_mapString, noteconceptshape, noteconceptshape.Name)
+	return noteconceptshape
+}
+
+// UnstageVoid removes noteconceptshape off the model stage
+func (noteconceptshape *NoteConceptShape) UnstageVoid(stage *Stage) {
+	noteconceptshape.Unstage(stage)
+}
+
+func (noteconceptshape *NoteConceptShape) StageVoid(stage *Stage) {
+	noteconceptshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (noteconceptshape *NoteConceptShape) GetName() (res string) {
+	if noteconceptshape == nil {
+		return ""
+	}
+	return noteconceptshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (noteconceptshape *NoteConceptShape) SetName(name string) {
+	noteconceptshape.Name = name
+}
+
 // Stage puts notedeliverableshape to the model stage
 func (notedeliverableshape *NoteDeliverableShape) Stage(stage *Stage) *NoteDeliverableShape {
 	__gong__stage(stage.NoteDeliverableShapes, stage.NoteDeliverableShape_stagedOrder, stage.NoteDeliverableShape_orderStaged, &stage.NoteDeliverableShapeOrder, stage.NoteDeliverableShapes_mapString, notedeliverableshape, notedeliverableshape.Name)
@@ -3717,6 +3880,49 @@ func (notetaskshape *NoteTaskShape) GetName() (res string) {
 // for satisfaction of GongStruct interface
 func (notetaskshape *NoteTaskShape) SetName(name string) {
 	notetaskshape.Name = name
+}
+
+// Stage puts noteviewshape to the model stage
+func (noteviewshape *NoteViewShape) Stage(stage *Stage) *NoteViewShape {
+	__gong__stage(stage.NoteViewShapes, stage.NoteViewShape_stagedOrder, stage.NoteViewShape_orderStaged, &stage.NoteViewShapeOrder, stage.NoteViewShapes_mapString, noteviewshape, noteviewshape.Name)
+	return noteviewshape
+}
+
+// StagePreserveOrder puts noteviewshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.NoteViewShapeOrder
+// - update stage.NoteViewShapeOrder accordingly
+func (noteviewshape *NoteViewShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.NoteViewShapes, stage.NoteViewShape_stagedOrder, stage.NoteViewShape_orderStaged, &stage.NoteViewShapeOrder, stage.NoteViewShapes_mapString, noteviewshape, order, noteviewshape.Name)
+}
+
+// Unstage removes noteviewshape off the model stage
+func (noteviewshape *NoteViewShape) Unstage(stage *Stage) *NoteViewShape {
+	__gong__unstage(stage.NoteViewShapes, stage.NoteViewShapes_mapString, noteviewshape, noteviewshape.Name)
+	return noteviewshape
+}
+
+// UnstageVoid removes noteviewshape off the model stage
+func (noteviewshape *NoteViewShape) UnstageVoid(stage *Stage) {
+	noteviewshape.Unstage(stage)
+}
+
+func (noteviewshape *NoteViewShape) StageVoid(stage *Stage) {
+	noteviewshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (noteviewshape *NoteViewShape) GetName() (res string) {
+	if noteviewshape == nil {
+		return ""
+	}
+	return noteviewshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (noteviewshape *NoteViewShape) SetName(name string) {
+	noteviewshape.Name = name
 }
 
 // Stage puts requirement to the model stage
@@ -4362,6 +4568,8 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.Notes, &stage.Notes_mapString, &stage.Note_stagedOrder, &stage.NoteOrder)
 
+	__gong__resetStageType(&stage.NoteConceptShapes, &stage.NoteConceptShapes_mapString, &stage.NoteConceptShape_stagedOrder, &stage.NoteConceptShapeOrder)
+
 	__gong__resetStageType(&stage.NoteDeliverableShapes, &stage.NoteDeliverableShapes_mapString, &stage.NoteDeliverableShape_stagedOrder, &stage.NoteDeliverableShapeOrder)
 
 	__gong__resetStageType(&stage.NoteShapes, &stage.NoteShapes_mapString, &stage.NoteShape_stagedOrder, &stage.NoteShapeOrder)
@@ -4369,6 +4577,8 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 	__gong__resetStageType(&stage.NoteStakeholderShapes, &stage.NoteStakeholderShapes_mapString, &stage.NoteStakeholderShape_stagedOrder, &stage.NoteStakeholderShapeOrder)
 
 	__gong__resetStageType(&stage.NoteTaskShapes, &stage.NoteTaskShapes_mapString, &stage.NoteTaskShape_stagedOrder, &stage.NoteTaskShapeOrder)
+
+	__gong__resetStageType(&stage.NoteViewShapes, &stage.NoteViewShapes_mapString, &stage.NoteViewShape_stagedOrder, &stage.NoteViewShapeOrder)
 
 	__gong__resetStageType(&stage.Requirements, &stage.Requirements_mapString, &stage.Requirement_stagedOrder, &stage.RequirementOrder)
 
@@ -4561,6 +4771,11 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 			return nil, false
 		}
 		return inst, true
+	case *NoteConceptShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
 	case *NoteDeliverableShape:
 		if inst == nil {
 			return nil, false
@@ -4577,6 +4792,11 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *NoteTaskShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *NoteViewShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -4831,6 +5051,8 @@ func (Diagram) GongGetAssociationName() any {
 			NoteDeliverableShapes: []*NoteDeliverableShape{{Name: "NoteDeliverableShapes"}},
 			NoteTaskShapes: []*NoteTaskShape{{Name: "NoteTaskShapes"}},
 			NoteResourceShapes: []*NoteStakeholderShape{{Name: "NoteResourceShapes"}},
+			NoteViewShapes: []*NoteViewShape{{Name: "NoteViewShapes"}},
+			NoteConceptShapes: []*NoteConceptShape{{Name: "NoteConceptShapes"}},
 			Stakeholder_Shapes: []*StakeholderShape{{Name: "Stakeholder_Shapes"}},
 			ResourcesWhoseNodeIsExpanded: []*Stakeholder{{Name: "ResourcesWhoseNodeIsExpanded"}},
 			ResourceComposition_Shapes: []*StakeholderCompositionShape{{Name: "ResourceComposition_Shapes"}},
@@ -4848,6 +5070,7 @@ func (Diagram) GongGetAssociationName() any {
 			ViewsWhoseDeliverablesNodeIsExpanded: []*View{{Name: "ViewsWhoseDeliverablesNodeIsExpanded"}},
 			ViewsWhoseConceptsNodeIsExpanded: []*View{{Name: "ViewsWhoseConceptsNodeIsExpanded"}},
 			ViewsWhoseRequirementsNodeIsExpanded: []*View{{Name: "ViewsWhoseRequirementsNodeIsExpanded"}},
+			ViewsWhoseNotesNodeIsExpanded: []*View{{Name: "ViewsWhoseNotesNodeIsExpanded"}},
 			DeliverableViewShapes: []*DeliverableViewShape{{Name: "DeliverableViewShapes"}},
 			ViewConceptShapes: []*ViewConceptShape{{Name: "ViewConceptShapes"}},
 			Concept_Shapes: []*ConceptShape{{Name: "Concept_Shapes"}},
@@ -4855,6 +5078,7 @@ func (Diagram) GongGetAssociationName() any {
 			ConceptsWhoseViewsNodeIsExpanded: []*Concept{{Name: "ConceptsWhoseViewsNodeIsExpanded"}},
 			ConceptsWhoseDeliverablesNodeIsExpanded: []*Concept{{Name: "ConceptsWhoseDeliverablesNodeIsExpanded"}},
 			ConceptsWhoseRequirementsNodeIsExpanded: []*Concept{{Name: "ConceptsWhoseRequirementsNodeIsExpanded"}},
+			ConceptsWhoseNotesNodeIsExpanded: []*Concept{{Name: "ConceptsWhoseNotesNodeIsExpanded"}},
 			DeliverableConceptShapes: []*DeliverableConceptShape{{Name: "DeliverableConceptShapes"}},
 			Library_Shapes: []*LibraryShape{{Name: "Library_Shapes"}},
 			LibrariesWhoseNodeIsExpanded: []*Library{{Name: "LibrariesWhoseNodeIsExpanded"}},
@@ -4887,6 +5111,16 @@ func (Note) GongGetAssociationName() any {
 			Deliverables: []*Deliverable{{Name: "Deliverables"}},
 			Tasks: []*Concern{{Name: "Tasks"}},
 			Resources: []*Stakeholder{{Name: "Resources"}},
+			Views: []*View{{Name: "Views"}},
+			Concepts: []*Concept{{Name: "Concepts"}},
+	}
+}
+
+func (NoteConceptShape) GongGetAssociationName() any {
+	return &NoteConceptShape{
+			Note: &Note{Name: "Note"},
+			Concept: &Concept{Name: "Concept"},
+			ControlPointShapes: []*ControlPointShape{{Name: "ControlPointShapes"}},
 	}
 }
 
@@ -4916,6 +5150,14 @@ func (NoteTaskShape) GongGetAssociationName() any {
 	return &NoteTaskShape{
 			Note: &Note{Name: "Note"},
 			Task: &Concern{Name: "Task"},
+			ControlPointShapes: []*ControlPointShape{{Name: "ControlPointShapes"}},
+	}
+}
+
+func (NoteViewShape) GongGetAssociationName() any {
+	return &NoteViewShape{
+			Note: &Note{Name: "Note"},
+			View: &View{Name: "View"},
 			ControlPointShapes: []*ControlPointShape{{Name: "ControlPointShapes"}},
 	}
 }
@@ -5369,6 +5611,45 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 		switch fieldname {
 		// insertion point for per direct association field
 		}
+	// reverse maps of direct associations of NoteConceptShape
+	case NoteConceptShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "Note":
+			res := make(map[*Note][]*NoteConceptShape)
+			for noteconceptshape := range stage.NoteConceptShapes {
+				if noteconceptshape.Note != nil {
+					note_ := noteconceptshape.Note
+					var noteconceptshapes []*NoteConceptShape
+					_, ok := res[note_]
+					if ok {
+						noteconceptshapes = res[note_]
+					} else {
+						noteconceptshapes = make([]*NoteConceptShape, 0)
+					}
+					noteconceptshapes = append(noteconceptshapes, noteconceptshape)
+					res[note_] = noteconceptshapes
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "Concept":
+			res := make(map[*Concept][]*NoteConceptShape)
+			for noteconceptshape := range stage.NoteConceptShapes {
+				if noteconceptshape.Concept != nil {
+					concept_ := noteconceptshape.Concept
+					var noteconceptshapes []*NoteConceptShape
+					_, ok := res[concept_]
+					if ok {
+						noteconceptshapes = res[concept_]
+					} else {
+						noteconceptshapes = make([]*NoteConceptShape, 0)
+					}
+					noteconceptshapes = append(noteconceptshapes, noteconceptshape)
+					res[concept_] = noteconceptshapes
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		}
 	// reverse maps of direct associations of NoteDeliverableShape
 	case NoteDeliverableShape:
 		switch fieldname {
@@ -5504,6 +5785,45 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 					}
 					notetaskshapes = append(notetaskshapes, notetaskshape)
 					res[concern_] = notetaskshapes
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		}
+	// reverse maps of direct associations of NoteViewShape
+	case NoteViewShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "Note":
+			res := make(map[*Note][]*NoteViewShape)
+			for noteviewshape := range stage.NoteViewShapes {
+				if noteviewshape.Note != nil {
+					note_ := noteviewshape.Note
+					var noteviewshapes []*NoteViewShape
+					_, ok := res[note_]
+					if ok {
+						noteviewshapes = res[note_]
+					} else {
+						noteviewshapes = make([]*NoteViewShape, 0)
+					}
+					noteviewshapes = append(noteviewshapes, noteviewshape)
+					res[note_] = noteviewshapes
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "View":
+			res := make(map[*View][]*NoteViewShape)
+			for noteviewshape := range stage.NoteViewShapes {
+				if noteviewshape.View != nil {
+					view_ := noteviewshape.View
+					var noteviewshapes []*NoteViewShape
+					_, ok := res[view_]
+					if ok {
+						noteviewshapes = res[view_]
+					} else {
+						noteviewshapes = make([]*NoteViewShape, 0)
+					}
+					noteviewshapes = append(noteviewshapes, noteviewshape)
+					res[view_] = noteviewshapes
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -6173,6 +6493,22 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "NoteViewShapes":
+			res := make(map[*NoteViewShape][]*Diagram)
+			for diagram := range stage.Diagrams {
+				for _, noteviewshape_ := range diagram.NoteViewShapes {
+					res[noteviewshape_] = append(res[noteviewshape_], diagram)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "NoteConceptShapes":
+			res := make(map[*NoteConceptShape][]*Diagram)
+			for diagram := range stage.Diagrams {
+				for _, noteconceptshape_ := range diagram.NoteConceptShapes {
+					res[noteconceptshape_] = append(res[noteconceptshape_], diagram)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "Stakeholder_Shapes":
 			res := make(map[*StakeholderShape][]*Diagram)
 			for diagram := range stage.Diagrams {
@@ -6309,6 +6645,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "ViewsWhoseNotesNodeIsExpanded":
+			res := make(map[*View][]*Diagram)
+			for diagram := range stage.Diagrams {
+				for _, view_ := range diagram.ViewsWhoseNotesNodeIsExpanded {
+					res[view_] = append(res[view_], diagram)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "DeliverableViewShapes":
 			res := make(map[*DeliverableViewShape][]*Diagram)
 			for diagram := range stage.Diagrams {
@@ -6361,6 +6705,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			res := make(map[*Concept][]*Diagram)
 			for diagram := range stage.Diagrams {
 				for _, concept_ := range diagram.ConceptsWhoseRequirementsNodeIsExpanded {
+					res[concept_] = append(res[concept_], diagram)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "ConceptsWhoseNotesNodeIsExpanded":
+			res := make(map[*Concept][]*Diagram)
+			for diagram := range stage.Diagrams {
+				for _, concept_ := range diagram.ConceptsWhoseNotesNodeIsExpanded {
 					res[concept_] = append(res[concept_], diagram)
 				}
 			}
@@ -6508,6 +6860,35 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "Views":
+			res := make(map[*View][]*Note)
+			for note := range stage.Notes {
+				for _, view_ := range note.Views {
+					res[view_] = append(res[view_], note)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "Concepts":
+			res := make(map[*Concept][]*Note)
+			for note := range stage.Notes {
+				for _, concept_ := range note.Concepts {
+					res[concept_] = append(res[concept_], note)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		}
+	// reverse maps of direct associations of NoteConceptShape
+	case NoteConceptShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "ControlPointShapes":
+			res := make(map[*ControlPointShape][]*NoteConceptShape)
+			for noteconceptshape := range stage.NoteConceptShapes {
+				for _, controlpointshape_ := range noteconceptshape.ControlPointShapes {
+					res[controlpointshape_] = append(res[controlpointshape_], noteconceptshape)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of NoteDeliverableShape
 	case NoteDeliverableShape:
@@ -6549,6 +6930,19 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for notetaskshape := range stage.NoteTaskShapes {
 				for _, controlpointshape_ := range notetaskshape.ControlPointShapes {
 					res[controlpointshape_] = append(res[controlpointshape_], notetaskshape)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		}
+	// reverse maps of direct associations of NoteViewShape
+	case NoteViewShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "ControlPointShapes":
+			res := make(map[*ControlPointShape][]*NoteViewShape)
+			for noteviewshape := range stage.NoteViewShapes {
+				for _, controlpointshape_ := range noteviewshape.ControlPointShapes {
+					res[controlpointshape_] = append(res[controlpointshape_], noteviewshape)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -6808,8 +7202,16 @@ func (*Concept) GongGetReverseFields() []GongReverseField {
 			Fieldname: "ConceptsWhoseRequirementsNodeIsExpanded",
 		},
 		{
+			GongstructName: "Diagram",
+			Fieldname: "ConceptsWhoseNotesNodeIsExpanded",
+		},
+		{
 			GongstructName: "Library",
 			Fieldname: "RootConcepts",
+		},
+		{
+			GongstructName: "Note",
+			Fieldname: "Concepts",
 		},
 		{
 			GongstructName: "Requirement",
@@ -6939,6 +7341,10 @@ func (*ControlPointShape) GongGetReverseFields() []GongReverseField {
 			Fieldname: "ControlPointShapes",
 		},
 		{
+			GongstructName: "NoteConceptShape",
+			Fieldname: "ControlPointShapes",
+		},
+		{
 			GongstructName: "NoteDeliverableShape",
 			Fieldname: "ControlPointShapes",
 		},
@@ -6948,6 +7354,10 @@ func (*ControlPointShape) GongGetReverseFields() []GongReverseField {
 		},
 		{
 			GongstructName: "NoteTaskShape",
+			Fieldname: "ControlPointShapes",
+		},
+		{
+			GongstructName: "NoteViewShape",
 			Fieldname: "ControlPointShapes",
 		},
 		{
@@ -7094,6 +7504,15 @@ func (*Note) GongGetReverseFields() []GongReverseField {
 	}
 }
 
+func (*NoteConceptShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "Diagram",
+			Fieldname: "NoteConceptShapes",
+		},
+	}
+}
+
 func (*NoteDeliverableShape) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 		{
@@ -7126,6 +7545,15 @@ func (*NoteTaskShape) GongGetReverseFields() []GongReverseField {
 		{
 			GongstructName: "Diagram",
 			Fieldname: "NoteTaskShapes",
+		},
+	}
+}
+
+func (*NoteViewShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "Diagram",
+			Fieldname: "NoteViewShapes",
 		},
 	}
 }
@@ -7280,8 +7708,16 @@ func (*View) GongGetReverseFields() []GongReverseField {
 			Fieldname: "ViewsWhoseRequirementsNodeIsExpanded",
 		},
 		{
+			GongstructName: "Diagram",
+			Fieldname: "ViewsWhoseNotesNodeIsExpanded",
+		},
+		{
 			GongstructName: "Library",
 			Fieldname: "RootViews",
+		},
+		{
+			GongstructName: "Note",
+			Fieldname: "Views",
 		},
 		{
 			GongstructName: "Requirement",
@@ -8383,6 +8819,16 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "NoteStakeholderShape",
 		},
 		{
+			Name:                 "NoteViewShapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "NoteViewShape",
+		},
+		{
+			Name:                 "NoteConceptShapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "NoteConceptShape",
+		},
+		{
 			Name:                 "Stakeholder_Shapes",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "StakeholderShape",
@@ -8472,6 +8918,11 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "View",
 		},
 		{
+			Name:                 "ViewsWhoseNotesNodeIsExpanded",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "View",
+		},
+		{
 			Name:                 "DeliverableViewShapes",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "DeliverableViewShape",
@@ -8503,6 +8954,11 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 		},
 		{
 			Name:                 "ConceptsWhoseRequirementsNodeIsExpanded",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Concept",
+		},
+		{
+			Name:                 "ConceptsWhoseNotesNodeIsExpanded",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Concept",
 		},
@@ -8719,6 +9175,96 @@ func (note *Note) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:                 "Resources",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Stakeholder",
+		},
+		{
+			Name:                 "Views",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "View",
+		},
+		{
+			Name:                 "Concepts",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Concept",
+		},
+	}
+	return
+}
+
+func (noteconceptshape *NoteConceptShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "Note",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Note",
+		},
+		{
+			Name:                 "Concept",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Concept",
+		},
+		{
+			Name:               "StartRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "EndRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:                 "StartOrientation",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "OrientationType",
+		},
+		{
+			Name:                 "EndOrientation",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "OrientationType",
+		},
+		{
+			Name:               "CornerOffsetRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "ControlPointShapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "ControlPointShape",
 		},
 	}
 	return
@@ -8984,6 +9530,86 @@ func (notetaskshape *NoteTaskShape) GongGetFieldHeaders() (res []GongFieldHeader
 			Name:                 "Task",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "Concern",
+		},
+		{
+			Name:               "StartRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "EndRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:                 "StartOrientation",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "OrientationType",
+		},
+		{
+			Name:                 "EndOrientation",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "OrientationType",
+		},
+		{
+			Name:               "CornerOffsetRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "ControlPointShapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "ControlPointShape",
+		},
+	}
+	return
+}
+
+func (noteviewshape *NoteViewShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "Note",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Note",
+		},
+		{
+			Name:                 "View",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "View",
 		},
 		{
 			Name:               "StartRatio",
@@ -11040,6 +11666,26 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "NoteViewShapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagram.NoteViewShapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "NoteConceptShapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagram.NoteConceptShapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "Stakeholder_Shapes":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range diagram.Stakeholder_Shapes {
@@ -11214,6 +11860,16 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "ViewsWhoseNotesNodeIsExpanded":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagram.ViewsWhoseNotesNodeIsExpanded {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "DeliverableViewShapes":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range diagram.DeliverableViewShapes {
@@ -11277,6 +11933,16 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 	case "ConceptsWhoseRequirementsNodeIsExpanded":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range diagram.ConceptsWhoseRequirementsNodeIsExpanded {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "ConceptsWhoseNotesNodeIsExpanded":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagram.ConceptsWhoseNotesNodeIsExpanded {
 			if idx > 0 {
 				res.valueString += "\n"
 				res.ids += ";"
@@ -11550,6 +12216,99 @@ func (note *Note) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 	case "Resources":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range note.Resources {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "Views":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range note.Views {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "Concepts":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range note.Concepts {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	}
+	return
+}
+
+func (noteconceptshape *NoteConceptShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = noteconceptshape.Name
+	case "Note":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if noteconceptshape.Note != nil {
+			res.valueString = noteconceptshape.Note.Name
+			res.ids = noteconceptshape.Note.GongGetUUID(stage)
+		}
+	case "Concept":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if noteconceptshape.Concept != nil {
+			res.valueString = noteconceptshape.Concept.Name
+			res.ids = noteconceptshape.Concept.GongGetUUID(stage)
+		}
+	case "StartRatio":
+		res.valueString = fmt.Sprintf("%f", noteconceptshape.StartRatio)
+		res.valueFloat = noteconceptshape.StartRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "EndRatio":
+		res.valueString = fmt.Sprintf("%f", noteconceptshape.EndRatio)
+		res.valueFloat = noteconceptshape.EndRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StartOrientation":
+		enum := noteconceptshape.StartOrientation
+		res.valueString = enum.ToCodeString()
+	case "EndOrientation":
+		enum := noteconceptshape.EndOrientation
+		res.valueString = enum.ToCodeString()
+	case "CornerOffsetRatio":
+		res.valueString = fmt.Sprintf("%f", noteconceptshape.CornerOffsetRatio)
+		res.valueFloat = noteconceptshape.CornerOffsetRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", noteconceptshape.IsHidden)
+		res.valueBool = noteconceptshape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", noteconceptshape.IsPresentationOverridden)
+		res.valueBool = noteconceptshape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Stroke":
+		res.valueString = noteconceptshape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", noteconceptshape.StrokeWidth)
+		res.valueFloat = noteconceptshape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", noteconceptshape.StrokeOpacity)
+		res.valueFloat = noteconceptshape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = noteconceptshape.StrokeDashArray
+	case "FontSize":
+		res.valueString = noteconceptshape.FontSize
+	case "FontColor":
+		res.valueString = noteconceptshape.FontColor
+	case "ControlPointShapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range noteconceptshape.ControlPointShapes {
 			if idx > 0 {
 				res.valueString += "\n"
 				res.ids += ";"
@@ -11840,6 +12599,79 @@ func (notetaskshape *NoteTaskShape) GongGetFieldValue(fieldName string, stage *S
 	case "ControlPointShapes":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range notetaskshape.ControlPointShapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	}
+	return
+}
+
+func (noteviewshape *NoteViewShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = noteviewshape.Name
+	case "Note":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if noteviewshape.Note != nil {
+			res.valueString = noteviewshape.Note.Name
+			res.ids = noteviewshape.Note.GongGetUUID(stage)
+		}
+	case "View":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if noteviewshape.View != nil {
+			res.valueString = noteviewshape.View.Name
+			res.ids = noteviewshape.View.GongGetUUID(stage)
+		}
+	case "StartRatio":
+		res.valueString = fmt.Sprintf("%f", noteviewshape.StartRatio)
+		res.valueFloat = noteviewshape.StartRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "EndRatio":
+		res.valueString = fmt.Sprintf("%f", noteviewshape.EndRatio)
+		res.valueFloat = noteviewshape.EndRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StartOrientation":
+		enum := noteviewshape.StartOrientation
+		res.valueString = enum.ToCodeString()
+	case "EndOrientation":
+		enum := noteviewshape.EndOrientation
+		res.valueString = enum.ToCodeString()
+	case "CornerOffsetRatio":
+		res.valueString = fmt.Sprintf("%f", noteviewshape.CornerOffsetRatio)
+		res.valueFloat = noteviewshape.CornerOffsetRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", noteviewshape.IsHidden)
+		res.valueBool = noteviewshape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", noteviewshape.IsPresentationOverridden)
+		res.valueBool = noteviewshape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Stroke":
+		res.valueString = noteviewshape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", noteviewshape.StrokeWidth)
+		res.valueFloat = noteviewshape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", noteviewshape.StrokeOpacity)
+		res.valueFloat = noteviewshape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = noteviewshape.StrokeDashArray
+	case "FontSize":
+		res.valueString = noteviewshape.FontSize
+	case "FontColor":
+		res.valueString = noteviewshape.FontColor
+	case "ControlPointShapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range noteviewshape.ControlPointShapes {
 			if idx > 0 {
 				res.valueString += "\n"
 				res.ids += ";"
@@ -12723,6 +13555,10 @@ func (note *Note) GongGetGongstructName() string {
 	return "Note"
 }
 
+func (noteconceptshape *NoteConceptShape) GongGetGongstructName() string {
+	return "NoteConceptShape"
+}
+
 func (notedeliverableshape *NoteDeliverableShape) GongGetGongstructName() string {
 	return "NoteDeliverableShape"
 }
@@ -12737,6 +13573,10 @@ func (notestakeholdershape *NoteStakeholderShape) GongGetGongstructName() string
 
 func (notetaskshape *NoteTaskShape) GongGetGongstructName() string {
 	return "NoteTaskShape"
+}
+
+func (noteviewshape *NoteViewShape) GongGetGongstructName() string {
+	return "NoteViewShape"
 }
 
 func (requirement *Requirement) GongGetGongstructName() string {
@@ -12842,6 +13682,8 @@ func (stage *Stage) ResetMapStrings() {
 
 	__gong__rebuildMapString(stage.Notes, &stage.Notes_mapString)
 
+	__gong__rebuildMapString(stage.NoteConceptShapes, &stage.NoteConceptShapes_mapString)
+
 	__gong__rebuildMapString(stage.NoteDeliverableShapes, &stage.NoteDeliverableShapes_mapString)
 
 	__gong__rebuildMapString(stage.NoteShapes, &stage.NoteShapes_mapString)
@@ -12849,6 +13691,8 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.NoteStakeholderShapes, &stage.NoteStakeholderShapes_mapString)
 
 	__gong__rebuildMapString(stage.NoteTaskShapes, &stage.NoteTaskShapes_mapString)
+
+	__gong__rebuildMapString(stage.NoteViewShapes, &stage.NoteViewShapes_mapString)
 
 	__gong__rebuildMapString(stage.Requirements, &stage.Requirements_mapString)
 

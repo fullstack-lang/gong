@@ -1062,6 +1062,60 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 		configureLinkWithControlPoints(stager, link, &deliverableConceptShape.ControlPointShapes, startRect.Name)
 	}
 
+	for _, noteViewShape := range diagram.NoteViewShapes {
+		if noteViewShape.GetIsHidden() {
+			continue
+		}
+		note := noteViewShape.Note
+		view := noteViewShape.View
+		if note == nil || view == nil {
+			continue
+		}
+		startRect := diagram.map_Note_Rect[note]
+		endRect := diagram.map_View_Rect[view]
+		if startRect == nil || endRect == nil {
+			continue
+		}
+		link := svgAssociationLink(
+			stager,
+			startRect, endRect,
+			noteViewShape,
+			note,
+			layer,
+			true,
+		)
+		link.HasEndArrow = false
+		syncLinkPresentation(noteViewShape, link)
+		configureLinkWithControlPoints(stager, link, &noteViewShape.ControlPointShapes, startRect.Name)
+	}
+
+	for _, noteConceptShape := range diagram.NoteConceptShapes {
+		if noteConceptShape.GetIsHidden() {
+			continue
+		}
+		note := noteConceptShape.Note
+		concept := noteConceptShape.Concept
+		if note == nil || concept == nil {
+			continue
+		}
+		startRect := diagram.map_Note_Rect[note]
+		endRect := diagram.map_Concept_Rect[concept]
+		if startRect == nil || endRect == nil {
+			continue
+		}
+		link := svgAssociationLink(
+			stager,
+			startRect, endRect,
+			noteConceptShape,
+			note,
+			layer,
+			true,
+		)
+		link.HasEndArrow = false
+		syncLinkPresentation(noteConceptShape, link)
+		configureLinkWithControlPoints(stager, link, &noteConceptShape.ControlPointShapes, startRect.Name)
+	}
+
 	return stager.svgObject
 }
 

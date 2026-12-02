@@ -28,6 +28,8 @@ func (stager *Stager) enforceVisibility() (needCommit bool) {
 		needCommit = removeInvisibleShapes(stager, &diagram.NoteDeliverableShapes, visibleElements) || needCommit
 		needCommit = removeInvisibleShapes(stager, &diagram.NoteTaskShapes, visibleElements) || needCommit
 		needCommit = removeInvisibleShapes(stager, &diagram.NoteResourceShapes, visibleElements) || needCommit
+		needCommit = removeInvisibleShapes(stager, &diagram.NoteViewShapes, visibleElements) || needCommit
+		needCommit = removeInvisibleShapes(stager, &diagram.NoteConceptShapes, visibleElements) || needCommit
 
 		needCommit = removeInvisibleShapes(stager, &diagram.ResourceComposition_Shapes, visibleElements) || needCommit
 		needCommit = removeInvisibleShapes(stager, &diagram.StakeholderConcernShapes, visibleElements) || needCommit

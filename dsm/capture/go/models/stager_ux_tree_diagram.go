@@ -1,5 +1,34 @@
 package models
 
+func copyConcreteShapes[T interface {
+	ConcreteType
+	GongCopy() GongstructIF
+}](src []T, dst *[]T) {
+	for _, s := range src {
+		newShape := s.GongCopy().(T)
+		if elem := s.GetAbstractElement(); elem != nil {
+			newShape.SetAbstractElement(elem)
+		}
+		*dst = append(*dst, newShape)
+	}
+}
+
+func copyAssociationShapes[T interface {
+	AssociationConcreteType
+	GongCopy() GongstructIF
+}](src []T, dst *[]T) {
+	for _, s := range src {
+		newShape := s.GongCopy().(T)
+		if start := s.GetAbstractStartElement(); start != nil {
+			newShape.SetAbstractStartElement(start)
+		}
+		if end := s.GetAbstractEndElement(); end != nil {
+			newShape.SetAbstractEndElement(end)
+		}
+		*dst = append(*dst, newShape)
+	}
+}
+
 func onCopyDiagram(stager *Stager, diagram *Diagram) func() {
 	return func() {
 		newDiagram := new(Diagram)
@@ -7,52 +36,51 @@ func onCopyDiagram(stager *Stager, diagram *Diagram) func() {
 		newDiagram.IsEditable_ = true
 
 		library := stager.stage.Library_Diagrams_reverseMap[diagram]
+		if library == nil {
+			library = diagram.GetOwningLibrary()
+		}
+		if library == nil {
+			library = stager.GetRootLibrary()
+		}
 		Append(&library.Diagrams, newDiagram)
 
-		for _, s := range diagram.Deliverable_Shapes {
-			newShape := s.GongCopy().(*DeliverableShape)
-			newDiagram.Deliverable_Shapes = append(newDiagram.Deliverable_Shapes, newShape)
-		}
+		copyConcreteShapes(diagram.Deliverable_Shapes, &newDiagram.Deliverable_Shapes)
+		copyAssociationShapes(diagram.DeliverableComposition_Shapes, &newDiagram.DeliverableComposition_Shapes)
 
-		for _, s := range diagram.DeliverableComposition_Shapes {
-			newShape := s.GongCopy().(*DeliverableCompositionShape)
-			newDiagram.DeliverableComposition_Shapes = append(newDiagram.DeliverableComposition_Shapes, newShape)
-		}
-
-		for _, s := range diagram.Concern_Shapes {
-			newShape := s.GongCopy().(*ConcernShape)
-			newDiagram.Concern_Shapes = append(newDiagram.Concern_Shapes, newShape)
-		}
-
-		for _, s := range diagram.ConcernComposition_Shapes {
-			newShape := s.GongCopy().(*ConcernCompositionShape)
-			newDiagram.ConcernComposition_Shapes = append(newDiagram.ConcernComposition_Shapes, newShape)
-		}
-
+		copyConcreteShapes(diagram.Concern_Shapes, &newDiagram.Concern_Shapes)
+		copyAssociationShapes(diagram.ConcernComposition_Shapes, &newDiagram.ConcernComposition_Shapes)
 		for _, s := range diagram.ConcernInputShapes {
 			newShape := s.GongCopy().(*ConcernInputShape)
+			newShape.Concern = s.Concern
+			newShape.Deliverable = s.Deliverable
 			newDiagram.ConcernInputShapes = append(newDiagram.ConcernInputShapes, newShape)
 		}
+		copyAssociationShapes(diagram.ConcernOutputShapes, &newDiagram.ConcernOutputShapes)
 
-		for _, s := range diagram.ConcernOutputShapes {
-			newShape := s.GongCopy().(*ConcernOutputShape)
-			newDiagram.ConcernOutputShapes = append(newDiagram.ConcernOutputShapes, newShape)
-		}
+		copyConcreteShapes(diagram.Note_Shapes, &newDiagram.Note_Shapes)
+		copyAssociationShapes(diagram.NoteDeliverableShapes, &newDiagram.NoteDeliverableShapes)
+		copyAssociationShapes(diagram.NoteTaskShapes, &newDiagram.NoteTaskShapes)
+		copyAssociationShapes(diagram.NoteResourceShapes, &newDiagram.NoteResourceShapes)
+		copyAssociationShapes(diagram.NoteViewShapes, &newDiagram.NoteViewShapes)
+		copyAssociationShapes(diagram.NoteConceptShapes, &newDiagram.NoteConceptShapes)
 
-		for _, s := range diagram.Note_Shapes {
-			newShape := s.GongCopy().(*NoteShape)
-			newDiagram.Note_Shapes = append(newDiagram.Note_Shapes, newShape)
-		}
+		copyConcreteShapes(diagram.Stakeholder_Shapes, &newDiagram.Stakeholder_Shapes)
+		copyAssociationShapes(diagram.ResourceComposition_Shapes, &newDiagram.ResourceComposition_Shapes)
+		copyAssociationShapes(diagram.StakeholderConcernShapes, &newDiagram.StakeholderConcernShapes)
 
-		for _, s := range diagram.NoteDeliverableShapes {
-			newShape := s.GongCopy().(*NoteDeliverableShape)
-			newDiagram.NoteDeliverableShapes = append(newDiagram.NoteDeliverableShapes, newShape)
-		}
+		copyConcreteShapes(diagram.Requirement_Shapes, &newDiagram.Requirement_Shapes)
+		copyAssociationShapes(diagram.RequirementConcernShapes, &newDiagram.RequirementConcernShapes)
+		copyAssociationShapes(diagram.RequirementViewShapes, &newDiagram.RequirementViewShapes)
+		copyAssociationShapes(diagram.RequirementConceptShapes, &newDiagram.RequirementConceptShapes)
 
-		for _, s := range diagram.NoteTaskShapes {
-			newShape := s.GongCopy().(*NoteTaskShape)
-			newDiagram.NoteTaskShapes = append(newDiagram.NoteTaskShapes, newShape)
-		}
+		copyConcreteShapes(diagram.View_Shapes, &newDiagram.View_Shapes)
+		copyAssociationShapes(diagram.DeliverableViewShapes, &newDiagram.DeliverableViewShapes)
+		copyAssociationShapes(diagram.ViewConceptShapes, &newDiagram.ViewConceptShapes)
+
+		copyConcreteShapes(diagram.Concept_Shapes, &newDiagram.Concept_Shapes)
+		copyAssociationShapes(diagram.DeliverableConceptShapes, &newDiagram.DeliverableConceptShapes)
+
+		copyConcreteShapes(diagram.Library_Shapes, &newDiagram.Library_Shapes)
 
 		stager.stage.StageBranch(newDiagram)
 		stager.stage.Commit()

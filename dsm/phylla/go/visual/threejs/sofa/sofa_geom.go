@@ -99,31 +99,97 @@ type SofaMeshesResult struct {
 	Deformation     float64
 }
 
-func rayTriangleHitParam(orig, dir, v0, v1, v2 Vec3) (t float64, hit bool) {
-	const eps = 1e-7
-	e1 := v1.Sub(v0)
-	e2 := v2.Sub(v0)
-	h := dir.Cross(e2)
-	a := e1.Dot(h)
-	if math.Abs(a) < eps {
-		return 0, false
+// IsFixedSofaCorner reports whether corner idx lies on the floor (Y = 0: corners 0, 1, 16, 17)
+// or in the back of the sofa (Z = zBack: corners 16, 17, 18, 19).
+// Floor and rear corners cannot be moved during anamorphic deformation.
+func IsFixedSofaCorner(idx int) bool {
+	switch idx {
+	case 0, 1, 16, 17, 18, 19:
+		return true
+	default:
+		return false
 	}
-	f := 1.0 / a
-	s := orig.Sub(v0)
-	u := f * s.Dot(h)
+}
+
+var sofaAllMeshEdges = func() [][2]int {
+	seen := make(map[[2]int]bool, 54)
+	var edges [][2]int
+	for _, tri := range sofaManifoldTriangles {
+		for k := range 3 {
+			u, v := tri[k], tri[(k+1)%3]
+			if u > v {
+				u, v = v, u
+			}
+			key := [2]int{u, v}
+			if !seen[key] {
+				seen[key] = true
+				edges = append(edges, key)
+			}
+		}
+	}
+	return edges
+}()
+
+func segmentIntersectsTriangle(p0, p1, a, b, c Vec3) bool {
+	const eps = 1e-5
+	minSegX, maxSegX := math.Min(p0.X, p1.X)-eps, math.Max(p0.X, p1.X)+eps
+	if math.Max(a.X, math.Max(b.X, c.X)) < minSegX || math.Min(a.X, math.Min(b.X, c.X)) > maxSegX {
+		return false
+	}
+	minSegY, maxSegY := math.Min(p0.Y, p1.Y)-eps, math.Max(p0.Y, p1.Y)+eps
+	if math.Max(a.Y, math.Max(b.Y, c.Y)) < minSegY || math.Min(a.Y, math.Min(b.Y, c.Y)) > maxSegY {
+		return false
+	}
+	minSegZ, maxSegZ := math.Min(p0.Z, p1.Z)-eps, math.Max(p0.Z, p1.Z)+eps
+	if math.Max(a.Z, math.Max(b.Z, c.Z)) < minSegZ || math.Min(a.Z, math.Min(b.Z, c.Z)) > maxSegZ {
+		return false
+	}
+
+	dir := p1.Sub(p0)
+	e1 := b.Sub(a)
+	e2 := c.Sub(a)
+	h := dir.Cross(e2)
+	det := e1.Dot(h)
+	if math.Abs(det) < 1e-9 {
+		return false
+	}
+	invDet := 1.0 / det
+	s := p0.Sub(a)
+	u := invDet * s.Dot(h)
 	if u < -1e-5 || u > 1.0+1e-5 {
-		return 0, false
+		return false
 	}
 	q := s.Cross(e1)
-	v := f * dir.Dot(q)
+	v := invDet * dir.Dot(q)
 	if v < -1e-5 || u+v > 1.0+1e-5 {
-		return 0, false
+		return false
 	}
-	t = f * e2.Dot(q)
-	if t > eps {
-		return t, true
+	t := invDet * e2.Dot(q)
+	return t >= -1e-5 && t <= 1.0+1e-5
+}
+
+func meshHasSelfIntersection(pts [NumSofaCorners]Vec3) bool {
+	vol6 := 0.0
+	for _, tri := range sofaManifoldTriangles {
+		a, b, c := pts[tri[0]], pts[tri[1]], pts[tri[2]]
+		vol6 += a.Dot(b.Cross(c))
 	}
-	return 0, false
+	if vol6 <= 1e3 {
+		return true
+	}
+	for _, e := range sofaAllMeshEdges {
+		u, v := e[0], e[1]
+		p0, p1 := pts[u], pts[v]
+		for _, tri := range sofaManifoldTriangles {
+			if u == tri[0] || u == tri[1] || u == tri[2] || v == tri[0] || v == tri[1] || v == tri[2] {
+				continue
+			}
+			if segmentIntersectsTriangle(p0, p1, pts[tri[0]], pts[tri[1]], pts[tri[2]]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func ComputeSofaData(plant *models.PlantAbstract) *SofaMeshesResult {
@@ -193,10 +259,11 @@ func ComputeSofaData(plant *models.PlantAbstract) *SofaMeshesResult {
 	seed := uint64(max(sa.RandomSeed, 1))
 	rng := rand.New(rand.NewPCG(seed^0x9e3779b97f4a7c15, seed*0xbf58476d1ce4e5b9+1))
 
-	// Compute safe per-corner random ray scale offsets delta_i so that:
+	// Compute safe per-corner random ray scale offsets delta_i for the 14 movable corners (2..15) so that:
 	//   P'_i = E + (1 + alpha * delta_i) * (P_i - E)
-	// moves every corner randomly along its exact right-eye sightline while keeping
-	// front < mid < rear depth ordering and Y' >= 0 (never sinking below the floor).
+	// moves each movable corner along its exact right-eye sightline while keeping:
+	//   - Floor corners (0, 1, 16, 17) and Rear corners (16, 17, 18, 19) strictly fixed (delta_i = 0)
+	//   - Front < Mid < Rear depth ordering and Y' >= 0 (never sinking below the floor or poking behind zBack)
 	dzFront := rightEye.Z - zFront
 	dzMid := rightEye.Z - zMid
 
@@ -210,95 +277,141 @@ func ComputeSofaData(plant *models.PlantAbstract) *SofaMeshesResult {
 		return math.Max(0.0, math.Min(capVal, lim))
 	}
 
+	nudgeNonZero := func(val, lo, hi float64) float64 {
+		if math.Abs(val) >= 0.015 {
+			return val
+		}
+		if -lo >= hi && lo <= -0.018 {
+			return -0.018
+		}
+		if hi >= 0.018 {
+			return 0.018
+		}
+		return val
+	}
+
 	var deltas [NumSofaCorners]float64
+	// Floor corners (0, 1, 16, 17) and rear corners (16, 17, 18, 19) stay at deltas = 0.
 
-	// Front bottom corners (0, 1): move toward spectator along eye ray so Y' >= 0
-	for _, idx := range []int{0, 1} {
-		deltas[idx] = -0.02 - rng.Float64()*0.28 // [-0.30, -0.02]
-	}
-
-	// Front upper corners (2..7): bidirectional random displacement along eye ray
+	// Front upper inner corners (3, 4, 5, 6): bidirectional random displacement along eye ray
 	maxFrontPos := math.Min(0.06, 0.35*(dzMid-dzFront)/math.Max(dzFront, 1.0))
-	for idx := 2; idx <= 7; idx++ {
+	for _, idx := range []int{3, 4, 5, 6} {
 		hi := maxPosUpper(base[idx].Y, maxFrontPos)
-		lo := -0.30
-		deltas[idx] = lo + rng.Float64()*(hi-lo)
+		lo := -0.26
+		deltas[idx] = nudgeNonZero(lo+rng.Float64()*(hi-lo), lo, hi)
 	}
 
-	// Ensure intermediate plane stays strictly behind deformed front plane
+	// Ensure intermediate plane (8..15) stays strictly behind front corners (0..7)
+	// and strictly in front of the fixed rear plane (16..19 at z = zBack).
 	maxFrontScale := 1.0
-	for idx := 0; idx <= 7; idx++ {
-		maxFrontScale = math.Max(maxFrontScale, 1.0+math.Max(0.0, deltas[idx]))
+	for _, idx := range []int{0, 1, 3, 4, 5, 6} {
+		maxFrontScale = math.Max(maxFrontScale, 1.0+deltas[idx])
 	}
-	minMidScale := (maxFrontScale*dzFront + 80.0) / math.Max(dzMid, 1.0)
-	minMidDelta := math.Max(-0.08, minMidScale-1.0)
+	seatClearance := math.Min(70.0, 0.30*(dzMid-dzFront))
+	minMidScale := (maxFrontScale*dzFront + seatClearance) / math.Max(dzMid, 1.0)
+	minMidDelta := math.Max(-0.20, minMidScale-1.0)
 
-	// Intermediate backrest-front corners (8..15): bidirectional random displacement
-	for idx := 8; idx <= 15; idx++ {
-		hi := maxPosUpper(base[idx].Y, 0.24)
+	minBackMargin := math.Min(40.0, 0.35*backT)
+	maxMidPos := math.Max(0.0, (backT-minBackMargin)/math.Max(dzMid, 1.0))
+
+	// Intermediate backrest-front inner corners (9, 10, 11, 12)
+	for _, idx := range []int{9, 10, 11, 12} {
+		hi := maxPosUpper(base[idx].Y, maxMidPos)
 		lo := math.Min(minMidDelta, hi-0.02)
-		deltas[idx] = lo + rng.Float64()*(hi-lo)
+		deltas[idx] = nudgeNonZero(lo+rng.Float64()*(hi-lo), lo, hi)
 	}
 
-	// Rear top corners (18, 19): random displacement keeping backrest thickness positive
-	for _, pair := range [][2]int{{18, 14}, {19, 15}} {
-		rearIdx, midIdx := pair[0], pair[1]
-		lo := math.Max(0.01, deltas[midIdx]+0.02)
-		hi := math.Max(lo+0.04, maxPosUpper(base[rearIdx].Y, 0.34))
-		deltas[rearIdx] = lo + rng.Float64()*(hi-lo)
+	// Compute minimum ray scale for outer armrest corners {7, 8} (left) and {2, 13} (right)
+	// so outer L-shaped side walls maintain positive armrest width outside inner walls {5,6,9,10} and {3,4,11,12}.
+	minArmMargin := math.Min(45.0, 0.35*armW)
+	minDeltaOuterLeft := -0.26
+	if rightEye.X-xArmInnerLeft > 10.0 {
+		maxScaleInnerLeft := 0.0
+		for _, idx := range []int{5, 6, 9, 10} {
+			maxScaleInnerLeft = math.Max(maxScaleInnerLeft, 1.0+deltas[idx])
+		}
+		minScaleOuterLeft := (maxScaleInnerLeft*(rightEye.X-xArmInnerLeft) + minArmMargin) / (rightEye.X - xLeft)
+		minDeltaOuterLeft = math.Max(-0.26, minScaleOuterLeft-1.0)
+	}
+	minDeltaOuterRight := -0.26
+	if xArmInnerRight-rightEye.X > 10.0 {
+		maxScaleInnerRight := 0.0
+		for _, idx := range []int{3, 4, 11, 12} {
+			maxScaleInnerRight = math.Max(maxScaleInnerRight, 1.0+deltas[idx])
+		}
+		minScaleOuterRight := (maxScaleInnerRight*(xArmInnerRight-rightEye.X) + minArmMargin) / (xRight - rightEye.X)
+		minDeltaOuterRight = math.Max(-0.26, minScaleOuterRight-1.0)
 	}
 
-	// Rear bottom corners (16, 17): initially negative/zero so Y' >= 0 (above floor),
-	// then verified via exact raycast against deformed front-facing triangles so they never poke through!
-	for _, idx := range []int{16, 17} {
-		deltas[idx] = -0.01 - rng.Float64()*0.14 // [-0.15, -0.01]
+	// Intermediate backrest top corners (15 left, 14 right): keep >= outer armrest lower bound
+	// so outer corners (8 left, 13 right) can stay <= (15, 14) without folding side diagonals 16-15 and 17-14
+	{
+		hi15 := maxPosUpper(base[15].Y, maxMidPos)
+		lo15 := math.Min(hi15-0.02, math.Max(minMidDelta, minDeltaOuterLeft+0.02))
+		deltas[15] = nudgeNonZero(lo15+rng.Float64()*(hi15-lo15), lo15, hi15)
+
+		hi14 := maxPosUpper(base[14].Y, maxMidPos)
+		lo14 := math.Min(hi14-0.02, math.Max(minMidDelta, minDeltaOuterRight+0.02))
+		deltas[14] = nudgeNonZero(lo14+rng.Float64()*(hi14-lo14), lo14, hi14)
 	}
 
-	var deformed [NumSofaCorners]Vec3
-	applyDeformation := func() {
+	// Front outer armrest corners (7 left, 2 right), capped by maxFrontScale-1 so minMidScale stays valid
+	frontOuterCap := math.Min(maxFrontPos, maxFrontScale-1.0)
+	{
+		hi7 := maxPosUpper(base[7].Y, frontOuterCap)
+		lo7 := math.Min(hi7-0.02, minDeltaOuterLeft)
+		deltas[7] = nudgeNonZero(lo7+rng.Float64()*(hi7-lo7), lo7, hi7)
+
+		hi2 := maxPosUpper(base[2].Y, frontOuterCap)
+		lo2 := math.Min(hi2-0.02, minDeltaOuterRight)
+		deltas[2] = nudgeNonZero(lo2+rng.Float64()*(hi2-lo2), lo2, hi2)
+	}
+
+	// Intermediate outer armrest corners (8 left <= deltas[15], 13 right <= deltas[14])
+	{
+		hi8 := math.Min(maxPosUpper(base[8].Y, maxMidPos), deltas[15])
+		lo8 := math.Min(hi8-0.015, math.Max(minMidDelta, minDeltaOuterLeft))
+		deltas[8] = nudgeNonZero(lo8+rng.Float64()*(hi8-lo8), lo8, hi8)
+
+		hi13 := math.Min(maxPosUpper(base[13].Y, maxMidPos), deltas[14])
+		lo13 := math.Min(hi13-0.015, math.Max(minMidDelta, minDeltaOuterRight))
+		deltas[13] = nudgeNonZero(lo13+rng.Float64()*(hi13-lo13), lo13, hi13)
+	}
+
+	evalAt := func(a float64) (pts [NumSofaCorners]Vec3) {
 		for i := range NumSofaCorners {
-			if alpha == 0.0 {
-				deformed[i] = base[i]
+			if a == 0.0 || IsFixedSofaCorner(i) {
+				pts[i] = base[i]
 			} else {
-				scale := math.Max(0.08, 1.0+alpha*deltas[i])
-				deformed[i] = rightEye.Add(base[i].Sub(rightEye).Mul(scale))
+				scale := math.Max(0.08, 1.0+a*deltas[i])
+				pts[i] = rightEye.Add(base[i].Sub(rightEye).Mul(scale))
+			}
+		}
+		return pts
+	}
+
+	// Ensure self-intersection-free manifold across [0, 1] independent of alpha so deformation is purely linear in alpha
+	for range 16 {
+		if !meshHasSelfIntersection(evalAt(0.5)) && !meshHasSelfIntersection(evalAt(1.0)) && !meshHasSelfIntersection(evalAt(1.05)) {
+			break
+		}
+		for i := range NumSofaCorners {
+			if !IsFixedSofaCorner(i) {
+				deltas[i] *= 0.85
 			}
 		}
 	}
-	applyDeformation()
 
-	if alpha > 0.0 {
-		// Verify that hidden rear-bottom corners (16, 17) stay strictly behind all front-facing triangles along their sightline from E
-		frontFaceTriCount := 24 // triangles 0..23 are the front, backrest-front, bottom/top/seat/armrest caps; check front-facing ones
-		_ = frontFaceTriCount
-		adjusted := false
-		for _, rearIdx := range []int{16, 17} {
-			rayDir := base[rearIdx].Sub(rightEye) // t = 1 at base[rearIdx], t = s_rear at deformed[rearIdx]
-			minFrontHitT := math.MaxFloat64
-			for _, tri := range sofaManifoldTriangles {
-				if tri[0] == rearIdx || tri[1] == rearIdx || tri[2] == rearIdx {
-					continue
-				}
-				a, b, c := deformed[tri[0]], deformed[tri[1]], deformed[tri[2]]
-				n := b.Sub(a).Cross(c.Sub(a))
-				// Front-facing relative to spectator's right eye
-				if rightEye.Sub(a).Dot(n) <= 0 {
-					continue
-				}
-				if tHit, ok := rayTriangleHitParam(rightEye, rayDir, a, b, c); ok {
-					if tHit < minFrontHitT {
-						minFrontHitT = tHit
-					}
-				}
+	deformed := evalAt(alpha)
+	if alpha > 1.0 {
+		curAlpha := alpha
+		for range 16 {
+			if !meshHasSelfIntersection(deformed) {
+				break
 			}
-			curScale := 1.0 + alpha*deltas[rearIdx]
-			if minFrontHitT < math.MaxFloat64 && curScale < minFrontHitT+0.04 {
-				safeScale := minFrontHitT + 0.04
-				deformed[rearIdx] = rightEye.Add(rayDir.Mul(safeScale))
-				adjusted = true
-			}
+			curAlpha *= 0.85
+			deformed = evalAt(curAlpha)
 		}
-		_ = adjusted
 	}
 
 	maxR := 400.0

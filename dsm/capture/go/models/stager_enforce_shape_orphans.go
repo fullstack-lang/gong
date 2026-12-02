@@ -17,6 +17,8 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 	reachableNoteDeliverableShapes := make(map[*NoteDeliverableShape]struct{})
 	reachableNoteTaskShapes := make(map[*NoteTaskShape]struct{})
 	reachableNoteResourceShapes := make(map[*NoteStakeholderShape]struct{})
+	reachableNoteViewShapes := make(map[*NoteViewShape]struct{})
+	reachableNoteConceptShapes := make(map[*NoteConceptShape]struct{})
 	reachableStakeholderShapes := make(map[*StakeholderShape]struct{})
 	reachableResourceCompositionShapes := make(map[*StakeholderCompositionShape]struct{})
 	reachableStakeholderConcernShapes := make(map[*StakeholderConcernShape]struct{})
@@ -42,6 +44,8 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 		collectShapes(diagram.NoteDeliverableShapes, reachableNoteDeliverableShapes)
 		collectShapes(diagram.NoteTaskShapes, reachableNoteTaskShapes)
 		collectShapes(diagram.NoteResourceShapes, reachableNoteResourceShapes)
+		collectShapes(diagram.NoteViewShapes, reachableNoteViewShapes)
+		collectShapes(diagram.NoteConceptShapes, reachableNoteConceptShapes)
 		collectShapes(diagram.Stakeholder_Shapes, reachableStakeholderShapes)
 		collectShapes(diagram.ResourceComposition_Shapes, reachableResourceCompositionShapes)
 		collectShapes(diagram.StakeholderConcernShapes, reachableStakeholderConcernShapes)
@@ -68,6 +72,8 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 	needCommit = unstageUnreachableOrphans(stager, reachableNoteDeliverableShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableNoteTaskShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableNoteResourceShapes) || needCommit
+	needCommit = unstageUnreachableOrphans(stager, reachableNoteViewShapes) || needCommit
+	needCommit = unstageUnreachableOrphans(stager, reachableNoteConceptShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableStakeholderShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableResourceCompositionShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableStakeholderConcernShapes) || needCommit

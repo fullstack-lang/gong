@@ -105,6 +105,11 @@ func (note *Note) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (noteconceptshape *NoteConceptShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.NoteConceptShapes[noteconceptshape]
+	return ok
+}
+
 func (notedeliverableshape *NoteDeliverableShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.NoteDeliverableShapes[notedeliverableshape]
 	return ok
@@ -122,6 +127,11 @@ func (notestakeholdershape *NoteStakeholderShape) GongIsStaged(stage *Stage) boo
 
 func (notetaskshape *NoteTaskShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.NoteTaskShapes[notetaskshape]
+	return ok
+}
+
+func (noteviewshape *NoteViewShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.NoteViewShapes[noteviewshape]
 	return ok
 }
 
@@ -560,6 +570,12 @@ func (diagram *Diagram) GongStageBranch(stage *Stage) {
 	for _, _notestakeholdershape := range diagram.NoteResourceShapes {
 		stage.StageBranch(_notestakeholdershape)
 	}
+	for _, _noteviewshape := range diagram.NoteViewShapes {
+		stage.StageBranch(_noteviewshape)
+	}
+	for _, _noteconceptshape := range diagram.NoteConceptShapes {
+		stage.StageBranch(_noteconceptshape)
+	}
 	for _, _stakeholdershape := range diagram.Stakeholder_Shapes {
 		stage.StageBranch(_stakeholdershape)
 	}
@@ -611,6 +627,9 @@ func (diagram *Diagram) GongStageBranch(stage *Stage) {
 	for _, _view := range diagram.ViewsWhoseRequirementsNodeIsExpanded {
 		stage.StageBranch(_view)
 	}
+	for _, _view := range diagram.ViewsWhoseNotesNodeIsExpanded {
+		stage.StageBranch(_view)
+	}
 	for _, _deliverableviewshape := range diagram.DeliverableViewShapes {
 		stage.StageBranch(_deliverableviewshape)
 	}
@@ -630,6 +649,9 @@ func (diagram *Diagram) GongStageBranch(stage *Stage) {
 		stage.StageBranch(_concept)
 	}
 	for _, _concept := range diagram.ConceptsWhoseRequirementsNodeIsExpanded {
+		stage.StageBranch(_concept)
+	}
+	for _, _concept := range diagram.ConceptsWhoseNotesNodeIsExpanded {
 		stage.StageBranch(_concept)
 	}
 	for _, _deliverableconceptshape := range diagram.DeliverableConceptShapes {
@@ -728,6 +750,36 @@ func (note *Note) GongStageBranch(stage *Stage) {
 	for _, _stakeholder := range note.Resources {
 		stage.StageBranch(_stakeholder)
 	}
+	for _, _view := range note.Views {
+		stage.StageBranch(_view)
+	}
+	for _, _concept := range note.Concepts {
+		stage.StageBranch(_concept)
+	}
+
+}
+
+func (noteconceptshape *NoteConceptShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(noteconceptshape) {
+		return
+	}
+
+	noteconceptshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if noteconceptshape.Note != nil {
+		stage.StageBranch(noteconceptshape.Note)
+	}
+	if noteconceptshape.Concept != nil {
+		stage.StageBranch(noteconceptshape.Concept)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _controlpointshape := range noteconceptshape.ControlPointShapes {
+		stage.StageBranch(_controlpointshape)
+	}
 
 }
 
@@ -816,6 +868,30 @@ func (notetaskshape *NoteTaskShape) GongStageBranch(stage *Stage) {
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _controlpointshape := range notetaskshape.ControlPointShapes {
+		stage.StageBranch(_controlpointshape)
+	}
+
+}
+
+func (noteviewshape *NoteViewShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(noteviewshape) {
+		return
+	}
+
+	noteviewshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if noteviewshape.Note != nil {
+		stage.StageBranch(noteviewshape.Note)
+	}
+	if noteviewshape.View != nil {
+		stage.StageBranch(noteviewshape.View)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _controlpointshape := range noteviewshape.ControlPointShapes {
 		stage.StageBranch(_controlpointshape)
 	}
 
@@ -1198,6 +1274,10 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchNote(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *NoteConceptShape:
+		toT := GongCopyBranchNoteConceptShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *NoteDeliverableShape:
 		toT := GongCopyBranchNoteDeliverableShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -1212,6 +1292,10 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *NoteTaskShape:
 		toT := GongCopyBranchNoteTaskShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *NoteViewShape:
+		toT := GongCopyBranchNoteViewShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *Requirement:
@@ -1633,6 +1717,12 @@ func GongCopyBranchDiagram(mapOrigCopy map[any]any, diagramFrom *Diagram) (diagr
 	for _, _notestakeholdershape := range diagramFrom.NoteResourceShapes {
 		diagramTo.NoteResourceShapes = append(diagramTo.NoteResourceShapes, GongCopyBranchNoteStakeholderShape(mapOrigCopy, _notestakeholdershape))
 	}
+	for _, _noteviewshape := range diagramFrom.NoteViewShapes {
+		diagramTo.NoteViewShapes = append(diagramTo.NoteViewShapes, GongCopyBranchNoteViewShape(mapOrigCopy, _noteviewshape))
+	}
+	for _, _noteconceptshape := range diagramFrom.NoteConceptShapes {
+		diagramTo.NoteConceptShapes = append(diagramTo.NoteConceptShapes, GongCopyBranchNoteConceptShape(mapOrigCopy, _noteconceptshape))
+	}
 	for _, _stakeholdershape := range diagramFrom.Stakeholder_Shapes {
 		diagramTo.Stakeholder_Shapes = append(diagramTo.Stakeholder_Shapes, GongCopyBranchStakeholderShape(mapOrigCopy, _stakeholdershape))
 	}
@@ -1684,6 +1774,9 @@ func GongCopyBranchDiagram(mapOrigCopy map[any]any, diagramFrom *Diagram) (diagr
 	for _, _view := range diagramFrom.ViewsWhoseRequirementsNodeIsExpanded {
 		diagramTo.ViewsWhoseRequirementsNodeIsExpanded = append(diagramTo.ViewsWhoseRequirementsNodeIsExpanded, GongCopyBranchView(mapOrigCopy, _view))
 	}
+	for _, _view := range diagramFrom.ViewsWhoseNotesNodeIsExpanded {
+		diagramTo.ViewsWhoseNotesNodeIsExpanded = append(diagramTo.ViewsWhoseNotesNodeIsExpanded, GongCopyBranchView(mapOrigCopy, _view))
+	}
 	for _, _deliverableviewshape := range diagramFrom.DeliverableViewShapes {
 		diagramTo.DeliverableViewShapes = append(diagramTo.DeliverableViewShapes, GongCopyBranchDeliverableViewShape(mapOrigCopy, _deliverableviewshape))
 	}
@@ -1704,6 +1797,9 @@ func GongCopyBranchDiagram(mapOrigCopy map[any]any, diagramFrom *Diagram) (diagr
 	}
 	for _, _concept := range diagramFrom.ConceptsWhoseRequirementsNodeIsExpanded {
 		diagramTo.ConceptsWhoseRequirementsNodeIsExpanded = append(diagramTo.ConceptsWhoseRequirementsNodeIsExpanded, GongCopyBranchConcept(mapOrigCopy, _concept))
+	}
+	for _, _concept := range diagramFrom.ConceptsWhoseNotesNodeIsExpanded {
+		diagramTo.ConceptsWhoseNotesNodeIsExpanded = append(diagramTo.ConceptsWhoseNotesNodeIsExpanded, GongCopyBranchConcept(mapOrigCopy, _concept))
 	}
 	for _, _deliverableconceptshape := range diagramFrom.DeliverableConceptShapes {
 		diagramTo.DeliverableConceptShapes = append(diagramTo.DeliverableConceptShapes, GongCopyBranchDeliverableConceptShape(mapOrigCopy, _deliverableconceptshape))
@@ -1801,6 +1897,36 @@ func GongCopyBranchNote(mapOrigCopy map[any]any, noteFrom *Note) (noteTo *Note) 
 	for _, _stakeholder := range noteFrom.Resources {
 		noteTo.Resources = append(noteTo.Resources, GongCopyBranchStakeholder(mapOrigCopy, _stakeholder))
 	}
+	for _, _view := range noteFrom.Views {
+		noteTo.Views = append(noteTo.Views, GongCopyBranchView(mapOrigCopy, _view))
+	}
+	for _, _concept := range noteFrom.Concepts {
+		noteTo.Concepts = append(noteTo.Concepts, GongCopyBranchConcept(mapOrigCopy, _concept))
+	}
+
+	return
+}
+
+func GongCopyBranchNoteConceptShape(mapOrigCopy map[any]any, noteconceptshapeFrom *NoteConceptShape) (noteconceptshapeTo *NoteConceptShape) {
+	var alreadyCopied bool
+	noteconceptshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, noteconceptshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	noteconceptshapeFrom.GongCopyBasicFields(noteconceptshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if noteconceptshapeFrom.Note != nil {
+		noteconceptshapeTo.Note = GongCopyBranchNote(mapOrigCopy, noteconceptshapeFrom.Note)
+	}
+	if noteconceptshapeFrom.Concept != nil {
+		noteconceptshapeTo.Concept = GongCopyBranchConcept(mapOrigCopy, noteconceptshapeFrom.Concept)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _controlpointshape := range noteconceptshapeFrom.ControlPointShapes {
+		noteconceptshapeTo.ControlPointShapes = append(noteconceptshapeTo.ControlPointShapes, GongCopyBranchControlPointShape(mapOrigCopy, _controlpointshape))
+	}
 
 	return
 }
@@ -1890,6 +2016,30 @@ func GongCopyBranchNoteTaskShape(mapOrigCopy map[any]any, notetaskshapeFrom *Not
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _controlpointshape := range notetaskshapeFrom.ControlPointShapes {
 		notetaskshapeTo.ControlPointShapes = append(notetaskshapeTo.ControlPointShapes, GongCopyBranchControlPointShape(mapOrigCopy, _controlpointshape))
+	}
+
+	return
+}
+
+func GongCopyBranchNoteViewShape(mapOrigCopy map[any]any, noteviewshapeFrom *NoteViewShape) (noteviewshapeTo *NoteViewShape) {
+	var alreadyCopied bool
+	noteviewshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, noteviewshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	noteviewshapeFrom.GongCopyBasicFields(noteviewshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if noteviewshapeFrom.Note != nil {
+		noteviewshapeTo.Note = GongCopyBranchNote(mapOrigCopy, noteviewshapeFrom.Note)
+	}
+	if noteviewshapeFrom.View != nil {
+		noteviewshapeTo.View = GongCopyBranchView(mapOrigCopy, noteviewshapeFrom.View)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _controlpointshape := range noteviewshapeFrom.ControlPointShapes {
+		noteviewshapeTo.ControlPointShapes = append(noteviewshapeTo.ControlPointShapes, GongCopyBranchControlPointShape(mapOrigCopy, _controlpointshape))
 	}
 
 	return
@@ -2558,6 +2708,12 @@ func (diagram *Diagram) GongUnstageBranch(stage *Stage) {
 	for _, _notestakeholdershape := range diagram.NoteResourceShapes {
 		stage.UnstageBranch(_notestakeholdershape)
 	}
+	for _, _noteviewshape := range diagram.NoteViewShapes {
+		stage.UnstageBranch(_noteviewshape)
+	}
+	for _, _noteconceptshape := range diagram.NoteConceptShapes {
+		stage.UnstageBranch(_noteconceptshape)
+	}
 	for _, _stakeholdershape := range diagram.Stakeholder_Shapes {
 		stage.UnstageBranch(_stakeholdershape)
 	}
@@ -2609,6 +2765,9 @@ func (diagram *Diagram) GongUnstageBranch(stage *Stage) {
 	for _, _view := range diagram.ViewsWhoseRequirementsNodeIsExpanded {
 		stage.UnstageBranch(_view)
 	}
+	for _, _view := range diagram.ViewsWhoseNotesNodeIsExpanded {
+		stage.UnstageBranch(_view)
+	}
 	for _, _deliverableviewshape := range diagram.DeliverableViewShapes {
 		stage.UnstageBranch(_deliverableviewshape)
 	}
@@ -2628,6 +2787,9 @@ func (diagram *Diagram) GongUnstageBranch(stage *Stage) {
 		stage.UnstageBranch(_concept)
 	}
 	for _, _concept := range diagram.ConceptsWhoseRequirementsNodeIsExpanded {
+		stage.UnstageBranch(_concept)
+	}
+	for _, _concept := range diagram.ConceptsWhoseNotesNodeIsExpanded {
 		stage.UnstageBranch(_concept)
 	}
 	for _, _deliverableconceptshape := range diagram.DeliverableConceptShapes {
@@ -2726,6 +2888,36 @@ func (note *Note) GongUnstageBranch(stage *Stage) {
 	for _, _stakeholder := range note.Resources {
 		stage.UnstageBranch(_stakeholder)
 	}
+	for _, _view := range note.Views {
+		stage.UnstageBranch(_view)
+	}
+	for _, _concept := range note.Concepts {
+		stage.UnstageBranch(_concept)
+	}
+
+}
+
+func (noteconceptshape *NoteConceptShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(noteconceptshape) {
+		return
+	}
+
+	noteconceptshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if noteconceptshape.Note != nil {
+		stage.UnstageBranch(noteconceptshape.Note)
+	}
+	if noteconceptshape.Concept != nil {
+		stage.UnstageBranch(noteconceptshape.Concept)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _controlpointshape := range noteconceptshape.ControlPointShapes {
+		stage.UnstageBranch(_controlpointshape)
+	}
 
 }
 
@@ -2814,6 +3006,30 @@ func (notetaskshape *NoteTaskShape) GongUnstageBranch(stage *Stage) {
 
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _controlpointshape := range notetaskshape.ControlPointShapes {
+		stage.UnstageBranch(_controlpointshape)
+	}
+
+}
+
+func (noteviewshape *NoteViewShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(noteviewshape) {
+		return
+	}
+
+	noteviewshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if noteviewshape.Note != nil {
+		stage.UnstageBranch(noteviewshape.Note)
+	}
+	if noteviewshape.View != nil {
+		stage.UnstageBranch(noteviewshape.View)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _controlpointshape := range noteviewshape.ControlPointShapes {
 		stage.UnstageBranch(_controlpointshape)
 	}
 
@@ -3232,6 +3448,8 @@ func (reference *Diagram) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.NoteDeliverableShapes, stage.NoteDeliverableShapes_reference, instance.NoteDeliverableShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.NoteTaskShapes, stage.NoteTaskShapes_reference, instance.NoteTaskShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.NoteResourceShapes, stage.NoteStakeholderShapes_reference, instance.NoteResourceShapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.NoteViewShapes, stage.NoteViewShapes_reference, instance.NoteViewShapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.NoteConceptShapes, stage.NoteConceptShapes_reference, instance.NoteConceptShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Stakeholder_Shapes, stage.StakeholderShapes_reference, instance.Stakeholder_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourcesWhoseNodeIsExpanded, stage.Stakeholders_reference, instance.ResourcesWhoseNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourceComposition_Shapes, stage.StakeholderCompositionShapes_reference, instance.ResourceComposition_Shapes)
@@ -3249,6 +3467,7 @@ func (reference *Diagram) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ViewsWhoseDeliverablesNodeIsExpanded, stage.Views_reference, instance.ViewsWhoseDeliverablesNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ViewsWhoseConceptsNodeIsExpanded, stage.Views_reference, instance.ViewsWhoseConceptsNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ViewsWhoseRequirementsNodeIsExpanded, stage.Views_reference, instance.ViewsWhoseRequirementsNodeIsExpanded)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ViewsWhoseNotesNodeIsExpanded, stage.Views_reference, instance.ViewsWhoseNotesNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DeliverableViewShapes, stage.DeliverableViewShapes_reference, instance.DeliverableViewShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ViewConceptShapes, stage.ViewConceptShapes_reference, instance.ViewConceptShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Concept_Shapes, stage.ConceptShapes_reference, instance.Concept_Shapes)
@@ -3256,6 +3475,7 @@ func (reference *Diagram) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ConceptsWhoseViewsNodeIsExpanded, stage.Concepts_reference, instance.ConceptsWhoseViewsNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ConceptsWhoseDeliverablesNodeIsExpanded, stage.Concepts_reference, instance.ConceptsWhoseDeliverablesNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ConceptsWhoseRequirementsNodeIsExpanded, stage.Concepts_reference, instance.ConceptsWhoseRequirementsNodeIsExpanded)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ConceptsWhoseNotesNodeIsExpanded, stage.Concepts_reference, instance.ConceptsWhoseNotesNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DeliverableConceptShapes, stage.DeliverableConceptShapes_reference, instance.DeliverableConceptShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Library_Shapes, stage.LibraryShapes_reference, instance.Library_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.LibrariesWhoseNodeIsExpanded, stage.Librarys_reference, instance.LibrariesWhoseNodeIsExpanded)
@@ -3288,6 +3508,16 @@ func (reference *Note) GongReconstructPointersFromReferences(stage *Stage, insta
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Deliverables, stage.Deliverables_reference, instance.Deliverables)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Tasks, stage.Concerns_reference, instance.Tasks)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Resources, stage.Stakeholders_reference, instance.Resources)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.Views, stage.Views_reference, instance.Views)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.Concepts, stage.Concepts_reference, instance.Concepts)
+}
+
+func (reference *NoteConceptShape) GongReconstructPointersFromReferences(stage *Stage, instance *NoteConceptShape) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.Note, stage.Notes_reference, instance.Note)
+	__gong__reconstructPointer(&reference.Concept, stage.Concepts_reference, instance.Concept)
+	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ControlPointShapes, stage.ControlPointShapes_reference, instance.ControlPointShapes)
 }
 
 func (reference *NoteDeliverableShape) GongReconstructPointersFromReferences(stage *Stage, instance *NoteDeliverableShape) {
@@ -3316,6 +3546,14 @@ func (reference *NoteTaskShape) GongReconstructPointersFromReferences(stage *Sta
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Note, stage.Notes_reference, instance.Note)
 	__gong__reconstructPointer(&reference.Task, stage.Concerns_reference, instance.Task)
+	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ControlPointShapes, stage.ControlPointShapes_reference, instance.ControlPointShapes)
+}
+
+func (reference *NoteViewShape) GongReconstructPointersFromReferences(stage *Stage, instance *NoteViewShape) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.Note, stage.Notes_reference, instance.Note)
+	__gong__reconstructPointer(&reference.View, stage.Views_reference, instance.View)
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ControlPointShapes, stage.ControlPointShapes_reference, instance.ControlPointShapes)
 }
@@ -3537,6 +3775,8 @@ func (reference *Diagram) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.NoteDeliverableShapes, stage.NoteDeliverableShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.NoteTaskShapes, stage.NoteTaskShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.NoteResourceShapes, stage.NoteStakeholderShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.NoteViewShapes, stage.NoteViewShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.NoteConceptShapes, stage.NoteConceptShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Stakeholder_Shapes, stage.StakeholderShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourcesWhoseNodeIsExpanded, stage.Stakeholders_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourceComposition_Shapes, stage.StakeholderCompositionShapes_instance)
@@ -3554,6 +3794,7 @@ func (reference *Diagram) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ViewsWhoseDeliverablesNodeIsExpanded, stage.Views_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ViewsWhoseConceptsNodeIsExpanded, stage.Views_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ViewsWhoseRequirementsNodeIsExpanded, stage.Views_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ViewsWhoseNotesNodeIsExpanded, stage.Views_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DeliverableViewShapes, stage.DeliverableViewShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ViewConceptShapes, stage.ViewConceptShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Concept_Shapes, stage.ConceptShapes_instance)
@@ -3561,6 +3802,7 @@ func (reference *Diagram) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ConceptsWhoseViewsNodeIsExpanded, stage.Concepts_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ConceptsWhoseDeliverablesNodeIsExpanded, stage.Concepts_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ConceptsWhoseRequirementsNodeIsExpanded, stage.Concepts_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ConceptsWhoseNotesNodeIsExpanded, stage.Concepts_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DeliverableConceptShapes, stage.DeliverableConceptShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Library_Shapes, stage.LibraryShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.LibrariesWhoseNodeIsExpanded, stage.Librarys_instance)
@@ -3593,6 +3835,16 @@ func (reference *Note) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Deliverables, stage.Deliverables_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Tasks, stage.Concerns_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Resources, stage.Stakeholders_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.Views, stage.Views_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.Concepts, stage.Concepts_instance)
+}
+
+func (reference *NoteConceptShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.Note, stage.Notes_instance)
+	__gong__reconstructPointerFromInstance(&reference.Concept, stage.Concepts_instance)
+	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ControlPointShapes, stage.ControlPointShapes_instance)
 }
 
 func (reference *NoteDeliverableShape) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3621,6 +3873,14 @@ func (reference *NoteTaskShape) GongReconstructPointersFromInstances(stage *Stag
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Note, stage.Notes_instance)
 	__gong__reconstructPointerFromInstance(&reference.Task, stage.Concerns_instance)
+	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ControlPointShapes, stage.ControlPointShapes_instance)
+}
+
+func (reference *NoteViewShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.Note, stage.Notes_instance)
+	__gong__reconstructPointerFromInstance(&reference.View, stage.Views_instance)
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ControlPointShapes, stage.ControlPointShapes_instance)
 }
@@ -4515,6 +4775,12 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "NoteResourceShapes", diagramOther.NoteResourceShapes, diagram.NoteResourceShapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, diagram, "NoteViewShapes", diagramOther.NoteViewShapes, diagram.NoteViewShapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagram, "NoteConceptShapes", diagramOther.NoteConceptShapes, diagram.NoteConceptShapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "Stakeholder_Shapes", diagramOther.Stakeholder_Shapes, diagram.Stakeholder_Shapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -4569,6 +4835,9 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "ViewsWhoseRequirementsNodeIsExpanded", diagramOther.ViewsWhoseRequirementsNodeIsExpanded, diagram.ViewsWhoseRequirementsNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, diagram, "ViewsWhoseNotesNodeIsExpanded", diagramOther.ViewsWhoseNotesNodeIsExpanded, diagram.ViewsWhoseNotesNodeIsExpanded); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "DeliverableViewShapes", diagramOther.DeliverableViewShapes, diagram.DeliverableViewShapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -4588,6 +4857,9 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 		diffs = append(diffs, ops)
 	}
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "ConceptsWhoseRequirementsNodeIsExpanded", diagramOther.ConceptsWhoseRequirementsNodeIsExpanded, diagram.ConceptsWhoseRequirementsNodeIsExpanded); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagram, "ConceptsWhoseNotesNodeIsExpanded", diagramOther.ConceptsWhoseNotesNodeIsExpanded, diagram.ConceptsWhoseNotesNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
 	}
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "DeliverableConceptShapes", diagramOther.DeliverableConceptShapes, diagram.DeliverableConceptShapes); ops != "" {
@@ -4744,6 +5016,71 @@ func (note *Note) GongDiff(stage *Stage, noteOther *Note) (diffs []string) {
 		diffs = append(diffs, ops)
 	}
 	if ops := __gong__diffSliceOfPointers(stage, note, "Resources", noteOther.Resources, note.Resources); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, note, "Views", noteOther.Views, note.Views); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, note, "Concepts", noteOther.Concepts, note.Concepts); ops != "" {
+		diffs = append(diffs, ops)
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (noteconceptshape *NoteConceptShape) GongDiff(stage *Stage, noteconceptshapeOther *NoteConceptShape) (diffs []string) {
+	// insertion point for field diffs
+	if noteconceptshape.Name != noteconceptshapeOther.Name {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "Name"))
+	}
+	if noteconceptshape.Note != noteconceptshapeOther.Note {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "Note"))
+	}
+	if noteconceptshape.Concept != noteconceptshapeOther.Concept {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "Concept"))
+	}
+	if noteconceptshape.StartRatio != noteconceptshapeOther.StartRatio {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "StartRatio"))
+	}
+	if noteconceptshape.EndRatio != noteconceptshapeOther.EndRatio {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "EndRatio"))
+	}
+	if noteconceptshape.StartOrientation != noteconceptshapeOther.StartOrientation {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "StartOrientation"))
+	}
+	if noteconceptshape.EndOrientation != noteconceptshapeOther.EndOrientation {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "EndOrientation"))
+	}
+	if noteconceptshape.CornerOffsetRatio != noteconceptshapeOther.CornerOffsetRatio {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "CornerOffsetRatio"))
+	}
+	if noteconceptshape.IsHidden != noteconceptshapeOther.IsHidden {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if noteconceptshape.IsPresentationOverridden != noteconceptshapeOther.IsPresentationOverridden {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if noteconceptshape.Stroke != noteconceptshapeOther.Stroke {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "Stroke"))
+	}
+	if noteconceptshape.StrokeWidth != noteconceptshapeOther.StrokeWidth {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if noteconceptshape.StrokeOpacity != noteconceptshapeOther.StrokeOpacity {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if noteconceptshape.StrokeDashArray != noteconceptshapeOther.StrokeDashArray {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if noteconceptshape.FontSize != noteconceptshapeOther.FontSize {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "FontSize"))
+	}
+	if noteconceptshape.FontColor != noteconceptshapeOther.FontColor {
+		diffs = append(diffs, noteconceptshape.GongMarshallField(stage, "FontColor"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, noteconceptshape, "ControlPointShapes", noteconceptshapeOther.ControlPointShapes, noteconceptshape.ControlPointShapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
 
@@ -4986,6 +5323,65 @@ func (notetaskshape *NoteTaskShape) GongDiff(stage *Stage, notetaskshapeOther *N
 		diffs = append(diffs, notetaskshape.GongMarshallField(stage, "FontColor"))
 	}
 	if ops := __gong__diffSliceOfPointers(stage, notetaskshape, "ControlPointShapes", notetaskshapeOther.ControlPointShapes, notetaskshape.ControlPointShapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (noteviewshape *NoteViewShape) GongDiff(stage *Stage, noteviewshapeOther *NoteViewShape) (diffs []string) {
+	// insertion point for field diffs
+	if noteviewshape.Name != noteviewshapeOther.Name {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "Name"))
+	}
+	if noteviewshape.Note != noteviewshapeOther.Note {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "Note"))
+	}
+	if noteviewshape.View != noteviewshapeOther.View {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "View"))
+	}
+	if noteviewshape.StartRatio != noteviewshapeOther.StartRatio {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "StartRatio"))
+	}
+	if noteviewshape.EndRatio != noteviewshapeOther.EndRatio {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "EndRatio"))
+	}
+	if noteviewshape.StartOrientation != noteviewshapeOther.StartOrientation {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "StartOrientation"))
+	}
+	if noteviewshape.EndOrientation != noteviewshapeOther.EndOrientation {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "EndOrientation"))
+	}
+	if noteviewshape.CornerOffsetRatio != noteviewshapeOther.CornerOffsetRatio {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "CornerOffsetRatio"))
+	}
+	if noteviewshape.IsHidden != noteviewshapeOther.IsHidden {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if noteviewshape.IsPresentationOverridden != noteviewshapeOther.IsPresentationOverridden {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if noteviewshape.Stroke != noteviewshapeOther.Stroke {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "Stroke"))
+	}
+	if noteviewshape.StrokeWidth != noteviewshapeOther.StrokeWidth {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if noteviewshape.StrokeOpacity != noteviewshapeOther.StrokeOpacity {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if noteviewshape.StrokeDashArray != noteviewshapeOther.StrokeDashArray {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if noteviewshape.FontSize != noteviewshapeOther.FontSize {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "FontSize"))
+	}
+	if noteviewshape.FontColor != noteviewshapeOther.FontColor {
+		diffs = append(diffs, noteviewshape.GongMarshallField(stage, "FontColor"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, noteviewshape, "ControlPointShapes", noteviewshapeOther.ControlPointShapes, noteviewshape.ControlPointShapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
 
@@ -5866,6 +6262,10 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 		if inst != nil {
 			return stage.Notes_reference[inst]
 		}
+	case *NoteConceptShape:
+		if inst != nil {
+			return stage.NoteConceptShapes_reference[inst]
+		}
 	case *NoteDeliverableShape:
 		if inst != nil {
 			return stage.NoteDeliverableShapes_reference[inst]
@@ -5881,6 +6281,10 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 	case *NoteTaskShape:
 		if inst != nil {
 			return stage.NoteTaskShapes_reference[inst]
+		}
+	case *NoteViewShape:
+		if inst != nil {
+			return stage.NoteViewShapes_reference[inst]
 		}
 	case *Requirement:
 		if inst != nil {
@@ -6054,6 +6458,12 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 				return inst
 			}
 		}
+	case *NoteConceptShape:
+		if ref != nil {
+			if inst, ok := stage.NoteConceptShapes_instance[ref]; ok {
+				return inst
+			}
+		}
 	case *NoteDeliverableShape:
 		if ref != nil {
 			if inst, ok := stage.NoteDeliverableShapes_instance[ref]; ok {
@@ -6075,6 +6485,12 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *NoteTaskShape:
 		if ref != nil {
 			if inst, ok := stage.NoteTaskShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *NoteViewShape:
+		if ref != nil {
+			if inst, ok := stage.NoteViewShapes_instance[ref]; ok {
 				return inst
 			}
 		}
